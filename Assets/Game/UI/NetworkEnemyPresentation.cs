@@ -1,4 +1,6 @@
 using HeroesOfDragonland.AI;
+using HeroesOfDragonland.Presentation;
+using HeroesOfDragonland.Presentation.Vfx;
 using UnityEngine;
 
 namespace HeroesOfDragonland.Multiplayer
@@ -13,6 +15,8 @@ namespace HeroesOfDragonland.Multiplayer
         private NetworkCharacterStats stats;
         private LineRenderer missile;
         private GameObject projectile;
+        private NeutralProjectileFlightVfx flightEffects;
+        private int presentedShot;
         private Vector3 restPosition;
         private Quaternion restRotation;
         public bool AttackVisible { get; private set; }
@@ -37,6 +41,11 @@ namespace HeroesOfDragonland.Multiplayer
             }
             if (body != null) { restPosition = body.localPosition; restRotation = body.localRotation; }
         }
+        private void Start()
+        {
+            if (projectile != null && enemy.Definition.IsRanged && CombatFeedbackProfiles.Current?.TrailMaterial is Material material)
+                flightEffects = new NeutralProjectileFlightVfx(projectile.transform, enemy.Definition.Archetype == EnemyArchetype.Mage, material);
+        }
         private void OnDestroy() { if (missile != null) Destroy(missile.sharedMaterial); }
         private void OnDisable()
         {
@@ -45,7 +54,12 @@ namespace HeroesOfDragonland.Multiplayer
         }
         private void LateUpdate()
         {
-            if (enemy.Object == null || !enemy.Object.IsValid) return;
+            if (enemy.Object == null || !enemy.Object.IsValid)
+            {
+                if (projectile != null && projectile.activeSelf) projectile.SetActive(false);
+                if (missile != null) missile.enabled = false;
+                return;
+            }
             double time = enemy.HasStateAuthority ? enemy.Runner.LocalRenderTime : enemy.Runner.RemoteRenderTime;
             float age = (float)(time - enemy.AttackStartTick * (double)enemy.Runner.DeltaTime);
             AttackVisible = NetworkMatch.AllowsGameplay(enemy.Runner) && !stats.Dead && enemy.AttackSequence > 0 && age >= 0 && age < enemy.AttackWindup
@@ -54,8 +68,15 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 bool visible = NetworkMatch.AllowsGameplay(enemy.Runner) && !stats.Dead && enemy.ProjectileInFlight;
                 if (visible)
+                {
+                    bool newShot = !projectile.activeSelf || presentedShot != enemy.AttackSequence;
                     projectile.transform.SetPositionAndRotation(enemy.ProjectilePosition, Quaternion.LookRotation(enemy.AttackForward));
-                projectile.SetActive(visible);
+                    if (!projectile.activeSelf) projectile.SetActive(true);
+                    float distance = Vector3.Dot(enemy.ProjectilePosition - (enemy.AttackOrigin + Vector3.up), enemy.AttackForward);
+                    flightEffects?.Present(distance, newShot);
+                    presentedShot = enemy.AttackSequence;
+                }
+                else if (projectile.activeSelf) projectile.SetActive(false);
             }
             else if (missile != null)
             {

@@ -2,6 +2,8 @@
 
 ## Character art
 
+The Warden's mineral eyes and the dragon seals on its chest and reward reliquary share a turquoise glow. The eyes are brightest. Mineral fractures, the clasp and the diamond on the lid carry the same color. After rebuilding either model, regenerate both emission maps with `blender -b --python-exit-code 1 -P Tools/ArtPipeline/bake_warden_emission.py`. Both Unity materials expose the tint through their HDR emission color. [Blender preview of the two seals](../ArtSource/Characters/SK_StoneWarden/StoneWardenSeals.png)
+
 The Warden wears a shattered basalt crown and a deeply cut funerary mask. Pale cheekstones and narrow mineral eyes frame the dark jaw. Ribbed buttresses behind the shoulders give the upper body a distinct outline during a windup. Interlocking bronze chains fasten the dragon seal to the chest. The crown raises the top of the resting mesh from 3.56 m to 3.71 m. [Full figure](../ArtSource/Characters/SK_StoneWarden/StoneWarden.png) · [Mask and seal](../ArtSource/Characters/SK_StoneWarden/StoneWardenDetail.png) · [Rear silhouette](../ArtSource/Characters/SK_StoneWarden/StoneWardenBack.png)
 
 Blender 5.3 evaluates the editable master at 927,000 triangles. The playable FBX contains 120,508 triangles and one skinned mesh. The exporter reduces the surface before baking a 2048² base color, tangent normal and metallic/smoothness atlas. The six review renders use the game geometry and baked maps. [Cleave](../ArtSource/Characters/SK_StoneWarden/StoneWardenCleave.png) · [Sweep](../ArtSource/Characters/SK_StoneWarden/StoneWardenSweep.png) · [Stomp](../ArtSource/Characters/SK_StoneWarden/StoneWardenStomp.png)

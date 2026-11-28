@@ -47,6 +47,12 @@ namespace HeroesOfDragonland.Presentation
         [SerializeField] private EquipmentSlot slot;
         [SerializeField] private EquipmentVisualPart[] parts = Array.Empty<EquipmentVisualPart>();
         [SerializeField] private EquipmentVisualPose stowedPose = new EquipmentVisualPose();
+        [Tooltip("Optional sparks along the blade between Socket_Grip and Socket_Tip during a main-hand swing.")]
+        [SerializeField] private Material swingEmberMaterial;
+        public Material SwingEmberMaterial => swingEmberMaterial;
+        [Tooltip("Casting particles at Socket_Focus on the equipped staff.")]
+        [SerializeField] private Material castMoteMaterial;
+        public Material CastMoteMaterial => castMoteMaterial;
         public EquipmentSlot Slot => slot;
         public IReadOnlyList<EquipmentVisualPart> Parts => Array.AsReadOnly(parts ?? Array.Empty<EquipmentVisualPart>());
         public EquipmentVisualPose StowedPose => stowedPose;

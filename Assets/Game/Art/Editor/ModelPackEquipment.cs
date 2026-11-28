@@ -85,6 +85,12 @@ namespace HeroesOfDragonland.Art.Editor
                 if (visual == null || prefab == null)
                     throw new InvalidOperationException(definitionPath);
                 var serialized = new SerializedObject(visual);
+                if (model == "Dragonblade")
+                    serialized.FindProperty("swingEmberMaterial").objectReferenceValue =
+                        Load<Material>("Assets/Art/Vfx/Materials/M_VfxParticles.mat");
+                if (model == "PlayerStaff")
+                    serialized.FindProperty("castMoteMaterial").objectReferenceValue =
+                        Load<Material>("Assets/Art/Vfx/Materials/M_VfxParticles.mat");
                 serialized.FindProperty("parts").GetArrayElementAtIndex(0)
                     .FindPropertyRelative("prefab").objectReferenceValue = prefab;
                 SetStowedPose(serialized, model);
@@ -140,7 +146,7 @@ namespace HeroesOfDragonland.Art.Editor
             if (emission != null)
             {
                 material.SetTexture("_EmissionMap", emission);
-                material.SetColor("_EmissionColor", Color.white);
+                material.SetColor("_EmissionColor", model == "Dragonblade" ? new Color(3f, 3f, 3f, 1f) : Color.white);
                 material.EnableKeyword("_EMISSION");
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }

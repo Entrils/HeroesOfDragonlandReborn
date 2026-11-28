@@ -155,6 +155,15 @@ namespace HeroesOfDragonland.Presentation
             {
                 Require(Vector3.Distance(projectile.position, enemy.ProjectilePosition) < .02f, prefab + " follows the authoritative position");
                 Require(Vector3.Dot(projectile.forward, enemy.AttackForward) > .995f, prefab + " follows the authoritative direction");
+                var trail = projectile.GetComponentInChildren<LineRenderer>();
+                Require(trail != null && trail.enabled && !trail.useWorldSpace && trail.sharedMaterial != null,
+                    prefab + " visible flight trail");
+                float distance = Vector3.Distance(enemy.AttackOrigin + Vector3.up, projectile.position);
+                if (distance > 1f)
+                    Require(trail.GetPosition(1).z < -.1f, prefab + " trail extends behind the model");
+                var sparks = projectile.GetComponentInChildren<ParticleSystem>();
+                Require(kind == EnemyArchetype.Mage ? sparks != null && sparks.isPlaying : sparks == null,
+                    prefab + " amethyst-only flight sparks");
                 released.Add(kind);
                 if (flight.TryGetValue(enemy.Object.Id, out var origin))
                 {

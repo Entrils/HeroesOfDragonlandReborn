@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HeroesOfDragonland.Abilities;
 using HeroesOfDragonland.Items;
 using HeroesOfDragonland.Cosmetics;
 using HeroesOfDragonland.Multiplayer;
@@ -18,6 +19,7 @@ namespace HeroesOfDragonland.Presentation
         private bool stowed;
         private CosmeticVisualLoadout cosmetics;
         private MaterialPropertyBlock skinProperties;
+        private ParticleSystem swingEmbers;
         private bool dirty, wasSuspended;
         private readonly Dictionary<EquipmentSlot, SlotView> views = new();
         private sealed class SlotView
@@ -47,11 +49,13 @@ namespace HeroesOfDragonland.Presentation
             appearance = visual != null ? visual.GetComponent<CharacterAppearanceVisual>() : null;
             stowed = false;
             equipment.VisualChanged += Changed;
+            if (visual != null) visual.PresentationCue += OnPresentationCue;
             Refresh();
         }
         private void OnDisable()
         {
             if (equipment != null) equipment.VisualChanged -= Changed;
+            if (visual != null) visual.PresentationCue -= OnPresentationCue;
             for (int i = 1; i <= 6; i++) Clear((EquipmentSlot)i);
             dirty = false;
         }
@@ -89,6 +93,7 @@ namespace HeroesOfDragonland.Presentation
         }
         private void Clear(EquipmentSlot slot)
         {
+            if (slot == EquipmentSlot.MainHand) swingEmbers = null;
             if (slot == EquipmentSlot.Head) SetHelmet(false);
             if (!views.Remove(slot, out var previous)) return;
             if (previous.Weapon && visual != null && visual.GetAttachment(previous.Socket) == previous.Parts[0])
@@ -122,6 +127,11 @@ namespace HeroesOfDragonland.Presentation
                 if (definition != null)
                     (stowed && slot == EquipmentSlot.MainHand ? definition.StowedPose : definition.Parts[0].Pose).Apply(instance.transform);
                 next.Parts.Add(instance);
+                if (slot == EquipmentSlot.MainHand && definition != null && definition.SwingEmberMaterial != null)
+                    swingEmbers = WeaponSwingEmbers.Create(instance.transform, definition.SwingEmberMaterial);
+                if (slot == EquipmentSlot.MainHand && definition != null && definition.CastMoteMaterial != null)
+                    StaffFocusVfx.Attach(instance, visual.GetSocket(CharacterSocket.RightHand),
+                        GetComponent<AbilityCaster>(), definition.CastMoteMaterial);
             }
             else
             {
@@ -157,6 +167,14 @@ namespace HeroesOfDragonland.Presentation
             skinProperties ??= new MaterialPropertyBlock();
             foreach (var part in view.Parts)
                 CosmeticPresentation.Tint(part, skin?.Color ?? Color.white, skinProperties);
+        }
+
+        private void OnPresentationCue(CharacterAnimationCue cue)
+        {
+            if (cue != CharacterAnimationCue.Swing || swingEmbers == null || stowed || Suspended
+                || !swingEmbers.gameObject.activeInHierarchy) return;
+            swingEmbers.Play(false);
+            swingEmbers.Emit(visual.State.HeavyAttack ? 10 : 6);
         }
 
         private void SetHelmet(bool equipped)

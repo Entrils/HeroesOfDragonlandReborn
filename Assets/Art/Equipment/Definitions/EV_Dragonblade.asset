@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: EV_Dragonblade
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.EquipmentVisualDefinition
   slot: 1
+  swingEmberMaterial: {fileID: 2100000, guid: 709e72ed0edf81045a8618a474d3e107, type: 2}
   parts:
   - prefab: {fileID: 2932071843389180289, guid: ac795a3388b3a8d4c810778d91ee6b38, type: 3}
     socket: 0
