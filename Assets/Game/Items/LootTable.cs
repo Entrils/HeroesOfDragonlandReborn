@@ -54,20 +54,28 @@ namespace HeroesOfDragonland.Items
         // Invoke only on the authority. Inject a seeded RNG for deterministic tests.
         // Independent draws with replacement; rarity comes from ItemDefinition.
         public bool TryRoll(System.Random random, out InventorySlot[] rewards, out string reason)
+            => TryRoll(random, out rewards, out reason, 1, 0);
+
+        public bool TryRoll(System.Random random, out InventorySlot[] rewards, out string reason, float upgradedWeight, int dropCap)
         {
             rewards = Array.Empty<InventorySlot>();
             if (random == null) { reason = "Missing loot random source."; return false; }
+            if (upgradedWeight <= 0 || float.IsNaN(upgradedWeight) || float.IsInfinity(upgradedWeight) || dropCap < 0 || dropCap > 32)
+            { reason = "Invalid loot weight or drop cap."; return false; }
             if (!TryValidate(null, out reason)) return false;
-            int count = random.Next(minimumDrops, maximumDrops + 1);
+            int cap = dropCap > 0 ? Math.Min(maximumDrops, dropCap) : maximumDrops;
+            int count = random.Next(Math.Min(minimumDrops, cap), cap + 1);
             var rolled = new List<InventorySlot>(count);
+            double Weight(Entry entry) => (double)entry.Weight * rarityWeights[(int)entry.Item.Rarity]
+                * (entry.Item.Rarity == ItemRarity.Common ? 1 : upgradedWeight);
             double total = 0;
-            foreach (var entry in entries) total += (double)entry.Weight * rarityWeights[(int)entry.Item.Rarity];
+            foreach (var entry in entries) total += Weight(entry);
             for (int i = 0; i < count; i++)
             {
                 double selection = random.NextDouble() * total;
                 foreach (var entry in entries)
                 {
-                    double weight = (double)entry.Weight * rarityWeights[(int)entry.Item.Rarity];
+                    double weight = Weight(entry);
                     if (weight <= 0) continue;
                     selection -= weight;
                     if (selection >= 0) continue;

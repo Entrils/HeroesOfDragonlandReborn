@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.EquipmentSystem;
+using HeroesOfDragonland.Multiplayer;
 using HeroesOfDragonland.Progression;
 using HeroesOfDragonland.Stats;
 using UnityEngine;
@@ -136,6 +137,7 @@ namespace HeroesOfDragonland.Skills
                 SkillPoints -= GetDefinition(index).PointCost;
                 ranks[index]++;
                 learnedMask |= 1 << index;
+                NetworkMatch.TrackFrequency(this, TelemetryFrequency.SkillPicked, GetDefinition(index).name);
                 RanksChanged?.Invoke();
                 Notify();
                 return true;
@@ -196,6 +198,7 @@ namespace HeroesOfDragonland.Skills
                 { reason = HeroesOfDragonland.Abilities.AbilityCaster.ManaRequired(stats.CurrentMana, definition.ManaCost); return false; }
                 cooldowns[index] = Cooldown(definition);
                 if (definition.Effect == SkillEffect.Guard) guardRemaining = definition.Magnitude;
+                NetworkMatch.TrackFrequency(this, TelemetryFrequency.SkillActivated, definition.name);
                 Notify(); return true;
             }
             finally { processing = false; }

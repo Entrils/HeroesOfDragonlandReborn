@@ -41,6 +41,7 @@ namespace HeroesOfDragonland.World
         internal Equipment Gear { get; private set; }
         internal Lesson Step { get; private set; }
         internal Panel OpenPanel { get; private set; }
+        internal bool ConfirmingExit { get; private set; }
         internal Camera ViewCamera => playerCamera;
         internal string Feedback { get; private set; } = "";
         internal ItemDefinition TrainingWeapon => trainingWeapon;
@@ -166,6 +167,7 @@ namespace HeroesOfDragonland.World
             if (Step == Lesson.Finished || OpenPanel == panel) return;
             if (OpenPanel == Panel.Pause) Time.timeScale = pauseScale;
             if (panel == Panel.Pause) { pauseScale = Time.timeScale; Time.timeScale = 0; }
+            ConfirmingExit = false;
             OpenPanel = panel;
             if (panel == Panel.None) resumeInputFrame = Time.frameCount + 1;
             else { resumeInputFrame = 0; player.enabled = false; }
@@ -175,12 +177,14 @@ namespace HeroesOfDragonland.World
 
         private void ReadPanelInput()
         {
-            var keyboard = Keyboard.current;
-            if (!Application.isFocused || keyboard == null) return;
-            if (keyboard.escapeKey.wasPressedThisFrame) SetPanel(OpenPanel == Panel.None ? Panel.Pause : Panel.None);
-            else if (keyboard.iKey.wasPressedThisFrame && (Step == Lesson.Inventory || Step == Lesson.Equip) && OpenPanel != Panel.Pause)
+#if UNITY_EDITOR || DEBUG
+            if (HeroesOfDragonland.UI.ClosedAlphaFeedbackMenu.CapturesInput) return;
+#endif
+            if (!Application.isFocused) return;
+            if (PlayerBindings.Pressed(PlayerControl.Menu)) SetPanel(OpenPanel == Panel.None ? Panel.Pause : Panel.None);
+            else if (PlayerBindings.Pressed(PlayerControl.Inventory) && (Step == Lesson.Inventory || Step == Lesson.Equip) && OpenPanel != Panel.Pause)
                 SetPanel(OpenPanel == Panel.Bag ? Panel.None : Panel.Bag);
-            else if (keyboard.kKey.wasPressedThisFrame && (Step == Lesson.Mana || Step == Lesson.Level) && OpenPanel != Panel.Pause)
+            else if (PlayerBindings.Pressed(PlayerControl.Skills) && (Step == Lesson.Mana || Step == Lesson.Level) && OpenPanel != Panel.Pause)
                 SetPanel(OpenPanel == Panel.Skills ? Panel.None : Panel.Skills);
         }
 
@@ -217,8 +221,14 @@ namespace HeroesOfDragonland.World
             Advance();
         }
 
+        internal void RequestExit()
+        {
+            if (OpenPanel == Panel.Pause) ConfirmingExit = true;
+        }
+
         internal void Skip()
         {
+            if (!ConfirmingExit || OpenPanel != Panel.Pause || HeroesOfDragonland.Multiplayer.MenuSessionRoute.Loading) return;
             if (canSave) TutorialProgress.Skip();
             TutorialProgress.ReturnToMenu();
         }

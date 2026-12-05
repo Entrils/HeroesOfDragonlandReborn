@@ -7,6 +7,9 @@ namespace HeroesOfDragonland.UI
 {
     internal sealed class MatchResultsScreen
     {
+        internal static MatchResultsScreen Current { get; private set; } = new();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Reset() => Current = new();
         private MatchResult result;
         private Vector2 scroll;
         private int playerIndex;
@@ -38,19 +41,19 @@ namespace HeroesOfDragonland.UI
             GUI.color = tint;
             GUILayout.BeginArea(bounds, GUI.skin.box);
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"{TeamName(result.Winner)} wins  |  Round {result.RoundNumber}  |  {FormatDuration(result.DurationSeconds)}");
-            if (GUILayout.Button("Close", GUILayout.Width(80))) Close();
+            DragonlandMenuSkin.Banner($"{TeamName(result.Winner)} wins  ·  Round {result.RoundNumber}  ·  {FormatDuration(result.DurationSeconds)}");
+            if (GUILayout.Button(L.Tr("Close"), GUILayout.Width(80))) Close();
             GUILayout.EndHorizontal();
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Space(8);
-            if (result.Rated) GUILayout.Label("Ranked result");
-            GUILayout.Label("Team comparison");
+            if (result.Rated) GUILayout.Label(L.Tr("Ranked result"));
+            GUILayout.Label(L.Tr("Team comparison"), DragonlandMenuSkin.Section);
             DrawTotals(result.TeamA, result.TeamB);
 
             if (result.Players.Count > 0)
             {
                 GUILayout.Space(10);
-                GUILayout.Label("Individual statistics");
+                GUILayout.Label(L.Tr("Individual statistics"), DragonlandMenuSkin.Section);
                 var labels = new string[result.Players.Count];
                 for (int i = 0; i < labels.Length; i++)
                 {

@@ -8,7 +8,7 @@ namespace HeroesOfDragonland.Combat
 {
     internal sealed class MatchCombatAttribution
     {
-        private enum TargetKind { Player, Guard, Boss }
+        private enum TargetKind { Player, Guard, Boss, Gate }
         private readonly Dictionary<NetworkId, CombatContributionHistory<NetworkObject>> histories = new();
         private long deathSequence;
 
@@ -43,7 +43,7 @@ namespace HeroesOfDragonland.Combat
             Credit(killer, target, assist: false);
             foreach (var assistant in assists) Credit(assistant, target, assist: true);
             string rewardId = $"combat:{match.RoundNumber}:{victim.Id}:{++deathSequence}";
-            Reward(victim.Id, target, killer, assists, time, balance, rewardId);
+            Reward(victim.Id, target, killer, assists, time, balance, match.PlayingSeconds, rewardId);
         }
 
         private static bool TryClassify(NetworkObject victim, out TargetKind kind)
@@ -51,6 +51,8 @@ namespace HeroesOfDragonland.Combat
             kind = TargetKind.Player;
             if (victim.TryGetComponent<NetworkTestPlayer>(out _)) return NetworkParticipant.IsAdmitted(victim);
             if (victim.TryGetComponent<NetworkFortressGuard>(out _)) { kind = TargetKind.Guard; return true; }
+            if (victim.TryGetComponent<NetworkFortressGate>(out var gate) && gate.CanMutateGate)
+            { kind = TargetKind.Gate; return true; }
             if (victim.TryGetComponent<NetworkEnemy>(out var enemy) && enemy.Definition?.Boss != null)
             { kind = TargetKind.Boss; return true; }
             return false;
@@ -62,7 +64,13 @@ namespace HeroesOfDragonland.Combat
             return NetworkParticipant.IsAdmitted(actor) && actor.Runner == victim.Runner
                 && actor.TryGetComponent<NetworkTestPlayer>(out var participant)
                 && participant.Team is TeamId.TeamA or TeamId.TeamB
-                && (target == TargetKind.Boss || participant.Team != victim.GetComponent<NetworkFortressGuard>().Team);
+                && (target switch
+                {
+                    TargetKind.Boss => true,
+                    TargetKind.Guard => participant.Team != victim.GetComponent<NetworkFortressGuard>().Team,
+                    TargetKind.Gate => participant.Team != victim.GetComponent<NetworkFortressGate>().Team,
+                    _ => false
+                });
         }
 
         private static bool SameTeam(NetworkObject a, NetworkObject b) =>
@@ -71,7 +79,7 @@ namespace HeroesOfDragonland.Combat
         private static void Credit(NetworkObject actor, TargetKind target, bool assist)
         {
             if (assist) MatchSessionData.Credit(actor, new MatchStatistics { Assists = 1 });
-            else MatchSessionData.Credit(actor, target switch
+            else if (target != TargetKind.Gate) MatchSessionData.Credit(actor, target switch
             {
                 TargetKind.Player => new MatchStatistics { Kills = 1 },
                 TargetKind.Guard => new MatchStatistics { GuardsKilled = 1 },
@@ -80,13 +88,19 @@ namespace HeroesOfDragonland.Combat
         }
 
         private static void Reward(NetworkId victim, TargetKind target, NetworkObject killer, List<NetworkObject> assists,
-            double now, MatchBalanceConfig balance, string id)
+            double now, MatchBalanceConfig balance, float elapsed, string id)
         {
             bool pvp = target == TargetKind.Player;
-            int killXp = target == TargetKind.Guard ? balance.GuardKillExperience
-                : target == TargetKind.Boss ? balance.BossKillExperience : balance.KillExperience;
-            int pool = target == TargetKind.Guard ? balance.GuardAssistExperiencePool
-                : target == TargetKind.Boss ? balance.BossAssistExperiencePool : balance.AssistExperiencePool;
+            var (killXp, pool) = target switch
+            {
+                TargetKind.Guard => (balance.FortressExperience(elapsed, balance.GuardKillExperience),
+                    balance.FortressExperience(elapsed, balance.GuardAssistExperiencePool)),
+                TargetKind.Gate => (balance.FortressExperience(elapsed, balance.GateBreachExperience),
+                    balance.FortressExperience(elapsed, balance.GateAssistExperiencePool)),
+                TargetKind.Boss => (balance.BossKillExperience, balance.BossAssistExperiencePool),
+                _ => (balance.PlayerExperience(elapsed, balance.KillExperience),
+                    balance.PlayerExperience(elapsed, balance.AssistExperiencePool))
+            };
 
             // Each recipient is checked independently. A finisher on cooldown cannot
             // suppress another player's eligible assist or shift the attribution.

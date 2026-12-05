@@ -51,6 +51,13 @@ namespace HeroesOfDragonland.Player
             jumpAction = runtimeActions.FindAction("Player/Jump", true);
             attackAction = runtimeActions.FindAction("Player/Attack", true);
             dodgeAction = runtimeActions.FindAction("Player/Dodge", true);
+            foreach (var action in new[] { moveAction, jumpAction, attackAction, dodgeAction })
+                for (int i = 0; i < action.bindings.Count; i++)
+                {
+                    var path = action.bindings[i].path;
+                    if (path.StartsWith("<Keyboard>") || path.StartsWith("<Mouse>"))
+                        action.ApplyBindingOverride(i, "");
+                }
         }
 
         private void OnEnable()
@@ -67,9 +74,9 @@ namespace HeroesOfDragonland.Player
         private void Update()
         {
             bool wasCaptured = Application.isFocused && Cursor.lockState == CursorLockMode.Locked;
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (PlayerBindings.Pressed(PlayerControl.Menu))
                 SetCursorCaptured(false);
-            else if (Application.isFocused && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            else if (Application.isFocused && (PlayerBindings.Pressed(PlayerControl.Resume) || (!PlayerBindings.Suppressed && Mouse.current?.leftButton.wasPressedThisFrame == true)))
                 SetCursorCaptured(true);
 
             bool captured = Application.isFocused && Cursor.lockState == CursorLockMode.Locked;
@@ -78,26 +85,26 @@ namespace HeroesOfDragonland.Player
             followCamera.SetFocusTarget(targetLock != null ? targetLock.CurrentTarget : null);
             Vector2 look = captured ? lookAction.ReadValue<Vector2>() : Vector2.zero;
             followCamera.ApplyLook(look, lookAction.activeControl?.device is Pointer, Time.deltaTime);
-            Vector2 input = captured ? moveAction.ReadValue<Vector2>() : Vector2.zero;
+            Vector2 input = captured ? Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>() + PlayerBindings.Movement, 1) : Vector2.zero;
             Quaternion yaw = Quaternion.Euler(0f, followCamera.InputYaw, 0f);
             Vector3 direction = yaw * new Vector3(input.x, 0f, input.y);
             Vector3? facing = targetLock != null ? targetLock.FacingDirection : null;
             var defense = GetComponent<CombatDefense>();
             var weapon = equipment != null ? equipment.EquippedWeapon : null;
             bool usingBow = weapon != null && weapon.Archetype == WeaponArchetype.Bow;
-            if (!LocalBow.Drawing && captured && wasCaptured && Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame)
+            if (!LocalBow.Drawing && captured && wasCaptured && PlayerBindings.Pressed(PlayerControl.Parry))
                 GetComponent<ParryDefense>()?.TryStart(facing ?? transform.forward);
-            defense?.SetBlockIntent(!usingBow && captured && wasCaptured && Mouse.current != null && Mouse.current.rightButton.isPressed,
+            defense?.SetBlockIntent(!usingBow && captured && wasCaptured && PlayerBindings.Held(PlayerControl.Block),
                 LocalBow.Drawing || (meleeAttack != null && meleeAttack.IsBusy) || (dodge != null && dodge.IsBusy));
             if (usingBow)
             {
                 var aim = BowAim.Read(followCamera.GetComponent<Camera>(), transform, weapon.Range);
-                if (captured && targetLock?.CurrentTarget == null && Mouse.current?.rightButton.isPressed == true)
+                if (captured && targetLock?.CurrentTarget == null && PlayerBindings.Held(PlayerControl.Block))
                     facing = Vector3.ProjectOnPlane(aim, Vector3.up).normalized;
                 LocalBow.UpdateAim(aim, targetLock?.CurrentTarget);
-                if (captured && wasCaptured && attackAction.WasPressedThisFrame()
+                if (captured && wasCaptured && (attackAction.WasPressedThisFrame() || PlayerBindings.TrainingAttackPressed())
                     && !(defense?.ActionsBlocked ?? false) && !(meleeAttack?.IsBusy ?? false) && !(dodge?.IsBusy ?? false)
-                    && !dodgeAction.WasPressedThisFrame())
+                    && !(dodgeAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Dodge)))
                     LocalBow.TryStart(aim, targetLock?.CurrentTarget);
             }
             LocalBow.Tick(Time.deltaTime, !captured || !usingBow || (defense?.ActionsBlocked ?? false));
@@ -106,23 +113,23 @@ namespace HeroesOfDragonland.Player
                 movement.Tick(Vector3.zero, false, Time.deltaTime, facing);
                 return;
             }
-            if (!usingBow && meleeAttack != null && captured && wasCaptured && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+            if (!usingBow && meleeAttack != null && captured && wasCaptured && PlayerBindings.Pressed(PlayerControl.Heavy))
                 meleeAttack.TryHeavyAttack(facing);
-            if (dodge != null && !LocalBow.Drawing && captured && wasCaptured && dodgeAction.WasPressedThisFrame())
+            if (dodge != null && !LocalBow.Drawing && captured && wasCaptured && (dodgeAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Dodge)))
                 dodge.TryDodge(direction, facing);
             if (dodge != null && dodge.IsBusy)
             {
                 dodge.TickDodge(Time.deltaTime, facing);
                 return;
             }
-            if (!usingBow && meleeAttack != null && captured && wasCaptured && attackAction.WasPressedThisFrame())
+            if (!usingBow && meleeAttack != null && captured && wasCaptured && (attackAction.WasPressedThisFrame() || PlayerBindings.TrainingAttackPressed()))
                 meleeAttack.TryAttack(facing);
             if (GetComponent<ParryDefense>() is { IsBusy: true } parry) facing = parry.Facing;
             bool attacking = meleeAttack != null && meleeAttack.IsBusy;
             if (interactor != null) interactor.Tick(captured && wasCaptured && !attacking && !(defense != null && defense.ActionsBlocked));
             movement.Tick(direction * (LocalBow.Drawing ? .55f : attacking ? meleeAttack.MovementMultiplier : 1f)
                 * (defense != null ? defense.MovementMultiplier : 1f),
-                captured && !attacking && !LocalBow.Drawing && !(defense != null && defense.ActionsBlocked) && jumpAction.WasPressedThisFrame(), Time.deltaTime,
+                captured && !attacking && !LocalBow.Drawing && !(defense != null && defense.ActionsBlocked) && (jumpAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Jump)), Time.deltaTime,
                 LocalBow.Drawing ? LocalBow.Facing : attacking ? meleeAttack.FacingDirection : facing);
         }
 

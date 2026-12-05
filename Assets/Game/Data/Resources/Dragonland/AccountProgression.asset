@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0289ba6450d7ad4fabfcd46ea74b169, type: 3}
+  m_Name: AccountProgression
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Profiles.AccountProgressionDefinition
+  completionExperience: 80
+  victoryExperience: 35
+  campExperience: 5
+  bossExperience: 30
+  kingExperience: 20
+  campRewardCap: 8
+  bossRewardCap: 2
+  kingRewardCap: 1
+  levels:
+  - TotalExperience: 0
+    CosmeticIds: []
+  - TotalExperience: 150
+    CosmeticIds:
+    - banner.borderwood
+  - TotalExperience: 400
+    CosmeticIds:
+    - emblem.flame
+  - TotalExperience: 720
+    CosmeticIds:
+    - title.borderwood
+  - TotalExperience: 1100
+    CosmeticIds:
+    - armor.wintersteel
+  - TotalExperience: 1600
+    CosmeticIds:
+    - appearance.ash
+  - TotalExperience: 2250
+    CosmeticIds:
+    - icon.crown
+  - TotalExperience: 3000
+    CosmeticIds:
+    - title.vanguard

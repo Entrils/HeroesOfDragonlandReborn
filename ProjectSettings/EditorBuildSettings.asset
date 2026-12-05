@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 7f0063f70d7bf114ab276a88de07a97f
+  - enabled: 1
     path: Assets/Scenes/DragonlandBattlefield.unity
     guid: 732e942083cf6314f9dc64ca191a4d25
   - enabled: 0

@@ -33,14 +33,30 @@ namespace HeroesOfDragonland.World.Editor
             Check(config.ComebackMultiplier(1, 6) == 1.5f, "catchup cap");
             Check(config.DeathExperienceLoss(500) == 0, "default death XP retention");
             Check(!config.IsLate(599) && config.IsLate(600), "late opportunity boundary");
+            Check(config.PhaseAt(239) == MatchBalanceConfig.Phase.Early
+                && config.PhaseAt(240) == MatchBalanceConfig.Phase.Mid
+                && config.PhaseAt(600) == MatchBalanceConfig.Phase.Late, "economy phase boundaries");
+            Check(config.PlayerExperience(0, config.KillExperience) == 40
+                && config.PlayerExperience(240, config.KillExperience) == 60
+                && config.PlayerExperience(600, config.KillExperience) == 80, "player economy by phase");
+            Check(config.FortressExperience(0, config.GateBreachExperience) == 24
+                && config.FortressExperience(240, config.GateBreachExperience) == 36
+                && config.FortressExperience(600, config.GateBreachExperience) == 48, "fortress economy by phase");
             foreach (CampDifficulty tier in Enum.GetValues(typeof(CampDifficulty)))
             {
                 Check(config.TryGetCamp(tier, out var camp), "central profile " + tier);
                 Check(camp.Experience(true) >= camp.Experience(false), "late XP opportunity " + tier);
                 Check(camp.RespawnSeconds(true) <= camp.RespawnSeconds(false), "late turnover " + tier);
             }
-            Check(config.TryGetCamp(CampDifficulty.Tier2, out var flank) && flank.Experience(true) == 120, "flank alternative value");
-            Check(config.TryGetCamp(CampDifficulty.Contested, out var boss) && boss.Experience(false) == 360 && boss.Experience(true) == 540, "contested high value");
+            Check(config.TryGetCamp(CampDifficulty.Tier2, out var flank)
+                && flank.Experience(MatchBalanceConfig.Phase.Mid) == 49 && flank.Experience(true) == 63, "flank alternative value");
+            Check(config.TryGetCamp(CampDifficulty.Contested, out var boss) && boss.FirstSpawnSeconds == config.MidMatchStartsAtSeconds
+                && boss.Experience(false) == 144 && boss.Experience(true) == 144 && boss.LootDropCap == 3, "bounded Warden payout");
+            var wardenLoot = AssetDatabase.LoadAssetAtPath<LootTable>("Assets/Game/Data/Battlefield/WardenReliquaryLoot.asset");
+            Check(wardenLoot != null, "Warden loot table");
+            for (int seed = 0; seed < 100; seed++)
+                Check(wardenLoot.TryRoll(new System.Random(seed), out var drops, out _, config.LootWeight(240, CampDifficulty.Contested),
+                    boss.LootDropCap) && drops.Length == 3, "capped Warden loot roll " + seed);
             var copy = UnityEngine.Object.Instantiate(config); var actor = new GameObject("M49 progression validation");
             try
             {

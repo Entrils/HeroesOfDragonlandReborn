@@ -29,7 +29,9 @@ namespace HeroesOfDragonland.Multiplayer
         public static AutomatedMatchSimulation Active { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void FromCommandLine()
+        private static void FromCommandLine() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
+
+        private static void InstallInSession()
         {
             string[] args = Environment.GetCommandLineArgs();
             if (Array.IndexOf(args, "-hodrSoak") < 0) return;

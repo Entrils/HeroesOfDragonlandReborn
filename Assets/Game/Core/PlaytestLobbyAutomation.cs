@@ -12,7 +12,9 @@ namespace HeroesOfDragonland.Multiplayer
         private float nextAttempt;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Install()
+        private static void Install() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
+
+        private static void InstallInSession()
         {
             var args = Environment.GetCommandLineArgs();
             int option = Array.IndexOf(args, "-hodrPlaytestReady");

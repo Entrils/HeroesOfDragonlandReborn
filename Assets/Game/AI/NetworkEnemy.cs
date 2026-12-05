@@ -61,7 +61,13 @@ namespace HeroesOfDragonland.Multiplayer
             // Saved prefabs also have the agent disabled, before any spawn/authority callbacks.
             agent.enabled = false;
         }
-        internal void Initialize(int index) { if (Runner.IsServer) SpawnIndex = index; }
+        private float spawnHealthScale = 1;
+        internal void Initialize(int index, float healthScale = 1)
+        {
+            if (!Runner.IsServer) return;
+            SpawnIndex = index;
+            spawnHealthScale = healthScale;
+        }
         public override void Spawned()
         {
             Object.ForceRemoteRenderTimeframe = !HasStateAuthority;
@@ -78,7 +84,7 @@ namespace HeroesOfDragonland.Multiplayer
             initializing = true;
             try
             {
-                GetComponent<NetworkCharacterStats>().InitializeForSpawn(brain.Definition.Stats);
+                GetComponent<NetworkCharacterStats>().InitializeForSpawn(brain.Definition.Stats, spawnHealthScale);
                 brain.InitializeNetworkSpawn();
             }
             finally { initializing = false; }

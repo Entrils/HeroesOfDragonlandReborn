@@ -42,6 +42,8 @@ namespace HeroesOfDragonland.Profiles
         public IReadOnlyList<string> AchievementIds { get; }
         public bool HasAchievement(string id) => Data.UnlockedAchievements.Contains(id);
         public CosmeticCollection CosmeticItems { get; }
+        public AccountProgression Account { get; }
+        public ChallengeProgression Challenges { get; }
         public PlayerProfile(IProfileStore store, Func<ProfileData> defaults = null, IRankedRatingModel ratingModel = null)
         {
             this.store = store ?? throw new ArgumentNullException(nameof(store));
@@ -57,10 +59,15 @@ namespace HeroesOfDragonland.Profiles
             CosmeticItems = new CosmeticCollection(Data.CosmeticItems, Save);
             Data.BuildPresets ??= new BuildPresetPreferences();
             Data.RecordedRounds ??= new System.Collections.Generic.List<string>();
+            Data.Account ??= new AccountProgressionData();
+            Account = new AccountProgression(Data.Account, AccountProgressionDefinition.Load());
+            Data.Challenges ??= new ChallengeData();
+            Challenges = new ChallengeProgression(Data.Challenges, ChallengeCatalog.Load());
             Data.DisplayName = CleanName(Data.DisplayName);
             var settings = Data.Settings;
             settings.MouseSensitivity = Clamp(settings.MouseSensitivity, .25f, 3, 1);
             for (int i = 0; i < 3; i++) settings.SetVolume(i, Clamp(settings.Volume(i), 0, 1, .8f));
+            if (Account.ApplyUnlocks(CosmeticItems)) Save();
         }
         public void Rename(string value) { Data.DisplayName = CleanName(value); Save(); }
         public SessionBuildPreset BuildPreset => SessionBuildPreset.Find(Data.BuildPresets.SelectedPresetId);
@@ -95,8 +102,10 @@ namespace HeroesOfDragonland.Profiles
         public void Save() => store.Save(Data);
         internal bool RecordRound(string id, bool won, float duration, MatchStatistics statistics, RankedRatingSettings? ranked = null)
         {
-            if (!Guid.TryParseExact(id, "N", out _) || Data.RecordedRounds.Contains(id)
+            if (!Guid.TryParseExact(id, "N", out var roundId)
                 || !float.IsFinite(duration) || duration < 0 || !statistics.IsValid()) return false;
+            id = roundId.ToString("N");
+            if (Data.RecordedRounds.Contains(id)) return false;
             if (ranked is { IsValid: true } settings) Data.Ranked = ratingModel.Apply(Data.Ranked, won, settings);
             var totals = Data.Totals;
             totals.Matches = Add(totals.Matches, 1);
@@ -111,18 +120,11 @@ namespace HeroesOfDragonland.Profiles
             totals.BossParticipation = Add(totals.BossParticipation, statistics.BossParticipation);
             totals.ChestsOpened = Add(totals.ChestsOpened, statistics.ChestsOpened);
             totals.GuardsKilled = Add(totals.GuardsKilled, statistics.GuardsKilled);
-            totals.ExperienceEarned = Add(totals.ExperienceEarned, statistics.ExperienceEarned);
-            totals.ItemsAcquired = Add(totals.ItemsAcquired, statistics.ItemsAcquired);
-            totals.HighestLevel = Math.Max(totals.HighestLevel, statistics.HighestLevel);
-            totals.PlayerDamage += statistics.PlayerDamage;
-            totals.DamageTaken += statistics.DamageTaken;
-            totals.Healing += statistics.Healing;
-            totals.KingDamage += statistics.KingDamage;
             totals.MatchSeconds += duration;
             AchievementRules.RecordCompletedMatch(Data.UnlockedAchievements, totals, won, statistics);
             Data.RecordedRounds.Add(id);
-            if (Data.RecordedRounds.Count > ProfileData.ReceiptLimit)
-                Data.RecordedRounds.RemoveRange(0, Data.RecordedRounds.Count - ProfileData.ReceiptLimit);
+            long challengeXp = Challenges.RecordRound(won, statistics, CosmeticItems);
+            Account.Award(won, statistics.CampsCleared, statistics.BossesKilled, statistics.KingsKilled, CosmeticItems, challengeXp);
             Save();
             return true;
         }

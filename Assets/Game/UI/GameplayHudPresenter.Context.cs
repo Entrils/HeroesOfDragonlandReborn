@@ -50,7 +50,7 @@ namespace HeroesOfDragonland.UI
         private void ObserveLevel(int level)
         {
             if (lastLevel > 0 && level > lastLevel)
-                ShowNotice("Level " + level + " · Skills [K]", Notice.Progress, 4);
+                ShowNotice("Level " + level + " · Skills [" + PlayerBindings.Hint(PlayerControl.Skills) + "]", Notice.Progress, 4);
             lastLevel = level;
         }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace HeroesOfDragonland.Cosmetics
 {
-    public enum CosmeticCategory { ArmorSkin, WeaponSkin, CharacterAppearance, Banner, Emblem, VictoryPose, ProfileIcon }
+    public enum CosmeticCategory { ArmorSkin, WeaponSkin, CharacterAppearance, Banner, Emblem, VictoryPose, ProfileIcon, Title }
     public enum VictoryGesture { None, Salute, RaiseFist }
 
     public sealed class CosmeticDefinition
@@ -44,12 +44,16 @@ namespace HeroesOfDragonland.Cosmetics
                     .With(AppearanceSlot.HairColor, 3).With(AppearanceSlot.EyeColor, 3)),
             new("banner.dawn", "Dawn Standard", CosmeticCategory.Banner, true, new(.88f, .57f, .23f), 1),
             new("banner.pine", "Pine Standard", CosmeticCategory.Banner, true, new(.34f, .58f, .45f), 2),
+            new("banner.borderwood", "Borderwood Standard", CosmeticCategory.Banner, false, new(.63f, .75f, .44f), 3),
             new("emblem.star", "North Star", CosmeticCategory.Emblem, true, new(.72f, .84f, .98f), 1),
             new("emblem.flame", "Twin Flame", CosmeticCategory.Emblem, false, new(.91f, .40f, .22f), 2),
+            new("emblem.trail", "Trail Mark", CosmeticCategory.Emblem, false, new(.63f, .75f, .44f), 3),
             new("pose.salute", "Salute", CosmeticCategory.VictoryPose, true, Color.white, 1, gesture: VictoryGesture.Salute),
             new("pose.fist", "Raised Fist", CosmeticCategory.VictoryPose, true, Color.white, 2, gesture: VictoryGesture.RaiseFist),
             new("icon.compass", "Compass", CosmeticCategory.ProfileIcon, true, new(.54f, .76f, .87f)),
-            new("icon.crown", "Crown", CosmeticCategory.ProfileIcon, false, new(.92f, .76f, .34f))
+            new("icon.crown", "Crown", CosmeticCategory.ProfileIcon, false, new(.92f, .76f, .34f)),
+            new("title.borderwood", "Borderwood Scout", CosmeticCategory.Title, false, new(.63f, .75f, .44f)),
+            new("title.vanguard", "Dragonland Vanguard", CosmeticCategory.Title, false, new(.92f, .76f, .34f))
         });
 
         public static CosmeticDefinition Find(string id)

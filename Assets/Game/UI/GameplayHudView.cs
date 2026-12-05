@@ -1,3 +1,4 @@
+using HeroesOfDragonland.Player;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.InputSystem;
@@ -14,6 +15,7 @@ namespace HeroesOfDragonland.UI
         private bool locked, bossIsTarget;
         public bool HasBoss => bossPanel != null && bossPanel.style.display.value != DisplayStyle.None;
         public float BossHealthValue => bossHealth?.Fraction ?? 0;
+        private Label controlHints;
         private VisualElement root, personal, matchPanel, targetPanel, marker, notice, context;
         private Label identity, phase, objective, matchNotice, respawn, result, targetName, pacing;
         private Label recapHeadline, recapRecent, recapAssists;
@@ -95,7 +97,7 @@ namespace HeroesOfDragonland.UI
             kingWarning = Label(match, "");
             pacing = Label(details, "");
             pacing.name = "MatchPacing";
-            Label(details, "WASD Move · Shift Dodge · MMB Lock · Q/E Switch\nT / Y / U Ping · [ / ] Slot · G Use\nI Inventory · K Skills · Esc Menu");
+            controlHints = Label(details, "");
             Label(details, "Map: ▲ You · ● Ally · □ Fort · K King · ◇ Camp · ◆ Boss · + Objective\n! Revealed · x Cleared · ? Unknown · – Unavailable");
             details.style.display = DisplayStyle.None;
             bossPanel = Panel("Boss", null, 80, null, null, 282);
@@ -200,8 +202,13 @@ namespace HeroesOfDragonland.UI
         }
         private void Update()
         {
-            bool show = HasLocalPlayer && Application.isFocused && Keyboard.current?.hKey.isPressed == true
+            string Key(PlayerControl action) => PlayerBindings.Hint(action);
+            if (helpKey != null) helpKey.text = Key(PlayerControl.Hud) + " · HUD";
+            bool show = HasLocalPlayer && Application.isFocused && PlayerBindings.Held(PlayerControl.Hud)
                 && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
+            if (show)
+                controlHints.text = $"{Key(PlayerControl.Forward)} / {Key(PlayerControl.Left)} / {Key(PlayerControl.Back)} / {Key(PlayerControl.Right)} Move · {Key(PlayerControl.Dodge)} Dodge · {Key(PlayerControl.Lock)} Lock\n"
+                    + $"{Key(PlayerControl.Ping)} / {Key(PlayerControl.Danger)} / {Key(PlayerControl.Retreat)} Ping · {Key(PlayerControl.UseSlot)} Use · {Key(PlayerControl.Inventory)} Inventory · {Key(PlayerControl.Skills)} Skills · {Key(PlayerControl.Menu)} Menu";
             details.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (show) vitalsReadout.text = $"{health.Readout}\n{stamina.Readout}\n{mana.Readout}\n{xp.Readout}\n{kingA.Readout} · {kingB.Readout}";
         }
@@ -238,7 +245,7 @@ namespace HeroesOfDragonland.UI
         {
             if (quickItem == null) return;
             quickItem.style.display = slotCount > 0 && quantity > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            quickItem.text = $"[G]  {itemName}  ×{quantity}";
+            quickItem.text = $"[{PlayerBindings.Hint(PlayerControl.UseSlot)}]  {itemName}  ×{quantity}";
         }
         public void SetHealth(float value, float maximum)
         {

@@ -82,13 +82,16 @@ namespace HeroesOfDragonland.World.Editor
                 balance.TryGetCamp(definition.Difficulty, out var pacing);
                 bool boss = definition.Enemies.Any(member => member.Prefab.GetComponent<EnemyBrain>().Definition.Boss != null);
                 var loot = new SerializedObject(definition.ChestPrefab.GetComponent<LootChest>().Table);
+                int maxDrops = loot.FindProperty("maximumDrops").intValue;
+                if (pacing.LootDropCap > 0) maxDrops = Mathf.Min(maxDrops, pacing.LootDropCap);
+                int minDrops = Mathf.Min(loot.FindProperty("minimumDrops").intValue, maxDrops);
                 string name = "C" + (i + 1);
                 camps.Add((name, location, definition.Difficulty.ToString()));
                 Write($"{name} {location} {definition.Difficulty} boss={boss} A/B best {F(Best(a, location))}/{F(Best(b, location))}"
                     + $" sight from spawns A/B {a.Count(p => Visible(p - Vector3.up, location))}/{b.Count(p => Visible(p - Vector3.up, location))}"
-                    + $" first {F(pacing.FirstSpawnSeconds)} XP {pacing.Experience(false)}/{pacing.Experience(true)}"
+                    + $" first {F(pacing.FirstSpawnSeconds)} XP {pacing.Experience(false)}/{pacing.Experience(MatchBalanceConfig.Phase.Mid)}/{pacing.Experience(true)}"
                     + $" repeat {F(pacing.RespawnSeconds(false))}/{F(pacing.RespawnSeconds(true))}"
-                    + $" draws {loot.FindProperty("minimumDrops").intValue}-{loot.FindProperty("maximumDrops").intValue}"
+                    + $" draws {minDrops}-{maxDrops}"
                     + $" center {F(Length(location, Vector3.zero) / speed)}"
                     + $" return A/B {F(a.Min(p => Length(location, p)) / speed)}/{F(b.Min(p => Length(location, p)) / speed)}");
             }
@@ -103,9 +106,10 @@ namespace HeroesOfDragonland.World.Editor
             var rootA = GameObject.Find("Team A Fortress").transform;
             var rootB = GameObject.Find("Team B Fortress").transform;
             // Audit the two openings at the authored side-wall breaks; main is the actual spawned gate anchor.
-            MeasureFortress(rootA, aGate, aKing, a, TeamId.TeamB);
-            MeasureFortress(rootB, bGate, bKing, b, TeamId.TeamA);
-            void MeasureFortress(Transform root, FortressAssaultDefinition.GateEntry gate, Vector3 king, Vector3[] home, TeamId invader)
+            MeasureFortress(rootA, aGate, aKing, a, TeamId.TeamA, TeamId.TeamB);
+            MeasureFortress(rootB, bGate, bKing, b, TeamId.TeamB, TeamId.TeamA);
+            void MeasureFortress(Transform root, FortressAssaultDefinition.GateEntry gate, Vector3 king,
+                Vector3[] home, TeamId defender, TeamId invader)
             {
                 var north = root.TransformPoint(new Vector3(3, 0, 12));
                 var south = root.TransformPoint(new Vector3(3, 0, -12));
@@ -125,6 +129,18 @@ namespace HeroesOfDragonland.World.Editor
                         + (lane.Name == "main" ? "" : $" closed gate legal grid to King {F(legalFromKing(lane.Point) / speed)}s")
                         + (lane.Name == "side +localZ" ? " raw corners " + string.Join(" / ", route.Select(p => p.ToString("F2"))) : ""));
                 }
+
+                var retreatFromCenter = grid.From(Vector3.zero, spawn, defender, gate);
+                foreach (var sally in new[] { (Name: "+localZ", Point: north), (Name: "-localZ", Point: south) })
+                {
+                    var retreatFromSally = grid.From(sally.Point, spawn, defender, gate);
+                    float toSally = retreatFromCenter(sally.Point);
+                    float toSpawn = home.Min(retreatFromSally);
+                    Write($"{root.name} retreat via sally {sally.Name} with closed own gate "
+                        + $"center-to-sally {F(toSally / speed)}s, sally-to-own-spawn {F(toSpawn / speed)}s, "
+                        + $"total {F((toSally + toSpawn) / speed)}s");
+                }
+
                 var box = gate.Prefab.GetComponentInChildren<BoxCollider>();
                 Write($"{root.name} closed gate box {box?.size.ToString()}");
             }

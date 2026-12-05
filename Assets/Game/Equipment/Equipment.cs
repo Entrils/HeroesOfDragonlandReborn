@@ -1,6 +1,7 @@
 using System;
 using HeroesOfDragonland.Items;
 using HeroesOfDragonland.InventorySystem;
+using HeroesOfDragonland.Multiplayer;
 using UnityEngine;
 
 namespace HeroesOfDragonland.EquipmentSystem
@@ -116,6 +117,8 @@ namespace HeroesOfDragonland.EquipmentSystem
             {
                 if (!Inventory.TryExchange(inventorySlot, previous, () => { equippedIds[(int)slot - 1] = newId; Revision++; }))
                 { reason = "Inventory has no room for the unequipped item."; return false; }
+                if (newId != null && newId != previous)
+                    NetworkMatch.TrackFrequency(this, TelemetryFrequency.ItemEquipped, newId);
                 Changed?.Invoke(slot, previous, newId);
                 reason = null;
                 return true;

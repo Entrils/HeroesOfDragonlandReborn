@@ -1,6 +1,7 @@
 using HeroesOfDragonland.Audio;
 using HeroesOfDragonland.Profiles;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
@@ -9,7 +10,7 @@ namespace HeroesOfDragonland.UI
     [DisallowMultipleComponent]
     public sealed class PlaytestSettings : MonoBehaviour
     {
-        private static readonly string[] VolumeNames = { "Master volume", "Music volume", "Effects volume" };
+        private static readonly string[] VolumeNames = { L.Source("Master volume"), L.Source("Music volume"), L.Source("Effects volume") };
         [SerializeField] private AudioPreferences audio;
         private UniversalRenderPipelineAsset graphics;
         private RenderPipelineAsset previousPipeline;
@@ -26,36 +27,59 @@ namespace HeroesOfDragonland.UI
             ApplyGraphics();
         }
 
-        public void Draw()
+        internal void BuildAudio(VisualElement page)
         {
-            if (audio != null)
-                for (int i = 0; i < VolumeNames.Length; i++)
-                {
-                    float current = audio.Get(i);
-                    GUILayout.Label(VolumeNames[i] + "  " + Mathf.RoundToInt(current * 100) + "%");
-                    float next = GUILayout.HorizontalSlider(current, 0, 1);
-                    if (!Mathf.Approximately(next, current)) audio.Set(i, next);
-                }
-
-            GUILayout.Label("Mouse sensitivity  " + MouseMultiplier.ToString("0.00") + "×");
-            float mouse = GUILayout.HorizontalSlider(MouseMultiplier, .25f, 3);
-            if (!Mathf.Approximately(mouse, MouseMultiplier))
+            var preferences = LocalPlayerProfile.Current.Data.Settings;
+            for (int i = 0; i < VolumeNames.Length; i++)
             {
-                LocalPlayerProfile.Current.Data.Settings.MouseSensitivity = mouse;
+                int channel = i;
+                AddSlider(page, VolumeNames[i], 0, 1, preferences.Volume(channel), value =>
+                {
+                    if (audio != null) audio.Set(channel, value);
+                    else preferences.SetVolume(channel, value);
+                });
             }
+#if UNITY_EDITOR || DEBUG
+            if (TryGetComponent<PlaytestDiagnostics>(out var diagnostics))
+            {
+                var recording = new Toggle { value = diagnostics.Recording };
+                L.Watch(recording, () => recording.label = L.Tr("Record playtest diagnostics"));
+                recording.RegisterValueChangedCallback(evt => diagnostics.SetRecording(evt.newValue));
+                page.Add(recording);
+            }
+#endif
+        }
 
-            bool nextFullscreen = GUILayout.Toggle(fullscreen, "Borderless fullscreen");
-            bool nextVSync = GUILayout.Toggle(vsync, "VSync");
-            bool nextReduced = GUILayout.Toggle(reducedResolution, "Reduce 3D render scale to 75%");
-            if (fullscreen == nextFullscreen && vsync == nextVSync && reducedResolution == nextReduced) return;
-            fullscreen = nextFullscreen;
-            vsync = nextVSync;
-            reducedResolution = nextReduced;
-            var settings = LocalPlayerProfile.Current.Data.Settings;
-            settings.Fullscreen = fullscreen;
-            settings.VSync = vsync;
-            settings.ReducedResolution = reducedResolution;
-            ApplyGraphics();
+        internal void BuildSensitivity(VisualElement page) =>
+            AddSlider(page, L.Source("Mouse sensitivity"), .25f, 3f, MouseMultiplier,
+                value => LocalPlayerProfile.Current.Data.Settings.MouseSensitivity = value);
+
+        internal void BuildDisplay(VisualElement page)
+        {
+            var preferences = LocalPlayerProfile.Current.Data.Settings;
+            AddToggle(L.Source("Borderless fullscreen"), preferences.Fullscreen, value => fullscreen = preferences.Fullscreen = value);
+            AddToggle(L.Source("VSync"), preferences.VSync, value => vsync = preferences.VSync = value);
+            AddToggle(L.Source("Reduce 3D render scale to 75%"), preferences.ReducedResolution, value => reducedResolution = preferences.ReducedResolution = value);
+
+            void AddToggle(string label, bool initial, System.Action<bool> change)
+            {
+                var toggle = new Toggle { value = initial };
+                L.Watch(toggle, () => toggle.label = L.Tr(label));
+                toggle.RegisterValueChangedCallback(evt => { change(evt.newValue); ApplyGraphics(); });
+                page.Add(toggle);
+            }
+        }
+
+        private static void AddSlider(VisualElement page, string label, float min, float max, float initial, System.Action<float> change)
+        {
+            var slider = new Slider(min, max) { value = initial };
+            L.Watch(slider, () => slider.label = L.Tr(label));
+            string Format(float value) => max == 1 ? value.ToString("P0") : value.ToString("0.00") + "×";
+            var readout = new Label(Format(initial));
+            readout.AddToClassList("dl-value");
+            slider.Add(readout);
+            slider.RegisterValueChangedCallback(evt => { change(evt.newValue); readout.text = Format(evt.newValue); });
+            page.Add(slider);
         }
 
         private void ApplyGraphics()

@@ -56,14 +56,17 @@ namespace HeroesOfDragonland.UI
         }
         private void Update()
         {
-            if (!Application.isFocused || Keyboard.current == null) return;
-            if (Keyboard.current.iKey.wasPressedThisFrame) Toggle();
-            else if (view.IsOpen && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
+#if UNITY_EDITOR || DEBUG
+            if (ClosedAlphaFeedbackMenu.CapturesInput) return;
+#endif
+            if (!Application.isFocused) return;
+            if (PlayerBindings.Pressed(PlayerControl.Inventory)) Toggle();
+            else if (view.IsOpen && PlayerBindings.Pressed(PlayerControl.Menu)) Close();
             else if (view.IsOpen && networkInventory != null && networkInventory.QuickSlots is { } slots)
             {
-                if (Keyboard.current.leftBracketKey.wasPressedThisFrame) slots.SelectPrevious();
-                else if (Keyboard.current.rightBracketKey.wasPressedThisFrame) slots.SelectNext();
-                else if (Keyboard.current.f6Key.wasPressedThisFrame) AssignSelectedToQuickSlot();
+                if (PlayerBindings.Pressed(PlayerControl.PreviousSlot)) slots.SelectPrevious();
+                else if (PlayerBindings.Pressed(PlayerControl.NextSlot)) slots.SelectNext();
+                else if (PlayerBindings.Pressed(PlayerControl.AssignSlot)) AssignSelectedToQuickSlot();
             }
         }
         private void LateUpdate()

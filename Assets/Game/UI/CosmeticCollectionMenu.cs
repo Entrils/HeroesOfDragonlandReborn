@@ -11,7 +11,7 @@ namespace HeroesOfDragonland.UI
     {
         private static readonly string[] Categories =
         {
-            "Armor Skin", "Weapon Skin", "Appearance", "Banner", "Emblem", "Victory Pose", "Profile Icon"
+            "Armor Skin", "Weapon Skin", "Appearance", "Banner", "Emblem", "Victory Pose", "Profile Icon", "Title"
         };
 
         private readonly PlayerProfile profile;
@@ -70,6 +70,8 @@ namespace HeroesOfDragonland.UI
                 GUI.DrawTexture(rect, preview.Texture, ScaleMode.ScaleToFit);
             }
             DrawBadge(selected);
+            int level = profile.Account.UnlockLevel(selected.Id);
+            if (!profile.CosmeticItems.Owns(selected.Id) && level > 0) GUILayout.Label($"Unlocks at account level {level}");
             bool previous = GUI.enabled;
             GUI.enabled = previous && selected != equipped && profile.CosmeticItems.Owns(selected.Id);
             if (GUILayout.Button("Equip " + selected.Name)) profile.CosmeticItems.Equip(selected.Id);

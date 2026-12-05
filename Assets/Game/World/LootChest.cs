@@ -1,3 +1,4 @@
+using HeroesOfDragonland.Player;
 using System;
 using System.Collections.Generic;
 using HeroesOfDragonland.Items;
@@ -18,6 +19,13 @@ namespace HeroesOfDragonland.World
         private InventorySlot[] pending = Array.Empty<InventorySlot>();
         private bool processing;
         private bool networkLootRolled;
+        private float upgradedLootWeight = 1;
+        private int networkDropCap;
+        internal void ConfigureNetworkRoll(float weight, int dropCap)
+        {
+            upgradedLootWeight = weight;
+            networkDropCap = dropCap;
+        }
 #if UNITY_EDITOR || DEBUG
         private string simulationRollId;
         private long simulationRollAmount;
@@ -71,7 +79,8 @@ namespace HeroesOfDragonland.World
                     if (!lootTable.TryValidate(player.Catalog, out message)) return false;
                     if (!networkLootRolled)
                     {
-                        if (!lootTable.TryRoll(new System.Random(Guid.NewGuid().GetHashCode()), out pending, out message)) return false;
+                        if (!lootTable.TryRoll(new System.Random(Guid.NewGuid().GetHashCode()), out pending, out message,
+                            upgradedLootWeight, networkDropCap)) return false;
                         networkLootRolled = true;
 #if UNITY_EDITOR || DEBUG
                         simulationRollId = Guid.NewGuid().ToString("N");
@@ -103,7 +112,7 @@ namespace HeroesOfDragonland.World
 #endif
                         Changed?.Invoke();
                     }, requireAll: true);
-                    message = granted ? "Loot added to inventory." : "Inventory full. Free space [I], then open the chest again.";
+                    message = granted ? "Loot added to inventory." : $"Inventory full. Free space [{PlayerBindings.Hint(PlayerControl.Inventory)}], then open the chest again.";
                     return granted;
                 }
                 bool openedNow = false;

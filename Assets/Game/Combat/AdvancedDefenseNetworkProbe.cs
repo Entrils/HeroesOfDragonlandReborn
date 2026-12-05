@@ -20,7 +20,9 @@ namespace HeroesOfDragonland.Combat
     {
 #if UNITY_EDITOR || DEBUG
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Install()
+        private static void Install() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
+
+        private static void InstallInSession()
         {
             if (!Environment.GetCommandLineArgs().Contains("-hodrDefenseCheck")) return;
             var bootstrap = FindAnyObjectByType<MultiplayerBootstrap>();

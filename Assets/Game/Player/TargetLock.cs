@@ -1,7 +1,6 @@
 using System;
 using HeroesOfDragonland.Targeting;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace HeroesOfDragonland.Player
@@ -14,9 +13,6 @@ namespace HeroesOfDragonland.Player
         [SerializeField, Range(1f, 90f)] private float acquisitionAngle = 60f;
         [SerializeField, Min(.1f)] private float largeTargetHeight = 2.35f;
         [SerializeField] private LayerMask visibilityMask = ~0;
-        [SerializeField] private InputAction toggleLock = new InputAction("Toggle Lock", InputActionType.Button, "<Mouse>/middleButton");
-        [SerializeField] private InputAction switchLeft = new InputAction("Switch Left", InputActionType.Button, "<Keyboard>/q");
-        [SerializeField] private InputAction switchRight = new InputAction("Switch Right", InputActionType.Button, "<Keyboard>/e");
 
         private RaycastHit[] visibilityHits = new RaycastHit[16];
 
@@ -27,9 +23,7 @@ namespace HeroesOfDragonland.Player
             ? CurrentTarget.AimPosition - transform.position : (Vector3?)null;
         public void SetViewCamera(Camera value) => viewCamera = value;
 
-        private void OnEnable() { toggleLock.Enable(); switchLeft.Enable(); switchRight.Enable(); }
-        private void OnDisable() { toggleLock.Disable(); switchLeft.Disable(); switchRight.Disable(); Unlock(); }
-        private void OnDestroy() { toggleLock.Dispose(); switchLeft.Dispose(); switchRight.Dispose(); }
+        private void OnDisable() => Unlock();
 
         // Called by the player coordinator before camera and movement update.
         public void Tick(bool acceptInput)
@@ -37,9 +31,9 @@ namespace HeroesOfDragonland.Player
             if (!isActiveAndEnabled) return;
             if (!ReferenceEquals(CurrentTarget, null) && !InRange(CurrentTarget)) Unlock();
             if (!acceptInput) return;
-            if (toggleLock.WasPressedThisFrame()) Toggle();
-            if (switchLeft.WasPressedThisFrame()) Switch(-1);
-            else if (switchRight.WasPressedThisFrame()) Switch(1);
+            if (PlayerBindings.Pressed(PlayerControl.Lock)) Toggle();
+            if (PlayerBindings.Pressed(PlayerControl.TargetLeft)) Switch(-1);
+            else if (PlayerBindings.Pressed(PlayerControl.TargetRight)) Switch(1);
         }
 
         public void Toggle()

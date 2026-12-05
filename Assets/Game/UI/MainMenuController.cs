@@ -1,0 +1,127 @@
+using Fusion;
+using HeroesOfDragonland.Multiplayer;
+using HeroesOfDragonland.Platform;
+using HeroesOfDragonland.Profiles;
+using HeroesOfDragonland.World;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace HeroesOfDragonland.UI
+{
+    [RequireComponent(typeof(UIDocument), typeof(PlaytestSettings))]
+    public sealed class MainMenuController : MonoBehaviour
+    {
+        [SerializeField] private NetworkObject previewPlayer;
+        private DragonlandMenuView menu;
+        private MenuProfilePage profile;
+        private PlaytestSettings settings;
+        private IGamePlatform platform;
+        private Vector2 profileScroll;
+        private string notice;
+        private MatchResultsScreen Results => MatchResultsScreen.Current;
+
+        private void Start()
+        {
+            if (MenuSessionRoute.TryCommandLineStartup() || Application.isBatchMode) return;
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+            profile = new MenuProfilePage(previewPlayer);
+            settings = GetComponent<PlaytestSettings>();
+            notice = MenuSessionRoute.Notice;
+            menu = new DragonlandMenuView(GetComponent<UIDocument>().rootVisualElement, new DragonlandMenuView.Actions
+            {
+                PlayUnranked = () => MenuSessionRoute.Enter(session => session.QuickPlay()),
+                PlayRanked = () => MenuSessionRoute.Enter(session => session.RankedPlay()),
+                CreatePrivate = () => MenuSessionRoute.Enter(session => session.CreatePrivateMatch()),
+                JoinPrivate = JoinPrivate,
+                CreateCustom = name => Custom(name, true),
+                JoinCustom = name => Custom(name, false),
+                Training = TutorialProgress.Open,
+                Profile = () => { profileScroll = default; profile.Open(); },
+                Settings = settings,
+                Results = Results.Open,
+#if UNITY_EDITOR || DEBUG
+                Feedback = ClosedAlphaFeedbackMenu.Open,
+#endif
+                Quit = Quit
+            }, "dragonland");
+        }
+
+        private void LateUpdate()
+        {
+            if (menu == null) return;
+            if (platform != GamePlatform.Current)
+            {
+                UnbindPlatform();
+                platform = GamePlatform.Current;
+                platform.PrivateRoomJoinRequested += JoinPrivate;
+                platform.SetPresence(new PlatformPresence(PlatformActivity.Menu, PlatformQueue.None));
+                foreach (var id in LocalPlayerProfile.Current.AchievementIds)
+                    if (AchievementRules.IsKnown(id)) platform.TryUnlockAchievement(id);
+            }
+            if (profile.IsOpen || Results.IsOpen
+#if UNITY_EDITOR || DEBUG
+                || ClosedAlphaFeedbackMenu.IsOpen
+#endif
+            ) { menu.Hide(); return; }
+            menu.Refresh(MenuSessionRoute.Loading, Application.CanStreamedLevelBeLoaded(TutorialProgress.ScenePath),
+                TutorialProgress.TutorialCompleted, Results.HasResult, GamePlatform.DisplayName,
+                MenuSessionRoute.Loading ? L.Tr("Loading...") : notice, LocalPlayerProfile.Current.Data.Ranked);
+        }
+
+        private void JoinPrivate(string code)
+        {
+            if (OnlineMatchmaking.TryPrivateRoom(code, out _)) MenuSessionRoute.Enter(session => session.JoinPrivateMatch(code));
+            else notice = L.Tr("Enter the 10-character room code from the host.");
+        }
+
+        private void Custom(string name, bool host)
+        {
+            if (OnlineMatchmaking.CustomRoom(name) != null) MenuSessionRoute.Enter(session => session.CustomLobby(name, host));
+            else notice = L.Tr("Enter a custom lobby name of 1-48 characters.");
+        }
+
+        private void OnGUI()
+        {
+            if (menu == null || MenuSessionRoute.Loading) return;
+#if UNITY_EDITOR || DEBUG
+            if (ClosedAlphaFeedbackMenu.CapturesInput) return;
+#endif
+            if (!Results.IsOpen && !profile.IsOpen) return;
+            using var theme = DragonlandMenuSkin.Use();
+            if (Results.IsOpen) { Results.Draw(); return; }
+            float width = Mathf.Min(520, Screen.width - 24);
+            GUILayout.BeginArea(new Rect((Screen.width - width) / 2, 24, width, Screen.height - 48), GUI.skin.box);
+            profileScroll = GUILayout.BeginScrollView(profileScroll);
+            profile.Draw();
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
+        }
+
+        private void Quit()
+        {
+            settings.Save();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private void UnbindPlatform()
+        {
+            if (platform == null) return;
+            platform.PrivateRoomJoinRequested -= JoinPrivate;
+            platform.ClearPresence();
+            platform = null;
+        }
+
+        private void OnDestroy()
+        {
+            HeroesOfDragonland.Player.PlayerBindings.SetSettingsOpen(false);
+            profile?.Close();
+            Results.Close();
+            UnbindPlatform();
+        }
+    }
+}

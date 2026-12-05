@@ -19,28 +19,7 @@ namespace HeroesOfDragonland.World.Editor
             var scene = SceneManager.GetActiveScene();
             if (Application.isPlaying || scene.path != BattlefieldSceneBuilder.ScenePath) throw new InvalidOperationException("Open the battlefield in Edit Mode.");
             var config = AssetDatabase.LoadAssetAtPath<MatchBalanceConfig>(ConfigPath);
-            if (config == null)
-            {
-                config = ScriptableObject.CreateInstance<MatchBalanceConfig>();
-                AssetDatabase.CreateAsset(config, ConfigPath);
-                var data = new SerializedObject(config);
-                data.FindProperty("progression").objectReferenceValue = AssetDatabase.LoadAssetAtPath<LevelProgressionDefinition>("Assets/Game/Data/Progression/DefaultLevelProgression.asset");
-                var profiles = data.FindProperty("camps"); profiles.arraySize = 4;
-                int[] xp = { 25, 60, 120, 360 };
-                float[] first = { 0, 0, 150, 150 }, repeat = { 75, 105, 165, 210 }, lateRepeat = { 75, 75, 120, 150 }, multiplier = { 1, 2, 1.5f, 1.5f };
-                for (int i = 0; i < 4; i++)
-                {
-                    var entry = profiles.GetArrayElementAtIndex(i);
-                    entry.FindPropertyRelative("difficulty").intValue = i;
-                    entry.FindPropertyRelative("experience").intValue = xp[i];
-                    entry.FindPropertyRelative("firstSpawnSeconds").floatValue = first[i];
-                    entry.FindPropertyRelative("respawnSeconds").floatValue = repeat[i];
-                    entry.FindPropertyRelative("lateRespawnSeconds").floatValue = lateRepeat[i];
-                    entry.FindPropertyRelative("rewardRadius").floatValue = i == 3 ? 20 : 9;
-                    entry.FindPropertyRelative("lateExperienceMultiplier").floatValue = multiplier[i];
-                }
-                data.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(config);
-            }
+            if (config == null) throw new InvalidOperationException("Missing the authored match balance asset at " + ConfigPath);
             if (!config.TryValidate(out var reason)) throw new InvalidOperationException(reason);
             EditPrefab("Assets/Game/Data/Battlefield/BattlefieldMatch.prefab", root => {
                 var match = root.GetComponent<NetworkMatch>();

@@ -30,7 +30,9 @@ namespace HeroesOfDragonland.Combat
         private Vector3 launchLine;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Install()
+        private static void Install() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
+
+        private static void InstallInSession()
         {
             if (!Environment.GetCommandLineArgs().Contains("-hodrBowCheck")) return;
             var scene = FindAnyObjectByType<MultiplayerBootstrap>();

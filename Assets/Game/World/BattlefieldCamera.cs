@@ -60,10 +60,14 @@ namespace HeroesOfDragonland.World
             if (playing && !wasPlaying) Capture(true);
             if (!playing && wasPlaying) Capture(false);
             wasPlaying = playing;
-            if (Application.isFocused && Keyboard.current != null)
+            bool acceptsMenuShortcuts = Application.isFocused;
+#if UNITY_EDITOR || DEBUG
+            acceptsMenuShortcuts &= !HeroesOfDragonland.UI.ClosedAlphaFeedbackMenu.CapturesInput;
+#endif
+            if (acceptsMenuShortcuts)
             {
-                if (Keyboard.current.escapeKey.wasPressedThisFrame) Capture(false);
-                else if (playing && Keyboard.current.enterKey.wasPressedThisFrame) Capture(true);
+                if (PlayerBindings.Pressed(PlayerControl.Menu)) Capture(false);
+                else if (playing && PlayerBindings.Pressed(PlayerControl.Resume)) Capture(true);
             }
             gate?.SetBlocked(this, spectating || (playing && !captured));
             bool acceptLook = captured && Application.isFocused && (gate == null || !gate.IsBlocked);

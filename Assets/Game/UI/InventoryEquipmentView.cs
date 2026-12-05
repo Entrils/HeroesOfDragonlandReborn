@@ -1,3 +1,4 @@
+using HeroesOfDragonland.Player;
 using System;
 using System.Collections.Generic;
 using HeroesOfDragonland.Items;
@@ -30,36 +31,43 @@ namespace HeroesOfDragonland.UI
         public string StatusText => status?.text;
         public int DisplayedSlotCount => inventorySlots.Count;
 
+        private UIDocument document;
+        private VisualElement backdrop;
+        private float originalOrder;
         private void OnEnable()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
+            document = GetComponent<UIDocument>();
+            originalOrder = document.sortingOrder;
+            root = document.rootVisualElement;
             root.Clear(); inventorySlots.Clear(); equipmentSlots.Clear();
             root.pickingMode = PickingMode.Ignore;
             root.style.flexGrow = 1;
             root.style.alignItems = Align.Center; root.style.justifyContent = Justify.Center;
             root.style.fontSize = 16; root.style.color = Color.white;
-            toggle = new Button(() => ToggleRequested?.Invoke()) { text = "I", tooltip = "Inventory [I]" };
+            toggle = new Button(() => ToggleRequested?.Invoke()) { name = "InventoryShortcut" };
             HudMetalwork.StyleShortcut(toggle, true);
             root.Add(toggle);
+            backdrop = HudMetalwork.WindowBackdrop(root);
             window = new VisualElement { name = "InventoryEquipmentWindow" };
             window.style.width = Length.Percent(94); window.style.maxWidth = 1000;
             window.style.height = Length.Percent(82); window.style.maxHeight = 610;
-            window.style.backgroundColor = new Color(.035f, .045f, .065f, .98f);
+            HudMetalwork.StyleWindow(window);
             window.style.paddingLeft = window.style.paddingRight = 16;
             window.style.paddingTop = window.style.paddingBottom = 12;
             root.Add(window);
-            var header = new VisualElement(); header.style.flexDirection = FlexDirection.Row;
-            var title = new Label("INVENTORY & EQUIPMENT"); title.style.fontSize = 22; title.style.flexGrow = 1;
-            header.Add(title); header.Add(new Button(() => CloseRequested?.Invoke()) { text = "Close [Esc]" });
+            var header = HudMetalwork.WindowHeader(L.Source("Inventory & equipment"));
+            var close = new Button(() => CloseRequested?.Invoke()) { name = "Close" };
+            L.Bind(close, L.Source("Close"));
+            close.AddToClassList("dl-action"); header.Add(close);
             window.Add(header);
-            var hint = new Label("Select a slot to inspect it. Hover an item for its tooltip."); hint.style.marginBottom = 12; window.Add(hint);
+            var hint = L.Label("Select a slot to inspect it. Hover an item for its tooltip."); hint.style.marginBottom = 12; window.Add(hint);
             var columns = new VisualElement(); columns.style.flexDirection = FlexDirection.Row; columns.style.flexGrow = 1; columns.style.minHeight = 0;
             window.Add(columns);
-            var bag = Column(columns, "BAG", 38);
+            var bag = Column(columns, L.Source("BAG"), 38);
             capacity = new Label(); bag.Add(capacity);
             var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.style.flexGrow = 1; bag.Add(scroll);
             grid = new VisualElement(); grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; scroll.Add(grid);
-            var gear = Column(columns, "EQUIPMENT", 24);
+            var gear = Column(columns, L.Source("EQUIPMENT"), 24);
             var gearScroll = new ScrollView(ScrollViewMode.Vertical); gear.Add(gearScroll);
             for (int i = 1; i <= 6; i++)
             {
@@ -69,17 +77,18 @@ namespace HeroesOfDragonland.UI
                 button.Set(null, 0, slot.ToString(), false, "Empty " + slot);
                 AttachTooltip(button); gearScroll.Add(button); equipmentSlots.Add(button);
             }
-            var info = Column(columns, "ITEM DETAILS", 38);
+            var info = Column(columns, L.Source("ITEM DETAILS"), 38);
             var detailScroll = new ScrollView(ScrollViewMode.Vertical); detailScroll.style.flexGrow = 1; info.Add(detailScroll);
             details = new Label("Select an item."); details.style.whiteSpace = WhiteSpace.Normal; detailScroll.Add(details);
-            equip = new Button(() => EquipRequested?.Invoke()) { text = "Equip" }; equip.style.height = 32; info.Add(equip);
-            unequip = new Button(() => UnequipRequested?.Invoke()) { text = "Unequip" }; unequip.style.height = 32; info.Add(unequip);
+            equip = new Button(() => EquipRequested?.Invoke()) { text = L.Tr("Equip") }; equip.style.height = 32; info.Add(equip);
+            unequip = new Button(() => UnequipRequested?.Invoke()) { text = L.Tr("Unequip") }; unequip.style.height = 32; info.Add(unequip);
             consume = new Button { text = "Assign to quick slot [F6]" };
             consume.clicked += () => AssignQuickItemRequested?.Invoke();
             info.Add(consume);
-            discard = new Button(() => DiscardRequested?.Invoke()) { text = "Discard stack" };
+            discard = new Button(() => DiscardRequested?.Invoke()) { text = L.Tr("Discard stack") };
             discard.style.display = DisplayStyle.None;
             info.Add(discard);
+            foreach (var action in new[] { equip, unequip, consume, discard }) action.AddToClassList("dl-action");
             status = new Label(""); status.style.whiteSpace = WhiteSpace.Normal; status.style.minHeight = 40; status.style.marginTop = 10; window.Add(status);
             tooltip = new Label(); tooltip.pickingMode = PickingMode.Ignore;
             tooltip.style.position = Position.Absolute; tooltip.style.width = 300; tooltip.style.maxHeight = Length.Percent(85);
@@ -92,9 +101,16 @@ namespace HeroesOfDragonland.UI
         private static VisualElement Column(VisualElement parent, string heading, float width)
         {
             var column = new VisualElement(); column.style.width = Length.Percent(width); column.style.paddingRight = 10; column.style.minHeight = 0;
-            var label = new Label(heading); label.style.unityFontStyleAndWeight = FontStyle.Bold; label.style.marginBottom = 8;
+            var label = L.Label(heading); label.style.unityFontStyleAndWeight = FontStyle.Bold; label.style.marginBottom = 8;
+            label.AddToClassList("dl-section-title");
             column.Add(label); parent.Add(column); return column;
         }
+        private void LateUpdate()
+        {
+            if (toggle != null) toggle.text = PlayerBindings.Hint(PlayerControl.Inventory);
+            if (consume != null) consume.text = L.Format("Assign to quick slot [{0}]", PlayerBindings.Hint(PlayerControl.AssignSlot));
+        }
+
         private void AttachTooltip(ItemButton button)
         {
             button.RegisterCallback<PointerEnterEvent>(evt => { if (button.HasItem) { tooltip.text = button.Description; tooltip.style.display = DisplayStyle.Flex; PositionTooltip(evt.position); } });
@@ -110,7 +126,13 @@ namespace HeroesOfDragonland.UI
         }
         public void HideTooltip() { if (tooltip != null) tooltip.style.display = DisplayStyle.None; }
         public void SetAvailable(bool value) { toggle.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; if (!value) SetOpen(false); }
-        public void SetOpen(bool value) { window.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; toggle.tooltip = value ? "Close inventory [I]" : "Inventory [I]"; HideTooltip(); }
+        public void SetOpen(bool value)
+        {
+            document.sortingOrder = value ? Mathf.Max(100, originalOrder) : originalOrder;
+            backdrop.style.display = window.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+            toggle.tooltip = value ? "Close inventory" : "Inventory";
+            HideTooltip();
+        }
         public void SetSlotCount(int count)
         {
             if (inventorySlots.Count == count) return;
@@ -161,7 +183,7 @@ namespace HeroesOfDragonland.UI
                 var icon = new VisualElement(); icon.style.width = 34; icon.style.height = 34; icon.style.flexShrink = 0;
                 image = new Image { scaleMode = ScaleMode.ScaleToFit }; image.StretchToParentSize(); icon.Add(image);
                 fallback = new PlaceholderIcon(); fallback.StretchToParentSize(); icon.Add(fallback); Add(icon);
-                nameLabel = new Label(); nameLabel.style.fontSize = 11; nameLabel.style.whiteSpace = WhiteSpace.Normal; Add(nameLabel);
+                nameLabel = new Label(); nameLabel.style.fontSize = 13; nameLabel.style.whiteSpace = WhiteSpace.Normal; Add(nameLabel);
                 amountLabel = new Label(); amountLabel.style.position = Position.Absolute; amountLabel.style.right = 3; amountLabel.style.top = 2; amountLabel.style.fontSize = 12; Add(amountLabel);
                 IgnoreChildren(this);
             }
@@ -175,11 +197,11 @@ namespace HeroesOfDragonland.UI
                 fallback.Item = item; fallback.MarkDirtyRepaint();
                 nameLabel.text = item == null ? emptyName : (equipment ? emptyName + "\n" : "") + item.DisplayName;
                 amountLabel.text = item != null && !equipment ? amount.ToString() : "";
-                Color rarity = item == null ? new Color(.2f, .23f, .3f) : RarityColor(item.Rarity);
+                Color rarity = item == null ? new Color(.30f, .37f, .37f) : RarityColor(item.Rarity);
                 style.borderLeftColor = style.borderRightColor = style.borderTopColor = style.borderBottomColor = rarity;
                 style.borderLeftWidth = style.borderRightWidth = style.borderTopWidth = style.borderBottomWidth = 2;
-                style.backgroundColor = selected ? new Color(.24f, .32f, .42f) : new Color(.09f, .11f, .15f);
-                nameLabel.style.color = item != null ? rarity : Color.gray;
+                style.backgroundColor = selected ? new Color(.28f, .34f, .30f) : new Color(.13f, .19f, .20f);
+                nameLabel.style.color = item != null ? rarity : new Color(.74f, .77f, .72f);
             }
         }
         public static Color RarityColor(ItemRarity rarity) => rarity switch

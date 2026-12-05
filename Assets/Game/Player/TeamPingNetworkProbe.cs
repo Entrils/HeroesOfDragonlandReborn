@@ -16,7 +16,9 @@ namespace HeroesOfDragonland.Multiplayer
         private bool allySent, allyPingSeen, complete;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Install()
+        private static void Install() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
+
+        private static void InstallInSession()
         {
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-hodrPingCheck") < 0) return;
             var owner = FindAnyObjectByType<MultiplayerBootstrap>();

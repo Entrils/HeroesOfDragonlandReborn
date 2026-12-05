@@ -71,6 +71,7 @@ namespace HeroesOfDragonland.Abilities
             if (!stats.TrySpendMana(ManaCost(definition))) { reason = ManaRequired(stats.CurrentMana, ManaCost(definition)); return false; }
             casting = definition; castTarget = target != null ? target : stats;
             castOrigin = transform.position; castDirection = transform.forward.normalized; CastRemaining = definition.CastTime;
+            NetworkMatch.TrackFrequency(this, TelemetryFrequency.AbilityStarted, definition.name);
             Cue(definition, AbilityCue.CastStarted, transform.position, castDirection);
             if (CastRemaining == 0) Release();
             return true;
@@ -133,6 +134,7 @@ namespace HeroesOfDragonland.Abilities
         private void Release()
         {
             var definition = casting; var target = castTarget; casting = null; CastRemaining = 0;
+            NetworkMatch.TrackFrequency(this, TelemetryFrequency.AbilityReleased, definition.name);
             Vector3 origin = transform.position + Vector3.up;
             Cue(definition, AbilityCue.Released, origin, castDirection);
             switch (definition.Effect)

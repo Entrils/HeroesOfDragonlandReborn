@@ -65,17 +65,17 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (!CanRequest || !Application.isFocused || Cursor.lockState != CursorLockMode.Locked
                 || (potionInputGate != null && potionInputGate.IsBlocked)
-                || !NetworkMatch.AllowsGameplay(Runner) || Keyboard.current is not { } keyboard) return;
+                || !NetworkMatch.AllowsGameplay(Runner)) return;
 
-            if (keyboard.leftBracketKey.wasPressedThisFrame) QuickSlots.SelectPrevious();
-            else if (keyboard.rightBracketKey.wasPressedThisFrame) QuickSlots.SelectNext();
+            if (PlayerBindings.Pressed(PlayerControl.PreviousSlot)) QuickSlots.SelectPrevious();
+            else if (PlayerBindings.Pressed(PlayerControl.NextSlot)) QuickSlots.SelectNext();
 
-            if (keyboard.gKey.wasPressedThisFrame) RequestUseSelectedQuickItem();
-            else if (keyboard.f1Key.wasPressedThisFrame) RequestQuickUse(ConsumableEffect.Health);
-            else if (keyboard.f2Key.wasPressedThisFrame) RequestQuickUse(ConsumableEffect.Stamina);
-            else if (keyboard.f3Key.wasPressedThisFrame) RequestQuickUse(ConsumableEffect.Mana);
-            else if (keyboard.f4Key.wasPressedThisFrame) RequestQuickUse(ConsumableEffect.Defense);
-            else if (keyboard.f5Key.wasPressedThisFrame) RequestQuickUse(ConsumableEffect.Damage);
+            if (PlayerBindings.Pressed(PlayerControl.UseSlot)) RequestUseSelectedQuickItem();
+            else if (PlayerBindings.Pressed(PlayerControl.Health)) RequestQuickUse(ConsumableEffect.Health);
+            else if (PlayerBindings.Pressed(PlayerControl.Stamina)) RequestQuickUse(ConsumableEffect.Stamina);
+            else if (PlayerBindings.Pressed(PlayerControl.Mana)) RequestQuickUse(ConsumableEffect.Mana);
+            else if (PlayerBindings.Pressed(PlayerControl.Defense)) RequestQuickUse(ConsumableEffect.Defense);
+            else if (PlayerBindings.Pressed(PlayerControl.Damage)) RequestQuickUse(ConsumableEffect.Damage);
         }
 
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
@@ -122,7 +122,12 @@ namespace HeroesOfDragonland.Multiplayer
             if (!canApply) return false;
 
             usingConsumable = true;
-            try { return inventory.TryConsumeAt(index, () => ApplyPotion(potion)); }
+            try
+            {
+                if (!inventory.TryConsumeAt(index, () => ApplyPotion(potion))) return false;
+                NetworkMatch.TrackFrequency(this, TelemetryFrequency.ConsumableUsed, item.Id);
+                return true;
+            }
             finally { usingConsumable = false; }
         }
 

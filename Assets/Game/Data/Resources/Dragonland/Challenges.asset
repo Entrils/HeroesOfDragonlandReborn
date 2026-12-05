@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8c28dda49fee4d47a06d5c64cab126c, type: 3}
+  m_Name: Challenges
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Profiles.ChallengeCatalog
+  dailyRounds: 3
+  weeklyRounds: 10
+  definitions:
+  - id: daily.camps
+    description: Clear 5 camps
+    cadence: 0
+    metric: 0
+    target: 5
+    accountXp: 35
+    cosmeticCurrency: 10
+    cosmeticId: 
+  - id: daily.assists
+    description: Assist allies 4 times
+    cadence: 0
+    metric: 5
+    target: 4
+    accountXp: 30
+    cosmeticCurrency: 10
+    cosmeticId: 
+  - id: weekly.wins
+    description: Win 2 matches
+    cadence: 1
+    metric: 1
+    target: 2
+    accountXp: 80
+    cosmeticCurrency: 20
+    cosmeticId: 
+  - id: weekly.kills
+    description: Kill 10 enemy players
+    cadence: 1
+    metric: 2
+    target: 10
+    accountXp: 90
+    cosmeticCurrency: 25
+    cosmeticId: 
+  - id: weekly.weapons
+    description: Deal damage with 3 weapon types
+    cadence: 1
+    metric: 4
+    target: 3
+    accountXp: 80
+    cosmeticCurrency: 20
+    cosmeticId: emblem.trail
+  - id: career.boss
+    description: Defeat the neutral boss
+    cadence: 2
+    metric: 3
+    target: 1
+    accountXp: 70
+    cosmeticCurrency: 25
+    cosmeticId: 
+  - id: career.king
+    description: Kill the enemy King
+    cadence: 2
+    metric: 6
+    target: 1
+    accountXp: 90
+    cosmeticCurrency: 30
+    cosmeticId: 

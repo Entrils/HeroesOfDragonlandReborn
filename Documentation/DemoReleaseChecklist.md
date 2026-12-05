@@ -4,7 +4,7 @@
 
 - Version 0.2.0, Windows x64, Unity 6000.6.0f1.
 - In Edit Mode, use Dragonland > Demo > Build Windows Development or Build Windows Release. The same entry points are available to Unity batch mode as `HeroesOfDragonland.World.Editor.DemoWindowsBuild.Development` and `HeroesOfDragonland.World.Editor.DemoWindowsBuild.Release`.
-- Both configurations start on Dragonland Battlefield and include Training Grounds. Development enables the Unity profiler and gameplay acceptance fixtures. Distribute the Release configuration only.
+- Both configurations start in MainMenu and include Dragonland Battlefield and Training Grounds. Development enables the Unity profiler and gameplay acceptance fixtures. Distribute the Release configuration only.
 - Copy the entire Release player directory together, including Dragonland_Data and runtime DLLs. Exclude any Unity backup or debug-symbol directory marked as unsuitable for shipping.
 - Ship only after the checks below pass on the exact release package. Record the build report, hardware, Windows version, player logs and any failed steps.
 

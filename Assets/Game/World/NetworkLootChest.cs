@@ -19,7 +19,12 @@ namespace HeroesOfDragonland.Multiplayer
             && Runner.IsServer && HasStateAuthority && Object.InputAuthority == PlayerRef.None && NetworkMatch.AllowsGameplay(Runner);
         private void Awake() => chest = GetComponent<LootChest>();
         // onBeforeSpawned runs before the object's valid/spawned lifecycle is complete.
-        internal void Initialize(NetworkId campId) { if (Runner.IsServer) CampId = campId; }
+        internal void Initialize(NetworkId campId, float upgradedLootWeight = 1, int dropCap = 0)
+        {
+            if (!Runner.IsServer) return;
+            CampId = campId;
+            chest.ConfigureNetworkRoll(upgradedLootWeight, dropCap);
+        }
         public override void Spawned()
         {
             if (Runner.IsServer && HasStateAuthority) chest.Changed += Publish;
@@ -66,6 +71,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (accepted)
             {
                 OpenedBy = sender;
+                NetworkMatch.TrackChest(this, player);
                 MatchSessionData.Credit(player, new MatchStatistics { ChestsOpened = 1 });
             }
             return accepted;
@@ -80,6 +86,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (accepted)
             {
                 OpenedByBot = actor.Id;
+                NetworkMatch.TrackChest(this, actor);
                 MatchSessionData.Credit(actor, new MatchStatistics { ChestsOpened = 1 });
             }
             return accepted;

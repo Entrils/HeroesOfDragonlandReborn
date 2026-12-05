@@ -26,7 +26,9 @@ namespace HeroesOfDragonland.Multiplayer
         private Vector3 position;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Install()
+        private static void Install() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
+
+        private static void InstallInSession()
         {
             if (!Environment.GetCommandLineArgs().Contains("-hodrTrapsCheck")) return;
             var manager = FindAnyObjectByType<MultiplayerBootstrap>();

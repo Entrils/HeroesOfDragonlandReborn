@@ -23,7 +23,7 @@ namespace HeroesOfDragonland.World.Editor
             Directory.CreateDirectory(output);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { TutorialProgress.BattlefieldPath, TutorialProgress.ScenePath },
+                scenes = new[] { "Assets/Scenes/MainMenu.unity", TutorialProgress.BattlefieldPath, TutorialProgress.ScenePath },
                 locationPathName = Path.Combine(output, "Dragonland.exe"),
                 target = BuildTarget.StandaloneWindows64,
                 options = options | BuildOptions.StrictMode | BuildOptions.CleanBuildCache

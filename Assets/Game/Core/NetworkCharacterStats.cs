@@ -27,13 +27,13 @@ namespace HeroesOfDragonland.Multiplayer
             }
             else ApplySnapshot();
         }
-        internal void InitializeForSpawn(CharacterStatsConfig configuration = null)
+        internal void InitializeForSpawn(CharacterStatsConfig configuration = null, float healthScale = 1)
         {
             if (!IsServerOwner) return;
             initializing = true;
             try
             {
-                if (configuration != null) stats.ConfigureForSpawn(configuration);
+                if (configuration != null) stats.ConfigureForSpawn(configuration, healthScale);
                 else stats.ResetToFull();
             }
             finally { initializing = false; }

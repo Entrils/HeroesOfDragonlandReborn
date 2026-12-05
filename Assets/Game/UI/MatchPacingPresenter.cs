@@ -22,16 +22,17 @@ namespace HeroesOfDragonland.UI
             { view.SetPacing(""); return; }
             var config = match.Balance;
             var pacing = match.GetComponent<NetworkMatchPacing>();
-            bool late = config.IsLate(match.PlayingSeconds);
+            float elapsed = match.PlayingSeconds;
+            var phase = config.PhaseAt(elapsed);
             var camps = FindObjectsByType<NetworkCamp>().Where(c => c.Object != null && c.Object.IsValid && c.Runner == match.Runner).ToArray();
             string objective = string.Join(" / ", camps.Where(c => c.Definition.Difficulty == CampDifficulty.Contested)
                 .Select(c => (c.State == NetworkCampState.Active ? "WARDEN ACTIVE" : "WARDEN IN " + Mathf.CeilToInt(c.NextSpawnTimer.RemainingTime(match.Runner) ?? 0) + "s") + " / " + c.AvailableExperience + " XP"));
-            string opportunity = late ? "LATE OPPORTUNITY: flank and Warden XP increased."
-                : "Flank + Warden surge in " + Mathf.CeilToInt(Mathf.Max(0, config.LateMatchStartsAtSeconds - match.PlayingSeconds)) + "s.";
+            string opportunity = phase + " game";
             string bonuses = pacing != null ? "Camp catch-up: A +" + Mathf.RoundToInt((pacing.CampMultiplier(TeamId.TeamA) - 1) * 100)
                 + "% / B +" + Mathf.RoundToInt((pacing.CampMultiplier(TeamId.TeamB) - 1) * 100) + "%." : "";
             view.SetPacing(objective + "\n" + opportunity + "\n" + bonuses + "\nCamp XP: nearby surviving contributors of the higher-damage team. Loot stays contested."
-                + "\nKill " + config.KillExperience + " / assist pool " + config.AssistExperiencePool + " XP; same victim " + config.RepeatedVictimRewardCooldown + "s."
+                + "\nKill " + config.PlayerExperience(elapsed, config.KillExperience) + " / assist pool "
+                + config.PlayerExperience(elapsed, config.AssistExperiencePool) + " XP; same victim " + config.RepeatedVictimRewardCooldown + "s."
                 + "\nDeath XP loss " + config.DeathProgressLossPercent + "% (max " + config.MaximumDeathExperienceLoss + "). Keep levels/gear.");
         }
         private void OnDisable() { if (view != null) view.SetPacing(""); }

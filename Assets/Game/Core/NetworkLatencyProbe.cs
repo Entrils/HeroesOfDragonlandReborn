@@ -24,7 +24,9 @@ namespace HeroesOfDragonland.Multiplayer
         private bool dodged, hit, complete;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Install()
+        private static void Install() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
+
+        private static void InstallInSession()
         {
             if (!Environment.GetCommandLineArgs().Contains("-hodrLatencyCheck")) return;
             var owner = FindAnyObjectByType<MultiplayerBootstrap>();

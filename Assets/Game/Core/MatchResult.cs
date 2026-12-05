@@ -10,6 +10,7 @@ namespace HeroesOfDragonland.Multiplayer
         public int Kills, Deaths, Assists, CampsCleared, BossParticipation, ChestsOpened, HighestLevel, GuardsKilled, KingsKilled, BossesKilled;
         public long ExperienceEarned, ItemsAcquired;
         public float PlayerDamage, DamageTaken, Healing, KingDamage;
+        public int DamagedWithWeapons;
 
         internal void Add(MatchStatistics other)
         {
@@ -29,6 +30,7 @@ namespace HeroesOfDragonland.Multiplayer
             DamageTaken = AddAmount(DamageTaken, other.DamageTaken);
             Healing = AddAmount(Healing, other.Healing);
             KingDamage = AddAmount(KingDamage, other.KingDamage);
+            DamagedWithWeapons |= other.DamagedWithWeapons;
         }
 
         internal static long AddUnits(long current, long added) => Math.Min(current, long.MaxValue - added) + added;
@@ -37,7 +39,8 @@ namespace HeroesOfDragonland.Multiplayer
         internal bool IsValid() => Kills >= 0 && Deaths >= 0 && Assists >= 0 && CampsCleared >= 0
             && BossParticipation >= 0 && ChestsOpened >= 0 && HighestLevel >= 1 && GuardsKilled >= 0 && KingsKilled >= 0
             && BossesKilled >= 0 && ExperienceEarned >= 0 && ItemsAcquired >= 0 && ValidAmount(PlayerDamage) && ValidAmount(DamageTaken)
-            && ValidAmount(Healing) && ValidAmount(KingDamage);
+            && ValidAmount(Healing) && ValidAmount(KingDamage)
+            && (DamagedWithWeapons & ~HeroesOfDragonland.Profiles.WeaponChallengeMask.All) == 0;
         private static bool ValidAmount(float value) => float.IsFinite(value) && value >= 0;
     }
 

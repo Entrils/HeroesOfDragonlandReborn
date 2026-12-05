@@ -17,7 +17,7 @@ namespace HeroesOfDragonland.Multiplayer
     }
 
     [DisallowMultipleComponent, RequireComponent(typeof(NetworkObject))]
-    public sealed class NetworkMatch : NetworkBehaviour
+    public sealed partial class NetworkMatch : NetworkBehaviour
     {
         [SerializeField] private MatchLifecycleConfig lifecycle;
         [SerializeField] private MatchBalanceConfig balance;
@@ -182,7 +182,7 @@ namespace HeroesOfDragonland.Multiplayer
                     // Starting requires an explicit server/host action after all humans ready.
                     break;
                 case MatchPhase.Starting:
-                    if (!EnoughConnections) BeginReturn();
+                    if (!EnoughConnections) BeginReturn(TelemetryEndReason.InsufficientPlayers);
                     else if (EnoughPlayers && PhaseTimer.Expired(Runner))
                     {
                         foreach (var avatar in bootstrap.Avatars) profileRound.Include(avatar);
@@ -190,16 +190,18 @@ namespace HeroesOfDragonland.Multiplayer
                         rankedStartHumans = a == NetworkTeamRoster.TeamCapacity && b == NetworkTeamRoster.TeamCapacity ? a + b : 0;
                         if (bootstrap.IsRankedQueue && rankedStartHumans != NetworkTeamRoster.PlayerCapacity)
                         {
-                            BeginReturn();
+                            BeginReturn(TelemetryEndReason.InsufficientPlayers);
                             break;
                         }
+                        IncludeTelemetryPlayers();
                         SetPhase(MatchPhase.Playing);
                     }
                     break;
                 case MatchPhase.Playing:
                     PlayingSeconds += Runner.DeltaTime;
+                    UpdateTelemetryClock();
                     // An empty room is abandoned without inventing a winning team.
-                    if (TeamACount + TeamBCount == 0 && bootstrap.ReservedPlayerCount == 0) BeginReturn();
+                    if (TeamACount + TeamBCount == 0 && bootstrap.ReservedPlayerCount == 0) BeginReturn(TelemetryEndReason.EmptyMatch);
                     break;
                 case MatchPhase.Finished:
                     if (PhaseTimer.Expired(Runner)) BeginReturn();
@@ -286,6 +288,7 @@ namespace HeroesOfDragonland.Multiplayer
             attribution.Clear();
             pendingResults = false;
             RoundNumber++; FinishCount = 0; MatchEnded = false; Winner = TeamId.Unassigned;
+            BeginTelemetry();
             SetPhase(MatchPhase.Starting, lifecycle.StartingDelay);
             try
             {
@@ -299,12 +302,13 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 PreparationError = "Round preparation failed; see server Console. Retry after fixing setup.";
                 Debug.LogException(exception, this);
-                BeginReturn();
+                BeginReturn(TelemetryEndReason.PreparationFailed);
             }
         }
 
-        private void BeginReturn()
+        private void BeginReturn(TelemetryEndReason reason = TelemetryEndReason.SessionClosed)
         {
+            EndTelemetry(reason);
             SetPhase(MatchPhase.ReturningToLobby, lifecycle != null ? lifecycle.ReturningDelay : 1);
             try
             {
@@ -353,6 +357,7 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (!IsServerOwner || State != MatchPhase.Playing || !Owns(defeated) || !defeated.Stats.IsDead) return false;
             Winner = defeated.Team == TeamId.TeamA ? TeamId.TeamB : TeamId.TeamA;
+            MarkTelemetryWinner();
             FinishCount = 1;
             MatchEnded = true;
             // DamageTaken follows the King's death callback. Publish on the next tick
@@ -362,10 +367,16 @@ namespace HeroesOfDragonland.Multiplayer
             NotifyObservers();
             return true;
         }
-        internal void RecordCombatDamage(NetworkObject victim, GameObject source, string action, float amount, bool lethal)
+        internal void RecordCombatDamage(NetworkObject victim, GameObject source, string action, float amount, bool lethal, ImpactWeapon weapon)
         {
-            if (IsServerOwner && CanPlay && victim != null && victim.IsValid && victim.HasStateAuthority && victim.Runner == Runner)
+            if (IsServerOwner && State == MatchPhase.Playing && victim != null && victim.IsValid && victim.HasStateAuthority && victim.Runner == Runner)
             {
+                // Health has already changed, so the lethal King hit makes CanPlay false.
+                TrackDamage(victim, source, amount);
+                int weaponBit = WeaponChallengeMask.For(weapon);
+                if (weaponBit != 0 && source != null && source.TryGetComponent<NetworkObject>(out var attacker))
+                    CreditMatch(attacker, new MatchStatistics { DamagedWithWeapons = weaponBit });
+                if (!CanPlay) return;
                 attribution.Record(victim, source, amount, lethal, this, out var killer, out var assistants);
                 if (victim.TryGetComponent<NetworkPlayerRespawn>(out var respawn) && NetworkParticipant.IsAdmitted(victim))
                     respawn.RecordRecapHit(source, action, amount, lethal, killer, assistants);
@@ -383,6 +394,7 @@ namespace HeroesOfDragonland.Multiplayer
                 || !NetworkParticipant.IsAdmitted(avatar)
                 || (State != MatchPhase.Playing && !(pendingResults && delta.KingDamage > 0f))) return;
             profileRound.Add(avatar, delta);
+            TrackLevel(avatar, delta.HighestLevel);
         }
 
         private (int A, int B) CountRankedHumans()
@@ -404,6 +416,7 @@ namespace HeroesOfDragonland.Multiplayer
         {
             pendingResults = false;
             var rows = profileRound.Snapshot();
+            EndTelemetry(TelemetryEndReason.KingDefeated);
             DetailedResultCount = rows.Length;
             for (int i = 0; i < DetailedResultCount; i++) DetailedResultRows.Set(i, rows[i]);
             DetailedResultRound = RoundNumber;
@@ -481,6 +494,9 @@ namespace HeroesOfDragonland.Multiplayer
         }
         public override void Render() => NotifyObservers();
         public override void Despawned(NetworkRunner runner, bool hasState)
-            => runner.GetComponentInParent<NetworkFortressSpawner>()?.Unbind(this);
+        {
+            EndTelemetry(TelemetryEndReason.SessionClosed);
+            runner.GetComponentInParent<NetworkFortressSpawner>()?.Unbind(this);
+        }
     }
 }

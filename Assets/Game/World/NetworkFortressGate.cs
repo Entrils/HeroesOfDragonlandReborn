@@ -42,6 +42,7 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (!CanMutateGate || IsOpen || !stats.IsDead) return;
             IsOpen = true; DestructionCount = 1; gate.ApplyOpen(true);
+            NetworkMatch.TrackGateBreach(this);
         }
         public override void Render() { if (IsOpen) gate.ApplyOpen(true); }
         public override void Despawned(NetworkRunner runner, bool hasState) => stats.Died -= OnDeath;

@@ -147,8 +147,17 @@ namespace HeroesOfDragonland.Multiplayer
         private void OnGUI()
         {
             if (Application.isBatchMode || !HeroesOfDragonland.UI.DeveloperUiLayout.Visible) return;
+            if (bootstrap.Running && GetComponent<MultiplayerLobbyPanel>() != null &&
+                GetComponent<NetworkFortressSpawner>()?.Match?.State == MatchPhase.Lobby) return;
             var matrix = HeroesOfDragonland.UI.DeveloperUiLayout.Begin();
             GUILayout.BeginArea(new Rect(HeroesOfDragonland.UI.DeveloperUiLayout.Width - 376, 240, 360, 206), GUI.skin.box);
+            DrawControls();
+            GUILayout.EndArea();
+            GUI.matrix = matrix;
+        }
+
+        internal void DrawControls()
+        {
             GUILayout.Label("Developer bots (server controlled)");
             bool previous = GUI.enabled;
             GUI.enabled = !bootstrap.Busy && (!bootstrap.Running || bootstrap.Runner.IsServer);
@@ -156,7 +165,13 @@ namespace HeroesOfDragonland.Multiplayer
             if (GUILayout.Button("−", GUILayout.Width(35))) SetBotCount(Mathf.Max(0, requestedBots - 1));
             GUILayout.Label(requestedBots + " bots", GUILayout.Width(80));
             if (GUILayout.Button("+", GUILayout.Width(35))) SetBotCount(Mathf.Min(5, requestedBots + 1));
-            if (GUILayout.Button("Fill 3v3")) SetBotCount(5);
+            if (GUILayout.Button("Fill 3v3"))
+            {
+                int humans = 0;
+                if (bootstrap.Running) foreach (var player in bootstrap.Runner.ActivePlayers) humans++;
+                SetBotCount(Mathf.Clamp(NetworkTeamRoster.PlayerCapacity - humans, 0, MaximumBots));
+            }
+            if (GUILayout.Button("Remove bots")) SetBotCount(0);
             GUILayout.EndHorizontal();
             difficulty = (DeveloperBotDifficulty)GUILayout.Toolbar((int)difficulty, new[] { "Recruit", "Standard", "Veteran" });
             if (!bootstrap.Running && GUILayout.Button("Start local match (no server connection)"))
@@ -164,8 +179,6 @@ namespace HeroesOfDragonland.Multiplayer
             GUI.enabled = previous;
             GUILayout.Label(Status);
             GUILayout.Label("Bot AI and controls: Editor / Development Build only");
-            GUILayout.EndArea();
-            GUI.matrix = matrix;
         }
     }
 }

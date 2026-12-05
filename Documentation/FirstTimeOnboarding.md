@@ -1,6 +1,6 @@
 # M65 First-time onboarding
 
-Choose **Training grounds · Offline** from the main menu. The small arena opens without starting a network session. One objective at a time appears with a gold marker or the relevant control. Health, stamina, mana, level and XP stay visible during practice.
+Choose **Training grounds � Offline** from the main menu. The small arena opens without starting a network session. One objective at a time appears with a gold marker or the relevant control. Health, stamina, mana, level and XP stay visible during practice.
 
 | Station | Practice |
 | --- | --- |
@@ -10,9 +10,9 @@ Choose **Training grounds · Offline** from the main menu. The small arena opens
 | Camp | Defeat a neutral enemy, receive camp XP and spend a level-up point. |
 | Fortress | Break the gate and defeat the enemy King. The offline match's King victory finishes training. |
 
-**Esc** pauses training and offers a skip back to the main menu. The menu also offers a first-time skip. Completion and skip are saved locally as separate flags. Only victory sets `TutorialCompleted`, and training remains available for replay.
+**Esc** pauses training. Choose **Resume** to continue or **Return to main menu** and **Leave training** to exit. Completion and early exit are recorded separately. Only victory sets `TutorialCompleted`. Training remains available for replay from the title screen.
 
-Unity Build Settings includes `TrainingGrounds.unity` after `DragonlandBattlefield.unity`. Include both scenes when building a normal player. The arena uses the existing offline movement, defense, skills, loot, camp, equipment, progression and match components with short practice encounters.
+Build the normal player with `MainMenu.unity` first, followed by `DragonlandBattlefield.unity` and `TrainingGrounds.unity`. The arena uses the existing offline movement, defense, skills, loot, camp, equipment, progression and match components with short practice encounters.
 
 The Windows development build passed the full offline traversal and the separate pause/skip check. `-hodrTutorialCheck` drives the real gameplay components through all 18 lessons and verifies that victory returns to the main menu. Add `-hodrTutorialSkip` to verify pause, skip and return. These fixtures leave the player's tutorial preferences alone.
 

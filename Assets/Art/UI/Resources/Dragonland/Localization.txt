@@ -1,0 +1,202 @@
+en	ru	de	fr	zh-Hans	it	ko
++1 Vitality	+1 к живучести	+1 Vitalität	+1 vitalité	活力 +1	+1 Vitalità	활력 +1
+Achievements	Достижения	Erfolge	Succès	成就	Obiettivi	업적
+Agility	Ловкость	Beweglichkeit	Agilité	敏捷	Agilità	민첩
+Aim at the dummy and press {0}.	Наведитесь на манекен и нажмите {0}.	Ziele auf die Puppe und drücke {0}.	Visez le mannequin et appuyez sur {0}.	瞄准训练假人并按下 {0}。	Mira al manichino e premi {0}.	훈련용 인형을 조준하고 {0} 키를 누르세요.
+All humans must be ready. Both teams must have an avatar.	Все игроки должны быть готовы. В обеих командах должен быть персонаж.	Alle Spieler müssen bereit sein. Beide Teams benötigen einen Avatar.	Tous les joueurs doivent être prêts. Chaque équipe doit avoir un avatar.	所有真人玩家必须就绪，且两队都必须有角色。	Tutti i giocatori devono essere pronti. Entrambe le squadre devono avere un avatar.	모든 실제 플레이어가 준비해야 하며 양 팀에 캐릭터가 필요합니다.
+Allow short match (ready players on both teams)	Разрешить матч с неполным составом	Partie mit weniger Spielern erlauben	Autoriser une partie à effectif réduit	允许人数不足时开局	Consenti partite a ranghi ridotti	인원이 부족해도 경기 허용
+Already assigned to {0}. Change that binding first.	Уже назначено действию «{0}». Сначала измените его клавишу.	Bereits „{0}“ zugewiesen. Ändere zuerst diese Belegung.	Déjà attribué à « {0} ». Modifiez d’abord ce raccourci.	已分配给“{0}”。请先修改该绑定。	Già assegnato a «{0}». Cambia prima quel comando.	이미 ‘{0}’에 지정되었습니다. 해당 설정을 먼저 변경하세요.
+Approach the chest and press {0} to claim its loot.	Подойдите к сундуку и нажмите {0}, чтобы забрать добычу.	Geh zur Truhe und drücke {0}, um die Beute zu nehmen.	Approchez du coffre et appuyez sur {0} pour prendre le butin.	靠近宝箱并按下 {0} 拾取战利品。	Avvicinati al forziere e premi {0} per prendere il bottino.	상자에 접근해 {0} 키로 전리품을 획득하세요.
+Approach the lever and press {0}.	Подойдите к рычагу и нажмите {0}.	Geh zum Hebel und drücke {0}.	Approchez du levier et appuyez sur {0}.	靠近拉杆并按下 {0}。	Avvicinati alla leva e premi {0}.	레버에 접근해 {0} 키를 누르세요.
+Assign to quick slot	Назначить в быстрый слот	Schnellplatz zuweisen	Assigner à un emplacement rapide	分配到快捷栏	Assegna a uno slot rapido	빠른 슬롯에 지정
+Assign to quick slot [{0}]	В быстрый слот [{0}]	Schnellplatz zuweisen [{0}]	Assigner au raccourci [{0}]	分配到快捷栏 [{0}]	Assegna allo slot rapido [{0}]	빠른 슬롯에 지정 [{0}]
+Assigned {0}.	Назначено: {0}.	{0} zugewiesen.	{0} attribué.	已分配 {0}。	Assegnato {0}.	{0} 지정 완료.
+Attack the enemy gate to open a path to its King.	Атакуйте вражеские ворота, чтобы открыть путь к Королю.	Greife das gegnerische Tor an, um den Weg zum König zu öffnen.	Attaquez la porte ennemie pour ouvrir la voie vers le roi.	攻击敌方城门，打开通往国王的道路。	Attacca il cancello nemico per aprire la strada al re.	적 성문을 공격해 왕에게 가는 길을 여세요.
+Audio	Звук	Audio	Audio	音频	Audio	오디오
+BAG	Сумка	Tasche	Sac	背包	Borsa	가방
+Back	Назад	Zurück	Retour	返回	Indietro	뒤로
+Binding cleared.	Назначение удалено.	Belegung entfernt.	Raccourci effacé.	绑定已清除。	Comando rimosso.	키 지정을 해제했습니다.
+Block / aim bow	Блок / прицеливание из лука	Blocken / mit dem Bogen zielen	Bloquer / viser à l’arc	格挡／弓箭瞄准	Blocca / mira con l’arco	방어 / 활 조준
+Block a strike	Заблокируйте удар	Blocke einen Schlag	Bloquer une attaque	格挡攻击	Blocca un colpo	공격을 막으세요
+Borderless fullscreen	Полноэкранный режим без рамки	Randloser Vollbildmodus	Plein écran sans bordure	无边框全屏	Schermo intero senza bordi	테두리 없는 전체 화면
+Bot	Бот	Bot	Bot	机器人	Bot	봇
+Breach the fortress	Прорвитесь в крепость	Durchbrich die Festung	Ouvrir une brèche	攻破要塞	Apri una breccia	요새를 돌파하세요
+Cancel	Отмена	Abbrechen	Annuler	取消	Annulla	취소
+Cancel connection / Leave	Отменить подключение / выйти	Verbindung abbrechen / verlassen	Annuler la connexion / quitter	取消连接／离开	Annulla connessione / Esci	연결 취소 / 나가기
+Challenges	Испытания	Herausforderungen	Défis	挑战	Sfide	도전 과제
+Changes apply immediately and are saved to your profile.	Язык меняется сразу и сохраняется в профиле.	Die Sprache wechselt sofort und wird im Profil gespeichert.	La langue change immédiatement et est enregistrée dans votre profil.	更改立即生效并保存到个人资料。	La lingua cambia subito e viene salvata nel profilo.	언어가 즉시 변경되며 프로필에 저장됩니다.
+Choose Equip sword in the bag.	Выберите «Экипировать меч» в сумке.	Wähle in der Tasche „Schwert ausrüsten“.	Choisissez « Équiper l’épée » dans le sac.	在背包中选择装备剑。	Scegli «Equipaggia spada» nella borsa.	가방에서 검 장착을 선택하세요.
+Choose a keycap to change it.	Выберите клавишу, чтобы изменить её.	Wähle die Taste, die du ändern möchtest.	Sélectionnez une touche à modifier.	选择要修改的按键。	Scegli un tasto da modificare.	변경할 키를 선택하세요.
+Choose display language	Выберите язык интерфейса	Anzeigesprache wählen	Choisir la langue d’affichage	选择界面语言	Scegli la lingua dell’interfaccia	표시 언어 선택
+Clear selected	Очистить выбранное	Auswahl entfernen	Effacer la sélection	清除所选绑定	Rimuovi selezione	선택한 키 해제
+Clear the neutral camp	Зачистите нейтральный лагерь	Räume das neutrale Lager	Nettoyer le camp neutre	清理中立营地	Libera il campo neutrale	중립 캠프를 정리하세요
+Close	Закрыть	Schließen	Fermer	关闭	Chiudi	닫기
+Combat	Бой	Kampf	Combat	战斗	Combattimento	전투
+Connection	Подключение	Verbindung	Connexion	连接	Connessione	연결
+Continue training	Продолжить тренировку	Training fortsetzen	Reprendre l’entraînement	继续训练	Continua l’allenamento	훈련 계속
+Controls	Управление	Steuerung	Commandes	操作	Comandi	조작
+Copy room code	Копировать код	Raumcode kopieren	Copier le code	复制房间码	Copia codice	방 코드 복사
+Cosmetic collection	Коллекция обликов	Kosmetiksammlung	Collection cosmétique	外观收藏	Collezione estetica	꾸미기 컬렉션
+Create custom lobby	Создать своё лобби	Eigene Lobby erstellen	Créer un salon personnalisé	创建自定义大厅	Crea lobby personalizzata	사용자 지정 로비 생성
+Create private match	Создать закрытый матч	Privates Spiel erstellen	Créer une partie privée	创建私人对局	Crea partita privata	비공개 경기 생성
+Custom	Своё лобби	Eigene Lobby	Personnalisé	自定义	Personalizzata	사용자 지정
+Customize character	Настроить персонажа	Charakter anpassen	Personnaliser le personnage	自定义角色	Personalizza personaggio	캐릭터 꾸미기
+Damage potion	Зелье урона	Schadenstrank	Potion de dégâts	伤害药水	Pozione di danno	공격력 물약
+Defeat the camp guard. Camps award XP and leave loot.	Победите стража лагеря, чтобы получить опыт и добычу.	Besiege die Lagerwache für EP und Beute.	Battez le gardien du camp pour gagner de l’XP et du butin.	击败营地守卫可获得经验与战利品。	Sconfiggi la guardia del campo per ottenere PE e bottino.	캠프 경비를 처치해 경험치와 전리품을 얻으세요.
+Defeat the enemy King	Победите вражеского Короля	Besiege den feindlichen König	Vaincre le roi ennemi	击败敌方国王	Sconfiggi il re nemico	적 왕을 처치하세요
+Defense potion	Зелье защиты	Verteidigungstrank	Potion de défense	防御药水	Pozione di difesa	방어력 물약
+Development feedback	Отзыв для разработчиков	Entwicklerfeedback	Retour aux développeurs	开发反馈	Feedback agli sviluppatori	개발 피드백
+Discard stack	Выбросить стопку	Stapel wegwerfen	Jeter la pile	丢弃整组	Scarta la pila	묶음 버리기
+Display	Экран	Anzeige	Affichage	显示	Schermo	화면
+Display name	Отображаемое имя	Anzeigename	Nom affiché	显示名称	Nome visualizzato	표시 이름
+Dodge	Уклонение	Ausweichen	Esquiver	闪避	Schivata	회피
+Dodge if the bar is full, then pause to recover stamina.	Если шкала полная, уклонитесь. Затем дождитесь восстановления.	Weiche bei voller Leiste aus und warte auf die Erholung.	Si la jauge est pleine, esquivez puis attendez pour récupérer.	耐力满时先闪避，再等待耐力恢复。	Se la barra è piena, schiva e poi attendi il recupero.	게이지가 가득 차면 회피한 뒤 기력이 회복될 때까지 기다리세요.
+EQUIPMENT	Экипировка	Ausrüstung	Équipement	装备	Equipaggiamento	장비
+Effects volume	Громкость эффектов	Effektlautstärke	Volume des effets	音效音量	Volume degli effetti	효과음 볼륨
+Enter a custom lobby name of 1-48 characters.	Введите название лобби от 1 до 48 символов.	Gib einen Lobbynamen mit 1–48 Zeichen ein.	Saisissez un nom de salon de 1 à 48 caractères.	请输入 1 至 48 个字符的大厅名称。	Inserisci un nome della lobby da 1 a 48 caratteri.	로비 이름을 1~48자로 입력하세요.
+Enter the 10-character room code from the host.	Введите 10-значный код комнаты от организатора.	Gib den zehnstelligen Raumcode des Hosts ein.	Saisissez le code à 10 caractères fourni par l’hôte.	请输入房主提供的 10 位房间码。	Inserisci il codice di 10 caratteri fornito dall’host.	호스트가 준 10자리 방 코드를 입력하세요.
+Equip	Экипировать	Ausrüsten	Équiper	装备	Equipaggia	장착
+Equip sword · Main hand	Экипировать меч · Основная рука	Schwert ausrüsten · Haupthand	Équiper l’épée · Main principale	装备剑 · 主手	Equipaggia spada · Mano primaria	검 장착 · 주무기
+Equip your sword	Экипируйте меч	Rüste dein Schwert aus	Équiper votre épée	装备你的剑	Equipaggia la spada	검을 장착하세요
+Face the guard and hold {0}.	Повернитесь к стражу и удерживайте {0}.	Wende dich der Wache zu und halte {0} gedrückt.	Faites face au garde et maintenez {0}.	面向守卫并按住 {0}。	Voltati verso la guardia e tieni premuto {0}.	경비를 마주 보고 {0} 키를 누르고 계세요.
+Face the guard and press {0} just before impact.	Повернитесь к стражу и нажмите {0} прямо перед ударом.	Wende dich der Wache zu und drücke {0} kurz vor dem Treffer.	Faites face au garde et appuyez sur {0} juste avant l’impact.	面向守卫，在被击中前按下 {0}。	Voltati verso la guardia e premi {0} prima dell’impatto.	경비를 마주 보고 공격이 닿기 직전에 {0} 키를 누르세요.
+Feedback	Отзыв	Feedback	Avis	反馈	Feedback	피드백
+Find match · 3v3	Найти матч · 3 на 3	Partie suchen · 3 gegen 3	Trouver une partie · 3c3	查找对局 · 3 对 3	Cerca partita · 3 contro 3	경기 찾기 · 3대3
+Find ranked match · 3v3	Найти рейтинговый матч · 3 на 3	Ranglistenspiel suchen · 3 gegen 3	Trouver une partie classée · 3c3	查找排位赛 · 3 对 3	Cerca partita classificata · 3 contro 3	랭크 경기 찾기 · 3대3
+Get through the breach and defeat the King to win.	Пройдите через пролом и победите Короля.	Geh durch die Bresche und besiege den König.	Passez par la brèche et terrassez le roi.	穿过缺口并击败国王以获胜。	Attraversa la breccia e sconfiggi il re per vincere.	뚫린 성문으로 들어가 왕을 처치하세요.
+Health potion	Зелье здоровья	Heiltrank	Potion de soin	生命药水	Pozione di salute	체력 물약
+Heavy attack	Тяжёлая атака	Schwerer Angriff	Attaque lourde	重攻击	Attacco pesante	강공격
+Hide host tools	Скрыть инструменты хоста	Host-Werkzeuge ausblenden	Masquer les outils de l’hôte	隐藏房主工具	Nascondi strumenti host	호스트 도구 숨기기
+Host tools	Инструменты хоста	Host-Werkzeuge	Outils de l’hôte	房主工具	Strumenti host	호스트 도구
+ITEM DETAILS	Предмет	Gegenstandsdetails	Détails de l’objet	物品详情	Dettagli oggetto	아이템 상세
+Individual statistics	Личная статистика	Einzelstatistik	Statistiques individuelles	个人数据	Statistiche individuali	개인 통계
+Inspect your inventory	Осмотрите инвентарь	Prüfe dein Inventar	Examiner l’inventaire	查看物品栏	Controlla l’inventario	인벤토리를 확인하세요
+Interact / open chest	Взаимодействие / открыть сундук	Interagieren / Truhe öffnen	Interagir / ouvrir un coffre	互动／开启宝箱	Interagisci / apri il forziere	상호작용 / 상자 열기
+Interact with the lever	Потяните рычаг	Betätige den Hebel	Actionner le levier	操作拉杆	Aziona la leva	레버를 작동시키세요
+Interface	Интерфейс	Oberfläche	Interface	界面	Interfaccia	인터페이스
+Inventory	Инвентарь	Inventar	Inventaire	物品栏	Inventario	인벤토리
+Inventory & equipment	Инвентарь и экипировка	Inventar und Ausrüstung	Inventaire et équipement	物品栏与装备	Inventario ed equipaggiamento	인벤토리와 장비
+Inventory & items	Инвентарь и предметы	Inventar und Gegenstände	Inventaire et objets	物品栏与道具	Inventario e oggetti	인벤토리와 아이템
+Invite friends	Пригласить друзей	Freunde einladen	Inviter des amis	邀请好友	Invita amici	친구 초대
+Join custom lobby	Войти в своё лобби	Eigener Lobby beitreten	Rejoindre un salon personnalisé	加入自定义大厅	Entra in una lobby personalizzata	사용자 지정 로비 참가
+Join with code	Войти по коду	Mit Code beitreten	Rejoindre avec un code	使用代码加入	Entra con codice	코드로 참가
+Jump (training)	Прыжок (тренировка)	Springen (Training)	Sauter (entraînement)	跳跃（训练）	Salta (allenamento)	점프(훈련)
+Keep at least one key for this action.	Оставьте хотя бы одну клавишу для этого действия.	Behalte mindestens eine Taste für diese Aktion.	Gardez au moins une touche pour cette action.	请为此操作保留至少一个按键。	Mantieni almeno un tasto per questa azione.	이 동작에 키를 하나 이상 남겨 두세요.
+Land a heavy attack	Попадите тяжёлой атакой	Triff mit einem schweren Angriff	Réussir une attaque lourde	命中一次重攻击	Colpisci con un attacco pesante	강공격을 적중시키세요
+Land a light attack	Попадите лёгкой атакой	Triff mit einem leichten Angriff	Réussir une attaque légère	命中一次轻攻击	Colpisci con un attacco leggero	약공격을 적중시키세요
+Language	Язык	Sprache	Langue	语言	Lingua	언어
+Last match results	Итоги последнего матча	Ergebnis der letzten Partie	Résultats de la dernière partie	上一局结果	Risultati dell’ultima partita	지난 경기 결과
+Learn	Изучить	Erlernen	Apprendre	学习	Apprendi	습득
+Leave lobby	Выйти из лобби	Lobby verlassen	Quitter le salon	离开大厅	Lascia la lobby	로비 나가기
+Leave match	Выйти из матча	Partie verlassen	Quitter la partie	离开对局	Lascia la partita	경기 나가기
+Leave this training session? You can restart it from the main menu.	Выйти из тренировки? Вы сможете начать её заново из главного меню.	Training verlassen? Du kannst es im Hauptmenü erneut starten.	Quitter cet entraînement ? Vous pourrez le relancer depuis le menu principal.	退出本次训练？你可以在主菜单重新开始。	Lasciare l’allenamento? Puoi ricominciarlo dal menu principale.	훈련을 나갈까요? 메인 메뉴에서 다시 시작할 수 있습니다.
+Leave training	Выйти из тренировки	Training verlassen	Quitter l’entraînement	退出训练	Lascia l’allenamento	훈련 나가기
+Light attack / fire bow	Лёгкая атака / выстрел из лука	Leichter Angriff / Bogenschuss	Attaque légère / tirer à l’arc	轻攻击／射箭	Attacco leggero / scocca una freccia	약공격 / 활 발사
+Loading...	Загрузка…	Wird geladen…	Chargement…	加载中…	Caricamento…	불러오는 중…
+Lobby name	Название лобби	Lobbyname	Nom du salon	大厅名称	Nome della lobby	로비 이름
+Lock onto the dummy	Захватите манекен в цель	Erfasse die Trainingspuppe	Verrouiller le mannequin	锁定训练假人	Aggancia il manichino	훈련용 인형을 고정하세요
+Look around	Осмотритесь	Sieh dich um	Regarder autour de soi	环顾四周	Guardati intorno	주변을 둘러보세요
+Magic	Магия	Magie	Magie	魔法	Magia	마법
+Main menu	Главное меню	Hauptmenü	Menu principal	主菜单	Menu principale	메인 메뉴
+Mana potion	Зелье маны	Manatrank	Potion de mana	法力药水	Pozione di mana	마나 물약
+Master volume	Общая громкость	Gesamtlautstärke	Volume général	主音量	Volume generale	전체 볼륨
+Match results	Результаты матча	Spielergebnis	Résultats de la partie	对局结果	Risultati della partita	경기 결과
+Mouse sensitivity	Чувствительность мыши	Mausempfindlichkeit	Sensibilité de la souris	鼠标灵敏度	Sensibilità del mouse	마우스 감도
+Move backward	Движение назад	Rückwärts bewegen	Reculer	后退	Indietreggia	뒤로 이동
+Move forward	Движение вперёд	Vorwärts bewegen	Avancer	前进	Avanza	앞으로 이동
+Move into reach and press {0}.	Подойдите на дистанцию удара и нажмите {0}.	Geh in Reichweite und drücke {0}.	Approchez à portée et appuyez sur {0}.	进入攻击范围后按下 {0}。	Avvicinati e premi {0}.	공격 범위로 접근해 {0} 키를 누르세요.
+Move left	Движение влево	Nach links bewegen	Aller à gauche	向左移动	Spostati a sinistra	왼쪽으로 이동
+Move right	Движение вправо	Nach rechts bewegen	Aller à droite	向右移动	Spostati a destra	오른쪽으로 이동
+Move the mouse to rotate the camera.	Двигайте мышь, чтобы повернуть камеру.	Bewege die Maus, um die Kamera zu drehen.	Déplacez la souris pour tourner la caméra.	移动鼠标旋转视角。	Muovi il mouse per ruotare la visuale.	마우스를 움직여 카메라를 회전하세요.
+Move to the marker	Дойдите до отметки	Geh zur Markierung	Rejoindre le marqueur	前往标记处	Raggiungi il segnale	표시 지점으로 이동하세요
+Movement	Движение	Bewegung	Déplacement	移动	Movimento	이동
+Multiplayer lobby	Сетевое лобби	Mehrspielerlobby	Salon multijoueur	多人游戏大厅	Lobby multigiocatore	멀티플레이 로비
+Music volume	Громкость музыки	Musiklautstärke	Volume de la musique	音乐音量	Volume della musica	음악 볼륨
+Next quick slot	Следующий быстрый слот	Nächster Schnellplatz	Emplacement rapide suivant	下一个快捷栏位	Slot rapido successivo	다음 빠른 슬롯
+Next target	Следующая цель	Nächstes Ziel	Cible suivante	下一个目标	Bersaglio successivo	다음 대상
+Not ready	Не готов	Nicht bereit	Pas prêt	未就绪	Non pronto	준비 안 됨
+Open a chest	Откройте сундук	Öffne eine Truhe	Ouvrir un coffre	打开宝箱	Apri un forziere	상자를 여세요
+Open pause menu	Открыть меню паузы	Pausenmenü öffnen	Ouvrir le menu de pause	打开暂停菜单	Apri menu di pausa	일시 정지 메뉴 열기
+Open slot	Свободное место	Freier Platz	Place libre	空位	Posto libero	빈 자리
+Parry	Парирование	Parieren	Parer	招架	Parata	쳐내기
+Parry a strike	Парируйте удар	Pariere einen Schlag	Parer une attaque	招架攻击	Para un colpo	공격을 쳐내세요
+Ping danger	Отметка опасности	Gefahr markieren	Signaler un danger	标记危险	Segnala pericolo	위험 표시
+Ping location	Отметка места	Position markieren	Signaler une position	标记位置	Segnala posizione	위치 표시
+Ping retreat	Сигнал отступления	Rückzug melden	Signaler un repli	发出撤退信号	Segnala ritirata	후퇴 신호
+Play	Играть	Spielen	Jouer	开始游戏	Gioca	플레이
+Player profile	Профиль игрока	Spielerprofil	Profil du joueur	玩家资料	Profilo giocatore	플레이어 프로필
+Preparing lobby...	Подготовка лобби…	Lobby wird vorbereitet…	Préparation du salon…	正在准备大厅…	Preparazione della lobby…	로비 준비 중…
+Press a key or mouse button. Click this keycap again for LMB. Esc cancels.	Нажмите клавишу или кнопку мыши. Для ЛКМ нажмите на плашку ещё раз. Esc — отмена.	Drücke eine Taste oder Maustaste. Klicke erneut für die linke Maustaste. Esc bricht ab.	Appuyez sur une touche ou un bouton de la souris. Recliquez pour le clic gauche. Échap annule.	按下键盘键或鼠标键。再次点击此键帽可绑定左键，Esc 取消。	Premi un tasto o un pulsante del mouse. Fai di nuovo clic per assegnare il sinistro. Esc annulla.	키나 마우스 버튼을 누르세요. 다시 클릭하면 왼쪽 버튼이 지정됩니다. Esc로 취소합니다.
+Press {0} and spend one point on Vitality.	Нажмите {0} и потратьте одно очко на живучесть.	Drücke {0} und investiere einen Punkt in Vitalität.	Appuyez sur {0} et investissez un point en vitalité.	按下 {0}，分配 1 点到活力。	Premi {0} e investi un punto in Vitalità.	{0} 키를 누르고 활력에 포인트 1점을 투자하세요.
+Press {0} to open the bag and inspect the sword.	Нажмите {0}, откройте сумку и осмотрите меч.	Drücke {0}, öffne die Tasche und prüfe das Schwert.	Appuyez sur {0} pour ouvrir le sac et examiner l’épée.	按下 {0} 打开背包并查看剑。	Premi {0} per aprire la borsa ed esaminare la spada.	{0} 키로 가방을 열고 검을 확인하세요.
+Press {0}, learn Fire Projectile, then cast it.	Нажмите {0}, изучите «Огненный снаряд» и примените его.	Drücke {0}, lerne Feuerprojektil und setze es ein.	Appuyez sur {0}, apprenez Projectile de feu puis lancez-le.	按下 {0}，学习火焰弹并施放。	Premi {0}, apprendi Proiettile di fuoco e lancialo.	{0} 키를 눌러 화염 투사체를 배우고 시전하세요.
+Press {0}. Heavy attacks hit harder and use more stamina.	Нажмите {0}. Тяжёлые атаки наносят больше урона и расходуют больше выносливости.	Drücke {0}. Schwere Angriffe verursachen mehr Schaden und kosten mehr Ausdauer.	Appuyez sur {0}. Les attaques lourdes sont plus fortes et consomment plus d’endurance.	按下 {0}。重攻击伤害更高，也消耗更多耐力。	Premi {0}. Gli attacchi pesanti infliggono più danni e consumano più vigore.	{0} 키를 누르세요. 강공격은 피해량과 기력 소모가 높습니다.
+Press {0}. Hold a movement key to choose a direction.	Нажмите {0}. Удерживайте клавишу движения, чтобы выбрать направление.	Drücke {0}. Halte eine Bewegungstaste gedrückt, um die Richtung zu wählen.	Appuyez sur {0}. Maintenez une touche de déplacement pour choisir la direction.	按下 {0}。按住移动键选择方向。	Premi {0}. Tieni premuto un tasto di movimento per scegliere la direzione.	{0} 키를 누르세요. 이동 키를 눌러 방향을 정하세요.
+Previous quick slot	Предыдущий быстрый слот	Vorheriger Schnellplatz	Emplacement rapide précédent	上一个快捷栏位	Slot rapido precedente	이전 빠른 슬롯
+Previous target	Предыдущая цель	Vorheriges Ziel	Cible précédente	上一个目标	Bersaglio precedente	이전 대상
+Private	Закрытый матч	Privat	Privé	私人对局	Privata	비공개
+Profile	Профиль	Profil	Profil	个人资料	Profilo	프로필
+Quick audio settings	Быстрая настройка звука	Audio-Schnelleinstellungen	Réglages audio rapides	快速音频设置	Impostazioni audio rapide	빠른 오디오 설정
+Quit	Выход	Beenden	Quitter	退出	Esci	종료
+Quit game	Выйти из игры	Spiel beenden	Quitter le jeu	退出游戏	Esci dal gioco	게임 종료
+Rank up	Повысить ранг	Rang erhöhen	Augmenter le rang	提升等级	Aumenta grado	등급 올리기
+Ranked	Рейтинговый	Rangliste	Classé	排位赛	Classificata	랭크
+Ranked result	Результат рейтингового матча	Ranglistenergebnis	Résultat classé	排位赛结果	Risultato classificato	랭크 경기 결과
+Ready	Готов	Bereit	Prêt	就绪	Pronto	준비 완료
+Reconnect to previous match	Вернуться в предыдущий матч	Erneut mit der letzten Partie verbinden	Se reconnecter à la partie précédente	重新连接上一局	Riconnettiti alla partita precedente	이전 경기 다시 연결
+Record playtest diagnostics	Записывать диагностику теста	Testdiagnose aufzeichnen	Enregistrer le diagnostic de test	记录测试诊断	Registra diagnostica del test	플레이 테스트 진단 기록
+Recover stamina	Восстановите выносливость	Erhole deine Ausdauer	Récupérer de l’endurance	恢复耐力	Recupera vigore	기력을 회복하세요
+Reduce 3D render scale to 75%	Снизить разрешение 3D до 75%	3D-Renderskalierung auf 75 % senken	Réduire le rendu 3D à 75 %	将 3D 渲染比例降至 75%	Riduci il rendering 3D al 75%	3D 렌더링 비율을 75%로 낮추기
+Replay training	Повторить тренировку	Training wiederholen	Rejouer l’entraînement	重玩训练	Ripeti allenamento	훈련 다시 하기
+Requires six human players	Требуется шесть игроков	Sechs menschliche Spieler erforderlich	Six joueurs humains requis	需要六名真人玩家	Richiede sei giocatori umani	실제 플레이어 6명 필요
+Restore	Восстановить	Wiederherstellen	Rétablir	恢复	Ripristina	복원
+Restore all default bindings?	Восстановить все клавиши по умолчанию?	Alle Standardbelegungen wiederherstellen?	Rétablir tous les raccourcis par défaut ?	恢复所有默认按键？	Ripristinare tutti i comandi predefiniti?	모든 키 설정을 기본값으로 복원할까요?
+Restore defaults	Восстановить по умолчанию	Standards wiederherstellen	Rétablir les réglages par défaut	恢复默认设置	Ripristina predefiniti	기본값 복원
+Resume	Продолжить	Fortsetzen	Reprendre	继续	Riprendi	계속
+Resume [{0}]	Продолжить [{0}]	Fortsetzen [{0}]	Reprendre [{0}]	继续 [{0}]	Riprendi [{0}]	계속 [{0}]
+Resume match	Продолжить матч	Partie fortsetzen	Reprendre la partie	继续对局	Riprendi partita	경기 재개
+Retry preparation	Повторить подготовку	Vorbereitung wiederholen	Relancer la préparation	重试准备	Ripeti preparazione	준비 다시 시도
+Return to main menu	Вернуться в главное меню	Zum Hauptmenü zurück	Retour au menu principal	返回主菜单	Torna al menu principale	메인 메뉴로 돌아가기
+Room code	Код комнаты	Raumcode	Code du salon	房间码	Codice stanza	방 코드
+Save name	Сохранить имя	Namen speichern	Enregistrer le nom	保存名称	Salva nome	이름 저장
+Select a slot to inspect it. Hover an item for its tooltip.	Выберите ячейку. Наведите курсор на предмет для подсказки.	Wähle einen Platz aus. Fahre für Infos über einen Gegenstand.	Sélectionnez un emplacement. Survolez un objet pour afficher son infobulle.	选择栏位查看，悬停在物品上可显示提示。	Seleziona uno slot. Passa sopra un oggetto per i dettagli.	슬롯을 선택하세요. 아이템 위에 커서를 두면 도움말이 표시됩니다.
+Session skills	Навыки матча	Partiefertigkeiten	Compétences de partie	对局技能	Abilità di partita	경기 스킬
+Set Not Ready	Снять готовность	Bereitschaft aufheben	Annuler la disponibilité	取消就绪	Annulla pronto	준비 취소
+Set Ready	Готов к матчу	Bereit melden	Se déclarer prêt	准备就绪	Dichiara pronto	준비하기
+Settings	Настройки	Einstellungen	Paramètres	设置	Impostazioni	설정
+Show HUD details	Показать подробности HUD	HUD-Details anzeigen	Afficher les détails du HUD	显示 HUD 详情	Mostra dettagli HUD	HUD 세부 정보 보기
+Skills	Навыки	Fertigkeiten	Compétences	技能	Abilità	스킬
+Skills & progression	Навыки и развитие	Fertigkeiten und Fortschritt	Compétences et progression	技能与成长	Abilità e progressione	스킬과 성장
+Skills and skill points reset each session. Requirements use base + allocated attributes.	Навыки и очки сбрасываются после матча. Требования учитывают базовые и вложенные характеристики.	Fertigkeiten und Punkte werden zurückgesetzt. Voraussetzungen nutzen Basiswerte und verteilte Punkte.	Les compétences et points sont réinitialisés à chaque partie. Les prérequis incluent les attributs de base et attribués.	技能与技能点每局重置。要求按基础与已分配属性计算。	Abilità e punti si azzerano a ogni sessione. I requisiti includono attributi base e assegnati.	스킬과 포인트는 경기마다 초기화됩니다. 요구 조건은 기본 및 배분 능력치를 합산합니다.
+Spectate next ally	Наблюдать за следующим союзником	Nächsten Verbündeten beobachten	Observer l’allié suivant	观战下一名队友	Osserva l’alleato successivo	다음 아군 관전
+Spectate previous ally	Наблюдать за предыдущим союзником	Vorherigen Verbündeten beobachten	Observer l’allié précédent	观战上一名队友	Osserva l’alleato precedente	이전 아군 관전
+Spend a level-up point	Потратьте очко уровня	Verteile einen Stufenpunkt	Dépenser un point de niveau	分配升级点	Spendi un punto livello	레벨업 포인트를 사용하세요
+Spend mana	Потратьте ману	Verbrauche Mana	Dépenser du mana	消耗法力	Consuma mana	마나를 사용하세요
+Stamina potion	Зелье выносливости	Ausdauertrank	Potion d’endurance	耐力药水	Pozione di vigore	기력 물약
+Start match	Начать матч	Partie starten	Lancer la partie	开始对局	Avvia partita	경기 시작
+Survival	Выживание	Überleben	Survie	生存	Sopravvivenza	생존
+TEAM A	КОМАНДА А	TEAM A	ÉQUIPE A	A 队	SQUADRA A	A팀
+TEAM B	КОМАНДА Б	TEAM B	ÉQUIPE B	B 队	SQUADRA B	B팀
+Team & spectator	Команда и наблюдение	Team und Zuschauer	Équipe et spectateur	队伍与观战	Squadra e spettatore	팀과 관전
+Team comparison	Сравнение команд	Teamvergleich	Comparaison des équipes	队伍对比	Confronto squadre	팀 비교
+The enemy King fell. Your team wins.	Вражеский Король пал. Ваша команда победила.	Der feindliche König ist gefallen. Dein Team gewinnt.	Le roi ennemi est tombé. Votre équipe gagne.	敌方国王已倒下。你的队伍获胜。	Il re nemico è caduto. La tua squadra vince.	적 왕이 쓰러졌습니다. 아군이 승리했습니다.
+This key is reserved. Choose another key.	Эта клавиша зарезервирована. Выберите другую.	Diese Taste ist reserviert. Wähle eine andere.	Cette touche est réservée. Choisissez-en une autre.	此按键已保留，请选择其他按键。	Questo tasto è riservato. Scegline un altro.	예약된 키입니다. 다른 키를 선택하세요.
+Toggle target lock	Захватить или отпустить цель	Zielerfassung umschalten	Activer ou désactiver le verrouillage	切换目标锁定	Attiva o disattiva il puntamento	대상 고정 전환
+Training complete	Тренировка завершена	Training abgeschlossen	Entraînement terminé	训练完成	Allenamento completato	훈련 완료
+Training grounds	Тренировочная площадка	Trainingsplatz	Terrain d’entraînement	训练场	Campo di addestramento	훈련장
+Training paused	Тренировка на паузе	Training pausiert	Entraînement en pause	训练已暂停	Allenamento in pausa	훈련 일시 정지
+Unassigned	Не назначено	Nicht belegt	Non attribué	未分配	Non assegnato	미지정
+Unequip	Снять	Ablegen	Déséquiper	卸下	Rimuovi	해제
+Unranked	Обычный	Ohne Rang	Non classé	普通对局	Non classificata	일반
+Use	Применить	Einsetzen	Utiliser	使用	Usa	사용
+Use selected item	Использовать выбранный предмет	Gewählten Gegenstand verwenden	Utiliser l’objet sélectionné	使用所选物品	Usa oggetto selezionato	선택한 아이템 사용
+VSync	Вертикальная синхронизация	VSync	Synchronisation verticale	垂直同步	Sincronizzazione verticale	수직 동기화
+Voice language	Язык озвучки	Sprachausgabe	Langue des voix	配音语言	Lingua del doppiaggio	음성 언어
+Voice language is saved for future voice-over.	Язык озвучки сохраняется на будущее.	Die Sprache wird für die spätere Vertonung gespeichert.	La langue est enregistrée pour le futur doublage.	语音语言设置将保留，供将来推出配音时使用。	La lingua viene salvata per il doppiaggio futuro.	선택한 언어는 향후 음성 더빙을 위해 저장됩니다.
+Waiting for host to start.	Ожидание запуска организатором.	Warten, bis der Host startet.	En attente du lancement par l’hôte.	等待房主开始。	In attesa che l’host avvii la partita.	호스트가 시작할 때까지 기다리는 중입니다.
+Warrior	Воин	Krieger	Guerrier	战士	Guerriero	전사
+{0} (preset)	{0} (сборка)	{0} (Vorlage)	{0} (préréglage)	{0}（预设）	{0} (configurazione)	{0}(프리셋)
+{0} (primary)	{0} (основная)	{0} (primär)	{0} (principale)	{0}（主要）	{0} (principale)	{0}(기본)
+{0} (secondary)	{0} (дополнительная)	{0} (sekundär)	{0} (secondaire)	{0}（备用）	{0} (secondario)	{0}(보조)
+{0} / {1} / {2} / {3} · Follow the gold marker.	{0} / {1} / {2} / {3} · Идите к золотой отметке.	{0} / {1} / {2} / {3} · Folge der goldenen Markierung.	{0} / {1} / {2} / {3} · Suivez le marqueur doré.	{0} / {1} / {2} / {3} · 跟随金色标记。	{0} / {1} / {2} / {3} · Segui il segnale dorato.	{0} / {1} / {2} / {3} · 금색 표시를 따라가세요.
+{0} skill points	Очки навыков: {0}	Fertigkeitspunkte: {0}	Points de compétence : {0}	技能点：{0}	Punti abilità: {0}	스킬 포인트: {0}

@@ -49,6 +49,7 @@ namespace HeroesOfDragonland.World
                 flow.SetPanel(TutorialFlow.Panel.Pause);
                 if (Time.timeScale != 0) throw new InvalidOperationException("[TutorialCheck] FAIL pause did not stop the arena.");
                 SceneManager.sceneLoaded += ReturnAfterSkip;
+                flow.RequestExit();
                 flow.Skip();
             }
         }
@@ -182,7 +183,7 @@ namespace HeroesOfDragonland.World
 
         private static void CheckMenu(Scene scene)
         {
-            if (scene.path != TutorialProgress.BattlefieldPath || Time.timeScale != 1)
+            if (scene.path != HeroesOfDragonland.Multiplayer.MenuSessionRoute.MenuPath || Time.timeScale != 1)
                 throw new InvalidOperationException("[TutorialCheck] FAIL main menu did not resume correctly.");
         }
 

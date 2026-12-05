@@ -42,7 +42,7 @@ namespace HeroesOfDragonland.Multiplayer
                 nearest = distance;
             }
             if (pending == null && target != null
-                && ((Keyboard.current?.fKey.wasPressedThisFrame ?? false)
+                && (PlayerBindings.Pressed(PlayerControl.Interact)
                     || (Gamepad.current?.buttonNorth.wasPressedThisFrame ?? false)))
             {
                 pending = target;

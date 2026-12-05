@@ -1,3 +1,4 @@
+using HeroesOfDragonland.Player;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -104,6 +105,7 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (!TryGetComponent<HeroesOfDragonland.Platform.PlatformSessionBridge>(out _))
                 gameObject.AddComponent<HeroesOfDragonland.Platform.PlatformSessionBridge>();
+            if (MenuSessionRoute.StartPending(this)) return;
             string[] args = Environment.GetCommandLineArgs();
 #if UNITY_EDITOR || DEBUG
             if (Array.IndexOf(args, "-hodrSoak") >= 0) return; // The opt-in driver owns startup.
@@ -131,15 +133,14 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (lastAttackCaptureFrame == Time.frameCount) return;
             lastAttackCaptureFrame = Time.frameCount;
-            var keys = Keyboard.current; var mouse = Mouse.current;
-            bool light = (keys != null && keys.spaceKey.isPressed) || (mouse != null && mouse.leftButton.isPressed);
-            bool heavy = keys != null && keys.rKey.isPressed;
-            bool lightTap = (keys != null && keys.spaceKey.wasPressedThisFrame) || (mouse != null && mouse.leftButton.wasPressedThisFrame);
-            bool heavyTap = keys != null && keys.rKey.wasPressedThisFrame;
-            bool parry = keys != null && keys.cKey.isPressed;
-            bool parryTap = keys != null && keys.cKey.wasPressedThisFrame;
-            bool dodge = keys != null && keys.leftShiftKey.isPressed;
-            bool dodgeTap = keys != null && keys.leftShiftKey.wasPressedThisFrame;
+            bool light = PlayerBindings.Held(PlayerControl.Light);
+            bool heavy = PlayerBindings.Held(PlayerControl.Heavy);
+            bool lightTap = PlayerBindings.Pressed(PlayerControl.Light);
+            bool heavyTap = PlayerBindings.Pressed(PlayerControl.Heavy);
+            bool parry = PlayerBindings.Held(PlayerControl.Parry);
+            bool parryTap = PlayerBindings.Pressed(PlayerControl.Parry);
+            bool dodge = PlayerBindings.Held(PlayerControl.Dodge);
+            bool dodgeTap = PlayerBindings.Pressed(PlayerControl.Dodge);
             bool testing = false;
 #if UNITY_EDITOR || DEBUG
             testing = TestAttack.HasValue || TestHeavyAttack.HasValue || TestParry.HasValue;
@@ -321,6 +322,7 @@ namespace HeroesOfDragonland.Multiplayer
         private async Task ReleaseRunner()
         {
 #if UNITY_EDITOR || DEBUG
+            GetComponent<NetworkFortressSpawner>()?.Match?.EndTelemetry(TelemetryEndReason.SessionClosed);
             GetComponent<DeveloperBotService>()?.ReleaseSession();
 #endif
             var previous = runner;
@@ -578,14 +580,12 @@ namespace HeroesOfDragonland.Multiplayer
             bool lockedOn=false;
             Vector3 bowAim = Vector3.zero;
             NetworkId bowTarget = default;
-            if (source.ProvideInput && Application.isFocused && Keyboard.current != null)
+            if (source.ProvideInput && Application.isFocused)
             {
-                var keys = Keyboard.current;
-                move.x = (keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0);
-                move.y = (keys.wKey.isPressed ? 1 : 0) - (keys.sKey.isPressed ? 1 : 0);
-                attack = keys.spaceKey.isPressed || (Mouse.current != null && Mouse.current.leftButton.isPressed);
-                heavy = keys.rKey.isPressed;
-                block = Mouse.current != null && Mouse.current.rightButton.isPressed;
+                move = PlayerBindings.Movement;
+                attack = PlayerBindings.Held(PlayerControl.Light);
+                heavy = PlayerBindings.Held(PlayerControl.Heavy);
+                block = PlayerBindings.Held(PlayerControl.Block);
             }
             if (source.TryGetPlayerObject(source.LocalPlayer, out var local) && local != null)
             {

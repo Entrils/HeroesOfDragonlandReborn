@@ -1,3 +1,4 @@
+using HeroesOfDragonland.Player;
 using System.Text;
 using HeroesOfDragonland.EquipmentSystem;
 using HeroesOfDragonland.Items;
@@ -50,7 +51,7 @@ namespace HeroesOfDragonland.UI
             }
             if (item.Category == ItemCategory.Consumable) text.AppendLine().AppendLine("Choose a quick slot with [ or ], then assign this item with F6.");
             if (item.Category == ItemCategory.Deployable)
-                text.AppendLine().AppendLine("Assign with F6. Close the bag, aim at nearby ground and press G.");
+                text.AppendLine().AppendLine($"Assign with {PlayerBindings.Hint(PlayerControl.AssignSlot)}. Close the bag, aim at nearby ground and press {PlayerBindings.Hint(PlayerControl.UseSlot)}.");
             return text.ToString();
         }
     }

@@ -9,6 +9,36 @@ namespace HeroesOfDragonland.UI
         internal static readonly Color Brass = new Color32(185, 152, 95, 255);
         internal static readonly Color Ink = new Color32(17, 20, 26, 239);
 
+        internal static VisualElement WindowBackdrop(VisualElement parent)
+        {
+            var backdrop = new VisualElement { pickingMode = PickingMode.Ignore };
+            backdrop.StretchToParentSize();
+            backdrop.style.backgroundColor = new Color(.035f, .07f, .085f, .64f);
+            backdrop.style.display = DisplayStyle.None;
+            parent.Add(backdrop);
+            return backdrop;
+        }
+
+        internal static void StyleWindow(VisualElement window)
+        {
+            var sheet = Resources.Load<StyleSheet>("Dragonland/FrontEnd");
+            if (sheet != null) window.styleSheets.Add(sheet);
+            window.AddToClassList("dl-window");
+            L.Style(window);
+            Plate(window);
+        }
+
+        internal static VisualElement WindowHeader(string title)
+        {
+            var header = new VisualElement();
+            header.AddToClassList("dl-window-header");
+            header.Add(Crown());
+            var label = L.Label(title);
+            label.AddToClassList("dl-window-title");
+            header.Add(label);
+            return header;
+        }
+
         internal static void Plate(VisualElement element)
         {
             element.generateVisualContent += context =>

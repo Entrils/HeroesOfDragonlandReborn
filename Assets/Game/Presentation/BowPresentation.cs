@@ -136,7 +136,7 @@ namespace HeroesOfDragonland.Presentation
         private void OnGUI()
         {
             if (Application.isBatchMode || !Application.isFocused || Cursor.lockState != CursorLockMode.Locked
-                || Mouse.current?.rightButton.isPressed != true
+                || !PlayerBindings.Held(PlayerControl.Block)
                 || equipment == null || equipment.EquippedWeapon == null || equipment.EquippedWeapon.Archetype != WeaponArchetype.Bow
                 || (combat != null && (combat.Object == null || !combat.Object.IsValid || !combat.HasInputAuthority))) return;
             var center = new Vector2(Screen.width * .5f, Screen.height * .5f);

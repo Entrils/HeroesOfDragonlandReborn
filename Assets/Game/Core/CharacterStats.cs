@@ -67,11 +67,14 @@ namespace HeroesOfDragonland.Stats
         internal float SkillBonus(SkillEffect effect) => skills != null ? skills.GetBonus(effect) : 0f;
         internal float SkillCostMultiplier(SkillEffect effect) => skills != null ? skills.CostMultiplier(effect) : 1f;
 
+        private float spawnHealthScale = 1;
+        private float BaseHealth => Mathf.Max(1f, (configuration != null ? configuration.MaxHealth : 100f) * spawnHealthScale);
+
         private void RefreshMaximums()
         {
             if (!CanMutate) return;
             EnsureInitialized();
-            float hp = CalculateMaximum(ItemStat.MaxHealth, configuration != null ? configuration.MaxHealth : 100f);
+            float hp = CalculateMaximum(ItemStat.MaxHealth, BaseHealth);
             float sp = CalculateMaximum(ItemStat.MaxStamina, configuration != null ? configuration.MaxStamina : 100f);
             float mp = CalculateMaximum(ItemStat.MaxMana, configuration != null ? configuration.MaxMana : 100f);
             bool h = health.Maximum != hp, s = stamina.Maximum != sp, m = mana.Maximum != mp;
@@ -83,10 +86,13 @@ namespace HeroesOfDragonland.Stats
 
         // Explicit spawn initialization for data-driven actors. This resets resources;
         // never call it for an ordinary equipment change or during combat.
-        public void ConfigureForSpawn(CharacterStatsConfig config)
+        public void ConfigureForSpawn(CharacterStatsConfig config) => ConfigureForSpawn(config, 1);
+
+        internal void ConfigureForSpawn(CharacterStatsConfig config, float healthScale)
         {
             if (!CanMutate) return;
             configuration = config;
+            spawnHealthScale = healthScale;
             health = null;
             stamina = null;
             mana = null;
@@ -97,7 +103,7 @@ namespace HeroesOfDragonland.Stats
         {
             if (health != null) return;
             // Defaults allow the component to work on any actor without a required asset.
-            health = new ResourcePool(CalculateMaximum(ItemStat.MaxHealth, configuration != null ? Mathf.Max(1f, configuration.MaxHealth) : 100f));
+            health = new ResourcePool(CalculateMaximum(ItemStat.MaxHealth, BaseHealth));
             stamina = new ResourcePool(CalculateMaximum(ItemStat.MaxStamina, configuration != null ? configuration.MaxStamina : 100f),
                 configuration != null ? configuration.StaminaRegenPerSecond : 20f,
                 configuration != null ? configuration.StaminaRegenDelay : 1f);
@@ -108,7 +114,8 @@ namespace HeroesOfDragonland.Stats
 
         public float ApplyDamage(float amount) => ApplyDamage(amount, null, null);
 
-        internal float ApplyDamage(float amount, GameObject source, string action)
+        internal float ApplyDamage(float amount, GameObject source, string action,
+            HeroesOfDragonland.Combat.ImpactWeapon weapon = HeroesOfDragonland.Combat.ImpactWeapon.Unarmed)
         {
             if (!CanMutate || IsDead) return 0f;
             foreach (var provider in GetComponents<HeroesOfDragonland.Combat.IInvulnerabilityProvider>())
@@ -124,7 +131,7 @@ namespace HeroesOfDragonland.Stats
                 MatchSessionData.Credit(participant.Object, new MatchStatistics { DamageTaken = removed });
             bool died = health.Current == 0f;
             if (TryGetComponent<Fusion.NetworkObject>(out var victim) && victim.IsValid && victim.HasStateAuthority)
-                NetworkMatchPacing.MatchFor(victim.Runner)?.RecordCombatDamage(victim, source, action, removed, died);
+                NetworkMatchPacing.MatchFor(victim.Runner)?.RecordCombatDamage(victim, source, action, removed, died, weapon);
             // Commit death before health/UI observers can issue another combat action.
             // One failing listener must not prevent objective/death listeners running.
             if (died && Died != null)

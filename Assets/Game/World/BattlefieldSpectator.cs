@@ -83,10 +83,10 @@ namespace HeroesOfDragonland.World
                 if (index < 0) index = 0;
             }
 
-            if (Application.isFocused && Keyboard.current is { } keys)
+            if (Application.isFocused)
             {
-                if (keys.pageDownKey.wasPressedThisFrame) index = Cycle(index, 1, allies.Count);
-                else if (keys.pageUpKey.wasPressedThisFrame) index = Cycle(index, -1, allies.Count);
+                if (PlayerBindings.Pressed(PlayerControl.NextAlly)) index = Cycle(index, 1, allies.Count);
+                else if (PlayerBindings.Pressed(PlayerControl.PreviousAlly)) index = Cycle(index, -1, allies.Count);
             }
             Select(index);
         }

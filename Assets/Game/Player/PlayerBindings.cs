@@ -1,0 +1,229 @@
+using HeroesOfDragonland.UI;
+using System;
+using System.Collections.Generic;
+using HeroesOfDragonland.Profiles;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+
+namespace HeroesOfDragonland.Player
+{
+    internal enum PlayerControl
+    {
+        Forward,
+        Back,
+        Left,
+        Right,
+        Jump,
+        Dodge,
+        Light,
+        Heavy,
+        Block,
+        Parry,
+        Lock,
+        TargetLeft,
+        TargetRight,
+        Interact,
+        Inventory,
+        Skills,
+        PreviousSlot,
+        NextSlot,
+        AssignSlot,
+        UseSlot,
+        Health,
+        Stamina,
+        Mana,
+        Defense,
+        Damage,
+        Ping,
+        Danger,
+        Retreat,
+        PreviousAlly,
+        NextAlly,
+        Menu,
+        Resume,
+        Hud,
+        Audio,
+#if UNITY_EDITOR || DEBUG
+        Feedback
+#endif
+    }
+
+    [Serializable]
+    public sealed class ControlBindingPreference
+    {
+        public string Action;
+        public int Slot;
+        public string Button;
+    }
+
+    internal static class PlayerBindings
+    {
+        internal readonly struct Definition
+        {
+            internal readonly PlayerControl Action;
+            internal readonly string Id, Group, Title, Primary, Secondary;
+
+            internal Definition(PlayerControl action, string group, string title, string primary, string secondary)
+            {
+                Action = action;
+                Id = action.ToString();
+                Group = group;
+                Title = title;
+                Primary = primary;
+                Secondary = secondary;
+            }
+        }
+        internal static readonly Definition[] Definitions =
+        {
+            new(PlayerControl.Forward, L.Source("Movement"), L.Source("Move forward"), "W", "UpArrow"),
+            new(PlayerControl.Back, L.Source("Movement"), L.Source("Move backward"), "S", "DownArrow"),
+            new(PlayerControl.Left, L.Source("Movement"), L.Source("Move left"), "A", "LeftArrow"),
+            new(PlayerControl.Right, L.Source("Movement"), L.Source("Move right"), "D", "RightArrow"),
+            new(PlayerControl.Jump, L.Source("Movement"), L.Source("Jump (training)"), "Space", ""),
+            new(PlayerControl.Dodge, L.Source("Movement"), L.Source("Dodge"), "LeftShift", ""),
+            new(PlayerControl.Light, L.Source("Combat"), L.Source("Light attack / fire bow"), "Mouse1", "Space"),
+            new(PlayerControl.Heavy, L.Source("Combat"), L.Source("Heavy attack"), "R", ""),
+            new(PlayerControl.Block, L.Source("Combat"), L.Source("Block / aim bow"), "Mouse2", ""),
+            new(PlayerControl.Parry, L.Source("Combat"), L.Source("Parry"), "C", ""),
+            new(PlayerControl.Lock, L.Source("Combat"), L.Source("Toggle target lock"), "Mouse3", ""),
+            new(PlayerControl.TargetLeft, L.Source("Combat"), L.Source("Previous target"), "Q", ""),
+            new(PlayerControl.TargetRight, L.Source("Combat"), L.Source("Next target"), "E", ""),
+            new(PlayerControl.Interact, L.Source("Combat"), L.Source("Interact / open chest"), "F", ""),
+            new(PlayerControl.Inventory, L.Source("Inventory & items"), L.Source("Inventory"), "I", ""),
+            new(PlayerControl.Skills, L.Source("Inventory & items"), L.Source("Skills"), "K", ""),
+            new(PlayerControl.PreviousSlot, L.Source("Inventory & items"), L.Source("Previous quick slot"), "LeftBracket", ""),
+            new(PlayerControl.NextSlot, L.Source("Inventory & items"), L.Source("Next quick slot"), "RightBracket", ""),
+            new(PlayerControl.AssignSlot, L.Source("Inventory & items"), L.Source("Assign to quick slot"), "F6", ""),
+            new(PlayerControl.UseSlot, L.Source("Inventory & items"), L.Source("Use selected item"), "G", ""),
+            new(PlayerControl.Health, L.Source("Inventory & items"), L.Source("Health potion"), "F1", ""),
+            new(PlayerControl.Stamina, L.Source("Inventory & items"), L.Source("Stamina potion"), "F2", ""),
+            new(PlayerControl.Mana, L.Source("Inventory & items"), L.Source("Mana potion"), "F3", ""),
+            new(PlayerControl.Defense, L.Source("Inventory & items"), L.Source("Defense potion"), "F4", ""),
+            new(PlayerControl.Damage, L.Source("Inventory & items"), L.Source("Damage potion"), "F5", ""),
+            new(PlayerControl.Ping, L.Source("Team & spectator"), L.Source("Ping location"), "T", ""),
+            new(PlayerControl.Danger, L.Source("Team & spectator"), L.Source("Ping danger"), "Y", ""),
+            new(PlayerControl.Retreat, L.Source("Team & spectator"), L.Source("Ping retreat"), "U", ""),
+            new(PlayerControl.PreviousAlly, L.Source("Team & spectator"), L.Source("Spectate previous ally"), "PageUp", ""),
+            new(PlayerControl.NextAlly, L.Source("Team & spectator"), L.Source("Spectate next ally"), "PageDown", ""),
+            new(PlayerControl.Menu, L.Source("Interface"), L.Source("Open pause menu"), "Escape", ""),
+            new(PlayerControl.Resume, L.Source("Interface"), L.Source("Resume match"), "Enter", ""),
+            new(PlayerControl.Hud, L.Source("Interface"), L.Source("Show HUD details"), "H", ""),
+            new(PlayerControl.Audio, L.Source("Interface"), L.Source("Quick audio settings"), "F10", ""),
+#if UNITY_EDITOR || DEBUG
+            new(PlayerControl.Feedback, L.Source("Interface"), L.Source("Development feedback"), "F8", ""),
+#endif
+        };
+
+        // Space is shared by online light attack and the training-only jump.
+        private static bool CanShare(PlayerControl a, PlayerControl b) =>
+            (a == PlayerControl.Light && b == PlayerControl.Jump) || (a == PlayerControl.Jump && b == PlayerControl.Light);
+
+        private static List<ControlBindingPreference> Preferences => LocalPlayerProfile.Current.Data.Settings.ControlBindings ??= new();
+        private static bool settingsOpen;
+        private static int releasedFrame = -1;
+        internal static bool Suppressed => settingsOpen || releasedFrame == Time.frameCount;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSession() { settingsOpen = false; releasedFrame = -1; }
+
+        internal static void SetSettingsOpen(bool open)
+        {
+            if (settingsOpen && !open) releasedFrame = Time.frameCount;
+            settingsOpen = open;
+        }
+
+        internal static string Binding(PlayerControl action, int slot)
+        {
+            var definition = Definitions[(int)action];
+            foreach (var item in Preferences)
+                if (item != null && item.Slot == slot && item.Action == definition.Id
+                    && (item.Button == "" || IsValid(item.Button))) return item.Button;
+            return slot == 0 ? definition.Primary : definition.Secondary;
+        }
+
+        private static bool IsValid(string token) => token is "Mouse1" or "Mouse2" or "Mouse3" or "Mouse4" or "Mouse5"
+            || (Enum.TryParse<Key>(token, out var key) && key != Key.None && Enum.IsDefined(typeof(Key), key)
+                && key.ToString() == token);
+
+        internal static bool Assign(PlayerControl action, int slot, string token, out string message)
+        {
+            message = "";
+            if (slot is < 0 or > 1 || (token != "" && (!IsValid(token) || token == nameof(Key.Escape)))) return false;
+            if (token == "" && Binding(action, 1 - slot) == "")
+            {
+                message = L.Tr("Keep at least one key for this action.");
+                return false;
+            }
+            if (token != "")
+            foreach (var definition in Definitions)
+            for (int other = 0; other < 2; other++)
+            {
+                if (definition.Action == action && other == slot) continue;
+                if (Binding(definition.Action, other) != token || (token == nameof(Key.Space) && CanShare(action, definition.Action))) continue;
+                message = L.Format("Already assigned to {0}. Change that binding first.", L.Tr(definition.Title));
+                return false;
+            }
+            Preferences.RemoveAll(item => item == null || (item.Action == action.ToString() && item.Slot == slot));
+            Preferences.Add(new ControlBindingPreference { Action = action.ToString(), Slot = slot, Button = token });
+            LocalPlayerProfile.Current.Save();
+            return true;
+        }
+
+        internal static void ResetDefaults()
+        {
+            Preferences.Clear();
+            LocalPlayerProfile.Current.Save();
+        }
+
+        internal static ButtonControl Control(string token)
+        {
+            var mouse = Mouse.current;
+            return token switch
+            {
+                "Mouse1" => mouse?.leftButton, "Mouse2" => mouse?.rightButton,
+                "Mouse3" => mouse?.middleButton, "Mouse4" => mouse?.backButton,
+                "Mouse5" => mouse?.forwardButton,
+                _ => Enum.TryParse<Key>(token, out var key) && key != Key.None ? Keyboard.current?[key] : null
+            };
+        }
+
+        internal static string Label(string token) => token switch
+        {
+            "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB",
+            "Mouse4" => "Mouse 4", "Mouse5" => "Mouse 5", "" => L.Tr("Unassigned"),
+            "Escape" => "Esc", "LeftShift" => "L Shift", "RightShift" => "R Shift",
+            _ => Control(token)?.displayName ?? token
+        };
+
+        internal static string Hint(PlayerControl action) => Label(Binding(action, 0) is { Length: > 0 } key ? key : Binding(action, 1));
+
+        internal static bool Pressed(PlayerControl action) => !Suppressed &&
+            (Control(Binding(action, 0))?.wasPressedThisFrame == true || Control(Binding(action, 1))?.wasPressedThisFrame == true);
+
+        internal static bool Held(PlayerControl action) => !Suppressed &&
+            (Control(Binding(action, 0))?.isPressed == true || Control(Binding(action, 1))?.isPressed == true);
+
+        internal static bool TrainingAttackPressed()
+        {
+            if (Suppressed) return false;
+            for (int slot = 0; slot < 2; slot++)
+            {
+                string key = Binding(PlayerControl.Light, slot);
+                if (key != Binding(PlayerControl.Jump, 0) && key != Binding(PlayerControl.Jump, 1)
+                    && Control(key)?.wasPressedThisFrame == true) return true;
+            }
+            return false;
+        }
+
+        internal static bool AnyHeld()
+        {
+            foreach (var definition in Definitions)
+                if (Control(Binding(definition.Action, 0))?.isPressed == true || Control(Binding(definition.Action, 1))?.isPressed == true) return true;
+            return Mouse.current?.leftButton.isPressed == true;
+        }
+
+        internal static Vector2 Movement => new((Held(PlayerControl.Right) ? 1 : 0) - (Held(PlayerControl.Left) ? 1 : 0),
+            (Held(PlayerControl.Forward) ? 1 : 0) - (Held(PlayerControl.Back) ? 1 : 0));
+    }
+}

@@ -1,3 +1,4 @@
+using HeroesOfDragonland.Player;
 using HeroesOfDragonland.UI;
 using UnityEngine;
 
@@ -7,24 +8,24 @@ namespace HeroesOfDragonland.World
     {
         private static readonly (string Title, string Prompt)[] Prompts =
         {
-            ("Move to the marker", "WASD · Follow the gold marker."),
-            ("Look around", "Move the mouse to rotate the camera."),
-            ("Lock onto the dummy", "Aim at the dummy and press Middle Mouse."),
-            ("Land a light attack", "Move into reach and click Left Mouse."),
-            ("Land a heavy attack", "Press R. Heavy attacks hit harder and use more stamina."),
-            ("Dodge", "Press Shift. Hold a movement key to choose a direction."),
-            ("Block a strike", "Face the guard and hold Right Mouse."),
-            ("Parry a strike", "Face the guard and press C just before the strike lands."),
-            ("Recover stamina", "Dodge if the bar is full, then pause to recover stamina."),
-            ("Spend mana", "Press K, learn Fire Projectile, then cast it."),
-            ("Interact with the lever", "Approach the lever and press F."),
-            ("Open a chest", "Approach the unlocked chest and press F to claim its loot."),
-            ("Inspect your inventory", "Press I to open the bag and inspect the sword."),
-            ("Equip your sword", "Choose Equip sword in the bag."),
-            ("Clear the neutral camp", "Defeat the camp guard. Camps award XP and leave loot."),
-            ("Spend a level-up point", "Press K and spend one point on Vitality."),
-            ("Breach the fortress", "Attack the enemy gate to open a path to its King."),
-            ("Defeat the enemy King", "Get through the breach and defeat the King to win.")
+            (L.Source("Move to the marker"), ""),
+            (L.Source("Look around"), L.Source("Move the mouse to rotate the camera.")),
+            (L.Source("Lock onto the dummy"), ""),
+            (L.Source("Land a light attack"), ""),
+            (L.Source("Land a heavy attack"), ""),
+            (L.Source("Dodge"), ""),
+            (L.Source("Block a strike"), ""),
+            (L.Source("Parry a strike"), ""),
+            (L.Source("Recover stamina"), L.Source("Dodge if the bar is full, then pause to recover stamina.")),
+            (L.Source("Spend mana"), ""),
+            (L.Source("Interact with the lever"), ""),
+            (L.Source("Open a chest"), ""),
+            (L.Source("Inspect your inventory"), ""),
+            (L.Source("Equip your sword"), L.Source("Choose Equip sword in the bag.")),
+            (L.Source("Clear the neutral camp"), L.Source("Defeat the camp guard. Camps award XP and leave loot.")),
+            (L.Source("Spend a level-up point"), ""),
+            (L.Source("Breach the fortress"), L.Source("Attack the enemy gate to open a path to its King.")),
+            (L.Source("Defeat the enemy King"), L.Source("Get through the breach and defeat the King to win."))
         };
 
         private TutorialFlow flow;
@@ -33,26 +34,31 @@ namespace HeroesOfDragonland.World
 
         private void OnGUI()
         {
+#if UNITY_EDITOR || DEBUG
+            if (ClosedAlphaFeedbackMenu.CapturesInput) return;
+#endif
             if (Application.isBatchMode || flow.Stats == null) return;
+            using var theme = DragonlandMenuSkin.Use();
             title ??= new GUIStyle(GUI.skin.label) { fontSize = 21, fontStyle = FontStyle.Bold, wordWrap = true };
             text ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
+            title.font = text.font = L.GUIFont();
             centered ??= new GUIStyle(text) { alignment = TextAnchor.MiddleCenter };
             float width = Mathf.Min(510, Screen.width - 28);
             if (flow.Step == TutorialFlow.Lesson.Finished)
             {
                 GUILayout.BeginArea(new Rect((Screen.width - width) * .5f, Screen.height * .3f, width, 155), GUI.skin.box);
-                GUILayout.Label("Training complete", title);
-                GUILayout.Label("The enemy King fell. Your team wins.", text);
-                if (GUILayout.Button("Return to main menu", GUILayout.Height(36))) TutorialProgress.ReturnToMenu();
+                GUILayout.Label(L.Tr("Training complete"), title);
+                GUILayout.Label(L.Tr("The enemy King fell. Your team wins."), text);
+                if (GUILayout.Button(L.Tr("Return to main menu"), GUILayout.Height(36))) TutorialProgress.ReturnToMenu();
                 GUILayout.EndArea();
                 return;
             }
 
             GUILayout.BeginArea(new Rect(14, 14, width, 134), GUI.skin.box);
             var lesson = Prompts[(int)flow.Step];
-            GUILayout.Label(lesson.Title, title);
-            GUILayout.Label(lesson.Prompt, text);
-            GUILayout.Label("Esc · Pause or skip training");
+            GUILayout.Label(L.Tr(lesson.Title), title);
+            GUILayout.Label(CurrentPrompt(flow.Step, lesson.Prompt), text);
+            GUILayout.Label(PlayerBindings.Hint(PlayerControl.Menu) + " · Pause training");
             GUILayout.EndArea();
 
             DrawResources();
@@ -75,6 +81,27 @@ namespace HeroesOfDragonland.World
 
             if (flow.Feedback.Length > 0)
                 GUI.Box(new Rect((Screen.width - width) * .5f, Screen.height - 78, width, 36), flow.Feedback, centered);
+        }
+
+        private static string CurrentPrompt(TutorialFlow.Lesson step, string fallback)
+        {
+            string Key(PlayerControl action) => PlayerBindings.Hint(action);
+            return step switch
+            {
+                TutorialFlow.Lesson.Move => L.Format("{0} / {1} / {2} / {3} · Follow the gold marker.", Key(PlayerControl.Forward), Key(PlayerControl.Left), Key(PlayerControl.Back), Key(PlayerControl.Right)),
+                TutorialFlow.Lesson.Lock => L.Format("Aim at the dummy and press {0}.", Key(PlayerControl.Lock)),
+                TutorialFlow.Lesson.Light => L.Format("Move into reach and press {0}.", Key(PlayerControl.Light)),
+                TutorialFlow.Lesson.Heavy => L.Format("Press {0}. Heavy attacks hit harder and use more stamina.", Key(PlayerControl.Heavy)),
+                TutorialFlow.Lesson.Dodge => L.Format("Press {0}. Hold a movement key to choose a direction.", Key(PlayerControl.Dodge)),
+                TutorialFlow.Lesson.Block => L.Format("Face the guard and hold {0}.", Key(PlayerControl.Block)),
+                TutorialFlow.Lesson.Parry => L.Format("Face the guard and press {0} just before impact.", Key(PlayerControl.Parry)),
+                TutorialFlow.Lesson.Mana => L.Format("Press {0}, learn Fire Projectile, then cast it.", Key(PlayerControl.Skills)),
+                TutorialFlow.Lesson.Interact => L.Format("Approach the lever and press {0}.", Key(PlayerControl.Interact)),
+                TutorialFlow.Lesson.Chest => L.Format("Approach the chest and press {0} to claim its loot.", Key(PlayerControl.Interact)),
+                TutorialFlow.Lesson.Inventory => L.Format("Press {0} to open the bag and inspect the sword.", Key(PlayerControl.Inventory)),
+                TutorialFlow.Lesson.Level => L.Format("Press {0} and spend one point on Vitality.", Key(PlayerControl.Skills)),
+                _ => L.Tr(fallback)
+            };
         }
 
         private void DrawResources()
@@ -123,25 +150,34 @@ namespace HeroesOfDragonland.World
             switch (flow.OpenPanel)
             {
                 case TutorialFlow.Panel.Pause:
-                    GUILayout.Label("Training paused", title);
-                    if (GUILayout.Button("Resume")) flow.SetPanel(TutorialFlow.Panel.None);
-                    if (GUILayout.Button("Skip to main menu")) flow.Skip();
+                    GUILayout.Label(L.Tr("Training paused"), title);
+                    if (GUILayout.Button(L.Tr("Resume"))) flow.SetPanel(TutorialFlow.Panel.None);
+#if UNITY_EDITOR || DEBUG
+                    if (GUILayout.Button(L.Tr("Feedback"))) ClosedAlphaFeedbackMenu.Open();
+#endif
+                    if (flow.ConfirmingExit)
+                    {
+                        GUILayout.Label(L.Tr("Leave this training session? You can restart it from the main menu."));
+                        if (GUILayout.Button(L.Tr("Continue training"))) flow.SetPanel(TutorialFlow.Panel.None);
+                        if (GUILayout.Button(L.Tr("Leave training"))) flow.Skip();
+                    }
+                    else if (GUILayout.Button(L.Tr("Return to main menu"))) flow.RequestExit();
                     break;
                 case TutorialFlow.Panel.Bag:
-                    GUILayout.Label("Inventory", title);
+                    GUILayout.Label(L.Tr("Inventory"), title);
                     for (int i = 0; i < flow.Bag.SlotCount; i++)
                     {
                         var slot = flow.Bag.GetSlot(i);
                         if (!flow.Bag.TryResolveItem(slot.ItemId, out var item)) continue;
                         GUILayout.Label(item.DisplayName + " × " + slot.Amount, text);
                         if (item == flow.TrainingWeapon && flow.Step == TutorialFlow.Lesson.Equip
-                            && GUILayout.Button("Equip sword · Main hand")) flow.EquipTrainingWeapon(i);
+                            && GUILayout.Button(L.Tr("Equip sword · Main hand"))) flow.EquipTrainingWeapon(i);
                     }
                     GUILayout.Label("Main hand · " + (flow.Gear.EquippedWeapon != null ? flow.TrainingWeapon.DisplayName : "Empty"));
-                    if (GUILayout.Button("Close [I]")) flow.SetPanel(TutorialFlow.Panel.None);
+                    if (GUILayout.Button("Close [" + PlayerBindings.Hint(PlayerControl.Inventory) + "]")) flow.SetPanel(TutorialFlow.Panel.None);
                     break;
                 case TutorialFlow.Panel.Skills:
-                    GUILayout.Label("Skills & progression", title);
+                    GUILayout.Label(L.Tr("Skills & progression"), title);
                     if (flow.Step == TutorialFlow.Lesson.Mana)
                     {
                         string name = flow.PracticeSkill.DisplayName;
@@ -155,9 +191,9 @@ namespace HeroesOfDragonland.World
                     else
                     {
                         GUILayout.Label("Level " + flow.Progression.Level + " · " + flow.Progression.ProgressionPoints + " attribute points", text);
-                        if (GUILayout.Button("+1 Vitality")) flow.AllocatePoint();
+                        if (GUILayout.Button(L.Tr("+1 Vitality"))) flow.AllocatePoint();
                     }
-                    if (GUILayout.Button("Close [K]")) flow.SetPanel(TutorialFlow.Panel.None);
+                    if (GUILayout.Button("Close [" + PlayerBindings.Hint(PlayerControl.Skills) + "]")) flow.SetPanel(TutorialFlow.Panel.None);
                     break;
             }
             GUILayout.EndArea();

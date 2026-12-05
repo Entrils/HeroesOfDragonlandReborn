@@ -47,7 +47,9 @@ namespace HeroesOfDragonland.Presentation
         private bool compareSwords;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Install()
+        private static void Install() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
+
+        private static void InstallInSession()
         {
             var args = Environment.GetCommandLineArgs();
             bool late = args.Contains(LateFlag);

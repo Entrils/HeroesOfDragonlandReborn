@@ -1,3 +1,4 @@
+using HeroesOfDragonland.Player;
 using HeroesOfDragonland.InventorySystem;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,14 +9,9 @@ namespace HeroesOfDragonland.Interaction
     public sealed class PlayerInteractor : MonoBehaviour
     {
         [SerializeField, Min(0.1f)] private float range = 3f;
-        [SerializeField] private InputAction interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/f");
-        private void Awake() => interact.AddBinding("<Gamepad>/buttonNorth");
-        private void OnEnable() => interact.Enable();
-        private void OnDisable() => interact.Disable();
-        private void OnDestroy() => interact.Dispose();
         public void Tick(bool acceptInput)
         {
-            if (isActiveAndEnabled && acceptInput && interact.WasPressedThisFrame())
+            if (isActiveAndEnabled && acceptInput && (PlayerBindings.Pressed(PlayerControl.Interact) || Gamepad.current?.buttonNorth.wasPressedThisFrame == true))
             {
                 TryInteract(out string message);
                 Debug.Log(message, this);

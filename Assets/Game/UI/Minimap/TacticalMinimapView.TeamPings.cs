@@ -72,12 +72,11 @@ namespace HeroesOfDragonland.UI.Minimap
 
         private void PollPingInput(NetworkTestPlayer viewer, Camera camera)
         {
-            var keyboard = Keyboard.current;
-            if (keyboard == null || Time.unscaledTime < nextPingInput) return;
+            if (Time.unscaledTime < nextPingInput) return;
             TeamPingKind intent;
-            if (keyboard.yKey.wasPressedThisFrame) intent = TeamPingKind.Danger;
-            else if (keyboard.uKey.wasPressedThisFrame) intent = TeamPingKind.Retreat;
-            else if (keyboard.tKey.wasPressedThisFrame) intent = TeamPingKind.Location;
+            if (PlayerBindings.Pressed(PlayerControl.Danger)) intent = TeamPingKind.Danger;
+            else if (PlayerBindings.Pressed(PlayerControl.Retreat)) intent = TeamPingKind.Retreat;
+            else if (PlayerBindings.Pressed(PlayerControl.Ping)) intent = TeamPingKind.Location;
             else return;
             nextPingInput = Time.unscaledTime + .2f;
             if (TeamPings.TryAim(viewer, camera, intent, out var point, out var target))

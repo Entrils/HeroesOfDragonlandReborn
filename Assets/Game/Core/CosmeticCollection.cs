@@ -38,9 +38,15 @@ namespace HeroesOfDragonland.Cosmetics
         // Entry point for trusted rewards or future account imports. No economy or inventory dependency.
         public bool Grant(string id)
         {
+            if (!GrantWithoutSaving(id)) return false;
+            save();
+            return true;
+        }
+
+        internal bool GrantWithoutSaving(string id)
+        {
             if (CosmeticCatalog.Find(id) == null || Owns(id)) return false;
             data.ownedIds.Add(id);
-            save();
             return true;
         }
 

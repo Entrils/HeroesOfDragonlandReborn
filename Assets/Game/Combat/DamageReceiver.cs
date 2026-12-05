@@ -78,7 +78,7 @@ namespace HeroesOfDragonland.Combat
             int previousGuardBreak = defense != null ? defense.GuardBreakSequence : 0;
             if (blocked) amount = defense.BlockDamage(amount);
             bool guardBroken = blocked && defense.GuardBreakSequence != previousGuardBreak;
-            float applied = stats.ApplyDamage(amount, source, action);
+            float applied = stats.ApplyDamage(amount, source, action, contact?.Weapon ?? ImpactWeapon.Unarmed);
             if (applied > 0 && !blocked && defense != null)
             {
                 if (impact != null) defense.ApplyPoiseDamage(impact.PoiseDamage);

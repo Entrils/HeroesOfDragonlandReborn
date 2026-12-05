@@ -26,12 +26,14 @@ MonoBehaviour:
   maximumRespawnSeconds: 22
   deathProgressLossFraction: 0
   maximumDeathExperienceLoss: 50
-  killExperience: 60
-  assistExperiencePool: 30
-  guardKillExperience: 20
-  guardAssistExperiencePool: 10
-  bossKillExperience: 100
-  bossAssistExperiencePool: 50
+  killExperience: 40
+  assistExperiencePool: 20
+  guardKillExperience: 12
+  guardAssistExperiencePool: 6
+  bossKillExperience: 30
+  bossAssistExperiencePool: 15
+  gateBreachExperience: 24
+  gateAssistExperiencePool: 12
   assistWindowSeconds: 12
   minimumContributionDamage: 1
   repeatedVictimRewardCooldown: 60
@@ -39,33 +41,55 @@ MonoBehaviour:
   comebackBonusPerLevel: 0.2
   maximumComebackMultiplier: 1.5
   lateMatchStartsAtSeconds: 600
+  midMatchStartsAtSeconds: 240
+  economyPhases:
+  - playerRewardScale: 1
+    fortressRewardScale: 1
+    regularCampHealthScale: 1
+    upgradedLootWeight: 0.55
+  - playerRewardScale: 1.5
+    fortressRewardScale: 1.5
+    regularCampHealthScale: 1.1
+    upgradedLootWeight: 0.8
+  - playerRewardScale: 2
+    fortressRewardScale: 2
+    regularCampHealthScale: 1.2
+    upgradedLootWeight: 1
   campContributionWindowSeconds: 60
   camps:
   - difficulty: 0
-    experience: 25
+    experience: 22
     firstSpawnSeconds: 0
     respawnSeconds: 75
     lateRespawnSeconds: 75
     rewardRadius: 9
     lateExperienceMultiplier: 1
+    midExperienceBonus: 0
+    lootDropCap: 0
   - difficulty: 1
-    experience: 60
+    experience: 42
     firstSpawnSeconds: 0
     respawnSeconds: 105
-    lateRespawnSeconds: 75
+    lateRespawnSeconds: 90
     rewardRadius: 9
-    lateExperienceMultiplier: 2
+    lateExperienceMultiplier: 1.5
+    midExperienceBonus: 7
+    lootDropCap: 0
   - difficulty: 2
-    experience: 120
+    experience: 74
     firstSpawnSeconds: 150
     respawnSeconds: 165
     lateRespawnSeconds: 120
     rewardRadius: 9
     lateExperienceMultiplier: 1.5
+    midExperienceBonus: 20
+    lootDropCap: 0
   - difficulty: 3
-    experience: 360
-    firstSpawnSeconds: 120
-    respawnSeconds: 210
-    lateRespawnSeconds: 150
+    experience: 144
+    firstSpawnSeconds: 240
+    respawnSeconds: 300
+    lateRespawnSeconds: 300
     rewardRadius: 20
-    lateExperienceMultiplier: 1.5
+    lateExperienceMultiplier: 1
+    midExperienceBonus: 0
+    lootDropCap: 3

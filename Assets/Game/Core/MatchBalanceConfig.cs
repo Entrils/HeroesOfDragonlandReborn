@@ -8,6 +8,24 @@ namespace HeroesOfDragonland.Multiplayer
     [CreateAssetMenu(menuName = "Heroes of Dragonland/Match Balance")]
     public sealed class MatchBalanceConfig : ScriptableObject
     {
+        public enum Phase { Early, Mid, Late }
+
+        [Serializable]
+        public struct EconomyPhase
+        {
+            [SerializeField, Min(0)] private float playerRewardScale;
+            [SerializeField, Min(0)] private float fortressRewardScale;
+            [SerializeField, Min(0.01f)] private float regularCampHealthScale;
+            [SerializeField, Min(0.01f)] private float upgradedLootWeight;
+
+            public int PlayerExperience(int baseXp) => Mathf.RoundToInt(baseXp * playerRewardScale);
+            public int FortressExperience(int baseXp) => Mathf.RoundToInt(baseXp * fortressRewardScale);
+            public float RegularCampHealthScale => regularCampHealthScale > 0 ? regularCampHealthScale : 1;
+            public float UpgradedLootWeight => upgradedLootWeight;
+            internal bool IsValid => Valid(playerRewardScale) && Valid(fortressRewardScale)
+                && Valid(regularCampHealthScale) && regularCampHealthScale > 0 && Valid(upgradedLootWeight) && upgradedLootWeight > 0;
+        }
+
         [Serializable]
         public struct CampPacing
         {
@@ -18,14 +36,21 @@ namespace HeroesOfDragonland.Multiplayer
             [SerializeField, Min(0)] private float lateRespawnSeconds;
             [SerializeField, Min(0)] private float rewardRadius;
             [SerializeField, Min(1)] private float lateExperienceMultiplier;
+            [SerializeField, Min(0)] private float midExperienceBonus;
+            [Tooltip("Zero uses the loot table's normal drop range.")]
+            [SerializeField, Range(0, 32)] private int lootDropCap;
             public CampDifficulty Difficulty => difficulty;
             public int Experience(bool late) => Mathf.RoundToInt(experience * (late ? lateExperienceMultiplier : 1));
+            public int Experience(Phase phase) => phase == Phase.Mid
+                ? Mathf.RoundToInt(experience + midExperienceBonus) : Experience(phase == Phase.Late);
+            public int LootDropCap => lootDropCap;
             public float FirstSpawnSeconds => firstSpawnSeconds;
             public float RespawnSeconds(bool late) => late ? lateRespawnSeconds : respawnSeconds;
             public float RewardRadius => rewardRadius;
             internal bool IsValid => experience >= 0 && Valid(firstSpawnSeconds) && Valid(respawnSeconds)
                 && Valid(lateRespawnSeconds) && Valid(rewardRadius) && rewardRadius > 0
-                && Valid(lateExperienceMultiplier) && lateExperienceMultiplier >= 1;
+                && Valid(lateExperienceMultiplier) && lateExperienceMultiplier >= 1
+                && Valid(midExperienceBonus) && lootDropCap >= 0 && lootDropCap <= 32;
         }
 
         [SerializeField] private LevelProgressionDefinition progression;
@@ -48,6 +73,8 @@ namespace HeroesOfDragonland.Multiplayer
         [SerializeField, Min(0)] private int guardAssistExperiencePool = 10;
         [SerializeField, Min(0)] private int bossKillExperience = 100;
         [SerializeField, Min(0)] private int bossAssistExperiencePool = 50;
+        [SerializeField, Min(0)] private int gateBreachExperience;
+        [SerializeField, Min(0)] private int gateAssistExperiencePool;
         [SerializeField, Min(0)] private float assistWindowSeconds = 12;
         [SerializeField, Min(0)] private float minimumContributionDamage = 1;
         [SerializeField, Min(0)] private float repeatedVictimRewardCooldown = 60;
@@ -57,6 +84,9 @@ namespace HeroesOfDragonland.Multiplayer
         [SerializeField, Min(1)] private float maximumComebackMultiplier = 1.5f;
         [Header("Public late-match opportunities")]
         [SerializeField, Min(0)] private float lateMatchStartsAtSeconds = 600;
+        [Header("PvPvE economy by match phase")]
+        [SerializeField, Min(0)] private float midMatchStartsAtSeconds = 240;
+        [SerializeField] private EconomyPhase[] economyPhases = Array.Empty<EconomyPhase>();
         [SerializeField, Min(0)] private float campContributionWindowSeconds = 60;
         [SerializeField] private CampPacing[] camps = Array.Empty<CampPacing>();
         public LevelProgressionDefinition Progression => progression;
@@ -66,6 +96,9 @@ namespace HeroesOfDragonland.Multiplayer
         public int GuardAssistExperiencePool => guardAssistExperiencePool;
         public int BossKillExperience => bossKillExperience;
         public int BossAssistExperiencePool => bossAssistExperiencePool;
+        public int GateBreachExperience => gateBreachExperience;
+        public int GateAssistExperiencePool => gateAssistExperiencePool;
+        public float MidMatchStartsAtSeconds => midMatchStartsAtSeconds;
         public float AssistWindowSeconds => assistWindowSeconds;
         public float MinimumContributionDamage => minimumContributionDamage;
         public float RepeatedVictimRewardCooldown => repeatedVictimRewardCooldown;
@@ -74,6 +107,17 @@ namespace HeroesOfDragonland.Multiplayer
         public float DeathProgressLossPercent => deathProgressLossFraction * 100;
         public int MaximumDeathExperienceLoss => maximumDeathExperienceLoss;
         public bool IsLate(float elapsed) => elapsed >= lateMatchStartsAtSeconds;
+        public Phase PhaseAt(float elapsed) => IsLate(elapsed) ? Phase.Late
+            : elapsed >= midMatchStartsAtSeconds ? Phase.Mid : Phase.Early;
+
+        public int PlayerExperience(float elapsed, int baseXp) => economyPhases?.Length == 3
+            ? economyPhases[(int)PhaseAt(elapsed)].PlayerExperience(baseXp) : baseXp;
+        public int FortressExperience(float elapsed, int baseXp) => economyPhases?.Length == 3
+            ? economyPhases[(int)PhaseAt(elapsed)].FortressExperience(baseXp) : baseXp;
+        public float CampHealthScale(float elapsed, CampDifficulty tier) => tier != CampDifficulty.Contested && economyPhases?.Length == 3
+            ? economyPhases[(int)PhaseAt(elapsed)].RegularCampHealthScale : 1;
+        public float LootWeight(float elapsed, CampDifficulty tier) => tier != CampDifficulty.Contested && economyPhases?.Length == 3
+            ? economyPhases[(int)PhaseAt(elapsed)].UpgradedLootWeight : 1;
         public float RespawnDelay(float elapsed, int level) => Mathf.Clamp(
             Mathf.Lerp(earlyRespawnSeconds, lateRespawnSeconds, Mathf.InverseLerp(respawnRampStartSeconds, respawnRampEndSeconds, elapsed))
             + Mathf.Max(0, level - 1) * respawnSecondsPerLevel, 0, maximumRespawnSeconds);
@@ -99,11 +143,18 @@ namespace HeroesOfDragonland.Multiplayer
                 || !Valid(respawnSecondsPerLevel) || !Valid(maximumRespawnSeconds) || maximumRespawnSeconds < lateRespawnSeconds
                 || !Valid(deathProgressLossFraction) || deathProgressLossFraction > 1 || maximumDeathExperienceLoss < 0
                 || killExperience < 0 || assistExperiencePool < 0 || guardKillExperience < 0 || guardAssistExperiencePool < 0
-                || bossKillExperience < 0 || bossAssistExperiencePool < 0 || !Valid(assistWindowSeconds)
+                || bossKillExperience < 0 || bossAssistExperiencePool < 0 || gateBreachExperience < 0
+                || gateAssistExperiencePool < 0 || !Valid(assistWindowSeconds)
                 || !Valid(minimumContributionDamage) || !Valid(repeatedVictimRewardCooldown)
                 || !Valid(comebackLevelGap) || !Valid(comebackBonusPerLevel) || !Valid(maximumComebackMultiplier)
                 || maximumComebackMultiplier < 1 || !Valid(lateMatchStartsAtSeconds) || !Valid(campContributionWindowSeconds)
+                || !Valid(midMatchStartsAtSeconds) || midMatchStartsAtSeconds >= lateMatchStartsAtSeconds
                 || camps == null || camps.Length != Enum.GetValues(typeof(CampDifficulty)).Length) return false;
+            if (economyPhases != null && economyPhases.Length != 0)
+            {
+                if (economyPhases.Length != Enum.GetValues(typeof(Phase)).Length) return false;
+                foreach (var phase in economyPhases) if (!phase.IsValid) return false;
+            }
             var seen = new System.Collections.Generic.HashSet<CampDifficulty>();
             foreach (var camp in camps) if (!camp.IsValid || !Enum.IsDefined(typeof(CampDifficulty), camp.Difficulty) || !seen.Add(camp.Difficulty)) return false;
             reason = null; return true;

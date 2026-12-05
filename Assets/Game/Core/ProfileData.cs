@@ -11,11 +11,12 @@ namespace HeroesOfDragonland.Profiles
         public bool TutorialCompleted;
         public bool TutorialSkipped;
         public ProfileTotals Totals = new();
+        public AccountProgressionData Account = new();
+        public ChallengeData Challenges = new();
         public HeroesOfDragonland.Multiplayer.RankedPlayerData Ranked = HeroesOfDragonland.Multiplayer.RankedPlayerData.New;
         public CosmeticSelections Cosmetics = new();
         public HeroesOfDragonland.Cosmetics.CosmeticCollectionData CosmeticItems = new();
         public BuildPresetPreferences BuildPresets = new();
-        internal const int ReceiptLimit = 128;
         [UnityEngine.SerializeField] internal List<string> RecordedRounds = new();
         [UnityEngine.SerializeField] internal List<string> UnlockedAchievements = new();
     }
@@ -29,6 +30,9 @@ namespace HeroesOfDragonland.Profiles
     [Serializable]
     public sealed class ProfileSettings
     {
+        public string Language = "en";
+        public string VoiceLanguage = "en";
+        public List<HeroesOfDragonland.Player.ControlBindingPreference> ControlBindings = new();
         public float MasterVolume = .8f, MusicVolume = .65f, EffectsVolume = .85f;
         public float MouseSensitivity = 1;
         public bool Fullscreen, VSync, ReducedResolution;
@@ -45,9 +49,8 @@ namespace HeroesOfDragonland.Profiles
     public sealed class ProfileTotals
     {
         public long Matches, Wins, Losses, Kills, Deaths, CampsCleared, KingsKilled, BossesKilled;
-        public long Assists, BossParticipation, ChestsOpened, ExperienceEarned, GuardsKilled, ItemsAcquired;
-        public int HighestLevel;
-        public double PlayerDamage, DamageTaken, Healing, KingDamage, MatchSeconds;
+        public long Assists, BossParticipation, ChestsOpened, GuardsKilled;
+        public double MatchSeconds;
     }
 
     [Serializable]

@@ -20,15 +20,20 @@ namespace HeroesOfDragonland.UI
         {
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear(); root.pickingMode = PickingMode.Ignore;
-            var button = new Button(() => SetOpen(!open)) { text = "Audio [F10]" };
+            var button = new Button(() => SetOpen(!open)) { text = "Audio" };
             button.style.position = Position.Absolute; button.style.left = 18; button.style.bottom = 58;
+            var sheet = Resources.Load<StyleSheet>("Dragonland/FrontEnd");
+            if (sheet != null) root.styleSheets.Add(sheet);
+            button.AddToClassList("dl-action");
             root.Add(button);
+            button.schedule.Execute(() => button.text = "Audio [" + PlayerBindings.Hint(PlayerControl.Audio) + "]").Every(160);
             panel = new VisualElement(); panel.name = "AudioSettings";
             panel.style.position = Position.Absolute; panel.style.left = 18; panel.style.bottom = 98;
             panel.style.width = 300; panel.style.maxWidth = Length.Percent(90);
             panel.style.paddingLeft = panel.style.paddingRight = 16; panel.style.paddingTop = panel.style.paddingBottom = 12;
-            panel.style.backgroundColor = new Color(.07f, .08f, .09f, .98f); panel.style.color = Color.white;
-            panel.Add(new Label("AUDIO"));
+            HudMetalwork.StyleWindow(panel);
+            panel.AddToClassList("dl-settings");
+            panel.Add(HudMetalwork.WindowHeader("Audio"));
             string[] labels = { "Master", "Music", "SFX" };
             for (int i = 0; i < sliders.Length; i++)
             {
@@ -37,15 +42,20 @@ namespace HeroesOfDragonland.UI
                 slider.RegisterValueChangedCallback(change => preferences?.Set(index, change.newValue));
                 slider.style.marginTop = 12; sliders[i] = slider; panel.Add(slider);
             }
-            panel.Add(new Button(() => SetOpen(false)) { text = "Close" }); root.Add(panel);
+            var close = new Button(() => SetOpen(false)) { text = "Close" };
+            close.AddToClassList("dl-action");
+            panel.Add(close); root.Add(panel);
             if (preferences != null) preferences.Changed += Refresh;
             SetOpen(false); Refresh();
         }
         private void Update()
         {
-            if (!Application.isFocused || Keyboard.current == null) return;
-            if (Keyboard.current.f10Key.wasPressedThisFrame) SetOpen(!open);
-            else if (open && Keyboard.current.escapeKey.wasPressedThisFrame) SetOpen(false);
+#if UNITY_EDITOR || DEBUG
+            if (ClosedAlphaFeedbackMenu.CapturesInput) return;
+#endif
+            if (!Application.isFocused) return;
+            if (PlayerBindings.Pressed(PlayerControl.Audio)) SetOpen(!open);
+            else if (open && PlayerBindings.Pressed(PlayerControl.Menu)) SetOpen(false);
         }
         private void Start() => Refresh();
         private void Refresh() { for (int i = 0; i < sliders.Length; i++) sliders[i]?.SetValueWithoutNotify(preferences != null ? preferences.Get(i) : 0); }

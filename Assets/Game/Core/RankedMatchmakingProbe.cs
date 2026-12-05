@@ -29,7 +29,7 @@ namespace HeroesOfDragonland.Multiplayer
                 Application.Quit();
             }
             if (args.Contains("-hodrRankedCheck"))
-                FindAnyObjectByType<MultiplayerBootstrap>()?.gameObject.AddComponent<RankedMatchmakingProbe>();
+                MenuSessionRoute.WhenSessionSceneLoaded(() => FindAnyObjectByType<MultiplayerBootstrap>()?.gameObject.AddComponent<RankedMatchmakingProbe>());
         }
 
         private void Update()

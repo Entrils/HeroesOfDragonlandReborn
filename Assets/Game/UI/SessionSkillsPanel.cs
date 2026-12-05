@@ -17,60 +17,79 @@ namespace HeroesOfDragonland.UI
         private Button toggle;
         private Label points, status;
         private BuildPresetPicker presetPicker;
+        private readonly Label[] names = new Label[SessionSkills.Capacity], ranks = new Label[SessionSkills.Capacity];
         private readonly Label[] descriptions = new Label[SessionSkills.Capacity], blockers = new Label[SessionSkills.Capacity];
         private readonly Button[] learn = new Button[SessionSkills.Capacity], use = new Button[SessionSkills.Capacity];
         private readonly VisualElement[] cards = new VisualElement[SessionSkills.Capacity];
         private readonly Button[] branches = new Button[4];
+        private static readonly string[] BranchNames = { L.Source("Warrior"), L.Source("Agility"), L.Source("Magic"), L.Source("Survival") };
         private SkillBranch branch;
         private NetworkSessionSkills network;
         private SessionSkills skills;
         private LocalGameplayInputGate gate;
         private string feedback = "";
         private bool open, pending;
+        internal bool IsOpen => open;
         private float nextRefresh, requestAt;
+        private UIDocument document;
+        private VisualElement backdrop;
+        private float originalOrder;
         private void OnEnable()
         {
+            document = GetComponent<UIDocument>();
+            originalOrder = document.sortingOrder;
             gate = bootstrap != null ? bootstrap.GetComponent<LocalGameplayInputGate>() : null;
-            var root = GetComponent<UIDocument>().rootVisualElement;
+            var root = document.rootVisualElement;
             root.Clear(); root.pickingMode = PickingMode.Ignore;
             root.style.flexGrow = 1; root.style.alignItems = Align.Center; root.style.justifyContent = Justify.Center;
             root.style.color = Color.white; root.style.fontSize = 15;
-            toggle = new Button(() => SetOpen(!open)) { text = "K", tooltip = "Skills [K]" };
+            toggle = new Button(() => SetOpen(!open)) { name = "SkillsShortcut" };
             HudMetalwork.StyleShortcut(toggle, false);
             root.Add(toggle);
+            backdrop = HudMetalwork.WindowBackdrop(root);
             window = new VisualElement { name = "SessionSkillsWindow" };
             window.style.width = Length.Percent(88); window.style.maxWidth = 820;
-            window.style.maxHeight = Length.Percent(84);
-            window.style.backgroundColor = new Color(.035f, .045f, .065f, .98f);
+            window.style.height = Length.Percent(84);
+            HudMetalwork.StyleWindow(window);
             window.style.paddingLeft = window.style.paddingRight = 16;
             window.style.paddingTop = window.style.paddingBottom = 12; root.Add(window);
-            var header = new VisualElement(); header.style.flexDirection = FlexDirection.Row;
-            points = new Label(); points.style.flexGrow = 1; points.style.fontSize = 20; header.Add(points);
-            header.Add(new Button(() => SetOpen(false)) { text = "Close [K / Esc]" }); window.Add(header);
-            window.Add(new Label("Skills and skill points reset each session. Requirements use base + allocated attributes."));
+            var header = HudMetalwork.WindowHeader(L.Source("Session skills"));
+            points = new Label(); points.AddToClassList("dl-points"); header.Add(points);
+            var close = new Button(() => SetOpen(false)) { name = "Close" };
+            L.Bind(close, L.Source("Close"));
+            close.AddToClassList("dl-action"); header.Add(close); window.Add(header);
+            window.Add(L.Label("Skills and skill points reset each session. Requirements use base + allocated attributes."));
             presetPicker = new BuildPresetPicker(LocalPlayerProfile.Current, Refresh);
-            window.Add(presetPicker);
+            presetPicker.style.flexShrink = 0;
             var tabs = new VisualElement();
+            tabs.style.flexShrink = 0;
             tabs.style.flexDirection = FlexDirection.Row;
             tabs.style.flexWrap = Wrap.Wrap;
             for (int i = 0; i < branches.Length; i++)
             {
                 var selected = (SkillBranch)i;
                 branches[i] = new Button(() => { branch = selected; Refresh(); });
+                branches[i].AddToClassList("dl-branch");
                 tabs.Add(branches[i]);
             }
             window.Add(tabs);
-            var scroll = new ScrollView(); scroll.style.flexShrink = 1; window.Add(scroll);
+            var scroll = new ScrollView(); scroll.style.minHeight = 0; scroll.style.flexGrow = 1; window.Add(scroll);
+            scroll.Add(presetPicker);
             for (int i = 0; i < SessionSkills.Capacity; i++)
             {
                 int index = i;
-                var card = cards[i] = new VisualElement(); card.style.marginTop = 12; card.style.paddingBottom = 8;
+                var card = cards[i] = new VisualElement(); card.AddToClassList("dl-skill-card");
+                var top = new VisualElement(); top.AddToClassList("dl-skill-top");
+                names[i] = new Label(); names[i].AddToClassList("dl-skill-name"); top.Add(names[i]);
+                ranks[i] = new Label(); ranks[i].AddToClassList("dl-rank"); top.Add(ranks[i]); card.Add(top);
                 descriptions[i] = new Label(); descriptions[i].style.whiteSpace = WhiteSpace.Normal; card.Add(descriptions[i]);
                 blockers[i] = new Label(); blockers[i].style.whiteSpace = WhiteSpace.Normal;
                 blockers[i].style.color = new Color(1, .77f, .34f); card.Add(blockers[i]);
                 var buttons = new VisualElement(); buttons.style.flexDirection = FlexDirection.Row;
-                learn[i] = new Button(() => Request(index, true)) { text = "Learn" };
-                use[i] = new Button(() => Request(index, false)) { text = "Use" };
+                learn[i] = new Button(() => Request(index, true)) { text = L.Tr("Learn") };
+                use[i] = new Button(() => Request(index, false)) { text = L.Tr("Use") };
+                learn[i].AddToClassList("dl-action"); learn[i].AddToClassList("dl-learn");
+                use[i].AddToClassList("dl-action");
                 buttons.Add(learn[i]); buttons.Add(use[i]); card.Add(buttons); scroll.Add(card);
             }
             status = new Label(); status.style.whiteSpace = WhiteSpace.Normal; status.style.marginTop = 8; window.Add(status);
@@ -79,12 +98,20 @@ namespace HeroesOfDragonland.UI
         private void OnDisable() { SetOpen(false); Bind(null); }
         private void Update()
         {
-            if (!Application.isFocused || Keyboard.current == null) return;
-            if (Keyboard.current.kKey.wasPressedThisFrame) SetOpen(!open);
-            else if (open && Keyboard.current.escapeKey.wasPressedThisFrame) SetOpen(false);
+#if UNITY_EDITOR || DEBUG
+            if (ClosedAlphaFeedbackMenu.CapturesInput) return;
+#endif
+            if (!Application.isFocused) return;
+            if (PlayerBindings.Pressed(PlayerControl.Skills)) SetOpen(!open);
+            else if (open && PlayerBindings.Pressed(PlayerControl.Menu)) SetOpen(false);
         }
         private void LateUpdate()
         {
+            if (toggle != null)
+            {
+                toggle.text = PlayerBindings.Hint(PlayerControl.Skills);
+                toggle.tooltip = "Skills [" + toggle.text + "]";
+            }
             NetworkSessionSkills found = null;
             var runner = bootstrap != null ? bootstrap.Runner : null;
             if (runner != null && runner.IsRunning && runner.LocalPlayer != PlayerRef.None
@@ -103,9 +130,14 @@ namespace HeroesOfDragonland.UI
             pending = false; feedback = "";
             if (toggle != null) toggle.style.display = skills != null ? DisplayStyle.Flex : DisplayStyle.None;
         }
+#if UNITY_EDITOR || DEBUG
+        internal void CloseForFeedback() => SetOpen(false);
+#endif
         private void SetOpen(bool value)
         {
             open = value && skills != null && gate != null;
+            if (document != null) document.sortingOrder = open ? Mathf.Max(100, originalOrder) : originalOrder;
+            if (backdrop != null) backdrop.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
             if (window != null) window.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
             if (gate != null) gate.SetBlocked(this, open);
             if (open) Refresh();
@@ -113,7 +145,7 @@ namespace HeroesOfDragonland.UI
         private void Refresh()
         {
             if (skills == null) return;
-            points.text = "SESSION SKILLS — Points: " + skills.SkillPoints;
+            points.text = L.Format("{0} skill points", skills.SkillPoints);
             bool available = !pending && network.CanRequest;
             var preset = presetPicker.Selected;
             for (int i = 0; i < branches.Length; i++)
@@ -126,8 +158,8 @@ namespace HeroesOfDragonland.UI
                         var node = skills.GetDefinition(index);
                         hasPriority = node != null && node.Branch == tab && preset.SkillPriority(node, out _) > 0;
                     }
-                branches[i].text = hasPriority ? $"{tab} (preset)" : tab.ToString();
-                branches[i].SetEnabled(tab != branch);
+                branches[i].text = hasPriority ? L.Format("{0} (preset)", L.Tr(BranchNames[i])) : L.Tr(BranchNames[i]);
+                branches[i].EnableInClassList("dl-branch-selected", tab == branch);
             }
             for (int i = 0; i < SessionSkills.Capacity; i++)
             {
@@ -138,7 +170,7 @@ namespace HeroesOfDragonland.UI
                 bool canLearn = skills.CanLearn(i, out string learnReason), canUse = skills.CanActivate(i, out string useReason);
                 int rank = skills.GetRank(i);
                 string blocker = rank == definition.MaxRank && definition.Kind == SkillKind.Active ? useReason : learnReason;
-                learn[i].text = rank == 0 ? "Learn" : "Rank up";
+                learn[i].text = rank == 0 ? L.Tr("Learn") : L.Tr("Rank up");
                 learn[i].style.display = rank < definition.MaxRank ? DisplayStyle.Flex : DisplayStyle.None;
                 blockers[i].text = blocker;
                 blockers[i].style.display = string.IsNullOrEmpty(blocker) ? DisplayStyle.None : DisplayStyle.Flex;
@@ -149,8 +181,10 @@ namespace HeroesOfDragonland.UI
                 int targetRank = 0;
                 int priority = preset?.SkillPriority(definition, out targetRank) ?? 0;
                 string recommendation = priority > 0 ? $" | Preset #{priority}, target rank {targetRank}" : "";
-                descriptions[i].text = definition.DisplayName + recommendation + " | " + definition.Kind + " | Rank " + rank + " / " + definition.MaxRank
-                    + "\n" + definition.Description + "\nRequires: " + requirements + " | Points: " + definition.PointCost
+                names[i].text = definition.DisplayName;
+                ranks[i].text = definition.Kind + "   ·   Rank " + rank + " / " + definition.MaxRank;
+                cards[i].EnableInClassList("dl-learned", rank > 0);
+                descriptions[i].text = definition.Description + recommendation + "\nRequires: " + requirements + " | Points: " + definition.PointCost
                     + (definition.Kind == SkillKind.Active ? " | Mana: " + skills.ManaCost(definition).ToString("0.##") + " | Cooldown: " + skills.Cooldown(definition).ToString("0.##") + "s" : "")
                     + (definition.Ability != null ? " | Cast: " + definition.Ability.CastTime + "s | Range: " + definition.Ability.Range + "m" : "")
                     + (skills.CooldownRemaining(i) > 0 ? "\nReady in " + skills.CooldownRemaining(i).ToString("0.0") + "s" : "");

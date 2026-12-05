@@ -1,4 +1,5 @@
 using UnityEngine;
+using HeroesOfDragonland.Multiplayer;
 using UnityEngine.SceneManagement;
 using HeroesOfDragonland.Profiles;
 
@@ -21,8 +22,11 @@ namespace HeroesOfDragonland.World
             LocalPlayerProfile.Current.Data.TutorialSkipped = true;
             LocalPlayerProfile.Current.Save();
         }
-        public static void Open() => SceneManager.LoadScene(ScenePath);
-        public static void ReturnToMenu() => SceneManager.LoadScene(BattlefieldPath);
+        public static void Open() => MenuSessionRoute.Train();
+        public static void ReturnToMenu()
+        {
+            if (SceneManager.GetActiveScene().path == ScenePath) MenuSessionRoute.ReturnHome();
+        }
 #if UNITY_EDITOR || DEBUG
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void OpenAcceptanceScene()

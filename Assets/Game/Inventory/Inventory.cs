@@ -24,6 +24,7 @@ namespace HeroesOfDragonland.InventorySystem
                 foreach (var reward in rewards) added += reward.Amount;
                 foreach (var reward in remaining) added -= reward.Amount;
                 MatchSessionData.Credit(this, new MatchStatistics { ItemsAcquired = added });
+                NetworkMatch.TrackDeposit(this, rewards, remaining);
                 commitRemainder(remaining);
             }, requireAll);
         }
@@ -62,6 +63,7 @@ namespace HeroesOfDragonland.InventorySystem
         {
             if (!HasAuthority || !State.TryAdd(id, amount)) return false;
             MatchSessionData.Credit(this, new MatchStatistics { ItemsAcquired = amount });
+            NetworkMatch.TrackFrequency(this, TelemetryFrequency.ItemAcquired, id, amount);
             return true;
         }
         public bool TryAdd(ItemDefinition item, int amount = 1) => item != null && TryAdd(item.Id, amount);

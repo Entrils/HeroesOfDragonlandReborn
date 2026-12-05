@@ -16,7 +16,9 @@ namespace HeroesOfDragonland.Presentation
     {
 #if UNITY_EDITOR || DEBUG
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Install()
+        private static void Install() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
+
+        private static void InstallInSession()
         {
             if(!Environment.GetCommandLineArgs().Contains("-hodrHumanoidCheck"))return;
             var bootstrap=FindAnyObjectByType<MultiplayerBootstrap>();

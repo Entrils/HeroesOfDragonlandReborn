@@ -44,12 +44,16 @@ namespace HeroesOfDragonland.Multiplayer
         private TickTimer chestRetry;
         [Networked] public TickTimer NextSpawnTimer { get; private set; }
         private bool scheduleStarted;
+        private float rewardLootWeight = 1;
+        private int rewardLootCap;
         public NetworkCampDefinition Definition => definition;
-        public int AvailableExperience => TryPacing(out var profile) ? profile.Experience(IsLate) : definition != null ? definition.ExperienceReward : 0;
+        public int AvailableExperience => TryPacing(out var profile)
+            ? profile.Experience(Match.Balance.PhaseAt(Match.PlayingSeconds)) : definition != null ? definition.ExperienceReward : 0;
         public float ConfiguredFirstSpawn => TryPacing(out var profile) ? profile.FirstSpawnSeconds : definition != null ? definition.InitialSpawnDelay : 0;
         public float ConfiguredRespawn => TryPacing(out var profile) ? profile.RespawnSeconds(IsLate) : definition != null ? definition.RespawnDelay : 0;
         public float ConfiguredRadius => TryPacing(out var profile) ? profile.RewardRadius : definition != null ? definition.ExperienceRadius : 0;
-        private bool IsLate => NetworkMatchPacing.MatchFor(Runner) is { } match && match.Balance != null && match.Balance.IsLate(match.PlayingSeconds);
+        private NetworkMatch Match => NetworkMatchPacing.MatchFor(Runner);
+        private bool IsLate => Match is { } match && match.Balance != null && match.Balance.IsLate(match.PlayingSeconds);
         private bool TryPacing(out MatchBalanceConfig.CampPacing profile)
         {
             var balance = NetworkMatchPacing.BalanceFor(Runner);
@@ -122,13 +126,15 @@ namespace HeroesOfDragonland.Multiplayer
                 rewardExperience = definition.ExperienceReward;
                 experienceRadius = definition.ExperienceRadius;
                 chestPosition = transform.TransformPoint(definition.ChestOffset);
+                var match = Match;
+                float healthScale = match?.Balance?.CampHealthScale(match.PlayingSeconds, definition.Difficulty) ?? 1;
                 for (int i = 0; i < positions.Length; i++)
                 {
                     int index = i;
                     var entry = definition.Enemies[i];
                     var obj = Runner.Spawn(entry.Prefab.GetComponent<NetworkObject>(), positions[i],
                         transform.rotation * Quaternion.Euler(0, entry.Yaw, 0), PlayerRef.None,
-                        (runner, actor) => actor.GetComponent<NetworkEnemy>().Initialize(index));
+                        (runner, actor) => actor.GetComponent<NetworkEnemy>().Initialize(index, healthScale));
                     if (obj == null) throw new InvalidOperationException("Camp enemy spawn failed.");
                     var member = new Member { Enemy = obj.GetComponent<NetworkEnemy>(), Stats = obj.GetComponent<CharacterStats>() };
                     member.OnDeath = () => OnMemberDied(member);
@@ -138,19 +144,27 @@ namespace HeroesOfDragonland.Multiplayer
                         if (!CanMutateCamp || State != NetworkCampState.Active || source == null) return;
                         var actor = source.GetComponent<NetworkObject>();
                         if (actor == null || actor.Runner != Runner) return;
+                        bool boss = member.Enemy.Definition.Boss != null;
+                        NetworkMatch.TrackCampHit(this, actor, index + 1, boss);
                         var balance = NetworkMatchPacing.BalanceFor(Runner);
                         if (balance != null) member.Contributions.Record(actor, amount, Runner.SimulationTime, balance.CampContributionWindowSeconds);
-                        if (member.Enemy.Definition.Boss == null || !NetworkParticipant.IsAdmitted(actor)) return;
+                        if (!boss || !NetworkParticipant.IsAdmitted(actor)) return;
                         member.BossParticipants ??= new HashSet<NetworkId>();
                         if (member.BossParticipants.Add(actor.Id))
                             MatchSessionData.Credit(actor, new MatchStatistics { BossParticipation = 1 });
                     };
-                    member.OnState = state => { if (state == EnemyState.Return) member.Contributions.Clear(); };
+                    member.OnState = state =>
+                    {
+                        if (state != EnemyState.Return) return;
+                        member.Contributions.Clear();
+                        if (member.Enemy.Definition.Boss != null) NetworkMatch.TrackBossReset(this, index + 1);
+                    };
                     member.Enemy.GetComponent<DamageReceiver>().DamageTaken += member.OnDamage;
                     member.Enemy.GetComponent<EnemyBrain>().StateChanged += member.OnState;
                 }
                 EnemyCount = members.Count;
                 State = NetworkCampState.Active;
+                NetworkMatch.TrackCampSpawn(this);
                 return true;
             }
             catch (Exception exception)
@@ -167,6 +181,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (!CanMutateCamp || State != NetworkCampState.Active || member.Dead || !member.Stats.IsDead) return;
             member.Dead = true;
             DeadCount++;
+            if (member.Enemy.Definition.Boss != null) NetworkMatch.TrackBossKill(this, member.Enemy.SpawnIndex + 1);
             // Commit on the next network tick, after the lethal attack/stat events finish.
         }
         public bool TryComplete()
@@ -184,10 +199,13 @@ namespace HeroesOfDragonland.Multiplayer
                 // Commit the one-way transition before any reward or observer can re-enter.
                 State = NetworkCampState.Cleared;
                 CompletionCount++;
+                NetworkMatch.TrackCampClear(this);
                 NextSpawnTimer = ConfiguredRespawn > 0 ? TickTimer.CreateFromSeconds(Runner, ConfiguredRespawn) : TickTimer.None;
                 AwardedExperience = AvailableExperience;
                 string rewardId = "camp:" + Object.Id + ":" + CompletionCount;
                 var balance = NetworkMatchPacing.BalanceFor(Runner);
+                rewardLootWeight = balance?.LootWeight(Match.PlayingSeconds, definition.Difficulty) ?? 1;
+                rewardLootCap = TryPacing(out var profile) ? profile.LootDropCap : 0;
                 if (balance != null) RewardContributors(balance, rewardId);
                 // Snapshot recipients at completion. No late-join replay or distance/client claims.
                 else foreach (var avatar in Runner.GetComponentInParent<MultiplayerBootstrap>().Avatars)
@@ -246,7 +264,7 @@ namespace HeroesOfDragonland.Multiplayer
             try
             {
                 var chest = Runner.Spawn(rewardPrefab.GetComponent<NetworkObject>(), chestPosition, transform.rotation,
-                    PlayerRef.None, (runner, obj) => obj.GetComponent<NetworkLootChest>().Initialize(Object.Id));
+                    PlayerRef.None, (runner, obj) => obj.GetComponent<NetworkLootChest>().Initialize(Object.Id, rewardLootWeight, rewardLootCap));
                 if (chest == null) throw new InvalidOperationException("Camp chest spawn returned null.");
                 ChestId = chest.Id;
             }
