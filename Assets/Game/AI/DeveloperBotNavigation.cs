@@ -17,10 +17,12 @@ namespace HeroesOfDragonland.Multiplayer
         private float stalledFor, detourRemaining;
         private int recoveryAttempt;
         private bool hasPath;
+        private int areaMask;
         public bool HasPath => hasPath;
         public Vector3 Steer(NetworkTestPlayer player, Vector3 goal, float deltaTime)
         {
             Vector3 position = player.transform.position - Vector3.up;
+            areaMask = FortressPassage.NavigationMask(player.Team);
             goal.y = position.y;
             if ((position - progressAnchor).sqrMagnitude >= .36f)
             {
@@ -43,9 +45,9 @@ namespace HeroesOfDragonland.Multiplayer
             if (refresh <= 0 || goalChanged)
             {
                 refresh = 1.25f; lastGoal = goal; corner = 1;
-                hasPath = NavMesh.SamplePosition(position, out var start, 2, NavMesh.AllAreas)
-                    && NavMesh.SamplePosition(goal, out var end, 3, NavMesh.AllAreas)
-                    && NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path)
+                hasPath = NavMesh.SamplePosition(position, out var start, 2, areaMask)
+                    && NavMesh.SamplePosition(goal, out var end, 3, areaMask)
+                    && NavMesh.CalculatePath(start.position, end.position, areaMask, path)
                     && path.status == NavMeshPathStatus.PathComplete;
                 corners = hasPath ? path.corners : System.Array.Empty<Vector3>();
             }
@@ -71,9 +73,9 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 var direction = Quaternion.Euler(0, angle * sign, 0) * heading.normalized;
                 if (!CanStep(player, position, direction)
-                    || !NavMesh.SamplePosition(position + direction * 1.8f, out var anchor, .5f, NavMesh.AllAreas)
+                    || !NavMesh.SamplePosition(position + direction * 1.8f, out var anchor, .5f, areaMask)
                     || Planar(anchor.position - position).sqrMagnitude < 1
-                    || NavMesh.Raycast(position, anchor.position, out _, NavMesh.AllAreas)
+                    || NavMesh.Raycast(position, anchor.position, out _, areaMask)
                     || !Clear(player, Planar(anchor.position - position), 1.2f)) continue;
                 detour = anchor.position;
                 detourRemaining = 1.25f;
@@ -82,16 +84,16 @@ namespace HeroesOfDragonland.Multiplayer
             return false;
         }
 
-        private static bool CanStep(NetworkTestPlayer player, Vector3 feet, Vector3 direction)
+        private bool CanStep(NetworkTestPlayer player, Vector3 feet, Vector3 direction)
         {
             if (direction.sqrMagnitude < .0001f) return false;
             var offset = direction.normalized * .25f;
             var root = player.transform.position;
             var spawn = player.Runner.GetComponentInParent<TeamSpawnService>();
             return (spawn == null || spawn.ConstrainPlayerMovement(player.Team, root, root + offset) != root)
-                && NavMesh.SamplePosition(feet + offset, out var probe, .45f, NavMesh.AllAreas)
+                && NavMesh.SamplePosition(feet + offset, out var probe, .45f, areaMask)
                 && Planar(probe.position - feet).sqrMagnitude > .01f
-                && !NavMesh.Raycast(feet, probe.position, out _, NavMesh.AllAreas)
+                && !NavMesh.Raycast(feet, probe.position, out _, areaMask)
                 && Clear(player, direction);
         }
         private static bool Clear(NetworkTestPlayer player, Vector3 direction, float distance = .2f)
@@ -99,7 +101,8 @@ namespace HeroesOfDragonland.Multiplayer
             var root = player.transform;
             foreach (var hit in Physics.CapsuleCastAll(root.position + Vector3.up * .5f, root.position - Vector3.up * .5f,
                 .48f, direction.normalized, distance, ~0, QueryTriggerInteraction.Ignore))
-                if (hit.transform != root && !hit.transform.IsChildOf(root) && hit.normal.y < .7f) return false;
+                if (hit.transform != root && !hit.transform.IsChildOf(root) && hit.normal.y < .7f
+                    && !(hit.collider.TryGetComponent<FortressPassage>(out var passage) && passage.Admits(player.Team))) return false;
             return true;
         }
         private static Vector3 Planar(Vector3 value) { value.y = 0; return value; }

@@ -166,6 +166,7 @@ namespace HeroesOfDragonland.Multiplayer
                 distance + 0.02f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
+                if (hit.collider.TryGetComponent<FortressPassage>(out var passage) && passage.Admits(Team)) continue;
                 allowed = Mathf.Min(allowed, Mathf.Max(0, hit.distance - 0.02f));
             }
             return offset / distance * allowed;

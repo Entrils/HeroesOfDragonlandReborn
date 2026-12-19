@@ -37,6 +37,7 @@ Continue training	Продолжить тренировку	Training fortsetzen	
 Controls	Управление	Steuerung	Commandes	操作	Comandi	조작
 Copy room code	Копировать код	Raumcode kopieren	Copier le code	复制房间码	Copia codice	방 코드 복사
 Cosmetic collection	Коллекция обликов	Kosmetiksammlung	Collection cosmétique	外观收藏	Collezione estetica	꾸미기 컬렉션
+Could not connect to Photon. Check your internet connection and DNS, then retry.	Не удалось подключиться к Photon. Проверьте подключение к интернету и DNS, затем повторите попытку.	Verbindung zu Photon fehlgeschlagen. Prüfe Internet und DNS und versuche es erneut.	Impossible de se connecter à Photon. Vérifiez la connexion Internet et le DNS, puis réessayez.	无法连接 Photon。请检查网络连接和 DNS，然后重试。	Connessione a Photon non riuscita. Controlla la rete e il DNS, poi riprova.	Photon에 연결할 수 없습니다. 인터넷 연결과 DNS를 확인한 후 다시 시도하세요.
 Create custom lobby	Создать своё лобби	Eigene Lobby erstellen	Créer un salon personnalisé	创建自定义大厅	Crea lobby personalizzata	사용자 지정 로비 생성
 Create private match	Создать закрытый матч	Privates Spiel erstellen	Créer une partie privée	创建私人对局	Crea partita privata	비공개 경기 생성
 Custom	Своё лобби	Eigene Lobby	Personnalisé	自定义	Personalizzata	사용자 지정
@@ -94,8 +95,10 @@ Leave training	Выйти из тренировки	Training verlassen	Quitter l
 Light attack / fire bow	Лёгкая атака / выстрел из лука	Leichter Angriff / Bogenschuss	Attaque légère / tirer à l’arc	轻攻击／射箭	Attacco leggero / scocca una freccia	약공격 / 활 발사
 Loading...	Загрузка…	Wird geladen…	Chargement…	加载中…	Caricamento…	불러오는 중…
 Lobby name	Название лобби	Lobbyname	Nom du salon	大厅名称	Nome della lobby	로비 이름
+Local test with bots	Локальный тест с ботами	Lokaler Test mit Bots	Test local avec des bots	本地机器人测试	Test locale con bot	봇과 로컬 테스트
 Lock onto the dummy	Захватите манекен в цель	Erfasse die Trainingspuppe	Verrouiller le mannequin	锁定训练假人	Aggancia il manichino	훈련용 인형을 고정하세요
 Look around	Осмотритесь	Sieh dich um	Regarder autour de soi	环顾四周	Guardati intorno	주변을 둘러보세요
+Loot the camp chest	Заберите добычу из сундука лагеря	Plündere die Lagertruhe	Piller le coffre du camp	拾取营地宝箱的战利品	Raccogli il bottino del forziere	캠프 상자의 전리품을 획득하세요
 Magic	Магия	Magie	Magie	魔法	Magia	마법
 Main menu	Главное меню	Hauptmenü	Menu principal	主菜单	Menu principale	메인 메뉴
 Mana potion	Зелье маны	Manatrank	Potion de mana	法力药水	Pozione di mana	마나 물약

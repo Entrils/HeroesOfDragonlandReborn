@@ -19,7 +19,7 @@ namespace HeroesOfDragonland.World
     public sealed class TutorialFlow : MonoBehaviour
     {
         internal enum Lesson { Move, Look, Lock, Light, Heavy, Dodge, Block, Parry, Stamina,
-            Mana, Interact, Chest, Inventory, Equip, Camp, Level, Gate, King, Finished }
+            Mana, Interact, Chest, Inventory, Equip, Camp, CampLoot, Level, Gate, King, Finished }
         internal enum Panel { None, Pause, Bag, Skills }
 
         [SerializeField] private PlayerController player;
@@ -154,7 +154,10 @@ namespace HeroesOfDragonland.World
                     if (chest.IsOpen && Bag.GetAmount(trainingWeapon.Id) > 0) Advance();
                     break;
                 case Lesson.Camp:
-                    if (camp.IsCleared && Progression.Level > 1) Advance();
+                    if (camp.IsCleared && camp.SpawnedChest != null) Advance();
+                    break;
+                case Lesson.CampLoot:
+                    if (camp.SpawnedChest != null && camp.SpawnedChest.IsOpen && camp.SpawnedChest.PendingRewards.Count == 0) Advance();
                     break;
                 case Lesson.Gate:
                     if (gate.IsOpen) Advance();
@@ -329,6 +332,7 @@ namespace HeroesOfDragonland.World
             Lesson.Interact => lever.transform,
             Lesson.Chest => chest.transform,
             Lesson.Camp => camp.transform,
+            Lesson.CampLoot => camp.SpawnedChest != null ? camp.SpawnedChest.transform : null,
             Lesson.Gate => gate.transform,
             Lesson.King => enemyKing.transform,
             _ => null

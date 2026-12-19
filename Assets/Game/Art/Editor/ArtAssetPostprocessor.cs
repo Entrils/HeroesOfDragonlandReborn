@@ -8,6 +8,34 @@ namespace HeroesOfDragonland.Art.Editor
     public sealed class ArtAssetPostprocessor : AssetPostprocessor
     {
         private const string CastleGuardModel = "Assets/Art/Characters/Models/SK_CastleGuard.fbx";
+        private const string KingModelPrefix = "Assets/Art/Characters/Models/SK_FortressKing_";
+
+        private void OnPostprocessModel(GameObject model)
+        {
+            string team = assetPath switch
+            {
+                KingModelPrefix + "TeamA.fbx" => "TeamA",
+                KingModelPrefix + "TeamB.fbx" => "TeamB",
+                _ => null
+            };
+            if (team == null) return;
+
+            string materialPath = $"Assets/Art/Materials/ModelPack/M_FortressKing_{team}.mat";
+            context.DependsOnArtifact(materialPath);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            var stem = "SK_FortressKing_" + team;
+            var renderers = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var close = Array.Find(renderers, renderer => renderer.name == stem + "_Surface");
+            var field = Array.Find(renderers, renderer => renderer.name == stem + "_Field");
+            if (!material || !close || !field)
+                throw new InvalidOperationException($"Missing royal armour mesh or material for {team}.");
+
+            close.sharedMaterial = material;
+            field.sharedMaterial = material;
+            var group = model.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(.18f, new Renderer[] { close }), new LOD(0, new Renderer[] { field }) });
+            group.RecalculateBounds();
+        }
 
         private bool IsModel => assetPath.StartsWith("Assets/Art/", StringComparison.Ordinal)
             && assetPath.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Fusion;
+using HeroesOfDragonland.Teams;
 using HeroesOfDragonland.World;
 using UnityEngine;
 using UnityEngine.AI;
@@ -14,6 +15,13 @@ namespace HeroesOfDragonland.Multiplayer
         [SerializeField] private FortressAssaultDefinition definition;
         private readonly List<NetworkFortressGate> gates = new();
         public FortressAssaultDefinition Definition => definition;
+        internal bool IsBreached(TeamId team, NetworkId matchId)
+        {
+            foreach (var gate in gates)
+                if (gate != null && gate.Object != null && gate.Object.IsValid && gate.MatchId == matchId && gate.Team == team)
+                    return gate.IsOpen;
+            return false;
+        }
         public bool Owns(NetworkFortressGate gate) => gate != null && gates.Contains(gate)
             && GetComponent<NetworkFortressSpawner>().Match is { } match && match.Object != null && match.Object.IsValid
             && gate.Runner == match.Runner && gate.MatchId == match.Object.Id;

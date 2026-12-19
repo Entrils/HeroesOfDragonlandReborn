@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: TrainingCamp
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.World.Camps.CampDefinition
   enemies:
-  - prefab: {fileID: 5563719331977966615, guid: 871d40e0c1b888c4abeddf71ad436655, type: 3}
-    definition: {fileID: 11400000, guid: 7e91b8d77a110054abaaf2ff6a4f8838, type: 2}
+  - prefab: {fileID: 5361615100811551616, guid: 77fa220697b66714ebd3549d9498a452, type: 3}
+    definition: {fileID: 11400000, guid: 4e12d414e78224346941f3ff42bbfb92, type: 2}
     count: 1
   experienceReward: 150
-  chestPrefab: {fileID: 4977025822557411674, guid: 67128028cde8f464e82886d62e66287c, type: 3}
+  chestPrefab: {fileID: 8426099955213320796, guid: af94a3ad389ee0f41942c7cf97f190fe, type: 3}
   lootTable: {fileID: 11400000, guid: ff0abe030696eb64e9d7a6ac27db0669, type: 2}

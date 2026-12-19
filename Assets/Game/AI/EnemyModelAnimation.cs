@@ -20,6 +20,7 @@ namespace HeroesOfDragonland.AI
         [SerializeField] private float[] phaseTwoContacts = Array.Empty<float>();
         [SerializeField] private bool useAttackReadyPose;
         [SerializeField] private bool faceAttackDirection;
+        [SerializeField, Min(0)] private float poseBlendSeconds;
 
         private EnemyMeleeAttack attack;
         private NetworkEnemy network;
@@ -30,6 +31,9 @@ namespace HeroesOfDragonland.AI
         private PlayableGraph graph;
         private AnimationPlayableOutput output;
         private AnimationClipPlayable playable;
+        private AnimationClipPlayable outgoingPose;
+        private AnimationMixerPlayable poseMixer;
+        private float transitionStarted;
         private AnimationClip currentClip;
         private AnimationClip attackClip;
         private float contact;
@@ -100,6 +104,11 @@ namespace HeroesOfDragonland.AI
             graph = PlayableGraph.Create(name + " visual animation");
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             output = AnimationPlayableOutput.Create(graph, "Model visual", animator);
+            if (poseBlendSeconds > 0)
+            {
+                poseMixer = AnimationMixerPlayable.Create(graph, 2);
+                output.SetSourcePlayable(poseMixer);
+            }
             graph.Play();
         }
 
@@ -222,11 +231,31 @@ namespace HeroesOfDragonland.AI
             if (clip == null) return;
             if (clip != currentClip)
             {
-                if (playable.IsValid()) graph.DestroyPlayable(playable);
+                if (outgoingPose.IsValid()) graph.DestroyPlayable(outgoingPose);
+                if (playable.IsValid())
+                {
+                    if (poseMixer.IsValid())
+                    {
+                        graph.Disconnect(poseMixer, 0);
+                        outgoingPose = playable;
+                        graph.Connect(outgoingPose, 0, poseMixer, 1);
+                        transitionStarted = Time.time;
+                    }
+                    else graph.DestroyPlayable(playable);
+                }
                 playable = AnimationClipPlayable.Create(graph, clip);
                 playable.SetSpeed(0);
-                output.SetSourcePlayable(playable);
+                if (poseMixer.IsValid()) graph.Connect(playable, 0, poseMixer, 0);
+                else output.SetSourcePlayable(playable);
                 currentClip = clip;
+            }
+            if (poseMixer.IsValid())
+            {
+                float weight = outgoingPose.IsValid()
+                    ? Mathf.SmoothStep(0, 1, (Time.time - transitionStarted) / poseBlendSeconds) : 1;
+                poseMixer.SetInputWeight(0, weight);
+                poseMixer.SetInputWeight(1, 1 - weight);
+                if (weight >= 1 && outgoingPose.IsValid()) graph.DestroyPlayable(outgoingPose);
             }
             playable.SetTime(time);
             graph.Evaluate(0);

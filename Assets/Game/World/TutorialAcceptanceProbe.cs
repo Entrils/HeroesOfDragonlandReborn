@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEBUG
 using System;
+using System.Linq;
 using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.Interaction;
 using HeroesOfDragonland.Items;
@@ -33,6 +34,10 @@ namespace HeroesOfDragonland.World
         {
             Application.targetFrameRate = 60;
             player = flow.Stats.GetComponent<PlayerController>();
+            var scout = player.GetComponentInChildren<CharacterVisual>();
+            if (scout == null || !scout.GetComponentsInChildren<SkinnedMeshRenderer>()
+                    .Any(renderer => renderer.enabled && renderer.sharedMesh != null && renderer.sharedMesh.name.Contains("Scout")))
+                throw new InvalidOperationException("[TutorialCheck] FAIL Border Scout model is missing.");
             movement = player.GetComponent<PlayerMovement>();
             melee = player.GetComponent<MeleeAttack>();
             defense = player.GetComponent<CombatDefense>();
@@ -145,7 +150,27 @@ namespace HeroesOfDragonland.World
                     }
                     foreach (var enemy in flow.PracticeCamp.Enemies)
                         if (!enemy.GetComponent<HeroesOfDragonland.Stats.CharacterStats>().IsDead)
-                        { Swing(enemy.transform.position, false); break; }
+                        {
+                            if (!enemy.GetComponentsInChildren<SkinnedMeshRenderer>().Any(renderer =>
+                                renderer.enabled && renderer.sharedMesh != null && renderer.sharedMesh.name.Contains("TimberWolf")))
+                                throw new InvalidOperationException("[TutorialCheck] FAIL camp wolf model is missing.");
+                            Swing(enemy.transform.position, false);
+                            break;
+                        }
+                    break;
+                case TutorialFlow.Lesson.CampLoot:
+                    var reward = flow.PracticeCamp.SpawnedChest;
+                    var lid = reward.transform.Find("Production visual/CampChest_Lid");
+                    if (lid == null || lid.GetComponent<MeshRenderer>() is not { enabled: true })
+                        throw new InvalidOperationException("[TutorialCheck] FAIL camp chest model is missing.");
+                    Approach(reward.InteractionPoint, 1.4f);
+                    var closedRotation = lid.localRotation;
+                    long beforeLoot = flow.Bag.Revision;
+                    if (!interactor.TryInteract(out var lootMessage) || reward.PendingRewards.Count != 0
+                        || flow.Bag.Revision <= beforeLoot
+                        || reward.Revision != 1 || Quaternion.Angle(closedRotation, lid.localRotation) < 30)
+                        throw new InvalidOperationException("[TutorialCheck] FAIL camp chest did not open and grant loot: " + lootMessage);
+                    Debug.Log("[TutorialCheck] PASS Border Scout, Timber Wolf and modeled camp chest with collectible loot.");
                     break;
                 case TutorialFlow.Lesson.Level:
                     flow.SetPanel(TutorialFlow.Panel.Skills);
@@ -177,7 +202,7 @@ namespace HeroesOfDragonland.World
         {
             SceneManager.sceneLoaded -= ReturnAfterVictory;
             CheckMenu(scene);
-            Debug.Log("[TutorialCheck] PASS all 18 lessons, offline King victory and return to main menu.");
+            Debug.Log("[TutorialCheck] PASS all 19 lessons, offline King victory and return to main menu.");
             Application.Quit();
         }
 

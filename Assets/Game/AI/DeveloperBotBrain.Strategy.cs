@@ -153,11 +153,16 @@ namespace HeroesOfDragonland.Multiplayer
                 else Consider(enemy.Object, DeveloperBotGoal.NeutralCamp, (push ? 48 : 61) - distance * 2);
             }
 
+            NetworkFortressGate defendingGate = null;
             foreach (var gate in Object.FindObjectsByType<NetworkFortressGate>())
-                if (gate.Team != player.Team && VisibleLiving(gate.Object) && !gate.IsOpen)
+            {
+                if (!SameWorld(gate.Object) || gate.Team == player.Team || gate.IsOpen) continue;
+                defendingGate = gate;
+                if (VisibleLiving(gate.Object))
                     Consider(gate.Object, DeveloperBotGoal.FortressGate, (push ? 73 : 59) - Distance(gate.transform.position) * 2);
+            }
 
-            if (enemyKing != null && VisibleLiving(enemyKing.Object))
+            if (enemyKing != null && enemyKing.ExposedToAttack && VisibleLiving(enemyKing.Object))
                 Consider(enemyKing.Object, DeveloperBotGoal.King, (push ? 83 : 72) - Distance(enemyKing.transform.position) * 2);
 
             if (choice != null && best > 3)
@@ -181,7 +186,8 @@ namespace HeroesOfDragonland.Multiplayer
             }
             if (enemyKing != null)
             {
-                Navigate(DeveloperBotGoal.PushFortress, enemyKing.transform.position);
+                Navigate(DeveloperBotGoal.PushFortress, defendingGate != null
+                    ? defendingGate.transform.position + defendingGate.transform.right * 2 : enemyKing.transform.position);
                 return;
             }
             float angle = age * .05f + player.SpawnLane + (player.Team == TeamId.TeamB ? Mathf.PI : 0);

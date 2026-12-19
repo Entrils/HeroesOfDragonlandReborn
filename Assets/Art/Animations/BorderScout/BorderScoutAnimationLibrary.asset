@@ -18,7 +18,7 @@ MonoBehaviour:
   - motion: 1
     clip: {fileID: -623603649343465320, guid: 7329188e5d4090d4eae293c3a501c309, type: 3}
   - motion: 2
-    clip: {fileID: -623603649343465320, guid: cd867981ab24537459c36a83582b14e4, type: 3}
+    clip: {fileID: 7400000, guid: d98eecbcd1b6249418178a54fdef4f58, type: 2}
   - motion: 3
     clip: {fileID: -623603649343465320, guid: 3ed1ed2d1c7227648bc41c01a088d536, type: 3}
   - motion: 4

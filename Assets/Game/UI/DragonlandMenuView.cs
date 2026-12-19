@@ -11,6 +11,9 @@ namespace HeroesOfDragonland.UI
         internal sealed class Actions
         {
             internal Action PlayUnranked, PlayRanked, CreatePrivate;
+#if UNITY_EDITOR
+            internal Action PlayLocal;
+#endif
             internal Action Training, Profile, Results, Quit;
 #if UNITY_EDITOR || DEBUG
             internal Action Feedback;
@@ -170,6 +173,10 @@ namespace HeroesOfDragonland.UI
             {
                 case 0:
                     AddButton(choices, L.Source("Find match · 3v3"), actions.PlayUnranked, true);
+#if UNITY_EDITOR
+                    if (actions.PlayLocal != null)
+                        AddButton(choices, L.Source("Local test with bots"), actions.PlayLocal);
+#endif
                     break;
                 case 1:
                     rating = Text("", "dl-menu-note");

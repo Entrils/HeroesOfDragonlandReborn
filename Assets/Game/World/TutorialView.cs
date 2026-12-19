@@ -23,6 +23,7 @@ namespace HeroesOfDragonland.World
             (L.Source("Inspect your inventory"), ""),
             (L.Source("Equip your sword"), L.Source("Choose Equip sword in the bag.")),
             (L.Source("Clear the neutral camp"), L.Source("Defeat the camp guard. Camps award XP and leave loot.")),
+            (L.Source("Loot the camp chest"), ""),
             (L.Source("Spend a level-up point"), ""),
             (L.Source("Breach the fortress"), L.Source("Attack the enemy gate to open a path to its King.")),
             (L.Source("Defeat the enemy King"), L.Source("Get through the breach and defeat the King to win."))
@@ -97,7 +98,7 @@ namespace HeroesOfDragonland.World
                 TutorialFlow.Lesson.Parry => L.Format("Face the guard and press {0} just before impact.", Key(PlayerControl.Parry)),
                 TutorialFlow.Lesson.Mana => L.Format("Press {0}, learn Fire Projectile, then cast it.", Key(PlayerControl.Skills)),
                 TutorialFlow.Lesson.Interact => L.Format("Approach the lever and press {0}.", Key(PlayerControl.Interact)),
-                TutorialFlow.Lesson.Chest => L.Format("Approach the chest and press {0} to claim its loot.", Key(PlayerControl.Interact)),
+                TutorialFlow.Lesson.Chest or TutorialFlow.Lesson.CampLoot => L.Format("Approach the chest and press {0} to claim its loot.", Key(PlayerControl.Interact)),
                 TutorialFlow.Lesson.Inventory => L.Format("Press {0} to open the bag and inspect the sword.", Key(PlayerControl.Inventory)),
                 TutorialFlow.Lesson.Level => L.Format("Press {0} and spend one point on Vitality.", Key(PlayerControl.Skills)),
                 _ => L.Tr(fallback)

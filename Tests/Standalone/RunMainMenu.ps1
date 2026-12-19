@@ -25,4 +25,4 @@ function Test-Flow([string]$Name, [string[]]$Options, [string]$Success) {
 
 Test-Flow 'menu-match' @('-hodrMenuCheck') '[MenuCheck] PASS'
 Test-Flow 'training-exit' @('-hodrTutorialCheck','-hodrTutorialSkip') '[TutorialCheck] PASS pause, skip and return'
-Test-Flow 'training-victory' @('-hodrTutorialCheck') '[TutorialCheck] PASS all 18 lessons'
+Test-Flow 'training-victory' @('-hodrTutorialCheck') '[TutorialCheck] PASS all 19 lessons'

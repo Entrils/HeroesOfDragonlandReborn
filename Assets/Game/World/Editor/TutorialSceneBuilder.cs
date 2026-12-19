@@ -112,6 +112,7 @@ namespace HeroesOfDragonland.World.Editor
             Ref(controller, "followCamera", follow);
             Ref(controller, "inputActions", Load<InputActionAsset>("Assets/InputSystem_Actions.inputactions"));
             Ref(follow, "target", avatar.transform);
+            TutorialPresentationSetup.ConfigurePlayer(avatar);
             avatar.SetActive(true);
 
             var mark = Primitive("Move here", PrimitiveType.Cylinder, new Vector3(0, .025f, 3.1f), new Vector3(1.45f, .025f, 1.45f), amber);
@@ -129,7 +130,9 @@ namespace HeroesOfDragonland.World.Editor
             });
 
             var lever = Cube("Lever", new Vector3(3, .65f, 8.5f), new Vector3(.6f, 1.3f, .6f), amber).AddComponent<TutorialLever>();
-            var chest = Cube("Training chest", new Vector3(3, .43f, 9.8f), new Vector3(1.2f, .86f, .8f), amber).AddComponent<LootChest>();
+            var chest = ((GameObject)PrefabUtility.InstantiatePrefab(TutorialPresentationSetup.ChestPrefab().gameObject, scene)).GetComponent<LootChest>();
+            chest.name = "Training chest";
+            chest.transform.position = new Vector3(3, 0, 9.8f);
             var sword = Asset<ItemDefinition>("Items/IronSword.asset");
             var loot = CopyAsset<LootTable>("TestChestLoot.asset", "TrainingChestLoot.asset");
             Edit(loot, data =>
@@ -142,12 +145,7 @@ namespace HeroesOfDragonland.World.Editor
             Ref(chest, "lootTable", loot);
 
             var campDef = CopyAsset<CampDefinition>("Camps/TestNeutralCamp.asset", "TrainingCamp.asset");
-            Edit(campDef, data =>
-            {
-                var enemies = data.FindProperty("enemies"); enemies.arraySize = 1;
-                enemies.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = 1;
-            });
-            if (!campDef.TryValidate(out var campError)) throw new InvalidOperationException(campError);
+            TutorialPresentationSetup.ConfigureCamp(campDef);
             var camp = new GameObject("Neutral camp").AddComponent<Camp>();
             camp.transform.position = new Vector3(0, 0, 15);
             Ref(camp, "definition", campDef);
@@ -205,7 +203,9 @@ namespace HeroesOfDragonland.World.Editor
         private static KingObjective King(string label, Vector3 point, Material material, TeamId team)
         {
             var root = Actor(label, point, material, team);
-            Primitive("Crown", PrimitiveType.Cylinder, new Vector3(0, 2.03f, 0), new Vector3(.7f, .09f, .7f), Material("Objective", new Color(.97f, .6f, .12f)), root.transform);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/Characters/Models/SK_FortressKing_{team}.fbx");
+            PrefabUtility.InstantiatePrefab(model, root.transform);
+            root.transform.Find("Body").GetComponent<Renderer>().enabled = false;
             var king = root.gameObject.AddComponent<KingObjective>();
             Ref(king, "configuration", Asset<CharacterStatsConfig>("DefaultCharacterStats.asset"));
             return king;

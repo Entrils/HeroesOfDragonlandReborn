@@ -1262,6 +1262,84 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f4ddac1785a408c4caf2ae50d43198a5, type: 3}
   m_PrefabInstance: {fileID: 449815384}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &647010811
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1434213929}
+    m_Modifications:
+    - target: {fileID: 189753172964702070, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_Name
+      value: PV_BorderScout
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+--- !u!4 &647010812 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7065165528815959658, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+  m_PrefabInstance: {fileID: 647010811}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &647010813 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2569222164940200653, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+  m_PrefabInstance: {fileID: 647010811}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &647010814 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 812188133659022612, guid: 7eda1d89a3117bb4088db2c436bb4db8, type: 3}
+  m_PrefabInstance: {fileID: 647010811}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92ff599adc92b284ea110e2c245297ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.CharacterVisual
 --- !u!1 &682928870
 GameObject:
   m_ObjectHideFlags: 0
@@ -2168,11 +2246,26 @@ MonoBehaviour:
   minimumPitch: -25
   maximumPitch: 70
   pitch: 20
+  followTime: 0.09
+  orbitAccelerationTime: 0.055
+  teleportDistance: 4
+  shoulderOffset: 0.48
   collisionRadius: 0.25
+  wallPadding: 0.08
+  obstructionReleaseTime: 0.24
   obstructionMask:
     serializedVersion: 2
     m_Bits: 4294967295
   lockTrackingSpeed: 8
+  closeLockDistance: 1.35
+  targetFramingWeight: 0.35
+  lockTransitionTime: 0.16
+  lockShoulderWeight: 0.35
+  lockRestPitch: 17
+  bossPullback: 2.6
+  largeTargetHeight: 2.35
+  combatImpulses: 1
+  debugFraming: 0
 --- !u!81 &1052267735
 AudioListener:
   m_ObjectHideFlags: 0
@@ -2865,7 +2958,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1287527285}
-  - {fileID: 1481425994}
+  - {fileID: 647010812}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1434213930
@@ -2932,24 +3025,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Interaction.PlayerInteractor
   range: 3
-  interact:
-    m_Name: Interact
-    m_Type: 1
-    m_ExpectedControlType: 
-    m_Id: 2ed6fb3e-70ea-49e3-843c-a9fe78e83da1
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 
-      m_Id: ac4693b7-f1cc-4e8b-9d05-974ab99d7cf7
-      m_Path: <Keyboard>/f
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Interact
-      m_Flags: 0
-    m_Flags: 0
-    m_Priority: 0
 --- !u!114 &1434213934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2965,63 +3040,10 @@ MonoBehaviour:
   viewCamera: {fileID: 0}
   maximumDistance: 20
   acquisitionAngle: 60
+  largeTargetHeight: 2.35
   visibilityMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  toggleLock:
-    m_Name: Toggle Lock
-    m_Type: 1
-    m_ExpectedControlType: 
-    m_Id: f871ce4c-0ea8-4717-98fd-7a961ac033c6
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 
-      m_Id: 937d6a01-92b6-4bd6-881d-32a6e2bb1293
-      m_Path: <Mouse>/middleButton
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Toggle Lock
-      m_Flags: 0
-    m_Flags: 0
-    m_Priority: 0
-  switchLeft:
-    m_Name: Switch Left
-    m_Type: 1
-    m_ExpectedControlType: 
-    m_Id: c9a878ac-3407-4e95-a61d-f9b2885973c0
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 
-      m_Id: 3360a3ea-adcb-4336-85eb-dc05aa268835
-      m_Path: <Keyboard>/q
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Switch Left
-      m_Flags: 0
-    m_Flags: 0
-    m_Priority: 0
-  switchRight:
-    m_Name: Switch Right
-    m_Type: 1
-    m_ExpectedControlType: 
-    m_Id: b227eedc-6647-4421-9b2b-2515b4536bd3
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 
-      m_Id: ac0eb5cf-ec24-45f2-9098-aadac68ad8a1
-      m_Path: <Keyboard>/e
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Switch Right
-      m_Flags: 0
-    m_Flags: 0
-    m_Priority: 0
 --- !u!114 &1434213935
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3136,6 +3158,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 15876007c813b5a4e8dfc7d83d18a434, type: 2}
   - {fileID: 0}
   - {fileID: 0}
+  tree: {fileID: 0}
 --- !u!114 &1434213943
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3266,9 +3289,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13606b7c85cb263499f692cdf2da5595, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.CharacterEquipmentVisual
-  visual: {fileID: 1481425995}
-  visualCatalog: {fileID: 11400000, guid: 346b29b443f301e4087799791ab1c790, type: 2}
-  hairRenderer: {fileID: 0}
+  visual: {fileID: 647010814}
+  visualCatalog: {fileID: 11400000, guid: 99fc9418f4bd67341aa6d498c1637c94, type: 2}
+  hairRenderer: {fileID: 647010813}
 --- !u!114 &1434213951
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3293,7 +3316,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45bfb03272ab1cd4fb367f87a52b6735, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.LocalCharacterVisual
-  visual: {fileID: 1481425995}
+  visual: {fileID: 647010814}
 --- !u!1 &1468844545
 GameObject:
   m_ObjectHideFlags: 0
@@ -3406,79 +3429,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1468844545}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1001 &1481425993
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1434213929}
-    m_Modifications:
-    - target: {fileID: 2021994863300850082, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_Name
-      value: PV_PrototypeHumanoid
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
---- !u!4 &1481425994 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4524493980414749036, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-  m_PrefabInstance: {fileID: 1481425993}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1481425995 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5431419115113174279, guid: c1cf677c59492364d941125b04bd1ace, type: 3}
-  m_PrefabInstance: {fileID: 1481425993}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 92ff599adc92b284ea110e2c245297ef, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.CharacterVisual
 --- !u!1 &1571738035
 GameObject:
   m_ObjectHideFlags: 0

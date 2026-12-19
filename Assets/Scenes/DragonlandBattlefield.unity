@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 24
   m_LinearFogEnd: 112
-  m_AmbientSkyColor: {r: 0.30, g: 0.36, b: 0.49, a: 1}
+  m_AmbientSkyColor: {r: 0.3, g: 0.36, b: 0.49, a: 1}
   m_AmbientEquatorColor: {r: 0.222, g: 0.258, b: 0.32, a: 1}
   m_AmbientGroundColor: {r: 0.158, g: 0.153, b: 0.17, a: 1}
   m_AmbientIntensity: 1
@@ -8466,6 +8466,7 @@ Transform:
   - {fileID: 1760511135}
   - {fileID: 1702353759}
   - {fileID: 299754525}
+  - {fileID: 469508665}
   m_Father: {fileID: 898210165}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &148337605
@@ -18149,6 +18150,7 @@ Transform:
   - {fileID: 459882044}
   - {fileID: 476322522}
   - {fileID: 1655708370}
+  - {fileID: 1309887558}
   m_Father: {fileID: 898210165}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &332566041
@@ -25565,6 +25567,84 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 309228110914761057, guid: 5f64601e84a033c45b093da8e9549e0a, type: 3}
   m_PrefabInstance: {fileID: 465588552}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &469508664
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 147106753}
+    m_Modifications:
+    - target: {fileID: 2198976744327035563, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_Area
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3428684908883149781, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_Name
+      value: Fortress halls and drill yard
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5827161793002569992, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: owner
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7370782030223521726, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_Area
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7410744894037299865, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: owner
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+--- !u!4 &469508665 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+  m_PrefabInstance: {fileID: 469508664}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &469993014
 PrefabInstance:
@@ -47538,6 +47618,46 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Multiplayer.DeveloperBotService
   requestedBots: 0
+  difficulty: 1
+  recruit:
+    sightRange: 19
+    sightArc: 215
+    decisionInterval: 0.65
+    reactionSeconds: 0.31
+    lastSeenSeconds: 2
+    retreatHealth: 0.34
+    heavyChance: 0.13
+    dodgeChance: 0.24
+    parryChance: 0.035
+    abilityChance: 0.35
+    attackInterval: 0.42
+    soloBossLevel: 8
+  standard:
+    sightRange: 25
+    sightArc: 250
+    decisionInterval: 0.45
+    reactionSeconds: 0.18
+    lastSeenSeconds: 2
+    retreatHealth: 0.27
+    heavyChance: 0.24
+    dodgeChance: 0.45
+    parryChance: 0.12
+    abilityChance: 0.6
+    attackInterval: 0.29
+    soloBossLevel: 6
+  veteran:
+    sightRange: 29
+    sightArc: 275
+    decisionInterval: 0.33
+    reactionSeconds: 0.12
+    lastSeenSeconds: 2
+    retreatHealth: 0.23
+    heavyChance: 0.34
+    dodgeChance: 0.58
+    parryChance: 0.21
+    abilityChance: 0.8
+    attackInterval: 0.24
+    soloBossLevel: 5
 --- !u!114 &863030343
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47563,7 +47683,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 834e384e595d99f4a92523482bdc67b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Multiplayer.MultiplayerLobbyPanel
-  room: dragonland
 --- !u!114 &863030345
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61763,11 +61882,26 @@ MonoBehaviour:
   minimumPitch: -25
   maximumPitch: 70
   pitch: 20
+  followTime: 0.09
+  orbitAccelerationTime: 0.055
+  teleportDistance: 4
+  shoulderOffset: 0.48
   collisionRadius: 0.25
+  wallPadding: 0.08
+  obstructionReleaseTime: 0.24
   obstructionMask:
     serializedVersion: 2
     m_Bits: 4294967295
   lockTrackingSpeed: 8
+  closeLockDistance: 1.35
+  targetFramingWeight: 0.35
+  lockTransitionTime: 0.16
+  lockShoulderWeight: 0.35
+  lockRestPitch: 17
+  bossPullback: 2.6
+  largeTargetHeight: 2.35
+  combatImpulses: 1
+  debugFraming: 0
 --- !u!114 &1130054955
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71198,6 +71332,124 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1309299279}
   m_Mesh: {fileID: 4300000, guid: edd311cf1699d134b80319fe6f5ec20f, type: 2}
+--- !u!1001 &1309887557
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 332106972}
+    m_Modifications:
+    - target: {fileID: 500665696358723943, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 661809257657410277, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 786924460156673673, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 1120818381475787374, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 2093117297284233903, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 2198976744327035563, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_Area
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2377104504475336418, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 2621683693893434550, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 3428684908883149781, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_Name
+      value: Fortress halls and drill yard
+      objectReference: {fileID: 0}
+    - target: {fileID: 3495384905428320321, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5827161793002569992, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: owner
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6191371997631992552, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 6969082804801717519, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5f74733aafb4bd641ad9d637daece3a2, type: 2}
+    - target: {fileID: 7370782030223521726, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: m_Area
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7410744894037299865, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+      propertyPath: owner
+      value: 2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+--- !u!4 &1309887558 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5452790408783405927, guid: 6dd4ced129e5ef94face78c38308dd57, type: 3}
+  m_PrefabInstance: {fileID: 1309887557}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1310031583
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -72760,7 +73012,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 0.70, g: 0.81, b: 1, a: 1}
+  m_Color: {r: 0.7, g: 0.81, b: 1, a: 1}
   m_Intensity: 0.88
   m_Range: 10
   m_SpotAngle: 30
@@ -72770,7 +73022,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.70
+    m_Strength: 0.7
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -72823,7 +73075,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1338755965}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.12367061, y: -0.78629066, z: 0.16713124, w: 0.58182448}
+  m_LocalRotation: {x: 0.12367061, y: -0.78629065, z: 0.16713125, w: 0.5818245}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -110587,7 +110839,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.UI.Minimap.TacticalMinimapView
   source: {fileID: 863030353}
-  topOffset: 210
   showWorldObjectiveIcons: 0
 --- !u!114 &2099966815
 MonoBehaviour:

@@ -31,9 +31,11 @@ namespace HeroesOfDragonland.Multiplayer
         private float retryAt;
         public int RequestedBots => requestedBots;
         private int MaximumBots => bootstrap != null && bootstrap.SimulationSpectator ? 6 : 5;
-        public void StartLocalMatch()
+        public System.Threading.Tasks.Task StartLocalMatch(bool fillLobby = false)
         {
-            if (!bootstrap.Running && !bootstrap.Busy) _ = bootstrap.StartSession(GameMode.Single, "developer-bots");
+            if (bootstrap.Running || bootstrap.Busy) return System.Threading.Tasks.Task.CompletedTask;
+            if (fillLobby) SetBotCount(MaximumBots);
+            return bootstrap.StartSession(GameMode.Single, "developer-bots");
         }
         public string Status { get; private set; } = "Host a match to spawn bots.";
         public IEnumerable<NetworkObject> Avatars
@@ -175,7 +177,7 @@ namespace HeroesOfDragonland.Multiplayer
             GUILayout.EndHorizontal();
             difficulty = (DeveloperBotDifficulty)GUILayout.Toolbar((int)difficulty, new[] { "Recruit", "Standard", "Veteran" });
             if (!bootstrap.Running && GUILayout.Button("Start local match (no server connection)"))
-                StartLocalMatch();
+                _ = StartLocalMatch();
             GUI.enabled = previous;
             GUILayout.Label(Status);
             GUILayout.Label("Bot AI and controls: Editor / Development Build only");

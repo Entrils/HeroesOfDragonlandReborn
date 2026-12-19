@@ -257,7 +257,10 @@ namespace HeroesOfDragonland.Multiplayer
                 if (!started.Ok)
                 {
                     await ReleaseRunner();
-                    SetConnectionState(NetworkFailureMessages.Classify(started.ShutdownReason));
+                    string message = !cancelRequested && started.ErrorMessage?.Contains("ExceptionOnConnect") == true
+                        ? HeroesOfDragonland.UI.L.Tr("Could not connect to Photon. Check your internet connection and DNS, then retry.")
+                        : null;
+                    SetConnectionState(NetworkFailureMessages.Classify(started.ShutdownReason), message);
                     SetStatus("Start failed: " + started.ShutdownReason);
                 }
                 else

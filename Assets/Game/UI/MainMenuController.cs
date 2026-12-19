@@ -31,6 +31,9 @@ namespace HeroesOfDragonland.UI
             menu = new DragonlandMenuView(GetComponent<UIDocument>().rootVisualElement, new DragonlandMenuView.Actions
             {
                 PlayUnranked = () => MenuSessionRoute.Enter(session => session.QuickPlay()),
+#if UNITY_EDITOR
+                PlayLocal = () => MenuSessionRoute.Enter(session => session.GetComponent<DeveloperBotService>().StartLocalMatch(fillLobby: true)),
+#endif
                 PlayRanked = () => MenuSessionRoute.Enter(session => session.RankedPlay()),
                 CreatePrivate = () => MenuSessionRoute.Enter(session => session.CreatePrivateMatch()),
                 JoinPrivate = JoinPrivate,
