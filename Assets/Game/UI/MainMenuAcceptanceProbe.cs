@@ -165,6 +165,7 @@ namespace HeroesOfDragonland.UI
                 if (MenuSessionRoute.Loading || !session.Running || !match.CanPlay || Home() != null
                     || Object.FindAnyObjectByType<TutorialFlow>() != null)
                     throw new Exception("Training or title menu interrupted the match");
+                await CheckSpectatorReturn(session);
                 await session.Disconnect();
                 await Until(() => MenuSessionRoute.AtMenu && Home()?.Q<Button>() != null);
                 if (Object.FindAnyObjectByType<MultiplayerBootstrap>() != null) throw new Exception("Session survived return to menu");
@@ -177,6 +178,19 @@ namespace HeroesOfDragonland.UI
                 Debug.LogError("[MenuCheck] FAIL " + error);
                 if (!Application.isEditor) Application.Quit(1);
             }
+        }
+
+        private static async Awaitable CheckSpectatorReturn(MultiplayerBootstrap session)
+        {
+            var actor = session.Runner.GetPlayerObject(session.Runner.LocalPlayer);
+            var respawn = actor.GetComponent<NetworkPlayerRespawn>();
+            var spectator = Object.FindAnyObjectByType<BattlefieldSpectator>();
+            var camera = spectator.GetComponent<Camera>();
+            await Until(() => !respawn.IsSpawnProtected);
+            actor.GetComponent<HeroesOfDragonland.Stats.CharacterStats>().ApplyDamage(float.MaxValue);
+            await Until(() => spectator.Active && spectator.Viewed != null && !camera.enabled);
+            await Until(() => !respawn.WaitingForRespawn && !spectator.Active && camera.enabled);
+            Debug.Log("[MenuCheck] PASS allied spectator view and gameplay camera after respawn.");
         }
 
         private static async Awaitable CheckAppearancePreview()
@@ -197,6 +211,8 @@ namespace HeroesOfDragonland.UI
                     await Awaitable.NextFrameAsync();
                     await Awaitable.EndOfFrameAsync();
                     var baseline = ReadPixels();
+                    if (baseline.All(pixel => pixel.Equals(baseline[0])))
+                        throw new Exception($"The {slot} preview is blank. Run the graphics check in a visible player window.");
                     for (int option = 1; option < CharacterAppearance.Count(slot); option++)
                     {
                         preview.Update(default(CharacterAppearance).With(slot, option), face);
