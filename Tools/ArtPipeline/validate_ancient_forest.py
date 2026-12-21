@@ -6,7 +6,10 @@ from pathlib import Path
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from environment_mesh_names import MESH_NAMES
 
 root=Path(sys.argv[sys.argv.index('--')+1]).resolve()
 folder=root/'ArtSource/Environment/AncientForest'
@@ -24,21 +27,22 @@ for entry in manifest['assets']:
         mesh=obj.data
         assert len(mesh.polygons)==triangles,(obj.name,'triangle count')
         assert mesh.uv_layers and all(m is not None for m in mesh.materials),(obj.name,'UV/materials')
-        assert len(mesh.materials)==len(entry[f'lod{index}Materials']),(obj.name,'slots')
+        assert [m.name for m in mesh.materials]==entry[f'lod{index}Materials'],(obj.name,'material order')
+        assert mesh.name==MESH_NAMES[entry['name']][obj.name],(obj.name,mesh.name,'published mesh name')
         for p in mesh.polygons:
             assert len(p.vertices)==3 and p.area>1e-10,(obj.name,'degenerate geometry')
             coords=[mesh.uv_layers.active.data[i].uv for i in p.loop_indices]
             area=abs(sum(coords[i].x*coords[(i+1)%3].y-coords[(i+1)%3].x*coords[i].y for i in range(3)))*.5
             assert area>1e-12,(obj.name,'degenerate UV',p.index)
         assert all(math.isfinite(value) for vertex in mesh.vertices for value in vertex.co)
+        if 'TreeAncient' in obj.name:
+            assert all(math.hypot(*(obj.matrix_world@v.co)[:2])<1.7 for v in mesh.vertices),obj.name
         if index==0:
             vertices=[obj.matrix_world@v.co for v in mesh.vertices]
             low=Vector(tuple(min(v[i] for v in vertices) for i in range(3)))
             high=Vector(tuple(max(v[i] for v in vertices) for i in range(3)))
             assert (low-Vector(entry['minimumBlender'])).length<.001,(obj.name,'minimum')
             assert (high-Vector(entry['maximumBlender'])).length<.001,(obj.name,'maximum')
-            if 'TreeAncient' in obj.name:
-                assert max(abs(low.x),abs(low.y),abs(high.x),abs(high.y))<1.7
     if entry['collider']=='mesh':
         mesh=next(o.data for o in meshes if o.name.startswith('COL_'))
         bm=bmesh.new()
@@ -53,15 +57,16 @@ for entry in manifest['assets']:
 maps=[]
 for path in sorted((root/'Assets/Art/Textures/Environment/AncientForest').glob('*.png')):
     image=bpy.data.images.load(str(path),check_existing=False)
-    expected=64 if 'AmbientMote' in path.name else 512
+    expected=64 if 'AmbientMote' in path.name else 512 if '_Rock_' in path.name else 1024
     assert list(image.size)==[expected,expected],path.name
     if path.stem.endswith(('_Normal','_Mask')):
         image.colorspace_settings.name='Non-Color'
-    pixels=list(image.pixels)
-    assert all(math.isfinite(v) and 0<=v<=1 for v in pixels),path.name
+    pixels=np.empty(len(image.pixels),dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    assert np.isfinite(pixels).all() and pixels.min()>=0 and pixels.max()<=1,path.name
     if path.stem.endswith('_Mask'):
-        assert max(pixels[0::4])<.01 and min(pixels[1::4])>.99 and max(pixels[2::4])<.01,path.name
-        assert min(pixels[3::4])>.05 and max(pixels[3::4])<.2,path.name
+        assert pixels[0::4].max()<.01 and pixels[1::4].min()>.99 and pixels[2::4].max()<.01,path.name
+        assert pixels[3::4].min()>.05 and pixels[3::4].max()<.2,path.name
     if path.stem.endswith('_Normal'):
         for i in range(0,len(pixels),4*109):
             normal=Vector(tuple(pixels[i+j]*2-1 for j in range(3)))
@@ -70,8 +75,9 @@ for path in sorted((root/'Assets/Art/Textures/Environment/AncientForest').glob('
     bpy.data.images.remove(image)
 assert len(maps)==13,len(maps)
 report=dict(blender=bpy.app.version_string,assets=results,textureMaps=maps,
-            checks=['19 actual FBX reimports','LOD counts','nondegenerate triangles and UVs','material slot counts',
-                    'meter-scale world bounds','unit basis sockets','closed collision shells','finite 512px PBR maps',
+            checks=['19 actual FBX reimports','LOD counts','nondegenerate triangles and UVs','material slot order',
+                    'published mesh names','1.7 m living canopy radius at every LOD',
+                    'meter-scale world bounds','unit basis sockets','closed collision shells','finite 512px rock and 1024px woodland PBR maps',
                     'URP metallic/AO/reserved/smoothness mask channels','unit-length +Z tangent normals'],
             limitation='Offline checks only. Unity compile/import, biome application, live lock-on/telegraphs, visual approval and six-player profiling remain pending.')
 (folder/'AncientForest.validation.json').write_text(json.dumps(report,indent=2)+'\n')

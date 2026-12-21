@@ -12,6 +12,7 @@ namespace HeroesOfDragonland.UI
     public sealed class MainMenuController : MonoBehaviour
     {
         [SerializeField] private NetworkObject previewPlayer;
+        internal NetworkObject PreviewPlayer => previewPlayer;
         private DragonlandMenuView menu;
         private MenuProfilePage profile;
         private PlaytestSettings settings;
@@ -93,11 +94,13 @@ namespace HeroesOfDragonland.UI
             if (!Results.IsOpen && !profile.IsOpen) return;
             using var theme = DragonlandMenuSkin.Use();
             if (Results.IsOpen) { Results.Draw(); return; }
-            float width = Mathf.Min(520, Screen.width - 24);
-            GUILayout.BeginArea(new Rect((Screen.width - width) / 2, 24, width, Screen.height - 48), GUI.skin.box);
-            profileScroll = GUILayout.BeginScrollView(profileScroll);
+            bool editing = profile.EditingAppearance;
+            float width = Mathf.Min(editing && Screen.width >= 820 ? 960 : 520, Screen.width - 24);
+            float height = editing ? Mathf.Min(760, Screen.height - 48) : Screen.height - 48;
+            GUILayout.BeginArea(new Rect((Screen.width - width) / 2, (Screen.height - height) / 2, width, height), GUI.skin.box);
+            if (!editing) profileScroll = GUILayout.BeginScrollView(profileScroll);
             profile.Draw();
-            GUILayout.EndScrollView();
+            if (!editing) GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
 

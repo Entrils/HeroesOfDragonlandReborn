@@ -101,7 +101,7 @@ Hue reinforces identity, but grayscale silhouette and surface frequency must car
 
 ## Transitions and neighboring regions
 
-Five **preblended 512px PBR transition sets** share the same URP Lit shader and 4×4m terrain-tile mesh:
+Five **preblended 1024px PBR transition sets** share the same URP Lit shader and 4×4m terrain-tile mesh.
 
 | Transition | Application context |
 | --- | --- |
@@ -146,7 +146,7 @@ Common requirements remain: both teams readable at 5/15/25m; hostile boundaries 
 ## Performance and neutral-camp constraints
 
 - No runtime biome manager, network object, RPC, per-tick scatter or synchronized weather is added. All changes are local static presentation; camp authority remains in existing systems.
-- New source geometry is limited to five reusable modules. Three terrain PBR sets plus five transition sets add 24 PNG maps, all 512×512, with mipmaps/compressed imports. No 4K texture set per region.
+- Five reusable modules share the biome materials. Three terrain sets and five transition sets use 24 PNG maps at 1024×1024 with mipmaps and compressed imports.
 - Repeated objects share meshes/materials; instancing is enabled in the prepared URP materials. Verify actual batching/SetPass behavior in a build instead of assuming instancing eliminates cost.
 - Existing AF/FR LODs are reused. New large shapes use three LODs, the standard two, and the flat terrain tile one mesh. Initial thresholds are 0.20/0.07/0.012 screen fraction (two-level standard: 0.20 then cull 0.012). Review silhouette changes at the real camera.
 - New strata/spire/root standalone prefabs use the lowest visual mesh as a static non-convex MeshCollider. Do not add Rigidbody components or automatically scatter these colliders onto the map. Material/ground changes do not require a navigation rebake; deliberate blocker changes do.

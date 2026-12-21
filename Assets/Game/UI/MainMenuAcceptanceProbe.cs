@@ -3,6 +3,7 @@ using HeroesOfDragonland.Player;
 using System;
 using System.Linq;
 using HeroesOfDragonland.Multiplayer;
+using HeroesOfDragonland.Presentation;
 using HeroesOfDragonland.World;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -86,6 +87,7 @@ namespace HeroesOfDragonland.UI
                 await Until(() => MenuSessionRoute.AtMenu && Home()?.Query<Button>().ToList().Count > 0);
                 if (Object.FindAnyObjectByType<MultiplayerBootstrap>() != null) throw new Exception("Battlefield loaded on startup");
                 var root = Home();
+                if (!Application.isBatchMode) await CheckAppearancePreview();
                 Submit(root, "Settings");
                 var settings = root.Q("SettingsPage");
                 await Until(() => settings.resolvedStyle.display == DisplayStyle.Flex);
@@ -174,6 +176,50 @@ namespace HeroesOfDragonland.UI
             {
                 Debug.LogError("[MenuCheck] FAIL " + error);
                 if (!Application.isEditor) Application.Quit(1);
+            }
+        }
+
+        private static async Awaitable CheckAppearancePreview()
+        {
+            var player = Object.FindAnyObjectByType<MainMenuController>().PreviewPlayer;
+            var prefab = player != null ? player.GetComponentInChildren<CharacterAppearanceVisual>(true) : null;
+            if (prefab == null) throw new Exception("Main menu is missing its appearance prefab.");
+            using var preview = new AppearancePreview(prefab);
+            var target = preview.Texture;
+            var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            try
+            {
+                foreach (var slot in CharacterAppearance.Slots)
+                {
+                    if (slot is AppearanceSlot.Voice or AppearanceSlot.Emblem) continue;
+                    bool face = slot != AppearanceSlot.Body;
+                    preview.Update(default, face);
+                    await Awaitable.NextFrameAsync();
+                    await Awaitable.EndOfFrameAsync();
+                    var baseline = ReadPixels();
+                    for (int option = 1; option < CharacterAppearance.Count(slot); option++)
+                    {
+                        preview.Update(default(CharacterAppearance).With(slot, option), face);
+                        await Awaitable.NextFrameAsync();
+                        await Awaitable.EndOfFrameAsync();
+                        if (baseline.SequenceEqual(ReadPixels()))
+                            throw new Exception($"No visible preview change for {slot} option {option}.");
+                    }
+                }
+                Debug.Log("[MenuCheck] PASS rendered changes for all visual appearance options.");
+            }
+            finally { Object.Destroy(image); }
+
+            Color32[] ReadPixels()
+            {
+                var previous = RenderTexture.active;
+                try
+                {
+                    RenderTexture.active = target;
+                    image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
+                    return image.GetPixels32();
+                }
+                finally { RenderTexture.active = previous; }
             }
         }
 

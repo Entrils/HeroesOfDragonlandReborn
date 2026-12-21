@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Западные ворота · До и после</title>
+<style>
+:root {color-scheme:dark;--gold:#e5c285;--dim:#b3b0a2;--line:#555043}
+* {box-sizing:border-box}
+body {margin:0;color:#efeada;background:#111412;font:15px/1.45 system-ui,sans-serif}
+main {max-width:min(1600px,96vw,139vh);margin:2vh auto 4vh}
+header,footer,nav,.tools,.mode {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer,.tools {justify-content:space-between}
+header {margin-bottom:15px}
+h1 {font:normal clamp(24px,2.4vw,36px) Georgia,serif;margin:4px 0}
+small {font-size:11px;letter-spacing:.23em;color:var(--gold)}
+button,a {font:inherit;color:#ddd5c5;cursor:pointer}
+a {color:var(--gold);text-underline-offset:4px}
+button {border:1px solid var(--line);background:transparent;padding:7px 13px;border-radius:4px}
+button:hover,button:focus-visible {border-color:var(--gold)}
+button[aria-pressed=true] {background:var(--gold);color:#171711;border-color:var(--gold)}
+#stage {--split:42%;aspect-ratio:16/9;position:relative;isolation:isolate;overflow:hidden;background:#1f241d}
+img,#range {position:absolute;inset:0;width:100%;height:100%;margin:0}
+img {user-select:none;pointer-events:none}
+#past {clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#rule {position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#ffe8b7;box-shadow:0 0 5px #000b}
+#rule::before {content:"‹  ›";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:pre;font:24px/39px Georgia;text-align:center;width:39px;border:1px solid #ffe8b7;border-radius:50%;background:#151912e8;color:var(--gold)}
+#range {cursor:ew-resize;opacity:0;touch-action:pan-y}
+#stage:focus-within {outline:2px solid var(--gold);outline-offset:3px}
+#stage span {position:absolute;top:12px;padding:4px 10px;background:#10130fe0;letter-spacing:.16em;font-size:12px}
+#left {left:12px} #right {right:12px}
+.tools {margin:14px 0}
+#caption,footer {color:var(--dim);font-size:14px}
+footer {padding-top:12px;border-top:1px solid #34372d}
+@media(max-width:850px){button{font-size:13px;padding:6px 9px}nav{gap:4px}main{margin:12px auto}#stage span{font-size:9px;top:5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><small>ASHEN BORDERWOOD &nbsp; / &nbsp; BLENDER</small><h1>Западные ворота</h1></div>
+<nav aria-label="Выбор камеры">
+<button>Общий вид</button><button>У ворот</button><button>Старый дуб</button><button>Игровая камера</button><button>Обочина</button>
+</nav>
+</header>
+<div id="stage">
+<img id="now" src="BorderwoodKeep_Vista.png" alt="Новая крепость и дубы">
+<img id="past" src="BorderwoodRoad_Vista.png" alt="Прежние башни и деревья">
+<span id="left">ДО</span><span id="right">ПОСЛЕ</span>
+<div id="rule"></div>
+<input type="range" min="0" max="100" step="1" value="42" id="range" aria-label="Доля исходного кадра слева">
+</div>
+<div class="tools">
+<div class="mode"><button>До</button><button>Сравнить</button><button>После</button></div>
+<div id="caption" aria-live="polite"></div>
+</div>
+<footer>
+<span>Потяните разделитель или используйте клавиши 1–5 для выбора камеры.</span>
+<div><a id="openOld" target="_blank" rel="noopener">Исходный PNG</a> &nbsp; / &nbsp; <a id="openNew" target="_blank" rel="noopener">Новый PNG</a> &nbsp; / &nbsp; <a href="../../ArtSource/Environment/BorderwoodRoad/BorderwoodKeep.blend">Сцена Blender</a></div>
+</footer>
+</main>
+<script>
+const frames = [
+ ['Vista',81,'Силуэт башен и просвет между кронами'],
+ ['Portal',121,'Каменная арка, бронзовый знак затмения и знамёна'],
+ ['Oak',161,'Развилки, кора, вьющиеся растения и трутовики'],
+ ['Game',1,'Обзор пути с игровой камеры при наклоне 20°'],
+ ['Detail',41,'Тени у обочины и вид на ворота сквозь подлесок']
+];
+const el = id=>document.getElementById(id);
+const tabs = Array.from(document.querySelectorAll('nav button'));
+const modes = Array.from(document.querySelectorAll('.mode button'));
+function view(i) {
+ const [key,frame,caption] = frames[i];
+ el('openOld').href = el('past').src = 'BorderwoodRoad_'+key+'.png';
+ el('openNew').href = el('now').src = 'BorderwoodKeep_'+key+'.png';
+ el('past').alt = tabs[i].textContent+' до переработки';
+ el('now').alt = tabs[i].textContent+' после переработки';
+ el('caption').textContent = 'Кадр '+frame+'  ·  '+caption;
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+}
+function split(n) {
+ el('range').value = n;
+ el('stage').style.setProperty('--split',n+'%');
+ el('left').hidden = n<12;
+ el('right').hidden = n>86;
+ el('rule').hidden = n===0||n===100;
+ const mode = n===100?0:n===0?2:1;
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===mode)));
+}
+tabs.forEach((b,i)=>b.onclick=()=>view(i));
+modes.forEach((b,i)=>b.onclick=()=>split([100,50,0][i]));
+el('range').oninput=e=>split(Number(e.target.value));
+document.addEventListener('keydown',e=>{
+ if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-5]$/.test(e.key))view(Number(e.key)-1);
+});
+view(0);
+split(42);
+</script>
+</body>
+</html>

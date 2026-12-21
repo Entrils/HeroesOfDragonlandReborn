@@ -7,6 +7,34 @@ See [the live validation record](HomeIntegrationValidation.md) for actual outcom
 
 ## Battlefield environment art update
 
+### Western keep and oak grove
+
+Use the [five-view comparison](ArtDirection/BorderwoodKeep.html) to inspect the same approach before and after replacing the trees and gatehouse. The wide shot shows the two spires and the eclipse through the canopy. The portal and oak views show the carved stone, standards and close bark detail. The [scene and rebuild notes](../ArtSource/Environment/BorderwoodRoad/README.md) include the mesh counts and camera markers. The playable map is unchanged.
+
+### Forest road material study
+
+Review the [game camera](ArtDirection/BorderwoodRoad_Game.png), [verge detail](ArtDirection/BorderwoodRoad_Detail.png) and [fortress approach](ArtDirection/BorderwoodRoad_Vista.png) together. The track is worn into two shallow ruts, with standing water in four depressions. Sedge gives way to ferns and folded leaves at the shoulders. The [Blender source and rebuild notes](../ArtSource/Environment/BorderwoodRoad/README.md) include texture credits and camera settings. This study is separate from the playable map.
+
+### Battlefield at dusk
+
+The [dusk approach](ArtDirection/BorderwoodDusk.png) is a staged Blender lighting study using the map's modular assets and HDR panorama. The runtime view uses Unity's linear fog and a separate particle shader. Blender approximates these with volume scattering and still flecks.
+
+On DragonlandBattlefield, `BattlefieldCamera` applies `BattlefieldAtmosphere` in Play Mode. A cloned sky material uses `Assets/Art/Environment/Resources/BorderwoodDusk.exr`. The golden corona sits at 73° azimuth and 22° elevation, aligned with the key. Cool skylight fills the shadows. Fog starts at 24 m and reaches the horizon colour at 94 m. Each entrance has two shadowless amber lights that fade out from 16 to 22 m. The authored night setup remains available in Edit Mode.
+
+`BattlefieldParticles` submits one static mesh to the gameplay camera. The shader animates 1,818 quads across both halves, fading nearby particles before they cross the lens. Leaves and pollen follow eight groves, dust blows over the highlands and courtyards, ash rises at six spires and sparks drift past the ruin pillars and gates. Wisps mark the four gate piers. No networking or collision is involved. Keep the patch coordinates paired if the map layout changes.
+
+Rebuild with Blender using `--background --python Tools/ArtPipeline/create_borderwood_dusk.py -- .` from the project root, followed by `--background --python Tools/ArtPipeline/review_borderwood.py -- . --dusk` for the study. Unity acceptance is pending. Check both gate approaches, telegraphs against mist, the spectator transition, returning to the menu and GPU time on both quality levels.
+
+### Wind through the forest and ramparts
+
+The [five-second Blender study](ArtDirection/BorderwoodWind.mp4) shows the grass verge, a crown and a team standard. It uses the project meshes and a Python version of the deformation equations. Lighting, camera placement and shading are specific to this preview.
+
+On DragonlandBattlefield, `BattlefieldWind` binds shared runtime material variants before the spectator captures public scenery. `BorderwoodWind.hlsl` drives vegetation, cloth and airborne particles from the same world-space gust. Roots, posts and stone stay fixed. Only the cloth slot moves on a standard, including the red and blue team versions. The close and distant meshes contain 808 and 120 triangles respectively, including the pole and base.
+
+Use Blender with `-b -P Tools/ArtPipeline/review_borderwood_wind.py -- .` for the preview. To regenerate only the standard from the procedural source, use `-b -P Tools/ArtPipeline/create_biome_set.py -- . --standard-only` and then `-b -P Tools/ArtPipeline/validate_biome_set.py -- .`. In Unity, inspect both sides of each team's flag, shadow alignment, LOD transitions and spectator mode. Compare GPU time with wind on and off.
+
+### Authored night environment
+
 The approach to the two strongholds uses weathered ashlar, blackened timber and subdued foliage under a starry night sky. Look east to see a cratered moon at 24° elevation and a banded red planet spanning almost 18° of sky. The brightest stars have compact HDR cores and a faint surrounding glow baked into the panorama. Cold moonlight picks out stone edges, and blue-grey fog fades from 24 m to 112 m. Both teams retain their established gate heraldry. The lighting and sky are saved on DragonlandBattlefield itself.
 
 The sky material samples the 4096 × 2048 scene-linear panorama at `Assets/Art/Textures/Environment/T_BorderwoodNight.exr`. Run Blender with `--background --python Tools/ArtPipeline/create_borderwood_night.py -- PROJECT_ROOT` to regenerate it. The Blender review and Unity share this texture.
@@ -14,8 +42,8 @@ The sky material samples the 4096 × 2048 scene-linear panorama at `Assets/Art/T
 | Existing environment kit | FBX files | Previous LOD0 triangles across unique modules | Revised LOD0 triangles across unique modules |
 | --- | ---: | ---: | ---: |
 | Fortress and ruins | 21 | 6,288 | 72,220 |
-| Ancient forest | 19 | 11,344 | 40,678 |
-| Biome extensions | 5 | 2,118 | 9,704 |
+| Ancient forest | 19 | 11,344 | 112,850 |
+| Biome extensions | 5 | 2,118 | 10,200 |
 
 These counts describe one copy of each module. The tower uses 9,116 triangles close up and 204 at distance. Forest trunks have flared roots and forked branches, bushes use folded leaf silhouettes, and the distant treeline uses tiered crowns. Terrain keeps its tile edges, with detail concentrated in the stone, broken paving, gravel and ash. The shattered standard has folds and a torn trailing edge.
 

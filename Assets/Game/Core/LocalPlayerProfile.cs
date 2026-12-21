@@ -94,7 +94,10 @@ namespace HeroesOfDragonland.Profiles
 
         public void SetAppearance(CharacterAppearance appearance)
         {
-            if (Data.Cosmetics.AppearanceCode == appearance.Code) return;
+            bool emblemChanged = EffectiveAppearance.Get(AppearanceSlot.Emblem) != appearance.Get(AppearanceSlot.Emblem);
+            bool cleared = CosmeticItems.ClearSlotWithoutSaving(CosmeticCategory.CharacterAppearance);
+            if (emblemChanged) cleared |= CosmeticItems.ClearSlotWithoutSaving(CosmeticCategory.Emblem);
+            if (!cleared && Data.Cosmetics.AppearanceCode == appearance.Code) return;
             Data.Cosmetics.AppearanceCode = appearance.Code;
             Save();
         }

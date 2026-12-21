@@ -5,9 +5,9 @@
       "asset": "SM_AF_TreeAncient01",
       "fbx": "PASS",
       "triangles": [
-        8592,
-        2516,
-        246
+        31246,
+        6252,
+        1424
       ],
       "collision": "capsule"
     },
@@ -15,9 +15,9 @@
       "asset": "SM_AF_TreeAncient02",
       "fbx": "PASS",
       "triangles": [
-        8592,
-        2516,
-        246
+        31246,
+        6252,
+        1424
       ],
       "collision": "capsule"
     },
@@ -25,9 +25,9 @@
       "asset": "SM_AF_DeadTree01",
       "fbx": "PASS",
       "triangles": [
-        3984,
-        1328,
-        166
+        10500,
+        3780,
+        1304
       ],
       "collision": "capsule"
     },
@@ -35,9 +35,9 @@
       "asset": "SM_AF_DeadTree02",
       "fbx": "PASS",
       "triangles": [
-        3984,
-        1328,
-        166
+        10500,
+        3780,
+        1304
       ],
       "collision": "capsule"
     },
@@ -75,9 +75,9 @@
       "asset": "SM_AF_Bush01",
       "fbx": "PASS",
       "triangles": [
-        930,
-        394,
-        84
+        2628,
+        522,
+        180
       ],
       "collision": "none"
     },
@@ -85,9 +85,9 @@
       "asset": "SM_AF_Bush02",
       "fbx": "PASS",
       "triangles": [
-        930,
-        394,
-        84
+        2628,
+        522,
+        180
       ],
       "collision": "none"
     },
@@ -95,9 +95,9 @@
       "asset": "SM_AF_GrassClump01",
       "fbx": "PASS",
       "triangles": [
-        176,
-        56,
-        16
+        1180,
+        216,
+        26
       ],
       "collision": "none"
     },
@@ -105,9 +105,9 @@
       "asset": "SM_AF_GrassClump02",
       "fbx": "PASS",
       "triangles": [
-        176,
-        56,
-        16
+        1180,
+        216,
+        26
       ],
       "collision": "none"
     },
@@ -178,9 +178,9 @@
       "asset": "SM_AF_DistantTreeline",
       "fbx": "PASS",
       "triangles": [
-        2674,
-        1010,
-        312
+        11102,
+        1988,
+        420
       ],
       "collision": "none"
     }
@@ -204,11 +204,13 @@
     "19 actual FBX reimports",
     "LOD counts",
     "nondegenerate triangles and UVs",
-    "material slot counts",
+    "material slot order",
+    "published mesh names",
+    "1.7 m living canopy radius at every LOD",
     "meter-scale world bounds",
     "unit basis sockets",
     "closed collision shells",
-    "finite 512px PBR maps",
+    "finite 512px rock and 1024px woodland PBR maps",
     "URP metallic/AO/reserved/smoothness mask channels",
     "unit-length +Z tangent normals"
   ],

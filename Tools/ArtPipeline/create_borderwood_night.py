@@ -7,8 +7,6 @@ import bpy
 import numpy as np
 
 
-ROOT = Path(sys.argv[sys.argv.index('--') + 1]).resolve()
-OUTPUT = ROOT / 'Assets/Art/Textures/Environment/T_BorderwoodNight.exr'
 WIDTH, HEIGHT = 4096, 2048
 TAU = 2 * math.pi
 rng = np.random.default_rng(88243)
@@ -127,22 +125,25 @@ def body(sky, azimuth, elevation, radius, moon):
     patch[:] = (patch+glow)*(1-edge) + colour*edge
 
 
-sky = np.ones((HEIGHT,WIDTH,4), dtype=np.float32)
-az = ((np.arange(WIDTH)+.5)/WIDTH-.5)*TAU
-for row in range(0,HEIGHT,64):
-    lat = ((np.arange(row,row+64)+.5)/HEIGHT-.5)*math.pi
-    sky[row:row+64,:,:3] = sky_band(lat[:,None],az)
-stars(sky)
-body(sky,108,17,8.8,False)
-body(sky,73,24,2.15,True)
-assert np.isfinite(sky).all() and sky[:,:,:3].max()>4
-image = bpy.data.images.new('Borderwood night radiance',WIDTH,HEIGHT,alpha=False,float_buffer=True)
-image.colorspace_settings.name = 'Non-Color'
-image.pixels.foreach_set(sky.ravel())
-scene = bpy.context.scene
-scene.render.image_settings.file_format = 'OPEN_EXR'
-scene.render.image_settings.color_mode = 'RGB'
-scene.render.image_settings.color_depth = '16'
-scene.render.image_settings.exr_codec = 'ZIP'
-image.save_render(str(OUTPUT),scene=scene)
-print(f'Wrote {OUTPUT.name}, peak linear radiance {sky[:,:,:3].max():.2f}',flush=True)
+if __name__ == '__main__':
+    ROOT = Path(sys.argv[sys.argv.index('--') + 1]).resolve()
+    OUTPUT = ROOT / 'Assets/Art/Textures/Environment/T_BorderwoodNight.exr'
+    sky = np.ones((HEIGHT,WIDTH,4), dtype=np.float32)
+    az = ((np.arange(WIDTH)+.5)/WIDTH-.5)*TAU
+    for row in range(0,HEIGHT,64):
+        lat = ((np.arange(row,row+64)+.5)/HEIGHT-.5)*math.pi
+        sky[row:row+64,:,:3] = sky_band(lat[:,None],az)
+    stars(sky)
+    body(sky,108,17,8.8,False)
+    body(sky,73,24,2.15,True)
+    assert np.isfinite(sky).all() and sky[:,:,:3].max()>4
+    image = bpy.data.images.new('Borderwood night radiance',WIDTH,HEIGHT,alpha=False,float_buffer=True)
+    image.colorspace_settings.name = 'Non-Color'
+    image.pixels.foreach_set(sky.ravel())
+    scene = bpy.context.scene
+    scene.render.image_settings.file_format = 'OPEN_EXR'
+    scene.render.image_settings.color_mode = 'RGB'
+    scene.render.image_settings.color_depth = '16'
+    scene.render.image_settings.exr_codec = 'ZIP'
+    image.save_render(str(OUTPUT),scene=scene)
+    print(f'Wrote {OUTPUT.name}, peak linear radiance {sky[:,:,:3].max():.2f}',flush=True)

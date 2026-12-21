@@ -1,0 +1,141 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рыцарь и Каменный Страж · До и после</title>
+<style>
+:root {color-scheme:dark;--gold:#e5c285;--dim:#b3b0a2;--line:#555043}
+* {box-sizing:border-box}
+body {margin:0;color:#efeada;background:#111412;font:15px/1.45 system-ui,sans-serif}
+main {max-width:min(1600px,96vw,112vh);margin:2vh auto 4vh}
+header,footer,nav,.tools,.mode {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer,.tools {justify-content:space-between}
+header {margin-bottom:15px}
+h1 {font:normal clamp(24px,2.4vw,36px) Georgia,serif;margin:4px 0}
+small {font-size:11px;letter-spacing:.23em;color:var(--gold)}
+button,a {font:inherit;color:#ddd5c5;cursor:pointer}
+a {color:var(--gold);text-underline-offset:4px}
+button {border:1px solid var(--line);background:transparent;padding:7px 13px;border-radius:4px}
+button:hover,button:focus-visible {border-color:var(--gold)}
+button[aria-pressed=true] {background:var(--gold);color:#171711;border-color:var(--gold)}
+#stage {--split:42%;aspect-ratio:4/5;position:relative;isolation:isolate;overflow:hidden;background:#1f241d}
+img,#range {position:absolute;inset:0;width:100%;height:100%;margin:0}
+img {user-select:none;pointer-events:none}
+#past {clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#rule {position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#ffe8b7;box-shadow:0 0 5px #000b}
+#rule::before {content:"‹  ›";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:pre;font:24px/39px Georgia;text-align:center;width:39px;border:1px solid #ffe8b7;border-radius:50%;background:#151912e8;color:var(--gold)}
+#range {cursor:ew-resize;opacity:0;touch-action:pan-y}
+#stage:focus-within {outline:2px solid var(--gold);outline-offset:3px}
+#stage span {position:absolute;top:12px;padding:4px 10px;background:#10130fe0;letter-spacing:.16em;font-size:12px}
+#left {left:12px} #right {right:12px}
+.tools {margin:14px 0}
+#stage {max-width:min(72vh,96vw);margin:0 auto}
+#stage.pair {max-width:min(144vh,96vw)}
+#stage.scale {max-width:min(134vh,96vw)}
+main {max-width:min(1410px,96vw,146vh)}
+[hidden] {display:none!important}
+#stage.pair {aspect-ratio:8/5}
+#stage.scale {aspect-ratio:3/2}
+.pair #range,.pair #rule {display:none}
+.pair img {width:50%}
+.pair #now {left:50%}
+.pair #past {clip-path:none}
+@media(max-width:670px){
+ #stage.pair {aspect-ratio:2/5}
+  .pair img {width:100%;height:50%}
+ .pair #now {top:50%;left:0}
+ .pair #right {top:calc(50% + 5px);left:5px;right:auto}
+}
+#caption,footer {color:var(--dim);font-size:14px}
+footer {padding-top:12px;border-top:1px solid #34372d}
+@media(max-width:850px){button{font-size:13px;padding:6px 9px}nav{gap:4px}main{margin:12px auto}#stage span{font-size:9px;top:5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><small>DUSK &nbsp; / &nbsp; SENTINELS &nbsp; / &nbsp; BLENDER</small><h1>Рыцарь и Каменный Страж</h1></div>
+<nav aria-label="Ракурсы">
+<button>Рыцарь</button><button>Забрало</button><button>Блок</button>
+<button>Страж</button><button>Маска</button><button>Замах</button>
+<button>Вторая фаза</button><button>Рост</button>
+</nav>
+</header>
+<div id="stage">
+<img id="now" alt="Новый вариант">
+<img id="past" alt="Исходная модель">
+<span id="left">ДО</span><span id="right">ПОСЛЕ</span>
+<div id="rule"></div>
+<input type="range" min="0" max="100" step="1" value="42" id="range" aria-label="Доля исходного кадра слева">
+</div>
+<div class="tools">
+<div class="mode"><button>До</button><button>Сравнить</button><button>После</button><button>Рядом</button></div>
+<div id="caption" aria-live="polite"></div>
+</div>
+<footer>
+<a id="linkScale" href="../../ArtSource/Characters/SK_StoneWarden/Dusk/DuskSentinels_Scale.png" hidden>Общий кадр PNG</a>
+<span>Клавиши 1–8 переключают кадры. Для сравнения потяните разделитель.</span>
+<div><a id="openOld" target="_blank" rel="noopener">Исходный PNG</a> &nbsp; / &nbsp; <a id="openNew" target="_blank" rel="noopener">Новый PNG</a> &nbsp; / &nbsp; <a id="blend" download>Модель Blender</a> &nbsp; / &nbsp; <a id="fbx" download>Сетка FBX</a></div>
+</footer>
+</main>
+<script>
+const frames = [
+ ['NeutralKnight','Body','Рыцарь · стойка · 2,13 м'],
+ ['NeutralKnight','Detail','Рыцарь · шлем и кольчужный ворот'],
+ ['NeutralKnight','Guard','Рыцарь · блок'],
+ ['StoneWarden','Body','Каменный Страж · стойка · 4,70 м'],
+ ['StoneWarden','Detail','Каменный Страж · маска и печать'],
+ ['StoneWarden','Cleave','Каменный Страж · замах · кадр 30'],
+ ['StoneWarden','Phase2','Свечение трещин · сравнение двух фаз в Blender'],
+ ['StoneWarden','Scale','Слева направо — Border Scout, рыцарь и Каменный Страж']
+];
+const el = id=>document.getElementById(id);
+const tabs = Array.from(document.querySelectorAll('nav button'));
+const modes = Array.from(document.querySelectorAll('.mode button'));
+function view(i) {
+ const [name,key,caption] = frames[i];
+ const scale = key==='Scale';
+ const phase = key==='Phase2';
+ const path = '../../ArtSource/Characters/SK_'+name+'/Dusk/';
+ el('stage').classList.toggle('scale',scale);
+ el('openOld').href = el('past').src = path+(scale?'DuskSentinels_Scale':name+(phase?'_Dusk_Detail':'_Before_'+key))+'.png';
+ el('openNew').href = el('now').src = path+(scale?'DuskSentinels_Scale':name+'_Dusk_'+key)+'.png';
+ el('blend').href = path+'SK_'+name+'_Dusk.blend';
+ el('fbx').href = path+'SK_'+name+'_Dusk.fbx';
+ el('past').alt = tabs[i].textContent+' · исходный вариант';
+ el('now').alt = tabs[i].textContent+' · Dusk';
+ el('caption').textContent = caption;
+ el('left').textContent=phase?'I ФАЗА':'ДО';
+ el('right').textContent=phase?'II ФАЗА':'ПОСЛЕ';
+ document.querySelector('.mode').hidden=scale;
+ el('range').hidden=scale;
+ el('openOld').parentElement.hidden=scale;
+ el('linkScale').hidden=!scale;
+ if(scale) {split(0);el('right').hidden=true;}
+ else split(el('stage').classList.contains('pair')?-1:Number(el('range').value));
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+}
+function split(n) {
+ const pair = n===-1;
+ el('stage').classList.toggle('pair',pair);
+ if(pair)n=50;
+ el('range').value = n;
+ el('stage').style.setProperty('--split',n+'%');
+ el('left').hidden = n<12;
+ el('right').hidden = n>86;
+ el('rule').hidden = n===0||n===100;
+ const mode = pair?3:n===100?0:n===0?2:1;
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===mode)));
+}
+tabs.forEach((b,i)=>b.onclick=()=>view(i));
+modes.forEach((b,i)=>b.onclick=()=>split([100,50,0,-1][i]));
+el('range').oninput=e=>split(Number(e.target.value));
+document.addEventListener('keydown',e=>{
+ if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-8]$/.test(e.key))view(Number(e.key)-1);
+});
+split(0);
+view(0);
+</script>
+</body>
+</html>

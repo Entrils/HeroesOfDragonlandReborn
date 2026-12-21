@@ -13,6 +13,7 @@ namespace HeroesOfDragonland.UI
         private readonly AppearancePreview preview;
         private CharacterAppearance draft;
         private bool closeUp;
+        private Vector2 optionsScroll;
 
         internal CharacterCustomizationMenu(PlayerProfile profile, CharacterAppearanceVisual model)
         {
@@ -23,26 +24,36 @@ namespace HeroesOfDragonland.UI
 
         internal bool Draw()
         {
-            GUILayout.Label("Character customization");
+            GUILayout.Label(L.Tr("Customize character"), DragonlandMenuSkin.Section);
+            bool wide = Screen.width >= 820 && preview != null;
+            if (wide) GUILayout.BeginHorizontal();
             if (preview != null)
             {
-                preview.Update(draft, closeUp);
-                var rect = GUILayoutUtility.GetRect(1, 208, GUILayout.ExpandWidth(true));
-                GUI.DrawTexture(rect, preview.Texture, ScaleMode.ScaleToFit);
+                if (wide) GUILayout.BeginVertical(GUILayout.Width(Mathf.Min(440, Screen.width * .42f)));
+                float height = wide ? Mathf.Clamp(Screen.height - 230, 240, 560)
+                    : Mathf.Clamp(Screen.height * .36f, 120, 310);
+                var rect = GUILayoutUtility.GetRect(1, height, GUILayout.ExpandWidth(true));
+                if (Event.current.type == EventType.Repaint)
+                    GUI.DrawTexture(rect, preview.Texture, ScaleMode.ScaleToFit);
                 if (GUILayout.Button(closeUp ? "View full body" : "View face")) closeUp = !closeUp;
+                if (wide) GUILayout.EndVertical();
             }
 
+            optionsScroll = GUILayout.BeginScrollView(optionsScroll);
             foreach (var slot in CharacterAppearance.Slots) DrawOption(slot);
+            GUILayout.EndScrollView();
+            if (wide) GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            bool saved = GUILayout.Button("Save appearance");
-            bool cancelled = GUILayout.Button("Cancel");
-            if (GUILayout.Button("Reset draft")) draft = default;
-            GUILayout.EndHorizontal();
-            if (saved)
+            bool saved = GUILayout.Button("Save appearance", DragonlandMenuSkin.Primary);
+            bool cancelled = GUILayout.Button(L.Tr("Cancel"));
+            if (GUILayout.Button("Reset draft"))
             {
-                profile.SetAppearance(draft);
-                profile.CosmeticItems.Unequip(CosmeticCategory.CharacterAppearance);
+                draft = default;
+                closeUp = false;
             }
+            GUILayout.EndHorizontal();
+            preview?.Update(draft, closeUp);
+            if (saved) profile.SetAppearance(draft);
             return saved || cancelled;
         }
 
@@ -51,11 +62,11 @@ namespace HeroesOfDragonland.UI
             int option = draft.Get(slot);
             var color = CharacterAppearance.Swatch(slot, option);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(FieldLabel(slot), GUILayout.Width(94));
-            bool previous = GUILayout.Button("<", GUILayout.Width(26));
+            GUILayout.Label(FieldLabel(slot), GUILayout.Width(102));
+            bool previous = GUILayout.Button("<", GUILayout.Width(36));
             var label = CharacterAppearance.Name(slot, option);
             GUILayout.Label(label, GUILayout.ExpandWidth(true));
-            var swatch = GUILayoutUtility.GetRect(16, 16);
+            var swatch = GUILayoutUtility.GetRect(16, 16, GUILayout.Width(16));
             if (color.a > 0)
             {
                 var original = GUI.color;
@@ -63,11 +74,13 @@ namespace HeroesOfDragonland.UI
                 GUI.DrawTexture(swatch, Texture2D.whiteTexture);
                 GUI.color = original;
             }
-            bool next = GUILayout.Button(">", GUILayout.Width(26));
+            bool next = GUILayout.Button(">", GUILayout.Width(36));
             if (previous || next)
             {
                 int count = CharacterAppearance.Count(slot);
                 draft = draft.With(slot, (option + (next ? 1 : count - 1)) % count);
+                if (slot == AppearanceSlot.Body) closeUp = false;
+                else if (slot != AppearanceSlot.Emblem && slot != AppearanceSlot.Voice) closeUp = true;
             }
             GUILayout.EndHorizontal();
         }
@@ -77,6 +90,7 @@ namespace HeroesOfDragonland.UI
             AppearanceSlot.HairColor => "Hair color",
             AppearanceSlot.SkinTone => "Skin tone",
             AppearanceSlot.EyeColor => "Eye color",
+            AppearanceSlot.Emblem => "Lobby emblem",
             _ => slot.ToString()
         };
 
@@ -92,7 +106,7 @@ namespace HeroesOfDragonland.UI
         private readonly List<GameObject> sampleParts = new();
         private CosmeticDefinition displayedCosmetic;
         private readonly RenderTexture target;
-        internal Texture Texture => target;
+        internal RenderTexture Texture => target;
 
         internal AppearancePreview(CharacterAppearanceVisual prefab)
         {
@@ -100,7 +114,11 @@ namespace HeroesOfDragonland.UI
             stage = new GameObject("Character customization preview") { hideFlags = HideFlags.DontSave };
             stage.transform.position = new Vector3(0, -300, 0);
             model = Object.Instantiate(prefab, stage.transform, false);
+            // The player prefab anchors the visual one metre below its capsule centre.
+            model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             visual = model.GetComponent<CharacterVisual>();
+            // Hold the authored idle pose steady while comparing face and body presets.
+            if (visual != null && visual.Animator != null) visual.Animator.speed = 0f;
             foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
             {
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -114,8 +132,9 @@ namespace HeroesOfDragonland.UI
             camera.orthographic = true;
             camera.farClipPlane = 8f;
             camera.depth = -10f;
-            target = new RenderTexture(432, 288, 24) { name = "Character Preview" };
+            target = new RenderTexture(640, 768, 24) { name = "Character Preview" };
             camera.targetTexture = target;
+            camera.aspect = (float)target.width / target.height;
             var lightObject = new GameObject("Preview key light");
             lightObject.transform.SetParent(stage.transform, false);
             lightObject.transform.localPosition = new Vector3(.9f, 2f, 1.2f);
@@ -131,7 +150,7 @@ namespace HeroesOfDragonland.UI
         {
             model.Apply(appearance);
             float height = closeUp ? 1.68f : .94f;
-            camera.orthographicSize = closeUp ? .24f : 1.07f;
+            camera.orthographicSize = closeUp ? .21f : 1.01f;
             camera.transform.localPosition = new Vector3(.48f, height + .04f, 3f);
             camera.transform.LookAt(stage.transform.position + Vector3.up * height);
         }

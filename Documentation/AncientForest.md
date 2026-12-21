@@ -1,5 +1,23 @@
 # Milestone 56 — Ancient Forest
 
+## Borderwood foliage and terrain revision
+
+Compare the [previous path](AncientForest/PathViewBefore.png) with the [revised path](AncientForest/PathView.png), or compare the fortress approach [before](ArtDirection/BorderwoodDuskBefore.png) and [after](ArtDirection/BorderwoodDusk.png) at dusk. The [undergrowth detail](AncientForest/Undergrowth.png) shows the fern fronds and bark. All images are Blender studies. The scene keeps its existing 36 living tree instances, 50 grass clumps, six shrubs and original collision. Tree meshes now include low growth around their roots.
+
+Run these scripts with Blender from the repository root. The woodland pass uses the published manifest to check material order and skips unrelated rocks and ruins. The surface pass leaves the biome models alone.
+
+```text
+blender -b --factory-startup --python-exit-code 1 -P Tools/ArtPipeline/create_ancient_forest.py -- . --woodland
+blender -b --factory-startup --python-exit-code 1 -P Tools/ArtPipeline/create_biome_set.py -- . --surfaces-only
+blender -b --factory-startup --python-exit-code 1 -P Tools/ArtPipeline/create_biome_set.py -- . --lookdev-only
+blender -b --factory-startup --python-exit-code 1 -P Tools/ArtPipeline/validate_ancient_forest.py -- .
+blender -b --factory-startup --python-exit-code 1 -P Tools/ArtPipeline/validate_biome_set.py -- .
+blender -b --factory-startup -P Tools/ArtPipeline/review_borderwood.py -- . --dusk
+blender -b --factory-startup -P Tools/ArtPipeline/review_borderwood.py -- . --dusk --undergrowth
+```
+
+In Unity, review LOD changes, path joints and grass coverage at camera height. Profile forest shadows and texture memory on both quality levels before increasing density.
+
 <!-- HOME-INTEGRATION-2026-11-17 -->
 **Home integration update (2026-11-17):** Asset validator and conservative battlefield pass completed through MCP. Both forest approaches were rendered and reviewed, original collider/camp invariants passed, and scene saved. Final solid-prop art placement and combined combat readability remain open.
 
@@ -63,7 +81,7 @@ Documentation/AncientForest/PathView.png
 | M_AF_Heartwood | #9A8464 | 0.85 | Cut ends / small woody details |
 | M_AF_Moss | #67774E | 0.95 | Upper ruin faces and grass blades |
 
-Four shared 512×512 texture sets supply twelve PNGs, plus one 64×64 RGBA ambient-mote texture. Base color contains no baked lighting. The procedural ground/rock fields sample noise on a torus for periodic U/V wrapping; bark has periodic vertical grooves with noise variation. Normal maps use +Y tangent convention. Masks follow ArtPipeline.md: linear R metallic=0, G AO=1, B reserved=0, A smoothness=1−roughness. This intentionally avoids artificial baked AO in ground textures. Normal strength starts at 0.6.
+Bark, forest floor and dirt path use 1024×1024 textures. The rock set remains 512×512 and the ambient mote remains 64×64. The forest and path share leaf litter along both shoulders of the 3.2 m trail. Periodic height fields generate +Y tangent normals at 0.6 material strength. Masks pack zero metallic in R, full AO in G, zero in B and variable smoothness in A.
 
 URP Lit materials are external shared assets built in Unity. Textured materials use white tint; the albedo map owns their color. Leaf/grass/moss materials disable backface culling and remain opaque: no alpha-card carpet, transparent bush layers or emissive foliage. This improves predictable coverage but is a stylized construction choice requiring visual review, not a photorealistic forest claim.
 
@@ -71,7 +89,7 @@ The biome does not use azure, vermilion or bright warning orange in decorative f
 
 ## Geometry, LOD and collision
 
-Living trees currently use approximately 2,824 / 824 / 246 triangles across LOD0/1/2. Bark tubes keep cylindrical UVs; cap/leaf/stone UVs are unwrapped before explicit triangulation. Low-cost opaque leaf blades provide the close silhouette; LOD2 uses broad canopy masses. DistantTreeline is an additional background placeholder, not an LOD for a nearby living tree.
+Living trees use 31,246 / 6,252 / 1,424 triangles across LOD0/1/2. Bark uses cylindrical UVs with transported axes around bends. The close mesh includes individual folded leaves, branching roots and ferns. Shrubs use 2,628 / 522 / 180 triangles and grass clumps use 1,180 / 216 / 26. The background treeline keeps seven conifers at all three distances.
 
 Initial Unity screen-relative LOD transitions: LOD0→1 at 0.20, LOD1→2 at 0.07, cull at 0.012. Two-level small stone assemblies transition at 0.20 and cull at 0.012. Ground tiles have no LODGroup and remain visible. Thresholds are candidates for camera/performance review; visible silhouette popping is not accepted merely because triangle counts decrease. LOD2, ground and decorative vegetation have shadow casting disabled by the builder; living-tree close/middle LODs retain it.
 
@@ -129,7 +147,7 @@ The Blender patch is a separate visual fixture with a central clear 3.2m path an
 - Shared materials, repeated mesh data, instancing-enabled URP materials, opaque foliage, three LODs, minimal shadow casting and capped scatter are the initial cost controls. These do not prove batching or target frame time; verify with the actual render pipeline and build.
 - Each ambient emitter uses at most 16 particles, 2 particles/second, six-second lifetime, 0.025m size and low alpha. There are two emitters in the battlefield pass: maximum 32 live particles, no particle collision, lights, trails or shadows. Emission is not gameplay timing and may differ between peers.
 - Ambient motes are non-emissive, subdued and above the main sightline. If warnings, target markers or silhouettes become less clear, disable motes before weakening gameplay presentation. The particle material and behavior are prepared by the Editor builder, not simulated in the Blender renders.
-- Start with 512px shared PBR sets, mipmaps, compressed imports and Read/Write off. Do not raise texture size or add alpha-card layers until a measured close-camera need justifies it.
+- Use shared PBR sets, mipmaps, compressed imports and Read/Write off. Check the memory cost of the new 1024px sets in the target build.
 - Profile a six-player host/client session at 1080p on the intended minimum hardware. Compare the same route, camera and active camp/telegraph overlap before/after: median and p95 CPU/GPU frame times, draw calls/SetPass, memory, shadow cost and particle overdraw. Provisional art target: no more than 2ms p95 GPU regression versus the blockout and no unexplained main-thread regression. Hardware and baseline must be recorded before this becomes an acceptance claim.
 - No benchmark hardware or multiplayer frame-time measurement is available here. No claim of a shipped/optimized production biome is made from Blender renders or polygon counts alone.
 

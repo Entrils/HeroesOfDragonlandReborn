@@ -17,6 +17,10 @@ from mathutils import noise
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from export_fbx import export_collection
 from environment_mesh_names import preserve_mesh_names
+from borderwood_flora import build_plant
+from borderwood_surfaces import surface, save, trail_edges
+
+PLANTS = ('TreeAncient', 'DeadTree', 'Bush', 'GrassClump', 'DistantTreeline')
 
 ROOT = Path(sys.argv[sys.argv.index('--')+1]).resolve()
 SOURCE = ROOT/'ArtSource/Environment/AncientForest'
@@ -54,7 +58,13 @@ def save_image(name, pixels, size=512, data=False):
 def textures():
     """Periodic height/albedo fields: no baked lighting, +Y tangent normals, URP masks."""
     size = 512
-    for kind in ('Bark','Rock','ForestFloor','DirtPath'):
+    forest = surface('ForestFloor')
+    save(TEXTURES, 'AF_ForestFloor', forest)
+    save(TEXTURES, 'AF_DirtPath', trail_edges(surface('DirtPath'), forest))
+    save(TEXTURES, 'AF_Bark', surface('Bark'))
+    if '--woodland' in sys.argv or '--surfaces-only' in sys.argv:
+        return
+    for kind in ('Rock',):
         base = rgb(PALETTE[kind][0])
         heights = []
         colors = []
@@ -67,17 +77,9 @@ def textures():
                               (3+math.cos(math.tau*v))*math.sin(math.tau*u),math.sin(math.tau*v)))
                 broad=noise.noise(torus*2)+.35*noise.noise(torus*5)
                 fine=noise.noise(torus*27)
-                if kind == 'Bark':
-                    grooves = abs(math.sin(math.tau*(u*12+.21*broad+.09*math.sin(math.tau*v))))**8
-                    h = .55-.34*grooves+.11*broad+.055*fine
-                    tone = 1-.32*grooves+.17*broad+.06*fine
-                elif kind == 'Rock':
-                    fissure=max(0,1-abs(math.sin(math.tau*(u+2*v+.35*broad)))/.14)
-                    h = .5+.14*broad+.055*fine-.13*fissure
-                    tone = 1+.19*broad+.065*fine-.22*fissure
-                else:
-                    h = .5+.07*broad+.018*fine
-                    tone = 1+.09*broad+.02*fine
+                fissure=max(0,1-abs(math.sin(math.tau*(u+2*v+.35*broad)))/.14)
+                h = .5+.14*broad+.055*fine-.13*fissure
+                tone = 1+.19*broad+.065*fine-.22*fissure
                 heights.append(h)
                 # Image.save writes these generated sRGB image samples directly.
                 # Keep sRGB swatches here; shader constants use linear() separately.
@@ -193,19 +195,6 @@ def stone(center, size, seed, subdivisions=2, kind='Rock'):
     return obj
 
 
-def leaf(center, direction, width, length, kind='Leaves'):
-    p=Vector(center)
-    long=Vector(direction).normalized()*length
-    side=long.cross(Vector((0,0,1))).normalized()*width
-    if side.length < .001:
-        side=Vector((width,0,0))
-    # Opaque folded leaf blade: geometry defines silhouette, no alpha-card overdraw.
-    ridge=Vector((0,0,.025))
-    vertices=[p-long*.5,p-long*.23+side*.72,p+long*.12+side,
-              p+long*.55-ridge*.8,p+long*.14-side*.82,p-long*.23-side*.65,p+ridge]
-    return mesh_object('FoldedLeaf',vertices,[(i,(i+1)%6,6) for i in range(6)],kind)
-
-
 def moss_top(obj):
     obj.data.materials.append(material('Moss'))
     for face in obj.data.polygons:
@@ -213,101 +202,16 @@ def moss_top(obj):
             face.material_index=len(obj.data.materials)-1
 
 
-def tree(seed, lod, dead=False):
-    rng=random.Random(seed)
-    sides=(24,12,5)[lod]
-    height=(5.5 if seed==1 else 5.8) if not dead else 6.8
-    points=[(.13*math.sin(i*.7+seed)-.13*math.sin(seed),.085*math.sin(i),i*height/8) for i in range(9)]
-    if lod==2:
-        points=[(.07*math.sin(i*.7),.045*math.sin(i),i*height/8) for i in range(9)]
-    radii=[.405*(1-i/10)**1.3 for i in range(9)]
-    tube(points,radii,sides)
-    if lod<2:
-        for j in range(7 if lod==0 else 4):
-            a=j*2.399+seed
-            radial=Vector((math.cos(a),math.sin(a),0))
-            tube([radial*.20+Vector((0,0,.62)),radial*.39+Vector((0,0,.21)),
-                  radial*.60+Vector((0,0,.075)),radial*.81+Vector((0,0,.021))],
-                 [.108,.111,.060,.014],8)
-    for i in range((8,6,4)[lod]):
-        angle=i*2.399+seed*.4
-        base=3.58+(i%4)*.39
-        reach=1.16-.108*(i%4)
-        end=Vector((math.cos(angle)*reach,math.sin(angle)*reach,base+.61+.16*(i%3)))
-        origin=Vector(points[min(8,round(base/height*8))])
-        origin.z=base
-        elbow=origin.lerp(end,.44)+Vector((.09*math.sin(angle),-.09*math.cos(angle),-.18))
-        if lod==2:
-            base=3.65+(i%3)*.6
-            end=Vector((math.cos(angle)*1.2,math.sin(angle)*1.2,base+.7))
-            tube([(0,0,base),end*.5+Vector((0,0,base*.5+.15)),end],[.13,.075,.018],4)
-        else:
-            tube([origin,elbow,elbow.lerp(end,.62)+Vector((0,0,.10)),end],
-                 [.123,.082,.047,.013],max(4,sides-3))
-        if lod<2:
-            radial=Vector((math.cos(angle),math.sin(angle),0))
-            lateral=Vector((-radial.y,radial.x,0))
-            for j in range(6 if lod==0 else 3):
-                t=.43+.083*j
-                origin=elbow.lerp(end,(t-.4)/.6)
-                side=1 if j%2 else -1
-                fork=origin+lateral*(.23*side)+Vector((0,0,.18))
-                tip=fork+lateral*(side*.20)+radial*.18+Vector((0,0,.21+(j%3)*.11))
-                tube([origin,fork,tip],[.05,.033,.009],7 if lod==0 else 5)
-                if not dead:
-                    for k in range(9 if lod==0 else 5):
-                        fraction=(k+.35)/10
-                        axis=lateral*(side*.6)+radial*(1 if k%2 else -1)
-                        leaf(fork.lerp(tip,fraction)+axis*.08,axis+Vector((0,0,-.26)),
-                             .066 if lod==0 else .09,.28,'LeavesLight' if (k+j)%5==0 else 'Leaves')
-        if dead:
-            continue
-        if lod==2:
-            stone(end+Vector((0,0,.22)),(1.2,1.2,1.05),seed*20+i,1,'Leaves')
-        else:
-            for j in range(42 if lod==0 else 18):
-                theta=rng.uniform(0,math.tau)
-                r=rng.uniform(.05,.58)
-                position=end+Vector((math.cos(theta)*r,math.sin(theta)*r,rng.uniform(-.15,.65)))
-                # Stay within old placeholder crown radius. Clear below 3.4m.
-                position.x=max(-1.45,min(1.45,position.x))
-                position.y=max(-1.45,min(1.45,position.y))
-                leaf(position,(math.cos(theta),math.sin(theta),rng.uniform(-.3,.4)),
-                     .09 if lod==0 else .13,.3 if lod==0 else .4,'LeavesLight' if j%5==0 else 'Leaves')
-
-
 def build(kind,lod):
     rng=random.Random(128+sum(map(ord,kind)))
-    if kind.startswith('TreeAncient'):
-        tree(int(kind[-2:]),lod)
-    elif kind.startswith('DeadTree'):
-        tree(int(kind[-2:])+2,lod,True)
+    if kind.startswith(PLANTS):
+        PARTS.append(build_plant(kind, lod, material))
     elif kind.startswith('Rock'):
         index=int(kind[-2:])
         obj=stone((0,0,.5+index*.1),(1.5+index*.3,1.2+index*.2,1+index*.2),index,(4,2,1)[lod])
         low=min(v.co.z for v in obj.data.vertices)
         for vertex in obj.data.vertices:
             vertex.co.z-=low
-    elif kind.startswith('Bush'):
-        for i in range((120,45,12)[lod]):
-            a=rng.uniform(0,math.tau)
-            r=rng.uniform(0,.65)
-            pos=(math.cos(a)*r,math.sin(a)*r,rng.uniform(.2,.6))
-            leaf(pos,(math.cos(a),math.sin(a),.3),.1,.28,'LeavesLight' if i%6==0 else 'Leaves')
-        tube([(0,0,0),(0,0,.5)],[.045,.02],(8,6,4)[lod],'Heartwood')
-        if lod<2:
-            for j in range(7 if lod==0 else 4):
-                a=j*2.399
-                tube([(0,0,0),(.16*math.cos(a),.16*math.sin(a),.24),
-                      (.48*math.cos(a),.48*math.sin(a),.44)],[.029,.021,.008],5,'Heartwood')
-    elif kind.startswith('GrassClump'):
-        for i in range((88,28,8)[lod]):
-            a=rng.uniform(0,math.tau)
-            r=rng.uniform(0,.35)
-            x,y=math.cos(a)*r,math.sin(a)*r
-            h=rng.uniform(.08,.22)
-            mesh_object('GrassBlade',[(x-.016,y,0),(x+.016,y,0),(x+.04,y+.02,h*.65),(x+.055,y+.02,h)],
-                        [(0,1,2),(0,2,3)],'Moss')
     elif kind=='FallenLog01':
         tube([(-1.8,0,.37),(-.6,.04,.4),(.6,.06,.37),(1.8,.08,.34)],
              [.34,.37,.34,.28],(16,10,6)[lod])
@@ -349,25 +253,9 @@ def build(kind,lod):
         vertices=[((2*u-1)*half_width,4*v-2,.015*math.sin(math.pi*u)*math.sin(math.pi*v)*
                    noise.noise(Vector((u*7,v*7,1)))) for u,v in uv]
         faces=[(k,k+1,k+14,k+13) for y in range(12) for x in range(12) for k in [13*y+x]]
+        if kind=='DirtPathTile':
+            uv=[(.8*u,v) for u,v in uv]
         mesh_object(kind,vertices,faces,'ForestFloor' if kind=='ForestFloorTile' else 'DirtPath',True,uv)
-    elif kind=='DistantTreeline':
-        for i in range((7,5,3)[lod]):
-            x=(i-3)*2
-            h=4.65+1.13*math.sin(i*2.39)
-            tube([(x,0,0),(x+.07,0,h*.58),(x-.05,0,h)],[.19,.11,.02],6)
-            for j in range((7,5,3)[lod]):
-                t=j/(7,5,3)[lod]
-                z=h*(.32+.61*t)
-                radius=(1.36-.92*t)*(1+.09*math.cos(i+j))
-                sides=(25,17,12)[lod]
-                verts=[(x,0,z+.25),(x-.05,0,z+h*(.29-.06*t))]
-                for k in range(sides):
-                    a=k*math.tau/sides+i+j*.42
-                    r=radius*(.82+.17*math.cos(k*2.67+j))
-                    verts.append((x+r*math.cos(a),r*.78*math.sin(a),z-.20*(r/radius)+.12*math.sin(k*2.67)))
-                faces=[tri for k in range(sides) for tri in
-                       ((1,k+2,(k+1)%sides+2),(0,(k+1)%sides+2,k+2))]
-                mesh_object('Wind-torn boughs',verts,faces,'Leaves')
     else:
         raise ValueError(kind)
 
@@ -384,6 +272,9 @@ def joined(name,parts,collection):
     for previous in list(obj.users_collection):
         previous.objects.unlink(obj)
     collection.objects.link(obj)
+    if obj.data.name.startswith('Woodland'):
+        # The batched plant already has explicit triangles and per-loop UV seams.
+        return obj
     bpy.context.scene.cursor.location=(0,0,0)
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
@@ -412,9 +303,18 @@ KINDS=['TreeAncient01','TreeAncient02','DeadTree01','DeadTree02','Rock01','Rock0
        'Bush01','Bush02','GrassClump01','GrassClump02','FallenLog01','Stump01',
        'CampCairn01','RuinWall01','RuinPillar01','ForestFloorTile','DirtPathTile','DistantTreeline']
 bpy.ops.wm.read_factory_settings(use_empty=True)
-textures()
+if '--reuse-surfaces' not in sys.argv:
+    textures()
+if '--surfaces-only' in sys.argv:
+    sys.exit(0)
 assets=[]
+previous = {}
+if '--woodland' in sys.argv:
+    previous = {a['name']:a for a in json.loads((SOURCE/'AncientForest.manifest.json').read_text())['assets']}
 for kind in KINDS:
+    if previous and not kind.startswith(PLANTS+('FallenLog','Stump','ForestFloor','DirtPath')):
+        assets.append(previous['SM_AF_'+kind])
+        continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version=0
     scene=bpy.context.scene
@@ -456,7 +356,7 @@ for kind in KINDS:
     assert all(all(len(p.vertices)==3 and p.area>1e-10 for p in obj.data.polygons) for obj in lods),kind
     if count>1:
         assert all(a>b for a,b in zip(triangles,triangles[1:])),(kind,triangles)
-    assert triangles[0]<14000,(kind,triangles)
+    assert triangles[0] < (32000 if kind.startswith('TreeAncient') else 14000),(kind,triangles)
     # Tree assets stay within the existing radius-1.7m canopy envelope horizontally.
     if kind.startswith('TreeAncient'):
         assert max(abs(low.x),abs(low.y),abs(high.x),abs(high.y))<=1.7,(kind,low,high)
@@ -467,6 +367,9 @@ for kind in KINDS:
                lodMaterials=[[m.name for m in o.data.materials] for o in lods],collider=collider)
     for index,obj in enumerate(lods):
         entry[f'lod{index}Materials']=[m.name for m in obj.data.materials]
+    if previous:
+        old = previous[name]
+        assert entry['lodMaterials'] == old['lodMaterials'] and entry['collider'] == old['collider'], name
     assets.append(entry)
     bpy.ops.object.select_all(action='DESELECT')
     lods[0].select_set(True)

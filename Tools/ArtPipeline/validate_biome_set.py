@@ -5,6 +5,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
 
 root=Path(sys.argv[sys.argv.index('--')+1]).resolve()
@@ -49,8 +50,10 @@ def pixels(stem,suffix):
     folder='AncientForest' if stem.startswith('AF_') else 'Biomes'
     image=bpy.data.images.load(str(root/f'Assets/Art/Textures/Environment/{folder}/T_{stem}_{suffix}.png'),check_existing=False)
     image.colorspace_settings.name='Non-Color'
-    assert list(image.size)==[512,512]
-    values=list(image.pixels)
+    assert list(image.size)==[1024,1024]
+    values=np.empty(len(image.pixels),dtype=np.float32)
+    image.pixels.foreach_get(values)
+    assert np.isfinite(values).all() and values.min()>=0 and values.max()<=1,stem
     bpy.data.images.remove(image)
     return values
 
@@ -59,8 +62,8 @@ stems=['BS_HighlandGravel','BS_BattlefieldPaving','BS_CorruptedAsh']+[t['stem'] 
 for stem in stems:
     normal=pixels(stem,'Normal')
     mask=pixels(stem,'Mask')
-    assert max(mask[0::4])<.01 and min(mask[1::4])>.99 and max(mask[2::4])<.01,stem
-    assert min(mask[3::4])>.04 and max(mask[3::4])<.2,stem
+    assert mask[0::4].max()<.01 and mask[1::4].min()>.99 and mask[2::4].max()<.01,stem
+    assert mask[3::4].min()>.04 and mask[3::4].max()<.2,stem
     for index in range(0,len(normal),4*107):
         n=Vector(tuple(normal[index+k]*2-1 for k in range(3)))
         assert abs(n.length-1)<.03 and n.z>0,stem
@@ -71,11 +74,10 @@ for item in manifest['transitions']:
         blend=pixels(item['stem'],suffix)
         first=pixels(identities[item['first']],suffix)
         second=pixels(identities[item['second']],suffix)
-        for y in range(0,512,17):
-            left=y*512*4
-            right=(y*512+511)*4
-            assert max(abs(blend[left+k]-first[left+k]) for k in range(4))<.012,(item['name'],'left',suffix)
-            assert max(abs(blend[right+k]-second[right+k]) for k in range(4))<.012,(item['name'],'right',suffix)
+        def edge(data, column):
+            return data.reshape(1024,1024,4)[:,column,:]
+        assert np.abs(edge(blend,0)-edge(first,0)).max()<.012,(item['name'],'left',suffix)
+        assert np.abs(edge(blend,-1)-edge(second,-1)).max()<.012,(item['name'],'right',suffix)
 report=dict(blender=bpy.app.version_string,assets=results,textureMaps=len(stems)*3,
             transitionPairs=[t['first']+' > '+t['second'] for t in manifest['transitions']],
             checks=['actual FBX reimports','LOD counts','UV triangle area','meter bounds','basis sockets',

@@ -19,9 +19,6 @@ namespace HeroesOfDragonland.Presentation
         public void Apply(CharacterAppearance appearance)
         {
             if (AppliedCode == appearance.Code) return;
-            bool first = AppliedCode < 0;
-            AppliedCode = appearance.Code;
-            if (first && appearance.Code == 0) return; // Keep the authored defaults untouched.
             int bodyPreset = appearance.Get(AppearanceSlot.Body);
             foreach (var renderer in body) SetShape(renderer, BodyShape, bodyPreset * 50f);
             int facePreset = appearance.Get(AppearanceSlot.Face);
@@ -44,13 +41,16 @@ namespace HeroesOfDragonland.Presentation
             int hairColor = appearance.Get(AppearanceSlot.HairColor);
             var hairTint = hairColor switch
             {
-                1 => new Color(.25f, .33f, .46f),
-                2 => new Color(1.22f, .80f, .60f),
-                3 => new Color(.93f, 1.12f, 1.37f),
+                1 => new Color(.29f, .35f, .46f),
+                2 => new Color(2.15f, 1.08f, .72f),
+                3 => new Color(1.68f, 2.03f, 2.40f),
                 _ => Color.white
             };
             if (hair != null)
-                for (int i = 0; i < hair.sharedMaterials.Length; i++) SetColor(hair, i, hairTint);
+            {
+                int slots = hair.sharedMaterials.Length;
+                for (int i = 0; i < slots; i++) SetColor(hair, i, hairTint);
+            }
             SetColor(brows, 0, hairTint);
 
             int eyeColor = appearance.Get(AppearanceSlot.EyeColor);
@@ -62,6 +62,7 @@ namespace HeroesOfDragonland.Presentation
                 _ => Color.white
             };
             SetColor(eyes, 0, eyeTint);
+            AppliedCode = appearance.Code;
         }
 
         public void SetHelmet(bool value)

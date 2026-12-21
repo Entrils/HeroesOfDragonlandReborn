@@ -8,6 +8,7 @@ import bpy
 from mathutils import Vector, noise
 
 root = Path(sys.argv[sys.argv.index('--') + 1]).resolve()
+dusk = '--dusk' in sys.argv
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 rng = random.Random(410)
@@ -45,7 +46,7 @@ for j in range(61):
     for i in range(61):
         x, y = (i-30)*1.4, (j-21)*1.4
         vertices.append((x, y, ground(x, y)))
-        coordinates.append((x/3, y/3))
+        coordinates.append((x/4, y/4))
         if i and j:
             k = j*61+i
             faces.append((k-62, k-61, k, k-1))
@@ -53,33 +54,44 @@ mesh = bpy.data.meshes.new('Road and verges')
 mesh.from_pydata(vertices, [], faces)
 road = bpy.data.objects.new('Approach', mesh)
 scene.collection.objects.link(road)
-uv = mesh.uv_layers.new()
+uv = mesh.uv_layers.new(name='Woodland')
+trail = mesh.uv_layers.new(name='Trail')
 verge = mesh.attributes.new('verge', 'FLOAT', 'POINT')
 for i, (x, y, z) in enumerate(vertices):
     verge.data[i].value = min(1, max(0, (abs(x-path_x(y)) - 1.65
                                       + noise.noise(Vector((x*.65, y*.65, 0))))/.95))
 for loop in mesh.loops:
     uv.data[loop.index].uv = coordinates[loop.vertex_index]
+    x, y, _ = vertices[loop.vertex_index]
+    trail.data[loop.index].uv = (.4 + (x-path_x(y))/4, y/4)
 ground_mat = bpy.data.materials.new('Mud to needle litter')
 mesh.materials.append(ground_mat)
 ground_mat.use_nodes = True
 nodes = ground_mat.node_tree.nodes
 link = ground_mat.node_tree.links.new
-blend = nodes.new('ShaderNodeMixRGB')
 mask = nodes.new('ShaderNodeAttribute')
 mask.attribute_name = 'verge'
-link(mask.outputs['Fac'], blend.inputs[0])
-for i, name in enumerate(('DirtPath', 'ForestFloor')):
-    tex = nodes.new('ShaderNodeTexImage')
-    tex.image = bpy.data.images.load(str(root / 'Assets/Art/Textures/Environment/AncientForest'
-                                         / ('T_AF_'+name+'_BaseColor.png')))
-    link(tex.outputs['Color'], blend.inputs[i+1])
+def verge_texture(suffix):
+    blend = nodes.new('ShaderNodeMixRGB')
+    link(mask.outputs['Fac'], blend.inputs[0])
+    for i, name in enumerate(('DirtPath', 'ForestFloor')):
+        tex = nodes.new('ShaderNodeTexImage')
+        tex.image = bpy.data.images.load(str(root / 'Assets/Art/Textures/Environment/AncientForest'
+                                             / f'T_AF_{name}_{suffix}.png'))
+        if suffix == 'Normal':
+            tex.image.colorspace_settings.name = 'Non-Color'
+        mapping = nodes.new('ShaderNodeUVMap')
+        mapping.uv_map = 'Trail' if i == 0 else 'Woodland'
+        link(mapping.outputs[0], tex.inputs[0])
+        link(tex.outputs['Color'], blend.inputs[i+1])
+    return blend.outputs[0]
+
+
 surface = nodes.get('Principled BSDF')
-link(blend.outputs[0], surface.inputs['Base Color'])
-bump = nodes.new('ShaderNodeBump')
-bump.inputs['Strength'].default_value = .28
-bump.inputs['Distance'].default_value = .052
-link(blend.outputs[0], bump.inputs['Height'])
+link(verge_texture('BaseColor'), surface.inputs['Base Color'])
+bump = nodes.new('ShaderNodeNormalMap')
+bump.inputs['Strength'].default_value = .6
+link(verge_texture('Normal'), bump.inputs['Color'])
 link(bump.outputs[0], surface.inputs['Normal'])
 surface.inputs['Roughness'].default_value = .72
 
@@ -146,7 +158,8 @@ orientation.rotation_type = 'Z_AXIS'
 orientation.inputs['Angle'].default_value = math.pi
 link(coords.outputs['Generated'], orientation.inputs['Vector'])
 panorama = nodes.new('ShaderNodeTexEnvironment')
-panorama.image = bpy.data.images.load(str(root/'Assets/Art/Textures/Environment/T_BorderwoodNight.exr'))
+sky = 'Environment/Resources/BorderwoodDusk.exr' if dusk else 'Textures/Environment/T_BorderwoodNight.exr'
+panorama.image = bpy.data.images.load(str(root/'Assets/Art'/sky))
 link(orientation.outputs['Vector'], panorama.inputs['Vector'])
 # Approximate the battlefield's separate trilight fill on stone and timber.
 fill = nodes.new('ShaderNodeMixRGB')
@@ -161,6 +174,43 @@ bpy.ops.object.light_add(type='SUN')
 sun = bpy.context.object
 sun.rotation_euler = Vector((.267,-.874,-.407)).to_track_quat('-Z','Y').to_euler()
 sun.data.energy, sun.data.angle, sun.data.color = 1.15, .075, (.64,.77,1)
+if dusk:
+    sun.rotation_euler = Vector((.271,-.887,-.375)).to_track_quat('-Z','Y').to_euler()
+    sun.data.energy, sun.data.angle, sun.data.color = 2.85, .045, (1,.69,.32)
+    fill.inputs[2].default_value = (.048,.127,.195,1)
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    for sign in (-1, 1):
+        bpy.ops.object.light_add(type='POINT', location=(3.25*sign,6.85,2.52))
+        fire = bpy.context.object
+        fire.data.color, fire.data.energy, fire.data.shadow_soft_size = (1,.31,.045), 185, .35
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=.063, location=fire.location)
+        core = bpy.data.materials.new('Gate wisp')
+        core.use_nodes = True
+        bsdf = core.node_tree.nodes.get('Principled BSDF')
+        bsdf.inputs['Emission Color'].default_value = (1,.42,.05,1)
+        bsdf.inputs['Emission Strength'].default_value = 10
+        bpy.context.object.data.materials.append(core)
+    # A still impression of airborne particles for scale, separate from the Unity shader.
+    for kind, colour, power, count in [('Pollen', (1,.57,.13,1), 4, 225), ('Leaf', (.82,.32,.045,1), .78, 70)]:
+        material = bpy.data.materials.new(kind)
+        material.use_nodes = True
+        bsdf = material.node_tree.nodes.get('Principled BSDF')
+        bsdf.inputs['Base Color'].default_value = colour
+        bsdf.inputs['Emission Color'].default_value = colour
+        bsdf.inputs['Emission Strength'].default_value = power
+        vertices, faces = [], []
+        for i in range(count):
+            x, y, z = rng.uniform(-8,8), rng.uniform(-18,10), rng.uniform(.25,7)
+            size = rng.uniform(.007,.023) * (1 if kind == 'Pollen' else 2.6)
+            angle = rng.uniform(-math.pi,math.pi)
+            a, b = size*math.sin(angle), size*math.cos(angle)
+            p = len(vertices)
+            vertices.extend([(x-a,y,z-b),(x-b*.45,y,z+a*.45),(x+a,y,z+b),(x+b*.45,y,z-a*.45)])
+            faces.append((p,p+1,p+2,p+3))
+        mesh = bpy.data.meshes.new(kind)
+        mesh.from_pydata(vertices, [], faces)
+        mesh.materials.append(material)
+        scene.collection.objects.link(bpy.data.objects.new(kind, mesh))
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0,18,8))
 mist = bpy.context.object
 mist.scale = (104,77,25)
@@ -169,7 +219,7 @@ fog.use_nodes = True
 tree = fog.node_tree
 tree.nodes.remove(tree.nodes['Principled BSDF'])
 volume = tree.nodes.new('ShaderNodeVolumeScatter')
-volume.inputs['Density'].default_value = .003
+volume.inputs['Density'].default_value = .0045 if dusk else .003
 volume.inputs['Color'].default_value = (.71,.78,.85,1)
 volume.inputs['Anisotropy'].default_value = .37
 tree.links.new(volume.outputs[0], tree.nodes['Material Output'].inputs['Volume'])
@@ -184,5 +234,18 @@ scene.cycles.samples = 36
 scene.cycles.use_denoising = True
 scene.render.resolution_x, scene.render.resolution_y = 1440, 810
 scene.render.resolution_percentage = 100
-scene.render.filepath = str(root / 'Documentation/ArtDirection/BorderwoodApproach.png')
+if '--undergrowth' in sys.argv:
+    scene.camera.location = (-2.36,-7.76,1.56)
+    scene.camera.rotation_euler = (Vector((-4.57,-10.65,.12))-scene.camera.location).to_track_quat('-Z','Y').to_euler()
+    scene.camera.data.lens = 35
+    scene.cycles.samples = 14
+    scene.view_settings.exposure = .7
+    scene.render.filepath = str(root / 'Documentation/AncientForest/Undergrowth.png')
+else:
+    scene.render.filepath = str(root / 'Documentation/ArtDirection' /
+                                ('BorderwoodDusk.png' if dusk else 'BorderwoodApproach.png'))
+if '--draft' in sys.argv:
+    scene.cycles.samples = 3
+    scene.render.resolution_percentage = 45
+    scene.render.filepath = str(root/'.utmp/forest_draft.png')
 bpy.ops.render.render(write_still=True)

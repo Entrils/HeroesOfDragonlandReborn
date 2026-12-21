@@ -5,6 +5,8 @@ using HeroesOfDragonland.InventorySystem;
 using HeroesOfDragonland.Items;
 using HeroesOfDragonland.Match;
 using HeroesOfDragonland.Player;
+using HeroesOfDragonland.Presentation;
+using HeroesOfDragonland.Profiles;
 using HeroesOfDragonland.Progression;
 using HeroesOfDragonland.Skills;
 using HeroesOfDragonland.Stats;
@@ -64,6 +66,8 @@ namespace HeroesOfDragonland.World
 
         private void Start()
         {
+            var appearance = player.GetComponentInChildren<CharacterAppearanceVisual>(true);
+            if (appearance != null) appearance.Apply(LocalPlayerProfile.Current.EffectiveAppearance);
             Stats = player.GetComponent<CharacterStats>();
             Bag = player.GetComponent<Inventory>();
             Gear = player.GetComponent<Equipment>();

@@ -55,7 +55,7 @@ namespace HeroesOfDragonland.Cosmetics
             var cosmetic = CosmeticCatalog.Find(id);
             if (cosmetic == null || !Owns(id)) return false;
             if (Equipped(cosmetic.Category)?.Id == id) return true;
-            ClearSlot(cosmetic.Category);
+            ClearSlotWithoutSaving(cosmetic.Category);
             data.equippedIds.Add(id);
             save();
             return true;
@@ -63,10 +63,10 @@ namespace HeroesOfDragonland.Cosmetics
 
         public void Unequip(CosmeticCategory category)
         {
-            if (ClearSlot(category)) save();
+            if (ClearSlotWithoutSaving(category)) save();
         }
 
-        private bool ClearSlot(CosmeticCategory category) =>
+        internal bool ClearSlotWithoutSaving(CosmeticCategory category) =>
             data.equippedIds.RemoveAll(id => CosmeticCatalog.Find(id)?.Category == category) != 0;
 
         public CosmeticVisualLoadout VisualLoadout => CosmeticVisualLoadout.From(this);

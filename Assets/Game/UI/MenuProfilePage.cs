@@ -16,6 +16,7 @@ namespace HeroesOfDragonland.UI
         private CharacterCustomizationMenu customization;
         private CosmeticCollectionMenu collection;
         internal bool IsOpen { get; private set; }
+        internal bool EditingAppearance => customization != null;
 
         internal MenuProfilePage(NetworkObject playerPrefab) => this.playerPrefab = playerPrefab;
         internal void Close() { CloseCustomization(); IsOpen = false; }

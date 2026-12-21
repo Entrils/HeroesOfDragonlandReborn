@@ -46,6 +46,7 @@ namespace HeroesOfDragonland.World
         {
             gameplay = gameplayCamera;
             scenery = publicScenery;
+            backdrop.Clear();
             if (scenery == null) return;
             foreach (var mesh in scenery.GetComponentsInChildren<MeshFilter>())
             {

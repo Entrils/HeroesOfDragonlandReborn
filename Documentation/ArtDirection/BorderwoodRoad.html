@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лесная дорога · Ashen Borderwood</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e9dfc9;background:#101311;font:16px/1.45 system-ui,sans-serif}
+main{width:min(96vw,1600px,145vh);margin:2vh auto}
+header,footer,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header{margin-bottom:1.6vh}
+h1{font:normal clamp(23px,2.1vw,36px) Georgia,serif;margin:3px 0}
+small{font-size:11px;letter-spacing:.23em;color:#c5a771}
+button{color:#d5c9b2;background:none;cursor:pointer;font:inherit;border:1px solid #494739;padding:8px 15px;border-radius:3px}
+button:hover,button:focus-visible{border-color:#e8c88a}
+button[aria-pressed=true]{background:#e2c283;color:#15150f;border-color:#e2c283}
+#stage{display:block;background:#191c17;cursor:zoom-in}
+img{display:block;width:100%;aspect-ratio:16/9}
+footer{padding:10px 0;color:#b1ad9f;font-size:14px}
+p{margin:0;max-width:95ch}
+a{color:#dfc184;text-underline-offset:4px}
+@media(max-width:800px){nav{gap:6px}button{font-size:14px;padding:7px}main{margin:12px auto}}
+</style>
+<main>
+<header>
+<div><small>ASHEN BORDERWOOD &nbsp; / &nbsp; BLENDER</small><h1>Дорога к крепости</h1></div>
+<nav aria-label="Ракурс">
+<button aria-pressed="true">Игровая камера</button>
+<button>Крупный план</button>
+<button>Общий вид</button>
+<button>Ранний вариант</button>
+</nav>
+</header>
+<a id="stage" href="BorderwoodRoad_Game.png" target="_blank" title="Открыть в полном разрешении">
+<img id="frame" src="BorderwoodRoad_Game.png" alt="Дорога с колеями и ворота крепости">
+</a>
+<footer>
+<p id="note" aria-live="polite"></p>
+<div>← → &nbsp; Сменить кадр &nbsp; · &nbsp; <a href="../../ArtSource/Environment/BorderwoodRoad/BorderwoodRoad.blend">Сцена Blender</a></div>
+</footer>
+</main>
+<script>
+const frames = [
+ ['BorderwoodRoad_Game.png','Кадр 1. Вид из-за плеча с дистанции 5 м. Вертикальный угол обзора 60°, наклон 20°.'],
+ ['BorderwoodRoad_Detail.png','Кадр 41. На границе колеи видны мокрая глина, опавшие листья, цветы и папоротники.'],
+ ['BorderwoodRoad_Vista.png','Кадр 81. Силуэт крепости и кромка леса на закате.'],
+ ['BorderwoodDusk.png','Предыдущий рендер подхода к крепости. Положение камеры и освещение отличаются.']
+];
+const buttons = [...document.querySelectorAll('button')];
+let index = 0;
+function select(i){
+ index=(i+frames.length)%frames.length;
+ const [path,text]=frames[index];
+ const img=document.getElementById('frame');
+ img.src=path;
+ img.alt=text;
+ document.getElementById('stage').href=path;
+ document.getElementById('note').textContent=text;
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight')select(index+1);
+ if(e.key==='ArrowLeft')select(index-1);
+});
+select(0);
+</script>
+</html>

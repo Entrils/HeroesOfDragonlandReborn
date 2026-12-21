@@ -15,6 +15,7 @@ from mathutils import Vector, noise
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from export_fbx import export_collection
 from environment_mesh_names import preserve_mesh_names
+from borderwood_surfaces import biome_surfaces
 
 ROOT=Path(sys.argv[sys.argv.index('--')+1]).resolve()
 SOURCE=ROOT/'ArtSource/Environment/Biomes'
@@ -23,7 +24,6 @@ TEXTURES=ROOT/'Assets/Art/Textures/Environment/Biomes'
 PREVIEW=ROOT/'Documentation/Biomes'
 for path in (SOURCE,MODELS,TEXTURES,PREVIEW):
     path.mkdir(parents=True,exist_ok=True)
-SIZE=512
 PALETTE={
     'HighlandGravel':('797D78',.87),'BattlefieldPaving':('756F64',.88),
     'CorruptedAsh':('625D68',.91),'StrataStone':('747C79',.86),
@@ -40,104 +40,19 @@ def rgb(value):
     return [int(value[i:i+2],16)/255 for i in (0,2,4)]
 
 
-def save_map(stem,suffix,pixels):
-    image=bpy.data.images.new('T_'+stem+'_'+suffix,width=SIZE,height=SIZE,alpha=True)
-    # Generated pixels are already encoded for their intended output space.
-    if suffix!='BaseColor':
-        image.colorspace_settings.name='Non-Color'
-    image.pixels.foreach_set(pixels)
-    image.filepath_raw=str(TEXTURES/(image.name+'.png'))
-    image.file_format='PNG'
-    image.save()
-    bpy.data.images.remove(image)
-
-
-def terrain(kind):
-    base=rgb(PALETTE[kind][0])
-    colors=[]
-    height=[]
-    for y in range(SIZE):
-        v=y/SIZE
-        for x in range(SIZE):
-            u=x/SIZE
-            torus=Vector(((3+math.cos(math.tau*v))*math.cos(math.tau*u),
-                          (3+math.cos(math.tau*v))*math.sin(math.tau*u),math.sin(math.tau*v)))
-            broad=noise.noise(torus*2)
-            fine=noise.noise(torus*23)
-            if kind=='HighlandGravel':
-                chips=max(0,fine+.12)**1.5
-                h=.5+.09*broad+.12*chips
-                tone=1+.17*broad+.19*chips
-            elif kind=='BattlefieldPaving':
-                # Broad worn courses; shallow seams, no noisy dark checkerboard.
-                row=int(v*4)
-                col=(u*4+(row%2)*.5)%1
-                edge=min(col,1-col,(v*4)%1,1-(v*4)%1)
-                seam=max(0,1-edge/.035)
-                h=.5-.13*seam+.034*broad+.03*fine
-                tone=1-.24*seam+.12*broad+.045*fine
-            else:
-                # Dry cracked ash, no glowing poison pool or false hazard outline.
-                vein=max(0,1-abs(noise.noise(torus*4))/.035)
-                h=.5-.065*vein+.063*broad+.022*fine
-                tone=1-.19*vein+.13*broad+.044*fine
-            height.append(h)
-            colors.extend([max(0,min(1,c*tone)) for c in base]+[1])
-    normal=[]
-    mask=[]
-    for y in range(SIZE):
-        for x in range(SIZE):
-            dx=height[y*SIZE+(x+1)%SIZE]-height[y*SIZE+(x-1)%SIZE]
-            dy=height[((y+1)%SIZE)*SIZE+x]-height[((y-1)%SIZE)*SIZE+x]
-            n=Vector((-dx*4,-dy*4,1)).normalized()
-            normal.extend((n.x*.5+.5,n.y*.5+.5,n.z*.5+.5,1))
-            mask.extend((0,1,0,1-PALETTE[kind][1]))
-    return {'BaseColor':colors,'Normal':normal,'Mask':mask}
-
-
 def decode(v):
     return v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4
 
 
-def encode(v):
-    return 12.92*v if v<=.0031308 else 1.055*v**(1/2.4)-.055
-
-
 bpy.ops.wm.read_factory_settings(use_empty=True)
-maps={}
-for kind in ('HighlandGravel','BattlefieldPaving','CorruptedAsh'):
-    maps['BS_'+kind]=terrain(kind)
-    for suffix,pixels in maps['BS_'+kind].items():
-        save_map('BS_'+kind,suffix,pixels)
-forest={}
-for suffix in ('BaseColor','Normal','Mask'):
-    path=ROOT/f'Assets/Art/Textures/Environment/AncientForest/T_AF_ForestFloor_{suffix}.png'
-    image=bpy.data.images.load(str(path),check_existing=False)
-    image.colorspace_settings.name='Non-Color'
-    forest[suffix]=list(image.pixels)
-    bpy.data.images.remove(image)
-maps['AF_ForestFloor']=forest
-transitions=[]
-for first,second in PAIRS:
-    name='BS_Transition'+first+second
-    a,b=maps[BIOMES[first]],maps[BIOMES[second]]
-    blended={key:[] for key in a}
-    for y in range(SIZE):
-        for x in range(SIZE):
-            u=x/(SIZE-1)
-            perturb=.08*math.sin(math.tau*y/SIZE*3)*math.sin(math.pi*u)
-            t=max(0,min(1,(u-.15)/.7+perturb))
-            t=t*t*(3-2*t)
-            index=(y*SIZE+x)*4
-            blended['BaseColor'].extend([encode(decode(a['BaseColor'][index+i])*(1-t)+decode(b['BaseColor'][index+i])*t) for i in range(3)]+[1])
-            na=Vector(tuple(a['Normal'][index+i]*2-1 for i in range(3)))
-            nb=Vector(tuple(b['Normal'][index+i]*2-1 for i in range(3)))
-            n=(na*(1-t)+nb*t).normalized()
-            blended['Normal'].extend((n.x*.5+.5,n.y*.5+.5,n.z*.5+.5,1))
-            blended['Mask'].extend(a['Mask'][index+i]*(1-t)+b['Mask'][index+i]*t for i in range(4))
-    for suffix,pixels in blended.items():
-        save_map(name,suffix,pixels)
-    transitions.append(dict(name='M_'+name,first=first,second=second,stem=name))
+review_only = '--lookdev-only' in sys.argv
+standard_only = '--standard-only' in sys.argv
+if not review_only and not standard_only:
+    biome_surfaces(TEXTURES, PAIRS, BIOMES)
+if '--surfaces-only' in sys.argv:
+    sys.exit(0)
+transitions = [dict(name='M_BS_Transition'+a+b,first=a,second=b,stem='BS_Transition'+a+b)
+               for a,b in PAIRS]
 
 
 def source_lod(name,index):
@@ -191,21 +106,21 @@ def asset_parts(kind,lod):
         parts.extend([box((0,0,1.6),(.12,.12,3.2),'WarIron'),box((0,0,.15),(.6,.6,.3),'StrataStone')])
         # Opaque torn banner, deliberately neutral. No ownership/interaction marker.
         mesh=bpy.data.meshes.new('TornNeutralCloth')
-        if lod==0:
-            verts=[]
-            cols,rows=18,6
-            for j in range(rows+1):
-                for i in range(cols+1):
-                    u,v=i/cols,j/rows
-                    hem=2.12+.19*abs(math.sin(3*math.pi*u))+.12*u
-                    verts.append((1.18*u,.065*u*math.sin(9*u+2*v)+.028*u*math.sin(19*u-v),
-                                  2.9+(hem-2.9)*v))
-            faces=[(k,k+1,k+cols+2,k+cols+1) for j in range(rows) for i in range(cols)
-                   for k in [j*(cols+1)+i]]
-            mesh.from_pydata(verts,[],faces)
-        else:
-            mesh.from_pydata([(0,0,2.9),(1.2,0,2.9),(1,0,2.6),(1.15,0,2.2),(.65,0,2.3),(0,0,2.1)],[],[(0,1,2,3,4,5)])
+        # Both distances need interior columns for the travelling wind wave.
+        verts=[]
+        cols,rows=(36,10) if lod==0 else (12,4)
+        for j in range(rows+1):
+            for i in range(cols+1):
+                u,v=i/cols,j/rows
+                hem=2.12+.19*abs(math.sin(3*math.pi*u))+.12*u
+                verts.append((1.18*u,.065*u*math.sin(9*u+2*v)+.028*u*math.sin(19*u-v),
+                              2.9+(hem-2.9)*v))
+        faces=[(k,k+1,k+cols+2,k+cols+1) for j in range(rows) for i in range(cols)
+               for k in [j*(cols+1)+i]]
+        mesh.from_pydata(verts,[],faces)
         mesh.materials.append(material('OldCloth'))
+        for face in mesh.polygons:
+            face.use_smooth=True
         obj=bpy.data.objects.new('NeutralWarRelic',mesh)
         bpy.context.scene.collection.objects.link(obj)
         parts.append(obj)
@@ -251,8 +166,11 @@ def asset_parts(kind,lod):
     return parts
 
 
-assets=[]
-for kind in ('StrataOutcrop','ShatteredStandard','CorruptedSpire','TwistedRoot','TerrainTile'):
+assets=json.loads((SOURCE/'Biomes.manifest.json').read_text())['assets'] if review_only else []
+modules = ('StrataOutcrop','ShatteredStandard','CorruptedSpire','TwistedRoot','TerrainTile')
+if standard_only:
+    modules = ('ShatteredStandard',)
+for kind in (() if review_only else modules):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version=0
     scene=bpy.context.scene
@@ -326,6 +244,16 @@ for kind in ('StrataOutcrop','ShatteredStandard','CorruptedSpire','TwistedRoot',
     bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE/(name+'.blend')),compress=True)
     export_collection(MODELS/(name+'.fbx'))
 
+if standard_only:
+    path=SOURCE/'Biomes.manifest.json'
+    saved=json.loads(path.read_text())
+    old=next(item for item in saved['assets'] if item['name']==assets[0]['name'])
+    assert all(old[k]==assets[0][k] for k in ('lod0Materials','lod1Materials','dimensionsUnity'))
+    old.update(assets[0])
+    path.write_text(json.dumps(saved,indent=2)+'\n')
+    print('Standard LODs',old['triangles'],flush=True)
+    sys.exit(0)
+
 # Shared-material comparison board; not a proposed replacement map layout.
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
@@ -344,9 +272,10 @@ for name in names:
 def textured_material(stem):
     name='M_'+stem
     old=bpy.data.materials.get(name)
-    if old:
+    # TerrainTile ships with a constant gravel material under the same name.
+    if old and old.node_tree and any(node.type=='TEX_IMAGE' for node in old.node_tree.nodes):
         return old
-    value=bpy.data.materials.new(name)
+    value=old or bpy.data.materials.new(name)
     value.use_nodes=True
     node=value.node_tree.nodes['Principled BSDF']
     node.inputs['Roughness'].default_value=.9
@@ -438,7 +367,8 @@ manifest=dict(version=1,milestone=57,blender=bpy.app.version_string,
                        dict(biome='Highlands',color='C2CED4',intensity=.15,range=4),
                        dict(biome='Ruins',color='D4BB91',intensity=.25,range=4),
                        dict(biome='Corrupted',color='B2A1BD',intensity=.15,range=4)])
-(SOURCE/'Biomes.manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+if not review_only:
+    (SOURCE/'Biomes.manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 scene.world=bpy.data.worlds.new('SharedOvercast')
 scene.world.use_nodes=True
 scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.24,.30,.38,1)
@@ -477,7 +407,9 @@ scene['M57_Status']=manifest['status']
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE/'Biomes_LookDev.blend'),compress=True)
 for camera in views:
+    if '--views' in sys.argv and camera.name not in sys.argv[sys.argv.index('--views')+1:]:
+        continue
     scene.camera=camera
     scene.render.filepath=str(PREVIEW/(camera.name+'.png'))
     bpy.ops.render.render(write_still=True)
-print('[M57] PASS 5 shared kit extensions, 24 maps, four biome comparison panels and five transitions.',flush=True)
+print('[M57] Saved four biome comparison panels and five transitions.',flush=True)

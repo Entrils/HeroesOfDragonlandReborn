@@ -14,6 +14,8 @@ namespace HeroesOfDragonland.World
         [SerializeField] private Transform spectatorScenery;
         private ThirdPersonCamera follow;
         private Camera view;
+        private BattlefieldAtmosphere atmosphere;
+        private BattlefieldWind wind;
         private BattlefieldSpectator spectator;
         private Transform localTarget;
         private LocalGameplayInputGate gate;
@@ -27,11 +29,23 @@ namespace HeroesOfDragonland.World
             view = GetComponent<Camera>();
             spectator = GetComponent<BattlefieldSpectator>();
             if (spectator == null) spectator = gameObject.AddComponent<BattlefieldSpectator>();
-            spectator.Configure(view, spectatorScenery);
             view.orthographic = false;
             view.fieldOfView = 60;
             view.nearClipPlane = .1f;
         }
+        private void OnEnable()
+        {
+            if (gameObject.scene.path == TutorialProgress.BattlefieldPath &&
+                SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                wind = new BattlefieldWind(spectatorScenery);
+                atmosphere = new BattlefieldAtmosphere(view);
+            }
+            spectator.Configure(view, spectatorScenery);
+        }
+
+        private void LateUpdate() => atmosphere?.Draw();
+
         private void Update()
         {
             var runner = bootstrap != null ? bootstrap.Runner : null;
@@ -91,7 +105,11 @@ namespace HeroesOfDragonland.World
         }
         private void OnDisable()
         {
+            atmosphere?.Dispose();
+            atmosphere = null;
             spectator?.StopViewing();
+            wind?.Dispose();
+            wind = null;
             gate?.SetBlocked(this, false);
             if (follow != null) { follow.SetTarget(null, Vector3.zero); follow.enabled = false; }
             localTarget = null;
