@@ -129,6 +129,9 @@ namespace HeroesOfDragonland.World.Editor
         {
             Vector3[] positions = {new Vector3(-36,0,-5), Vector3.zero, new Vector3(-33,0,18),
                 new Vector3(-10,0,34), new Vector3(10,0,34), new Vector3(24,0,0), new Vector3(-33,0,-18)};
+            var map = UnityEngine.Object.FindAnyObjectByType<NavMeshSurface>().transform;
+            float scale = map.Find("Ground").lossyScale.x / 88f;
+            for (int i = 0; i < positions.Length; i++) positions[i] *= scale;
             int[,] pairs = {{0,1},{0,2},{2,3},{3,4},{3,1},{1,5},{0,6}};
             for (int k=0;k<pairs.GetLength(0);k++)
             {

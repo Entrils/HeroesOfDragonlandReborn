@@ -23,6 +23,9 @@ MonoBehaviour:
   - prefab: {fileID: 7774775507930950904, guid: 481c57135a8e7b5419943634af6c4e00, type: 3}
     offset: {x: 2, y: 0, z: 1.5}
     yaw: 0
+  - prefab: {fileID: 762619340280149128, guid: 37b26662a126f604280a4190d58d9de7, type: 3}
+    offset: {x: 0, y: 0, z: -2.8}
+    yaw: 0
   experienceReward: 100
   experienceRadius: 9
   chestPrefab: {fileID: 5472945512594405666, guid: 61e3539aa377b134ebb099040306f007, type: 3}

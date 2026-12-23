@@ -7,12 +7,14 @@ namespace HeroesOfDragonland.World
     // One static batch. The shader handles wind, lifetime, flutter and distance fading.
     internal sealed class BattlefieldParticles : System.IDisposable
     {
-        private enum Kind { Pollen, Leaf, Dust, Ash, Spark, Mist, Wisp }
+        private enum Kind { Pollen, Leaf, Dust, Ash, Spark, Mist, Wisp, Rook }
         private readonly Material material;
         private readonly Mesh mesh;
         private readonly RenderParams render;
 
-        internal static Vector3 Gate(int i) => new(i < 2 ? -23.02f : 23.02f, 2.45f, i % 2 == 0 ? 3.2f : -3.2f);
+        private const float LandscapeScale = 1.25f;
+        internal static Vector3 Gate(int i) => new((i < 2 ? -23.02f : 23.02f) * LandscapeScale, 2.45f,
+            (i % 2 == 0 ? 3.2f : -3.2f) * LandscapeScale);
 
         internal BattlefieldParticles(Camera camera)
         {
@@ -69,7 +71,7 @@ namespace HeroesOfDragonland.World
                 }
             }
 
-            // Mirrored coordinates follow the 88 m arena's authored tree clusters, outcrops and pillars.
+            // These mirrored patches use the original landscape coordinates. Gate() returns world coordinates.
             for (int sign = -1; sign <= 1; sign += 2)
             {
                 void Grove(float x, float z)
@@ -79,6 +81,7 @@ namespace HeroesOfDragonland.World
                     Patch(Kind.Mist, 4, sign*x, sign*z, 4, .45f, .76f, 2.8f);
                 }
                 Grove(-34, 22); Grove(-32, 33); Grove(-19, 34); Grove(-18, 20);
+                Patch(Kind.Rook, 7, 33*sign, 10*sign, 4.5f, 13f, 15.5f, .52f);
                 foreach (int z in new[] { 18, 28, 36 })
                 {
                     Patch(Kind.Ash, 48, -4*sign, z*sign, 4.2f, .4f, 3.2f, .032f);
@@ -95,17 +98,21 @@ namespace HeroesOfDragonland.World
             for (int i = 0; i < 4; i++)
             {
                 var p = Gate(i);
+                p.x /= LandscapeScale;
+                p.z /= LandscapeScale;
                 Patch(Kind.Wisp, 1, p.x, p.z, 0, p.y, p.y, .55f);
                 Patch(Kind.Spark, 32, p.x, p.z, .19f, p.y-.12f, p.y+.1f, .047f);
             }
 
             var batch = new Mesh { name = "Borderwood wind", hideFlags = HideFlags.DontSave };
+            for (int i = 0; i < vertices.Count; i++)
+                vertices[i] = Vector3.Scale(vertices[i], new Vector3(LandscapeScale, 1, LandscapeScale));
             batch.SetVertices(vertices);
             batch.SetUVs(0, corners);
             batch.SetUVs(1, data);
             batch.SetTriangles(indices, 0);
             var bounds = batch.bounds;
-            bounds.Expand(14f); // Include vertex animation and billboard extents.
+            bounds.Expand(22f); // Include the rooks' wide turns as well as local wind animation.
             batch.bounds = bounds;
             batch.UploadMeshData(true);
             return batch;

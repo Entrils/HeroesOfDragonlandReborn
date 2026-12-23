@@ -88,17 +88,27 @@ Shader "Heroes of Dragonland/Environment/Borderwood Particles"
                     tint = float3(.48,.54,.51);
                     alpha = .115;
                 }
-                else // Wisp marking a gate pier
+                else if (kind == 6) // Wisp marking a gate pier
                 {
                     center.y += .045*flutter;
                     fade = 1;
                     tint = float3(2.8, .84, .135);
                     q *= .95 + .05*sin(phase*6);
                 }
+                else // Rooks circle the watchtowers, wheeling into profile as they turn.
+                {
+                    float turn = .22*_Time.y + seed*1.6;
+                    center += float3(8*cos(turn), .7*sin(2*turn+seed), 5*sin(turn));
+                    q.x *= .48 + .52*abs(cos(turn));
+                    tint = float3(.033,.039,.048);
+                    alpha = .93;
+                    fade = 1;
+                }
 
                 float distanceToEye = length(center - _WorldSpaceCameraPos);
                 fade *= smoothstep(kind == 5 ? 4 : .85, kind == 5 ? 8 : 2.2, distanceToEye);
-                fade *= 1 - smoothstep(kind == 6 ? 26 : 15, kind == 6 ? 40 : 25, distanceToEye);
+                fade *= 1 - smoothstep(kind == 7 ? 68 : kind == 6 ? 26 : 15,
+                                       kind == 7 ? 96 : kind == 6 ? 40 : 25, distanceToEye);
                 float3 view = TransformWorldToView(center);
                 view.xy += q * step(.001, fade);
                 o.position = mul(UNITY_MATRIX_P, float4(view, 1));
@@ -129,6 +139,15 @@ Shader "Heroes of Dragonland/Environment/Borderwood Particles"
                 {
                     profile = .28*exp2(-6*r2) + exp2(-92*r2);
                     result.rgb += half3(2, 1.36, .51)*exp2(-120*r2);
+                }
+                else if (i.kind == 7)
+                {
+                    float span = abs(p.x);
+                    float flap = .34*sin(i.phase*4.6);
+                    float edge = (.19+flap)*sin(span*2.7) + flap*span*span;
+                    float wing = abs(p.y-edge) / (.035+.115*(1-span));
+                    float body = length(p*float2(7,3.8));
+                    profile = (1-smoothstep(.72,1,min(wing,body))) * (1-smoothstep(.86,1,span));
                 }
                 result.a = saturate(result.a * profile);
                 return result;

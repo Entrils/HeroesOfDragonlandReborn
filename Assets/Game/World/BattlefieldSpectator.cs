@@ -186,6 +186,7 @@ namespace HeroesOfDragonland.World
                 if (!Application.isBatchMode) Graphics.RenderMesh(render, draw.Mesh, draw.Submesh, draw.Matrix);
             }
             appearance?.Apply(viewed.Appearance);
+            appearance?.SetMarchOutfit(viewed.Team == TeamId.TeamB);
             model.SetTint(viewed.Team == TeamId.TeamA ? new Color(.15f, .45f, 1f) : new Color(1f, .25f, .2f));
             // Only the chosen ally's animation is sampled. No world target or position enters the camera.
             model.Apply(visual.State, Time.deltaTime);

@@ -15,10 +15,10 @@ MonoBehaviour:
   difficulty: 0
   enemies:
   - prefab: {fileID: 2546739541387961120, guid: b404756df1f9c89438ca6daf5abc5ef0, type: 3}
-    offset: {x: -1, y: 0, z: 1.5}
+    offset: {x: -1, y: 0, z: 0.4}
     yaw: 0
   - prefab: {fileID: 2546739541387961120, guid: b404756df1f9c89438ca6daf5abc5ef0, type: 3}
-    offset: {x: 1, y: 0, z: 1.5}
+    offset: {x: 1, y: 0, z: 0.4}
     yaw: 0
   experienceReward: 25
   experienceRadius: 9

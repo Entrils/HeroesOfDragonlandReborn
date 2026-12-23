@@ -12,6 +12,8 @@ namespace HeroesOfDragonland.Presentation
         [SerializeField] private SkinnedMeshRenderer[] body = System.Array.Empty<SkinnedMeshRenderer>();
         [SerializeField] private SkinnedMeshRenderer face, hair, brows, eyes;
         [SerializeField] private Renderer[] skin = System.Array.Empty<Renderer>();
+        [SerializeField] private GameObject ashwingOutfit, marchOutfit;
+        [SerializeField] private Renderer[] outfitHair = System.Array.Empty<Renderer>();
         private MaterialPropertyBlock properties;
         private bool helmet, shaved;
         public int AppliedCode { get; private set; } = -1;
@@ -52,6 +54,9 @@ namespace HeroesOfDragonland.Presentation
                 for (int i = 0; i < slots; i++) SetColor(hair, i, hairTint);
             }
             SetColor(brows, 0, hairTint);
+            foreach (var piece in outfitHair)
+                if (piece != null)
+                    for (int i = 0; i < piece.sharedMaterials.Length; i++) SetColor(piece, i, hairTint);
 
             int eyeColor = appearance.Get(AppearanceSlot.EyeColor);
             var eyeTint = eyeColor switch
@@ -74,6 +79,14 @@ namespace HeroesOfDragonland.Presentation
         private void RefreshHair()
         {
             if (hair != null) hair.forceRenderingOff = helmet || shaved;
+            foreach (var piece in outfitHair)
+                if (piece != null) piece.forceRenderingOff = helmet || shaved;
+        }
+
+        public void SetMarchOutfit(bool march)
+        {
+            if (ashwingOutfit != null && ashwingOutfit.activeSelf == march) ashwingOutfit.SetActive(!march);
+            if (marchOutfit != null && marchOutfit.activeSelf != march) marchOutfit.SetActive(march);
         }
 
         private static void SetShape(SkinnedMeshRenderer renderer, string shape, float weight)

@@ -240,7 +240,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.25, y: 1, z: 1.25}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5268900768251216726}
@@ -658,9 +658,25 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 5e50176ad1205a2438022a7cf448314e, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 5e50176ad1205a2438022a7cf448314e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: b32e4debf07aeab4b9f26c7a1ddc8d3d, type: 2}
+      objectReference: {fileID: 2100000, guid: 3c57e5a3bd5a64442aac9ff0ab3cb418, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 5e50176ad1205a2438022a7cf448314e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a18bdfb466145e34697317ec095e9529, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 5e50176ad1205a2438022a7cf448314e, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 99209ea7c4b4d5045980fd183a5aa548, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 5e50176ad1205a2438022a7cf448314e, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 7963718069908275897, guid: d2969d7bf5d9a3b4ea0251ec8c3ad1a8, type: 2}
     - target: {fileID: 919132149155446097, guid: 5e50176ad1205a2438022a7cf448314e, type: 3}
       propertyPath: m_Name
       value: FortressGate_TeamB
@@ -724,9 +740,21 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 78c3737a48c1d3946a3d00c599154277, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 78c3737a48c1d3946a3d00c599154277, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: b32e4debf07aeab4b9f26c7a1ddc8d3d, type: 2}
+      objectReference: {fileID: 2100000, guid: a18bdfb466145e34697317ec095e9529, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 78c3737a48c1d3946a3d00c599154277, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3c57e5a3bd5a64442aac9ff0ab3cb418, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 78c3737a48c1d3946a3d00c599154277, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4874714368601864744, guid: d2969d7bf5d9a3b4ea0251ec8c3ad1a8, type: 2}
     - target: {fileID: 919132149155446097, guid: 78c3737a48c1d3946a3d00c599154277, type: 3}
       propertyPath: m_Name
       value: FortressGate_Breached

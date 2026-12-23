@@ -36,7 +36,8 @@ namespace HeroesOfDragonland.World.Editor
             var balance = match.Balance;
             var assault = bootstrap.GetComponent<FortressAssaultSpawner>().Definition;
             var playerPrefab = (Component)new SerializedObject(bootstrap).FindProperty("playerPrefab").objectReferenceValue;
-            var speed = new SerializedObject(playerPrefab.GetComponent<NetworkTestPlayer>()).FindProperty("movementSpeed").floatValue;
+            var movement = new SerializedObject(playerPrefab.GetComponent<NetworkTestPlayer>());
+            var speed = movement.FindProperty("movementSpeed").floatValue;
             var respawn = bootstrap.GetComponent<NetworkFortressSpawner>().RespawnConfig;
             var aKing = matchData.FindProperty("teamAKingPosition").vector3Value;
             var bKing = matchData.FindProperty("teamBKingPosition").vector3Value;
@@ -58,7 +59,7 @@ namespace HeroesOfDragonland.World.Editor
                 + "/" + F(Best(a, new Vector3(-15, 0,-15)) + Length(new Vector3(-15, 0,-15),Vector3.zero) / speed)
                 + " B " + F(Best(b, new Vector3(15, 0,15)) + Length(new Vector3(15, 0,15),Vector3.zero) / speed)
                 + "/" + F(Best(b, new Vector3(15, 0,-15)) + Length(new Vector3(15, 0,-15),Vector3.zero) / speed));
-            var grid = new CompetitiveMapGrid(.5f);
+            var grid = new CompetitiveMapGrid(.5f, movement.FindProperty("arenaHalfExtent").floatValue);
             var centerFromA = grid.From(Vector3.zero, spawn, TeamId.TeamA);
             var centerFromB = grid.From(Vector3.zero, spawn, TeamId.TeamB);
             Write("Independent 0.5m grid center A " + string.Join(", ", a.Select(x => F(centerFromA(x) / speed)))

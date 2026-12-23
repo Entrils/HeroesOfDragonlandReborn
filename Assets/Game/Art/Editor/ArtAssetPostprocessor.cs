@@ -70,11 +70,42 @@ namespace HeroesOfDragonland.Art.Editor
             importer.importAnimation = animated;
             importer.animationType = !animated ? ModelImporterAnimationType.None
                 : path.StartsWith("Assets/Art/Characters/", StringComparison.Ordinal) ? ModelImporterAnimationType.Human : ModelImporterAnimationType.Generic;
+            if (path.StartsWith("Assets/Art/Borderwood/", StringComparison.Ordinal))
+            {
+                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
+                importer.importAnimation = false;
+                if (animated) importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                if (animated && !name.StartsWith("SK_Scout_") && !name.Contains("Bear") && !name.Contains("Wolf"))
+                    importer.animationType = ModelImporterAnimationType.Human;
+            }
             importer.generateSecondaryUV = !animated && path.StartsWith("Assets/Art/Environment/", StringComparison.Ordinal);
         }
 
         private void OnPostprocessMaterial(Material material)
         {
+            if (assetPath.StartsWith("Assets/Art/Borderwood/", StringComparison.Ordinal))
+            {
+                if (material.name == "Dusk_Locks pigment")
+                {
+                    // The fibre ribbons carry the artist's root-to-tip colour on their vertices.
+                    material.shader = Shader.Find("Universal Render Pipeline/Particles/Simple Lit");
+                    material.SetColor("_BaseColor", Color.white);
+                    material.SetColor("_SpecColor", Color.black);
+                    material.SetFloat("_Smoothness", .12f);
+                    material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+                    return;
+                }
+                var color = material.color;
+                var metal = material.HasProperty("_Metallic") ? material.GetFloat("_Metallic") : 0f;
+                var gloss = material.HasProperty("_Glossiness") ? material.GetFloat("_Glossiness") : .28f;
+                material.shader = Shader.Find("Universal Render Pipeline/Lit");
+                bool actor = System.IO.Path.GetFileName(assetPath).StartsWith("SK_", StringComparison.Ordinal);
+                material.SetColor("_BaseColor", actor ? color.gamma : color);
+                material.SetFloat("_Metallic", metal);
+                material.SetFloat("_Smoothness", gloss);
+                return;
+            }
             if (assetPath != CastleGuardModel)
                 return;
 

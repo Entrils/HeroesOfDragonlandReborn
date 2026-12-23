@@ -24,6 +24,43 @@ namespace HeroesOfDragonland.World
             if(!condition) { active=false; throw new InvalidOperationException("[BattlefieldCheck] FAIL "+label); }
             Debug.Log("[BattlefieldCheck] PASS "+label);
         }
+#if UNITY_EDITOR
+        [ContextMenu("Verify battlefield perimeter movement")]
+        public void VerifyPerimeterMovement() => StartCoroutine(CheckPerimeter());
+
+        private System.Collections.IEnumerator CheckPerimeter()
+        {
+            var bootstrap = GetComponent<MultiplayerBootstrap>();
+            var runner = bootstrap.Runner;
+            if (runner == null || runner.GameMode != GameMode.Single || !GetComponent<NetworkFortressSpawner>().Match.CanPlay)
+                throw new InvalidOperationException("Start a local battlefield round first.");
+            var actor = runner.GetPlayerObject(runner.LocalPlayer).GetComponent<NetworkTransform>();
+            var original = actor.transform.position;
+            var rotation = actor.transform.rotation;
+            var input = bootstrap.TestInput;
+            var boundary = GameObject.Find("Map boundary").GetComponentsInChildren<BoxCollider>()
+                .OrderBy(wall => wall.bounds.center.z).First().bounds;
+            var startPoint = new Vector3(boundary.center.x, original.y, boundary.max.z + 1.4f);
+            try
+            {
+                actor.Teleport(startPoint, Quaternion.identity);
+                bootstrap.TestInput = new Vector2(1,-1).normalized;
+                yield return new WaitForSeconds(1.25f);
+                var atWall = actor.transform.position;
+                float clearance = atWall.z - boundary.max.z;
+                Check(atWall.x > startPoint.x + 2.5f && clearance >= .46f && clearance < .56f,
+                    $"walk along visible perimeter at {atWall} with clearance {clearance:F3}");
+                bootstrap.TestInput = Vector2.up;
+                yield return new WaitForSeconds(.65f);
+                Check(actor.transform.position.z > atWall.z + 1.5f,"walk away from perimeter");
+            }
+            finally
+            {
+                bootstrap.TestInput = input;
+                actor.Teleport(original,rotation);
+            }
+        }
+#endif
         private void LateUpdate()
         {
             if(!active || complete) return;
@@ -67,7 +104,7 @@ namespace HeroesOfDragonland.World
                 // Move each spawn straight inward on its own lane; flank traversal is tested separately.
                 float sign=playerState.Team==TeamId.TeamA?-1:1;
                 start=actor.transform.position;
-                destination=new Vector3(31.5f*sign,start.y,start.z);
+                destination=new Vector3(bootstrap.GetComponent<TeamSpawnService>().GetArea(playerState.Team).transform.position.x - 4.5f*sign,start.y,start.z);
                 planned=true;
             }
             bootstrap.TestAttack=false; bootstrap.TestDodge=false;

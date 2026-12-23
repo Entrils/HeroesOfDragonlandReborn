@@ -13,58 +13,58 @@ MonoBehaviour:
   m_Name: BattlefieldTacticalMap
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.UI.Minimap.TacticalMapDefinition
   center: {x: 0, y: 0}
-  size: {x: 88, y: 88}
+  size: {x: 110, y: 110}
   landmarks:
   - id: fortress:TeamA
     label: TeamA Fortress
     kind: 2
     team: 1
-    position: {x: -36, y: 1, z: -5}
+    position: {x: -45, y: 1, z: -6.25}
   - id: fortress:TeamB
     label: TeamB Fortress
     kind: 2
     team: 2
-    position: {x: 36, y: 1, z: 5}
+    position: {x: 45, y: 1, z: 6.25}
   - id: camp:0
     label: Neutral camp 1
     kind: 4
     team: 0
-    position: {x: -33, y: 0, z: 18}
+    position: {x: -41.25, y: 0, z: 22.5}
   - id: camp:1
     label: Neutral camp 2
     kind: 4
     team: 0
-    position: {x: -33, y: 0, z: -18}
+    position: {x: -41.25, y: 0, z: -22.5}
   - id: camp:2
     label: Neutral camp 3
     kind: 4
     team: 0
-    position: {x: 33, y: 0, z: -18}
+    position: {x: 41.25, y: 0, z: -22.5}
   - id: camp:3
     label: Neutral camp 4
     kind: 4
     team: 0
-    position: {x: 33, y: 0, z: 18}
+    position: {x: 41.25, y: 0, z: 22.5}
   - id: camp:4
     label: Neutral camp 5
     kind: 4
     team: 0
-    position: {x: -10, y: 0, z: 34}
+    position: {x: -12.5, y: 0, z: 42.5}
   - id: camp:5
     label: Neutral camp 6
     kind: 4
     team: 0
-    position: {x: -10, y: 0, z: -34}
+    position: {x: -12.5, y: 0, z: -42.5}
   - id: camp:6
     label: Neutral camp 7
     kind: 4
     team: 0
-    position: {x: 10, y: 0, z: -34}
+    position: {x: 12.5, y: 0, z: -42.5}
   - id: camp:7
     label: Neutral camp 8
     kind: 4
     team: 0
-    position: {x: 10, y: 0, z: 34}
+    position: {x: 12.5, y: 0, z: 42.5}
   - id: camp:8
     label: Boss camp
     kind: 5
@@ -74,200 +74,200 @@ MonoBehaviour:
     label: Neutral camp 10
     kind: 4
     team: 0
-    position: {x: 0, y: 0, z: 18}
+    position: {x: 0, y: 0, z: 22.5}
   - id: camp:10
     label: Neutral camp 11
     kind: 4
     team: 0
-    position: {x: 0, y: 0, z: -18}
+    position: {x: 0, y: 0, z: -22.5}
   - id: gate:0
     label: TeamA Gate
     kind: 6
     team: 1
-    position: {x: -24, y: 0, z: 0}
+    position: {x: -30, y: 0, z: 0}
   - id: gate:1
     label: TeamB Gate
     kind: 6
     team: 2
-    position: {x: 24, y: 0, z: 0.000000786805}
+    position: {x: 30, y: 0, z: 0.0000009835062}
   regions:
   - label: Forest
-    center: {x: -23, y: 25}
-    size: {x: 38, y: 34}
+    center: {x: -28.75, y: 31.25}
+    size: {x: 47.5, y: 42.5}
     color: {r: 0.13, g: 0.23, b: 0.18, a: 1}
   - label: Rocky Highlands
-    center: {x: 23, y: 25}
-    size: {x: 38, y: 34}
+    center: {x: 28.75, y: 31.25}
+    size: {x: 47.5, y: 42.5}
     color: {r: 0.24, g: 0.27, b: 0.3, a: 1}
   - label: Corrupted reach
-    center: {x: 0, y: 30}
-    size: {x: 12, y: 24}
+    center: {x: 0, y: 37.5}
+    size: {x: 15, y: 30}
     color: {r: 0.23, g: 0.16, b: 0.25, a: 1}
   - label: Forest
-    center: {x: 23, y: -25}
-    size: {x: 38, y: 34}
+    center: {x: 28.75, y: -31.25}
+    size: {x: 47.5, y: 42.5}
     color: {r: 0.13, g: 0.23, b: 0.18, a: 1}
   - label: Rocky Highlands
-    center: {x: -23, y: -25}
-    size: {x: 38, y: 34}
+    center: {x: -28.75, y: -31.25}
+    size: {x: 47.5, y: 42.5}
     color: {r: 0.24, g: 0.27, b: 0.3, a: 1}
   - label: Corrupted reach
-    center: {x: 0, y: -30}
-    size: {x: 12, y: 24}
+    center: {x: 0, y: -37.5}
+    size: {x: 15, y: 30}
     color: {r: 0.23, g: 0.16, b: 0.25, a: 1}
   - label: Ruined Battlefield
     center: {x: 0, y: 0}
-    size: {x: 47, y: 20}
+    size: {x: 58.75, y: 25}
     color: {r: 0.28, g: 0.25, b: 0.22, a: 1}
   - label: Trail junction
-    center: {x: -27, y: 0}
-    size: {x: 19.500002, y: 3.200003}
+    center: {x: -33.75, y: 0}
+    size: {x: 24.375002, y: 4.000004}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -9, y: 0}
-    size: {x: 19.500002, y: 3.200003}
+    center: {x: -11.25, y: 0}
+    size: {x: 24.375002, y: 4.000004}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 9, y: 0}
-    size: {x: 19.500002, y: 3.200003}
+    center: {x: 11.25, y: 0}
+    size: {x: 24.375002, y: 4.000004}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 27, y: 0}
-    size: {x: 19.500002, y: 3.200003}
+    center: {x: 33.75, y: 0}
+    size: {x: 24.375002, y: 4.000004}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -27, y: 18.5}
-    size: {x: 9.534058, y: 15.702926}
+    center: {x: -33.75, y: 23.125}
+    size: {x: 11.917572, y: 19.628656}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -18, y: 28}
-    size: {x: 14.772725, y: 9.532987}
+    center: {x: -22.5, y: 35}
+    size: {x: 18.465906, y: 11.916233}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -6, y: 32.5}
-    size: {x: 14.231328, y: 6.468259}
+    center: {x: -7.5, y: 40.625}
+    size: {x: 17.78916, y: 8.085323}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 6, y: 32.5}
-    size: {x: 14.23133, y: 6.4682627}
+    center: {x: 7.5, y: 40.625}
+    size: {x: 17.789162, y: 8.085328}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 18, y: 28}
-    size: {x: 14.772725, y: 9.532987}
+    center: {x: 22.5, y: 35}
+    size: {x: 18.465906, y: 11.916233}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 27, y: 18.5}
-    size: {x: 9.534056, y: 15.702928}
+    center: {x: 33.75, y: 23.125}
+    size: {x: 11.91757, y: 19.62866}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -19, y: 6}
-    size: {x: 13.418586, y: 15.200922}
+    center: {x: -23.75, y: 7.5}
+    size: {x: 16.773232, y: 19.001152}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -7, y: 14}
-    size: {x: 16.321392, y: 7.4889584}
+    center: {x: -8.75, y: 17.5}
+    size: {x: 20.401741, y: 9.361198}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 7, y: 14}
-    size: {x: 16.321392, y: 7.4889565}
+    center: {x: 8.75, y: 17.5}
+    size: {x: 20.401741, y: 9.361196}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 19, y: 6}
-    size: {x: 13.418587, y: 15.200924}
+    center: {x: 23.75, y: 7.5}
+    size: {x: 16.773233, y: 19.001156}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -19.5, y: 15}
-    size: {x: 13.849171, y: 9.527545}
+    center: {x: -24.375, y: 18.75}
+    size: {x: 17.311462, y: 11.909431}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -13, y: 18.5}
-    size: {x: 5.390876, y: 14.96914}
+    center: {x: -16.25, y: 23.125}
+    size: {x: 6.738595, y: 18.711426}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 19.5, y: 15}
-    size: {x: 13.849171, y: 9.527545}
+    center: {x: 24.375, y: 18.75}
+    size: {x: 17.311462, y: 11.909431}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 13, y: 18.5}
-    size: {x: 5.390876, y: 14.96914}
+    center: {x: 16.25, y: 23.125}
+    size: {x: 6.738595, y: 18.711426}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -4, y: 8}
-    size: {x: 11.532989, y: 18.772724}
+    center: {x: -5, y: 10}
+    size: {x: 14.416236, y: 23.465904}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 0, y: 25}
-    size: {x: 3.2, y: 19.5}
+    center: {x: 0, y: 31.25}
+    size: {x: 4, y: 24.375}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 4, y: 8}
-    size: {x: 11.532989, y: 18.772724}
+    center: {x: 5, y: 10}
+    size: {x: 14.416236, y: 23.465904}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -27, y: -18.5}
-    size: {x: 9.534056, y: 15.702928}
+    center: {x: -33.75, y: -23.125}
+    size: {x: 11.91757, y: 19.62866}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -18, y: -28}
-    size: {x: 14.772725, y: 9.532987}
+    center: {x: -22.5, y: -35}
+    size: {x: 18.465906, y: 11.916233}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -6, y: -32.5}
-    size: {x: 14.23133, y: 6.4682627}
+    center: {x: -7.5, y: -40.625}
+    size: {x: 17.789162, y: 8.085328}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 6, y: -32.5}
-    size: {x: 14.231328, y: 6.468259}
+    center: {x: 7.5, y: -40.625}
+    size: {x: 17.78916, y: 8.085323}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 18, y: -28}
-    size: {x: 14.772725, y: 9.532987}
+    center: {x: 22.5, y: -35}
+    size: {x: 18.465906, y: 11.916233}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 27, y: -18.5}
-    size: {x: 9.534058, y: 15.702926}
+    center: {x: 33.75, y: -23.125}
+    size: {x: 11.917572, y: 19.628656}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -19, y: -6}
-    size: {x: 13.418587, y: 15.200924}
+    center: {x: -23.75, y: -7.5}
+    size: {x: 16.773233, y: 19.001156}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -7, y: -14}
-    size: {x: 16.321392, y: 7.4889565}
+    center: {x: -8.75, y: -17.5}
+    size: {x: 20.401741, y: 9.361196}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 7, y: -14}
-    size: {x: 16.321392, y: 7.4889584}
+    center: {x: 8.75, y: -17.5}
+    size: {x: 20.401741, y: 9.361198}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 19, y: -6}
-    size: {x: 13.418586, y: 15.200922}
+    center: {x: 23.75, y: -7.5}
+    size: {x: 16.773232, y: 19.001152}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -19.5, y: -15}
-    size: {x: 13.849171, y: 9.527545}
+    center: {x: -24.375, y: -18.75}
+    size: {x: 17.311462, y: 11.909431}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -13, y: -18.5}
-    size: {x: 5.390876, y: 14.969143}
+    center: {x: -16.25, y: -23.125}
+    size: {x: 6.738595, y: 18.71143}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 19.5, y: -15}
-    size: {x: 13.849171, y: 9.527545}
+    center: {x: 24.375, y: -18.75}
+    size: {x: 17.311462, y: 11.909431}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 13, y: -18.5}
-    size: {x: 5.390876, y: 14.969143}
+    center: {x: 16.25, y: -23.125}
+    size: {x: 6.738595, y: 18.71143}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: -4, y: -8}
-    size: {x: 11.532986, y: 18.772726}
+    center: {x: -5, y: -10}
+    size: {x: 14.416232, y: 23.465908}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 0, y: -25}
-    size: {x: 3.2000017, y: 19.5}
+    center: {x: 0, y: -31.25}
+    size: {x: 4.000002, y: 24.375}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}
   - label: Trail junction
-    center: {x: 4, y: -8}
-    size: {x: 11.532986, y: 18.772726}
+    center: {x: 5, y: -10}
+    size: {x: 14.416232, y: 23.465908}
     color: {r: 0.36, g: 0.32, b: 0.23, a: 1}

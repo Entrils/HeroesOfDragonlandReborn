@@ -96,9 +96,10 @@ namespace HeroesOfDragonland.Multiplayer
             combat.TickIntent(input, facing, dodge != null && dodge.Busy, input.HasSample);
             if (!NetworkMatch.AllowsGameplay(Runner)) return;
             if (networkStats != null && networkStats.Dead) return;
-            Vector3 offset = dodge != null && dodge.Busy ? dodge.StepDisplacement()
+            bool dodging = dodge != null && dodge.Busy;
+            Vector3 offset = dodging ? dodge.StepDisplacement()
                 : direction * (movementSpeed * combat.MovementMultiplier * Runner.DeltaTime);
-            Vector3 position = transform.position + Sweep(offset * combat.DeployableMovementMultiplier);
+            Vector3 position = transform.position + Sweep(offset * combat.DeployableMovementMultiplier, !dodging);
             position.x = Mathf.Clamp(position.x, -arenaHalfExtent, arenaHalfExtent);
             position.z = Mathf.Clamp(position.z, -arenaHalfExtent, arenaHalfExtent);
             var spawnService = Runner.GetComponentInParent<TeamSpawnService>();
@@ -155,19 +156,39 @@ namespace HeroesOfDragonland.Multiplayer
 
         // Matches the test capsule. Sweep prevents a roll tunnelling through a wall
         // or another avatar; no client transform or collision report is accepted.
-        private Vector3 Sweep(Vector3 offset)
+        private Vector3 Sweep(Vector3 offset, bool allowSlide)
         {
-            float distance = offset.magnitude;
-            if (distance <= 0f) return Vector3.zero;
+            if (offset.sqrMagnitude == 0) return Vector3.zero;
             Physics.SyncTransforms();
+            var origin = transform.position;
+            Vector3 travelled = SweepSegment(origin, offset, out var contact);
+            if (!allowSlide || contact.collider == null || contact.collider.attachedRigidbody != null)
+                return travelled;
+
+            var normal = new Vector3(contact.normal.x, 0, contact.normal.z).normalized;
+            Vector3 remainder = offset - travelled;
+            float inward = Vector3.Dot(remainder, normal);
+            if (inward >= 0) return travelled;
+            Vector3 alongWall = remainder - normal * inward;
+            return travelled + SweepSegment(origin + travelled, alongWall, out _);
+        }
+
+        private Vector3 SweepSegment(Vector3 origin, Vector3 offset, out RaycastHit contact)
+        {
+            contact = default;
+            float distance = offset.magnitude;
+            if (distance < .00001f) return Vector3.zero;
             float allowed = distance;
-            foreach (var hit in Physics.CapsuleCastAll(transform.position + Vector3.up * 0.5f,
-                transform.position - Vector3.up * 0.5f, 0.48f, offset / distance,
+            foreach (var hit in Physics.CapsuleCastAll(origin + Vector3.up * 0.5f,
+                origin - Vector3.up * 0.5f, 0.48f, offset / distance,
                 distance + 0.02f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
                 if (hit.collider.TryGetComponent<FortressPassage>(out var passage) && passage.Admits(Team)) continue;
-                allowed = Mathf.Min(allowed, Mathf.Max(0, hit.distance - 0.02f));
+                float clearance = Mathf.Max(0, hit.distance - 0.02f);
+                if (clearance >= allowed) continue;
+                allowed = clearance;
+                contact = hit;
             }
             return offset / distance * allowed;
         }

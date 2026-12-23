@@ -16,10 +16,10 @@ namespace HeroesOfDragonland.World.Editor
         private static readonly Vector2Int[] Steps =
             { new(1, 0), new(0, 1), new(1, 1), new(-1, 1) };
 
-        internal CompetitiveMapGrid(float spacing)
+        internal CompetitiveMapGrid(float spacing, float playerHalfExtent)
         {
             this.spacing = spacing;
-            halfCells = Mathf.RoundToInt(43 / spacing);
+            halfCells = Mathf.FloorToInt(playerHalfExtent / spacing);
             side = halfCells * 2 + 1;
             nodes = new Vector3?[side * side];
             edges = new List<int>[side * side];

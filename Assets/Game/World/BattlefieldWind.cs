@@ -62,6 +62,8 @@ namespace HeroesOfDragonland.World
         }
 
         private static bool IsWindModel(string model) =>
+            model.StartsWith("SM_Oak", System.StringComparison.Ordinal) ||
+            model.StartsWith("SM_Fern", System.StringComparison.Ordinal) ||
             model.StartsWith("SM_AF_TreeAncient", System.StringComparison.Ordinal) ||
             model.StartsWith("SM_AF_DeadTree", System.StringComparison.Ordinal) ||
             model.StartsWith("SM_AF_DistantTreeline", System.StringComparison.Ordinal) ||
@@ -72,6 +74,9 @@ namespace HeroesOfDragonland.World
         // Moss and team colours also appear on static scenery. Scope by both mesh and slot.
         private static string Keyword(string model, string material)
         {
+            if (model.StartsWith("SM_Oak", System.StringComparison.Ordinal))
+                return material.StartsWith("Bark", System.StringComparison.Ordinal) ? string.Empty : "BW_LEAF";
+            if (model.StartsWith("SM_Fern", System.StringComparison.Ordinal)) return "BW_GRASS";
             if (model.StartsWith("SM_BS_", System.StringComparison.Ordinal))
                 return material is "M_BS_OldCloth" or "M_FortressTeamA" or "M_FortressTeamB" ? "BW_FLAG" : null;
             if (model.StartsWith("SM_AF_GrassClump", System.StringComparison.Ordinal))

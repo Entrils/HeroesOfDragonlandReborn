@@ -28,6 +28,8 @@ namespace HeroesOfDragonland.AI
         private CharacterStats stats;
         private SkinnedMeshRenderer bow;
         private int bowDraw = -1;
+        private SkinnedMeshRenderer bowLeather;
+        private int drawClearance = -1;
         private PlayableGraph graph;
         private AnimationPlayableOutput output;
         private AnimationClipPlayable playable;
@@ -88,10 +90,9 @@ namespace HeroesOfDragonland.AI
             foreach (var renderer in animator.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 int index = renderer.sharedMesh.GetBlendShapeIndex("BowDraw");
-                if (index < 0) continue;
-                bow = renderer;
-                bowDraw = index;
-                break;
+                if (index >= 0) { bow = renderer; bowDraw = index; }
+                int clearance = renderer.sharedMesh.GetBlendShapeIndex("DrawClearance");
+                if (clearance >= 0) { bowLeather = renderer; drawClearance = clearance; }
             }
         }
 
@@ -136,6 +137,7 @@ namespace HeroesOfDragonland.AI
                     presentedDeath = true;
                     Sample(idle, 0);
                     if (bow != null) bow.SetBlendShapeWeight(bowDraw, 0);
+                    if (bowLeather != null) bowLeather.SetBlendShapeWeight(drawClearance, 0);
                     animator.transform.localRotation = restRotation * Quaternion.Euler(0, 0, 90);
                     animator.transform.localPosition = restPosition + Vector3.up * .45f;
                 }
@@ -220,6 +222,7 @@ namespace HeroesOfDragonland.AI
                 }
             }
             if (bow != null) bow.SetBlendShapeWeight(bowDraw, 100 * progress);
+            if (bowLeather != null) bowLeather.SetBlendShapeWeight(drawClearance, 100 * progress);
             wasWindingUp = windingUp;
             wasInFlight = inFlight;
             lastAge = age;

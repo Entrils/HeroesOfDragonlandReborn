@@ -59,7 +59,7 @@ namespace HeroesOfDragonland.World
             RenderSettings.ambientEquatorColor = new Color(.315f, .35f, .35f);
             RenderSettings.ambientGroundColor = new Color(.21f, .18f, .15f);
             RenderSettings.fogColor = new Color(.46f, .497f, .491f);
-            RenderSettings.fogEndDistance = 94f;
+            RenderSettings.fogEndDistance = 117.5f;
 
             for (int i = 0; i < gateLights.Length; i++)
             {

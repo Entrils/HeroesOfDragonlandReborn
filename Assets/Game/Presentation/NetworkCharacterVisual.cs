@@ -92,6 +92,7 @@ namespace HeroesOfDragonland.Presentation
             if (shownTeam != player.Team)
             {
                 shownTeam = player.Team;
+                appearance?.SetMarchOutfit(shownTeam == TeamId.TeamB);
                 visual.SetTint(shownTeam == TeamId.TeamA ? new Color(.15f,.45f,1) : new Color(1,.25f,.2f));
             }
         }

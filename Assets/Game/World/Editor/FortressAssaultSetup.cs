@@ -29,8 +29,12 @@ namespace HeroesOfDragonland.World.Editor
             if (asset == null) { asset = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(asset, Folder + "/" + name + ".asset"); }
             return asset;
         }
-        public static Vector3 World(TeamId team, Vector3 local) => (team == TeamId.TeamA ? new Vector3(-33, 0, 0) : new Vector3(33, 0, 0))
-            + Quaternion.Euler(0, team == TeamId.TeamA ? 0 : 180, 0) * local;
+        public static Vector3 World(TeamId team, Vector3 local)
+        {
+            var fortress = GameObject.Find(team == TeamId.TeamA ? "Team A Fortress" : "Team B Fortress");
+            if (fortress == null) throw new InvalidOperationException("Open the battlefield with both fortress anchors.");
+            return fortress.transform.TransformPoint(local);
+        }
         [MenuItem("Heroes of Dragonland/Battlefield/Install Fortress Assault")]
         public static void Apply()
         {
@@ -45,7 +49,7 @@ namespace HeroesOfDragonland.World.Editor
             var royal = GuardDefinition("RoyalGuard", 200, 6, 5.5f);
             var gates = new NetworkFortressGate[2]; var outerPrefabs = new NetworkEnemy[2];
             var posts = new NetworkEnemy[2, 2];
-            var map = GameObject.Find("Battlefield | 88 x 88 | primitive blockout");
+            var map = Object.FindAnyObjectByType<NavMeshSurface>()?.gameObject;
             if (map == null) throw new InvalidOperationException("Missing battlefield geometry.");
             for (int i = 0; i < 2; i++)
             {
