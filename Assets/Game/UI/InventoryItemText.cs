@@ -7,13 +7,16 @@ namespace HeroesOfDragonland.UI
 {
     public static class InventoryItemText
     {
-        public static string Describe(ItemDefinition item, int quantity, Equipment equipment, out bool requirementsMet)
+        internal static string Heading(ItemDefinition item)
+            => item.DisplayName + System.Environment.NewLine + item.Rarity + " | " + item.Category + System.Environment.NewLine;
+
+        public static string Describe(ItemDefinition item, int quantity, Equipment equipment, out bool requirementsMet, bool includeHeading = true)
         {
             requirementsMet = true;
             if (item == null) return "Empty slot";
             var text = new StringBuilder();
-            text.AppendLine(item.DisplayName).AppendLine(item.Rarity + " | " + item.Category)
-                .AppendLine("Quantity: " + quantity).AppendLine(item.Description);
+            if (includeHeading) text.Append(Heading(item));
+            text.AppendLine("Quantity: " + quantity).AppendLine(item.Description);
             if (item.EquipmentSlot != EquipmentSlot.None) text.AppendLine("Slot: " + item.EquipmentSlot);
             text.AppendLine("Weight: " + item.Weight.ToString("0.##"));
             if (equipment != null) text.AppendLine("Equipped weight: " + equipment.TotalWeight.ToString("0.##") + " (" + equipment.WeightClass + ")");

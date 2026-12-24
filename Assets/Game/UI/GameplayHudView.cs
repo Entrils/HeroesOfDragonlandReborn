@@ -19,7 +19,9 @@ namespace HeroesOfDragonland.UI
         private VisualElement root, personal, matchPanel, targetPanel, marker, notice, context;
         private Label identity, phase, objective, matchNotice, respawn, result, targetName, pacing;
         private Label recapHeadline, recapRecent, recapAssists;
-        private Label quickItem;
+        private HudLoadout loadout;
+        private Label bossReadout;
+        private bool expanded;
         private VisualElement details;
         private Label vitalsReadout, healthNumber, helpKey;
         private Label secondaryObjectives, staminaWarning, kingWarning, prompt, feedback, respawnDetails;
@@ -47,11 +49,22 @@ namespace HeroesOfDragonland.UI
         {
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
+            expanded = false;
             root.pickingMode = PickingMode.Ignore;
             root.style.flexGrow = 1;
             root.style.color = new Color(.96f, .93f, .86f);
             root.style.fontSize = 14;
-            personal = Panel("Player", 22, null, null, 22, 228);
+            L.Style(root);
+            personal = Panel("Player", 22, 22, null, null, 374);
+            personal.style.maxWidth = Length.Percent(31);
+            personal.style.paddingLeft = 86;
+            personal.style.minHeight = 99;
+            var seal = ForgeIcons.Create(52);
+            seal.style.position = Position.Absolute;
+            seal.style.left = 9;
+            seal.style.top = 22;
+            ForgeIcons.Emblem(seal);
+            personal.Add(seal);
             var playerHeader = new VisualElement();
             playerHeader.style.flexDirection = FlexDirection.Row;
             playerHeader.style.justifyContent = Justify.SpaceBetween;
@@ -59,18 +72,24 @@ namespace HeroesOfDragonland.UI
             identity = Label(playerHeader, "");
             Heading(identity);
             healthNumber = Label(playerHeader, "");
-            health = new HudMeter(personal, new Color32(171, 53, 66, 255), 12);
-            stamina = new HudMeter(personal, new Color32(106, 155, 109, 255), 8);
+            health = new HudMeter(personal, new Color32(193, 57, 45, 255), 16, true);
+            mana = new HudMeter(personal, new Color32(70, 127, 178, 255), 11);
+            mana.style.width = Length.Percent(81);
+            stamina = new HudMeter(personal, new Color32(117, 153, 85, 255), 11);
+            stamina.style.width = Length.Percent(92);
+            HudMetalwork.Sigil(health, new Vector2(6, 12), new Vector2(0, 5), new Vector2(2, 1),
+                new Vector2(6, 3), new Vector2(10, 1), new Vector2(12, 5));
+            HudMetalwork.Sigil(mana, new Vector2(6, 0), new Vector2(11, 6), new Vector2(6, 12), new Vector2(1, 6));
+            HudMetalwork.Sigil(stamina, new Vector2(8, 0), new Vector2(2, 7), new Vector2(6, 7),
+                new Vector2(4, 12), new Vector2(11, 5), new Vector2(7, 5));
+            xp = new HudMeter(personal, HudMetalwork.Brass, 5);
             staminaWarning = Label(personal, "");
-            mana = new HudMeter(personal, new Color32(81, 139, 177, 255), 7);
-            xp = new HudMeter(personal, HudMetalwork.Brass, 4);
-            quickItem = Label(personal, "");
-            quickItem.name = "QuickItem";
-            quickItem.style.marginTop = 7;
-            quickItem.style.color = new Color(.9f, .76f, .55f);
+            loadout = new HudLoadout();
+            root.Add(loadout);
             SetQuickItem(0, 0, null, 0);
             var match = Panel("Match", null, 14, null, null, 234);
             matchPanel = match;
+            match.style.maxWidth = Length.Percent(28);
             Center(match);
             phase = Label(match, "Not connected");
             Heading(phase);
@@ -85,7 +104,8 @@ namespace HeroesOfDragonland.UI
             kingA.style.flexBasis = kingB.style.flexBasis = 0;
             kingA.style.flexGrow = kingB.style.flexGrow = 1;
             matchNotice = Label(match, "");
-            details = Panel("HudDetails", null, 22, 22, null, 308);
+            details = Panel("HudDetails", 22, 154, null, null, 308);
+            personal.RegisterCallback<GeometryChangedEvent>(_ => details.style.top = personal.layout.yMax + 8);
             objective = Label(details, "");
             Heading(objective);
             vitalsReadout = Label(details, "");
@@ -100,14 +120,29 @@ namespace HeroesOfDragonland.UI
             controlHints = Label(details, "");
             Label(details, "Map: ▲ You · ● Ally · □ Fort · K King · ◇ Camp · ◆ Boss · + Objective\n! Revealed · x Cleared · ? Unknown · – Unavailable");
             details.style.display = DisplayStyle.None;
-            bossPanel = Panel("Boss", null, 80, null, null, 282);
+            bossPanel = Panel("Boss", null, null, null, 24, 800);
+            bossPanel.style.maxWidth = Length.Percent(47);
             Center(bossPanel);
-            match.RegisterCallback<GeometryChangedEvent>(evt => bossPanel.style.top = evt.newRect.yMax + 10);
-            bossName = Label(bossPanel, "");
+            var bossTitle = new VisualElement();
+            bossTitle.style.flexDirection = FlexDirection.Row;
+            bossTitle.style.alignItems = Align.Center;
+            bossPanel.Add(bossTitle);
+            bossName = Label(bossTitle, "");
             Heading(bossName);
-            bossName.style.unityTextAlign = TextAnchor.MiddleCenter;
-            bossHealth = new HudMeter(bossPanel, new Color32(154, 65, 96, 255), 9);
-            bossStatus = Label(bossPanel, ""); bossMove = Label(bossPanel, "");
+            bossName.style.fontSize = 21;
+            bossName.style.flexGrow = 1;
+            bossReadout = Label(bossTitle, "");
+            bossReadout.style.color = HudMetalwork.Brass;
+            bossHealth = new HudMeter(bossPanel, new Color32(175, 43, 35, 255), 17, true);
+            var warning = new VisualElement();
+            warning.style.flexDirection = FlexDirection.Row;
+            warning.style.justifyContent = Justify.SpaceBetween;
+            bossPanel.Add(warning);
+            bossStatus = Label(warning, "");
+            bossMove = Label(warning, "");
+            bossMove.style.unityFontStyleAndWeight = FontStyle.Bold;
+            HudMetalwork.Inlay(bossPanel);
+            bossPanel.RegisterCallback<GeometryChangedEvent>(_ => PositionLowerHud());
             SetBoss(false);
             targetPanel = Panel("Target", null, null, null, 28, 176);
             Center(targetPanel);
@@ -150,6 +185,8 @@ namespace HeroesOfDragonland.UI
             marker.style.color = new Color(1, .85f, .2f);
             marker.style.width = 40; marker.style.height = 44;
             root.Add(marker);
+            details.BringToFront();
+            targetPanel.RegisterCallback<GeometryChangedEvent>(_ => PositionLowerHud());
             IgnorePicking(root);
             SetLocal(false); SetTarget(false); SetKing(true, 0, 0); SetKing(false, 0, 0);
             SetMatch("Not connected", "Join a match to see objectives.", "");
@@ -209,7 +246,11 @@ namespace HeroesOfDragonland.UI
             if (show)
                 controlHints.text = $"{Key(PlayerControl.Forward)} / {Key(PlayerControl.Left)} / {Key(PlayerControl.Back)} / {Key(PlayerControl.Right)} Move · {Key(PlayerControl.Dodge)} Dodge · {Key(PlayerControl.Lock)} Lock\n"
                     + $"{Key(PlayerControl.Ping)} / {Key(PlayerControl.Danger)} / {Key(PlayerControl.Retreat)} Ping · {Key(PlayerControl.UseSlot)} Use · {Key(PlayerControl.Inventory)} Inventory · {Key(PlayerControl.Skills)} Skills · {Key(PlayerControl.Menu)} Menu";
-            details.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (expanded != show)
+            {
+                expanded = show;
+                details.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             if (show) vitalsReadout.text = $"{health.Readout}\n{stamina.Readout}\n{mana.Readout}\n{xp.Readout}\n{kingA.Readout} · {kingB.Readout}";
         }
         private static void IgnorePicking(VisualElement element)
@@ -224,29 +265,47 @@ namespace HeroesOfDragonland.UI
         public void SetBoss(bool visible, string name = "", string status = "", float current = 0, float maximum = 0, string move = "", bool isTarget = false)
         {
             if (bossPanel == null) return;
+            if (!visible && !HasBoss) return;
             bossPanel.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             bossIsTarget = visible && isTarget;
             UpdateTargetPanel();
-            bossName.text = name;
-            SetHint(bossStatus, status, HudMetalwork.Brass);
-            SetHint(bossMove, move, Color.white);
+            bossName.text = L.Tr(name);
+            bossReadout.text = maximum > 0 ? Mathf.CeilToInt(current).ToString("N0") : "";
+            SetHint(bossStatus, L.Tr(status), HudMetalwork.Brass);
+            SetHint(bossMove, L.Tr(move), Color.white);
             Value(bossHealth, "Health", current, maximum);
+            if (!visible) bossHealth.ResetTrail();
         }
         public void SetLocal(bool visible)
         {
+            loadout.SetLocal(visible);
             personal.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             helpKey.style.display = personal.style.display;
             if (visible) return;
+            health.ResetTrail();
             SetRespawn("");
             SetDeathRecap();
         }
         public void SetIdentity(string text) => identity.text = text;
-        public void SetQuickItem(int slotCount, int index, string itemName, long quantity)
+        public void SetQuickItem(int slotCount, int index, string itemName, long quantity,
+            HeroesOfDragonland.Items.ItemDefinition definition = null)
         {
-            if (quickItem == null) return;
-            quickItem.style.display = slotCount > 0 && quantity > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            quickItem.text = $"[{PlayerBindings.Hint(PlayerControl.UseSlot)}]  {itemName}  ×{quantity}";
+            loadout?.SetQuick(definition, $"{index + 1}/{slotCount}   {L.Tr(itemName)}  ×{quantity}\n[{PlayerBindings.Hint(PlayerControl.UseSlot)}]",
+                slotCount > 0 && quantity > 0);
         }
+
+        internal void SetActiveSkills(HeroesOfDragonland.Skills.SessionSkills value) => loadout?.SetSkills(value);
+
+        private void PositionLowerHud()
+        {
+            if (targetPanel == null || context == null) return;
+            float bottom = HasBoss ? 36 + HeightOf(bossPanel, 91) : 28;
+            targetPanel.style.bottom = bottom;
+            context.style.bottom = bottom + (locked && !bossIsTarget ? HeightOf(targetPanel, 50) + 10 : 10);
+        }
+
+        private static float HeightOf(VisualElement panel, float fallback)
+            => panel.layout.height > 0 ? panel.layout.height : fallback;
         public void SetHealth(float value, float maximum)
         {
             Value(health, "Health", value, maximum);
@@ -267,6 +326,7 @@ namespace HeroesOfDragonland.UI
         private void UpdateTargetPanel()
         {
             if (targetPanel != null) targetPanel.style.display = locked && !bossIsTarget ? DisplayStyle.Flex : DisplayStyle.None;
+            PositionLowerHud();
         }
         public void SetTargetName(string value) => targetName.text = value;
         public void SetTargetHealth(float value, float maximum) => Value(targetHealth, "Health", value, maximum);

@@ -141,6 +141,13 @@ namespace HeroesOfDragonland.UI
                 await Capture(screenshots, "Lobby");
                 match.TryStartLobby();
                 await Until(() => match.CanPlay);
+                var hud = Object.FindAnyObjectByType<GameplayHudView>();
+                await Until(() => hud != null && hud.HasLocalPlayer);
+                var playerPlate = hud.GetComponent<UIDocument>().rootVisualElement.Q("Player");
+                if (playerPlate?.Q<Image>()?.image == null || Resources.Load<Texture2D>("Dragonland/ForgeBanner") == null
+                    || Resources.Load<Texture2D>("Dragonland/ForgeItems") == null)
+                    throw new Exception("In-game HUD, item or match artwork is missing.");
+                await Capture(screenshots, "BattlefieldHUD");
                 var lobbyPanel = session.GetComponent<MultiplayerLobbyPanel>();
                 lobbyPanel.SetSettingsOpen(true);
                 var matchSettings = Object.FindObjectsByType<UIDocument>().Select(item => item.rootVisualElement.Q<SettingsPage>()).First(item => item != null);
@@ -153,6 +160,16 @@ namespace HeroesOfDragonland.UI
                 var skills = Object.FindAnyObjectByType<SessionSkillsPanel>().GetComponent<UIDocument>().rootVisualElement;
                 Submit(skills.Q<Button>("SkillsShortcut"));
                 await Until(() => skills.Q("SessionSkillsWindow").resolvedStyle.display == DisplayStyle.Flex);
+                var options = skills.Query<SkillMedallion>().ToList()
+                    .Where(node => node.style.display.value == DisplayStyle.Flex).ToList();
+                if (options.Count == 0 || options.Any(node => node.Q<Image>()?.image == null))
+                    throw new Exception("Skill branch is empty or missing artwork.");
+                var inspected = options.Last();
+                Submit(inspected);
+                await Until(() => inspected.ClassListContains("forge-picked"));
+                if (skills.Query<VisualElement>(className: "dl-skill-card").ToList()
+                    .Count(card => card.style.display.value == DisplayStyle.Flex) != 1)
+                    throw new Exception("Skill selection must show exactly one detail panel.");
                 await Capture(screenshots, "Skills");
                 Submit(skills.Q("SessionSkillsWindow"), "Close");
                 var bag = Object.FindAnyObjectByType<InventoryEquipmentView>().GetComponent<UIDocument>().rootVisualElement;

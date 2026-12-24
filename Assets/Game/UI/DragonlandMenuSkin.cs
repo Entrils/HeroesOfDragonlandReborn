@@ -47,9 +47,9 @@ namespace HeroesOfDragonland.UI
             valley = Resources.Load<Texture2D>("Dragonland/TitleValley");
             var ivory = new Color32(246, 235, 211, 255);
             var brass = new Color32(218, 183, 122, 255);
-            var plate = Surface(new Color32(22, 38, 42, 255), new Color32(129, 111, 77, 255));
-            var inset = Surface(new Color32(38, 57, 57, 255), new Color32(111, 123, 108, 255));
-            var lit = Surface(new Color32(67, 83, 75, 255), brass);
+            var plate = Surface(new Color32(18, 16, 15, 249), new Color32(129, 111, 77, 255));
+            var inset = Surface(new Color32(34, 28, 22, 255), new Color32(107, 86, 56, 255));
+            var lit = Surface(new Color32(83, 59, 34, 255), brass);
             var gold = Surface(new Color32(185, 148, 88, 255), new Color32(247, 215, 159, 255));
             var brightGold = Surface(new Color32(222, 186, 123, 255), ivory);
             skin.box = Frame(skin.box, plate, 12);

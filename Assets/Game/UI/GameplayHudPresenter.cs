@@ -27,6 +27,8 @@ namespace HeroesOfDragonland.UI
         internal bool IsLockedTarget(CharacterStats candidate) => target != null && targetStats == candidate;
         public GameplayHudView View => view;
         private QuickItemSlots quickItems;
+        private HeroesOfDragonland.Skills.SessionSkills sessionSkills;
+        private float refreshSkillsAt;
         public QuickItemSelection SelectedQuickItem => quickItems?.Selected ?? default;
         public event System.Action<QuickItemSelection> QuickItemChanged;
 
@@ -41,7 +43,7 @@ namespace HeroesOfDragonland.UI
 
         private void ShowQuickItem(QuickItemSelection selection)
         {
-            view.SetQuickItem(selection.SlotCount, selection.Index, selection.Item?.DisplayName, selection.Quantity);
+            view.SetQuickItem(selection.SlotCount, selection.Index, selection.Item?.DisplayName, selection.Quantity, selection.Item);
             QuickItemChanged?.Invoke(selection);
         }
         private void Awake() => view = GetComponent<GameplayHudView>();
@@ -64,6 +66,11 @@ namespace HeroesOfDragonland.UI
                 && candidate != null && candidate.IsValid && candidate.HasInputAuthority) local = candidate;
             // Discovery only: lifecycle changes replace avatars and objective IDs. Values use events.
             if (!ReferenceEquals(local, actor)) BindPlayer(local);
+            if (actor != null && Time.unscaledTime >= refreshSkillsAt)
+            {
+                view.SetActiveSkills(sessionSkills);
+                refreshSkillsAt = Time.unscaledTime + .1f;
+            }
             var fortress = bootstrap != null ? bootstrap.GetComponent<NetworkFortressSpawner>() : null;
             var current = fortress != null ? fortress.Match : null;
             if (current != null && (current.Object == null || !current.Object.IsValid)) current = null;
@@ -90,6 +97,8 @@ namespace HeroesOfDragonland.UI
             if (respawn != null) { respawn.Died -= RefreshRespawn; respawn.Respawned -= RefreshRespawn; respawn.RespawnCountdownChanged -= OnCountdown; }
             OnTargetChanged(null);
             actor = value; stats = null; progression = null; targeting = null; respawn = null;
+            sessionSkills = actor != null ? actor.GetComponent<HeroesOfDragonland.Skills.SessionSkills>() : null;
+            view.SetActiveSkills(sessionSkills);
             BindQuickItems(actor != null ? actor.GetComponent<NetworkInventory>()?.QuickSlots : null);
             localTeam = actor != null ? actor.GetComponent<NetworkTestPlayer>().Team : TeamId.Unassigned;
             view.SetLocal(actor != null);
@@ -192,7 +201,7 @@ namespace HeroesOfDragonland.UI
             if (match.MatchEnded)
             {
                 // Phase callbacks can run after despawn, before LateUpdate rebinds the avatar.
-                outcome = localTeam != TeamId.Unassigned ? (localTeam == match.Winner ? "VICTORY" : "DEFEAT") + " · " + TeamName(match.Winner) : TeamName(match.Winner) + " wins";
+                outcome = localTeam != TeamId.Unassigned ? (localTeam == match.Winner ? L.Tr("Victory") : L.Tr("Defeat")).ToUpperInvariant() + " · " + TeamName(match.Winner) : TeamName(match.Winner) + " wins";
             }
             view.SetMatch(state, goal, outcome, match.State == MatchPhase.Finished
                 || match.State == MatchPhase.ReturningToLobby || match.PreparationError.ToString().Length > 0);

@@ -352,3 +352,80 @@
 }
 .dl-language-popup .unity-base-dropdown__label { color: #f2e7d2; }
 .dl-binding-name { min-height: 23px; }
+
+/* In-match windows. Keep the centre of each plate dark behind the artwork. */
+.dl-window.forge-window {
+    background-color: rgba(15, 13, 12, 0.92);
+    color: #e2d7bf;
+}
+.forge-window .dl-window-header {
+    border-bottom-width: 0;
+    padding-bottom: 2px;
+    margin-bottom: 2px;
+}
+.forge-window .dl-window-title {
+    color: #efd39a;
+    font-size: 25px;
+    letter-spacing: 1px;
+    white-space: normal;
+}
+.forge-window .dl-section-title {
+    letter-spacing: 1px;
+    border-bottom-color: #675337;
+}
+.forge-window .forge-slot, .forge-window .forge-node,
+.forge-window .dl-action, .forge-window .dl-branch {
+    background-image: none;
+    border-radius: 0;
+    border-width: 1px;
+    border-color: #5b4b37;
+    background-color: #181510;
+    color: #e6d9c2;
+    transition-property: background-color, border-color;
+    transition-duration: 120ms;
+}
+.forge-window .forge-slot { background-color: #0e0d0c; }
+.forge-window .forge-node {
+    width: 47%;
+    min-height: 128px;
+    padding: 8px 3px;
+    margin: 4px 1%;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.forge-window .forge-node Label {
+    white-space: normal;
+    -unity-text-align: middle-center;
+    font-size: 15px;
+    margin: 4px 0;
+}
+.forge-window .forge-node.dl-learned { border-bottom-color: #f0c475; color: #f2cf92; }
+.forge-window .dl-branch-selected, .forge-window .dl-learn,
+.forge-window .forge-picked {
+    border-color: #d7b573;
+    background-color: #41301c;
+    color: #ffe2aa;
+}
+.forge-window .forge-slot:hover, .forge-window .forge-node:hover,
+.forge-window .dl-branch:hover, .forge-window .dl-action:hover,
+.forge-window .forge-slot:focus, .forge-window .forge-node:focus,
+.forge-window .dl-branch:focus, .forge-window .dl-action:focus {
+    border-color: #f1c887;
+    background-color: #523a21;
+    color: #fff1cd;
+}
+.forge-window .dl-action:disabled {
+    background-color: #1b1815;
+    color: #998f7f;
+    border-color: #40382e;
+}
+.forge-window .dl-skill-card {
+    background-color: #14120f;
+    border-color: #55432c;
+    padding: 16px;
+}
+.forge-window .dl-skill-top { flex-wrap: wrap; margin-bottom: 10px; }
+.forge-window .dl-skill-card .dl-action { margin-top: 12px; flex-grow: 1; }
+.forge-window .unity-popup-field__input { background-color: #251e16; border-color: #82653d; }

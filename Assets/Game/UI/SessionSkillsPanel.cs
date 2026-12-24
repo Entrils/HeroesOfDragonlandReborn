@@ -24,6 +24,9 @@ namespace HeroesOfDragonland.UI
         private readonly Button[] branches = new Button[4];
         private static readonly string[] BranchNames = { L.Source("Warrior"), L.Source("Agility"), L.Source("Magic"), L.Source("Survival") };
         private SkillBranch branch;
+        private readonly SkillMedallion[] nodes = new SkillMedallion[SessionSkills.Capacity];
+        private int selectedNode = -1;
+        private Image selectedIcon;
         private NetworkSessionSkills network;
         private SessionSkills skills;
         private LocalGameplayInputGate gate;
@@ -48,8 +51,8 @@ namespace HeroesOfDragonland.UI
             root.Add(toggle);
             backdrop = HudMetalwork.WindowBackdrop(root);
             window = new VisualElement { name = "SessionSkillsWindow" };
-            window.style.width = Length.Percent(88); window.style.maxWidth = 820;
-            window.style.height = Length.Percent(84);
+            window.style.width = Length.Percent(94); window.style.maxWidth = 1180;
+            window.style.height = Length.Percent(89); window.style.maxHeight = 840;
             HudMetalwork.StyleWindow(window);
             window.style.paddingLeft = window.style.paddingRight = 16;
             window.style.paddingTop = window.style.paddingBottom = 12; root.Add(window);
@@ -73,11 +76,30 @@ namespace HeroesOfDragonland.UI
                 tabs.Add(branches[i]);
             }
             window.Add(tabs);
-            var scroll = new ScrollView(); scroll.style.minHeight = 0; scroll.style.flexGrow = 1; window.Add(scroll);
-            scroll.Add(presetPicker);
+            HudMetalwork.Inlay(window);
+            var body = new VisualElement();
+            body.style.flexDirection = FlexDirection.Row;
+            body.style.flexGrow = 1;
+            body.style.minHeight = 0;
+            window.Add(body);
+            var choices = new ScrollView(ScrollViewMode.Vertical);
+            choices.style.width = Length.Percent(48);
+            var grid = new VisualElement();
+            grid.style.flexDirection = FlexDirection.Row;
+            grid.style.flexWrap = Wrap.Wrap;
+            choices.Add(grid);
+            body.Add(choices);
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.style.width = Length.Percent(52);
+            body.Add(scroll);
+            selectedIcon = ForgeIcons.Create(105);
+            selectedIcon.style.alignSelf = Align.Center;
+            scroll.Add(selectedIcon);
             for (int i = 0; i < SessionSkills.Capacity; i++)
             {
                 int index = i;
+                nodes[i] = new SkillMedallion(() => { selectedNode = index; Refresh(); });
+                grid.Add(nodes[i]);
                 var card = cards[i] = new VisualElement(); card.AddToClassList("dl-skill-card");
                 var top = new VisualElement(); top.AddToClassList("dl-skill-top");
                 names[i] = new Label(); names[i].AddToClassList("dl-skill-name"); top.Add(names[i]);
@@ -92,6 +114,7 @@ namespace HeroesOfDragonland.UI
                 use[i].AddToClassList("dl-action");
                 buttons.Add(learn[i]); buttons.Add(use[i]); card.Add(buttons); scroll.Add(card);
             }
+            scroll.Add(presetPicker);
             status = new Label(); status.style.whiteSpace = WhiteSpace.Normal; status.style.marginTop = 8; window.Add(status);
             SetOpen(false); toggle.style.display = DisplayStyle.None;
         }
@@ -161,14 +184,22 @@ namespace HeroesOfDragonland.UI
                 branches[i].text = hasPriority ? L.Format("{0} (preset)", L.Tr(BranchNames[i])) : L.Tr(BranchNames[i]);
                 branches[i].EnableInClassList("dl-branch-selected", tab == branch);
             }
+            var selection = skills.GetDefinition(selectedNode);
+            if (selection == null || selection.Branch != branch) selectedNode = -1;
+            if (selectedNode < 0) selectedIcon.style.display = DisplayStyle.None;
             for (int i = 0; i < SessionSkills.Capacity; i++)
             {
                 var definition = skills.GetDefinition(i);
                 bool visible = definition != null && definition.Branch == branch;
-                cards[i].style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+                nodes[i].style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+                if (visible && selectedNode < 0) selectedNode = i;
+                cards[i].style.display = visible && selectedNode == i ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!visible) continue;
                 bool canLearn = skills.CanLearn(i, out string learnReason), canUse = skills.CanActivate(i, out string useReason);
                 int rank = skills.GetRank(i);
+                nodes[i].ShowSkill(definition, rank, selectedNode == i, canLearn);
+                if (i != selectedNode) continue;
+                ForgeIcons.Skill(selectedIcon, definition);
                 string blocker = rank == definition.MaxRank && definition.Kind == SkillKind.Active ? useReason : learnReason;
                 learn[i].text = rank == 0 ? L.Tr("Learn") : L.Tr("Rank up");
                 learn[i].style.display = rank < definition.MaxRank ? DisplayStyle.Flex : DisplayStyle.None;
@@ -181,10 +212,10 @@ namespace HeroesOfDragonland.UI
                 int targetRank = 0;
                 int priority = preset?.SkillPriority(definition, out targetRank) ?? 0;
                 string recommendation = priority > 0 ? $" | Preset #{priority}, target rank {targetRank}" : "";
-                names[i].text = definition.DisplayName;
+                names[i].text = L.Tr(definition.DisplayName);
                 ranks[i].text = definition.Kind + "   ·   Rank " + rank + " / " + definition.MaxRank;
                 cards[i].EnableInClassList("dl-learned", rank > 0);
-                descriptions[i].text = definition.Description + recommendation + "\nRequires: " + requirements + " | Points: " + definition.PointCost
+                descriptions[i].text = L.Tr(definition.Description) + recommendation + "\n\nRequires: " + requirements + " | Points: " + definition.PointCost
                     + (definition.Kind == SkillKind.Active ? " | Mana: " + skills.ManaCost(definition).ToString("0.##") + " | Cooldown: " + skills.Cooldown(definition).ToString("0.##") + "s" : "")
                     + (definition.Ability != null ? " | Cast: " + definition.Ability.CastTime + "s | Range: " + definition.Ability.Range + "m" : "")
                     + (skills.CooldownRemaining(i) > 0 ? "\nReady in " + skills.CooldownRemaining(i).ToString("0.0") + "s" : "");

@@ -14,7 +14,7 @@ namespace HeroesOfDragonland.Multiplayer
     public sealed class MultiplayerLobbyPanel : MonoBehaviour
     {
         private MultiplayerBootstrap bootstrap;
-        private Vector2 scroll;
+        private Vector2 scroll, matchMenuScroll;
         private GUIStyle messageStyle;
         private PlaytestSettings settings;
         private LocalGameplayInputGate inputGate;
@@ -131,10 +131,29 @@ namespace HeroesOfDragonland.Multiplayer
             if (inMatch)
             {
                 var camera = Camera.main;
-                if (match.CanPlay && camera != null && camera.TryGetComponent<HeroesOfDragonland.World.BattlefieldCamera>(out var battlefield) && battlefield.IsCaptured)
-                    return;
-                GUILayout.BeginArea(new Rect(Screen.width - 238, 16, 222, Mathf.Min(300, Screen.height - 32)), GUI.skin.box);
-                if (match.CanPlay) GUILayout.Label(L.Format("Resume [{0}]", PlayerBindings.Hint(PlayerControl.Resume)));
+                var battlefield = camera != null ? camera.GetComponent<HeroesOfDragonland.World.BattlefieldCamera>() : null;
+                if (match.CanPlay && battlefield != null && battlefield.IsCaptured) return;
+                bool canResume = match.CanPlay && battlefield != null && battlefield.CanResume;
+                float menuWidth = Mathf.Min(canResume ? 352 : 238, Screen.width - 32);
+                float menuHeight = Mathf.Min(canResume ? 338 : 218, Screen.height - 32);
+                float top = canResume ? (Screen.height - menuHeight) * .5f : 16;
+                if (canResume)
+                {
+                    Color previousTint = GUI.color;
+                    GUI.color = new Color(.02f, .016f, .012f, .55f);
+                    GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+                    GUI.color = previousTint;
+                }
+                float left = canResume ? (Screen.width - menuWidth) * .5f : Screen.width - menuWidth - 16;
+                GUILayout.BeginArea(new Rect(left, top, menuWidth, menuHeight), GUI.skin.box);
+                matchMenuScroll = GUILayout.BeginScrollView(matchMenuScroll);
+                if (canResume)
+                {
+                    DragonlandMenuSkin.Banner(L.Tr("Match menu"));
+                    GUILayout.Space(10);
+                    if (GUILayout.Button(L.Format("Resume [{0}]", PlayerBindings.Hint(PlayerControl.Resume)),
+                        DragonlandMenuSkin.Primary, GUILayout.MinHeight(38))) battlefield.ResumeFromMenu();
+                }
                 if (settings != null && GUILayout.Button(L.Tr("Settings"))) SetSettingsOpen(true);
 #if UNITY_EDITOR || DEBUG
                 if (GUILayout.Button(L.Tr("Feedback"))) ClosedAlphaFeedbackMenu.Open();
@@ -142,6 +161,7 @@ namespace HeroesOfDragonland.Multiplayer
                 if (results.HasResult && GUILayout.Button(L.Tr("Match results"))) results.Open();
                 if (GUILayout.Button(L.Tr("Leave match")) && !bootstrap.Busy) _ = bootstrap.Disconnect();
                 if (GUILayout.Button(L.Tr("Quit game"))) Quit();
+                GUILayout.EndScrollView();
                 GUILayout.EndArea();
                 return;
             }

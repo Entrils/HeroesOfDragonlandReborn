@@ -6,14 +6,14 @@ namespace HeroesOfDragonland.UI
     // All coordinates are panel units. The frame and emblems scale with the HUD document.
     internal static class HudMetalwork
     {
-        internal static readonly Color Brass = new Color32(185, 152, 95, 255);
-        internal static readonly Color Ink = new Color32(17, 20, 26, 239);
+        internal static readonly Color Brass = new Color32(219, 184, 120, 255);
+        internal static readonly Color Ink = new Color32(12, 12, 15, 235);
 
         internal static VisualElement WindowBackdrop(VisualElement parent)
         {
             var backdrop = new VisualElement { pickingMode = PickingMode.Ignore };
             backdrop.StretchToParentSize();
-            backdrop.style.backgroundColor = new Color(.035f, .07f, .085f, .64f);
+            backdrop.style.backgroundColor = new Color(.015f, .012f, .01f, .81f);
             backdrop.style.display = DisplayStyle.None;
             parent.Add(backdrop);
             return backdrop;
@@ -24,6 +24,7 @@ namespace HeroesOfDragonland.UI
             var sheet = Resources.Load<StyleSheet>("Dragonland/FrontEnd");
             if (sheet != null) window.styleSheets.Add(sheet);
             window.AddToClassList("dl-window");
+            window.AddToClassList("forge-window");
             L.Style(window);
             Plate(window);
         }
@@ -32,7 +33,10 @@ namespace HeroesOfDragonland.UI
         {
             var header = new VisualElement();
             header.AddToClassList("dl-window-header");
-            header.Add(Crown());
+            var crest = ForgeIcons.Create(42);
+            ForgeIcons.Emblem(crest);
+            crest.AddToClassList("forge-seal");
+            header.Add(crest);
             var label = L.Label(title);
             label.AddToClassList("dl-window-title");
             header.Add(label);
@@ -53,13 +57,19 @@ namespace HeroesOfDragonland.UI
                 pen.lineWidth = 1;
                 pen.strokeColor = new Color32(105, 88, 63, 235);
                 pen.Stroke();
-                pen.BeginPath();
-                pen.MoveTo(new Vector2(2, 12));
-                pen.LineTo(new Vector2(2, 8));
-                pen.LineTo(new Vector2(8, 2));
-                pen.LineTo(new Vector2(27, 2));
-                pen.strokeColor = Brass;
-                pen.Stroke();
+                for (int i = 0; i < 4; i++)
+                {
+                    float sx = (i & 1) == 0 ? 1 : -1, sy = i < 2 ? 1 : -1;
+                    float x = sx > 0 ? 2 : w - 2, y = sy > 0 ? 2 : h - 2;
+                    pen.BeginPath();
+                    pen.MoveTo(new Vector2(x, y + sy * 15));
+                    pen.LineTo(new Vector2(x, y + sy * 6));
+                    pen.LineTo(new Vector2(x + sx * 6, y));
+                    pen.LineTo(new Vector2(x + sx * Mathf.Min(w * .25f, 38), y));
+                    pen.strokeColor = Brass;
+                    pen.lineWidth = 1.5f;
+                    pen.Stroke();
+                }
             };
         }
 
@@ -76,6 +86,53 @@ namespace HeroesOfDragonland.UI
             pen.LineTo(new Vector2(x, y + h - cut));
             pen.LineTo(new Vector2(x, y + cut));
             pen.ClosePath();
+        }
+
+        internal static void Inlay(VisualElement parent)
+        {
+            var rule = new VisualElement { pickingMode = PickingMode.Ignore };
+            rule.style.height = 12;
+            rule.style.flexShrink = 0;
+            rule.generateVisualContent += context =>
+            {
+                float half = rule.contentRect.width * .5f;
+                if (half < 20) return;
+                var p = context.painter2D;
+                p.BeginPath();
+                p.MoveTo(new Vector2(0, 6));
+                p.LineTo(new Vector2(half - 12, 6));
+                p.LineTo(new Vector2(half, 1));
+                p.LineTo(new Vector2(half + 12, 6));
+                p.LineTo(new Vector2(half * 2, 6));
+                p.MoveTo(new Vector2(half - 12, 6));
+                p.LineTo(new Vector2(half, 11));
+                p.LineTo(new Vector2(half + 12, 6));
+                p.strokeColor = Brass;
+                p.lineWidth = 1;
+                p.Stroke();
+            };
+            parent.Add(rule);
+        }
+
+        internal static void Sigil(VisualElement meter, params Vector2[] outline)
+        {
+            var mark = new VisualElement { pickingMode = PickingMode.Ignore };
+            mark.style.position = Position.Absolute;
+            mark.style.width = mark.style.height = 12;
+            mark.style.left = -17;
+            mark.style.top = Length.Percent(50);
+            mark.style.translate = new Translate(0, -6);
+            mark.generateVisualContent += context =>
+            {
+                var p = context.painter2D;
+                p.BeginPath();
+                p.MoveTo(outline[0]);
+                for (int i = 1; i < outline.Length; i++) p.LineTo(outline[i]);
+                p.ClosePath();
+                p.fillColor = Brass;
+                p.Fill();
+            };
+            meter.Add(mark);
         }
 
         internal static VisualElement Crown()
@@ -147,11 +204,12 @@ namespace HeroesOfDragonland.UI
     internal sealed class HudMeter : VisualElement
     {
         private readonly Color tint;
-        private float fraction;
+        private float fraction, trail, trailStart;
+        private readonly IVisualElementScheduledItem damageAnimation;
         internal float Fraction => fraction;
         internal string Readout { get; private set; }
 
-        internal HudMeter(VisualElement parent, Color tint, int height)
+        internal HudMeter(VisualElement parent, Color tint, int height, bool damageTrail = false)
         {
             this.tint = tint;
             style.height = height;
@@ -159,6 +217,11 @@ namespace HeroesOfDragonland.UI
             style.marginTop = 3;
             generateVisualContent += Paint;
             parent.Add(this);
+            if (damageTrail)
+            {
+                damageAnimation = schedule.Execute(AnimateTrail).Every(16);
+                damageAnimation.Pause();
+            }
         }
 
         internal void Set(float value, float maximum, string readout)
@@ -166,8 +229,33 @@ namespace HeroesOfDragonland.UI
             Readout = readout;
             float next = maximum > 0 ? Mathf.Clamp01(value / maximum) : 0;
             if (fraction == next) return;
+            if (damageAnimation != null)
+            {
+                if (next < fraction)
+                {
+                    trail = Mathf.Max(trail, fraction);
+                    trailStart = Time.unscaledTime;
+                    damageAnimation.Resume();
+                }
+                else ResetTrail();
+            }
             fraction = next;
             MarkDirtyRepaint();
+        }
+
+        internal void ResetTrail()
+        {
+            trail = 0;
+            damageAnimation?.Pause();
+            MarkDirtyRepaint();
+        }
+
+        private void AnimateTrail()
+        {
+            float age = Time.unscaledTime - trailStart;
+            if (age < .12f) return;
+            if (age >= .55f) ResetTrail();
+            else MarkDirtyRepaint();
         }
 
         private void Paint(MeshGenerationContext context)
@@ -176,11 +264,19 @@ namespace HeroesOfDragonland.UI
             if (w < 3 || h < 3) return;
             var p = context.painter2D;
             HudMetalwork.Bevel(p, .5f, .5f, w - 1, h - 1, 3);
-            p.fillColor = new Color32(34, 35, 42, 255);
+            p.fillColor = new Color32(37, 27, 27, 255);
             p.Fill();
-            p.strokeColor = new Color32(110, 96, 77, 240);
+            p.strokeColor = new Color32(159, 130, 86, 245);
             p.lineWidth = 1;
             p.Stroke();
+            if (trail > fraction)
+            {
+                float t = Mathf.Clamp01((Time.unscaledTime - trailStart - .12f) / .43f);
+                float delayed = Mathf.SmoothStep(trail, fraction, t);
+                HudMetalwork.Bevel(p, 1.5f, 1.5f, (w - 3) * delayed, h - 3, 2);
+                p.fillColor = HudMetalwork.Brass;
+                p.Fill();
+            }
             float fill = (w - 3) * fraction;
             if (fill <= 0) return;
             HudMetalwork.Bevel(p, 1.5f, 1.5f, fill, h - 3, 2);
@@ -190,7 +286,12 @@ namespace HeroesOfDragonland.UI
             p.BeginPath();
             p.MoveTo(new Vector2(3, 2.5f));
             p.LineTo(new Vector2(fill - 1, 2.5f));
-            p.strokeColor = Color.Lerp(tint, Color.white, .46f);
+            p.strokeColor = Color.Lerp(tint, Color.white, .48f);
+            p.Stroke();
+            p.BeginPath();
+            p.MoveTo(new Vector2(3, h - 2.5f));
+            p.LineTo(new Vector2(fill - 1, h - 2.5f));
+            p.strokeColor = Color.Lerp(tint, Color.black, .5f);
             p.Stroke();
         }
     }

@@ -23,6 +23,11 @@ namespace HeroesOfDragonland.World
         private bool wasPlaying;
         public bool HasLocalTarget => localTarget != null;
         public bool IsCaptured => captured;
+        internal bool CanResume => isActiveAndEnabled && wasPlaying && !captured;
+        internal void ResumeFromMenu()
+        {
+            if (CanResume && Application.isFocused) Capture(true);
+        }
         private void Awake()
         {
             follow = GetComponent<ThirdPersonCamera>();

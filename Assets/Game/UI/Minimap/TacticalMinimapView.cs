@@ -21,14 +21,14 @@ namespace HeroesOfDragonland.UI.Minimap
             root = GetComponent<UIDocument>().rootVisualElement; root.Clear(); root.pickingMode = PickingMode.Ignore;
             worldLayer = new VisualElement(); Fill(worldLayer); root.Add(worldLayer);
             panel = new VisualElement { name = "TacticalMinimap" }; panel.pickingMode = PickingMode.Ignore;
-            panel.style.position = Position.Absolute; panel.style.left = 22; panel.style.top = 22;
+            panel.style.position = Position.Absolute; panel.style.right = 22; panel.style.top = 22;
             panel.style.color = HudMetalwork.Brass;
             GameplayHudView.StyleSurface(panel);
             panel.style.paddingLeft = panel.style.paddingRight = 8; panel.style.paddingTop = panel.style.paddingBottom = 6;
             compass = new Label("N ↑"); compass.style.fontSize = 11;
             compass.style.unityTextAlign = TextAnchor.MiddleCenter; panel.Add(compass);
             map = new VisualElement(); map.pickingMode = PickingMode.Ignore;
-            map.style.position = Position.Relative; map.style.overflow = Overflow.Hidden; map.style.backgroundColor = new Color(.11f, .13f, .14f);
+            map.style.position = Position.Relative; map.style.overflow = Overflow.Hidden; map.style.backgroundColor = new Color(.065f, .06f, .055f);
             background = new VisualElement(); Fill(background); map.Add(background);
             symbols = new VisualElement(); Fill(symbols); map.Add(symbols); panel.Add(map);
             root.Add(panel); CreatePingPresentation(); revision = -1; drawnDefinition = null; icons.Clear(); worldIcons.Clear();
