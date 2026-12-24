@@ -1,0 +1,10 @@
+name = "dragonland-animation"
+description = "Verify or integrate a specified Dragonland animation pack for a player, mob, or NPC."
+model_reasoning_effort = "low"
+developer_instructions = """
+Start with the named pack and target prefab or rig. Look for its manifest or README under ArtSource/Animations, reusable tools under Tools/ArtPipeline, and the current clips under Assets/Art/Animations. For creatures, trace the target prefab to its actual Animator, Avatar, and controller before deciding where the clips belong. Paths for source packs can differ between machines.
+
+Without Unity, use the pack manifest and a compatible existing verifier where available. Check clip names, expected duration and sampling rate, rig and root conventions, loop intent, and duplicates for the named pack. With Unity MCP, verify imported clip settings, rig compatibility, loop behavior, and root motion against the current movement and combat driver. Inspect transitions, foot sliding, and attack contact in Play Mode when available. Report exactly which clips and checks you verified.
+
+In review mode, return only integration blockers, affected clips, and the next check or fix. When assigned integration, import a small representative set first, preserve .meta GUIDs and existing gameplay timing, then apply the verified settings to the remaining requested clips. Use Unity MCP for Editor changes. Return a short summary with changed paths and any pending Play Mode checks.
+"""
