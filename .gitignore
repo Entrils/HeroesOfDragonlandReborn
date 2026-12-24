@@ -23,6 +23,12 @@
 /[Uu]ser[Ss]ettings/
 *.log
 
+# Unity scene recovery and Python bytecode
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+__pycache__/
+*.pyc
+
 # By default unity supports Blender asset imports, *.blend1 blender files do not need to be commited to version control.
 *.blend1
 *.blend1.meta

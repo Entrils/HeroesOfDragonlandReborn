@@ -1,0 +1,42 @@
+# Border Scout · 60 FPS
+
+Откройте Preview.html локально в браузере с WebGL 2. Мышь поворачивает модель, колесо меняет масштаб, пробел ставит просмотр на паузу, стрелки переключают кадры. Скорости 1×, ½× и ¼×. Для просмотра одноразового действия после последнего кадра добавлена пауза 0,4 с. В FBX её нет.
+
+В просмотре используются упрощённые материалы исходной модели и до четырёх весов на вершину. Оружие, игровой мотор и смешивание слоёв отсутствуют. Все движения на месте. Во время шага опорная стопа уходит назад относительно героя, так как в игре его перемещает мотор.
+
+## Состав
+
+- FBX содержит 16 самостоятельных клипов для 22 костей исходного скелета. Один отсчёт на кадр, диапазон начинается с кадра 1. В циклах последняя поза повторяет первую.
+- BorderScout60.blend хранит библиотеку Actions без копии модели. В исходнике ArtSource/Characters/SK_BorderScout/SK_BorderScout.blend используйте File → Append → BorderScout60.blend → Action. Назначьте нужное действие объекту SK_PrototypeHumanoid при 60 FPS.
+- Это отдельная версия для оценки. Установка в M100 не выполнена.
+
+## Подключение в Unity 6
+
+Скопируйте только FBX в новую папку Assets/Art/Animations/BorderScout60. Укажите Humanoid и Copy From Other Avatar с аватаром SK_BorderScout. Сохраните иерархию и настройки осей исходного персонажа. Для первого просмотра отключите сжатие анимаций. Для Root Transform Rotation, Position Y и XZ включите Bake Into Pose и Based Upon Original. Оставьте Apply Root Motion выключенным.
+
+Названия после AN_BorderScout60_ соответствуют CharacterMotion. Для проверки используйте копии AC_BorderScout и BorderScoutAnimationLibrary, заменив ссылки в обоих наборах. Проверьте также SwordMoveset и SwordAnimations, поскольку CharacterVisual.SetWeaponPresentation заменяет удары на уровне оружия. Существующий слой Combat оставляет ноги в локомоции. В просмотре действия показаны целиком.
+
+| Клип | Цикл | Настройки |
+| --- | --- | --- |
+| Idle, Block, Fall | Да | Дыхание и удержание позы |
+| Walk, Run | Да | Скорости 1,8 и 5 м/с |
+| Backward, StrafeLeft, StrafeRight | Да | 2 м/с |
+| Jump, Land, Dodge | Нет | DodgeWhoosh на 0,15 |
+| LightAttack, HeavyAttack | Нет | WeaponTrailOn на 0,28, Impact на 0,40, WeaponTrailOff на 0,70 |
+| HitReaction, Stagger, Death | Нет | Удержание последней позы Death до возрождения |
+
+Добавьте события в настройках импорта. В таблице указана нормализованная доля длительности. Для пяти циклов перемещения поставьте Footstep на 0,04 и 0,54. Проверьте в Play Mode переходы с места, диагонали с захватом цели, контакт оружия и положение щита. На скелете нет отдельных костей пальцев, хват задаётся геометрией кисти и положением сокета.
+
+## Воспроизведение сборки
+
+Запустите из корня проекта в PowerShell с Blender 5.3.1 в PATH.
+
+```powershell
+$source = 'ArtSource/Characters/SK_BorderScout/SK_BorderScout.blend'
+foreach ($task in 'border_scout_motion','verify_scout_motion','preview_scout_motion') {
+    blender -b --factory-startup --disable-autoexec $source --python-exit-code 1 -P "Tools/ArtPipeline/$task.py"
+    if ($LASTEXITCODE -ne 0) { throw $task }
+}
+```
+
+Первый скрипт пересоздаёт библиотеку и FBX. Второй импортирует FBX обратно и сверяет трансформации костей на каждом кадре. Третий проверяет высоту вершин обзорной модели над плоскостью пола и собирает автономный HTML из scout_review.html.

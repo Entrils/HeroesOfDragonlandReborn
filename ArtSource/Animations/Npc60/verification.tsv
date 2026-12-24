@@ -1,0 +1,15 @@
+model	clips	samples	max_degrees	max_mm
+TimberWolf	8	568	0.0004	0.0091
+BrownBear	7	699	0.0006	0.0153
+CastleGuard	8	646	0.0003	0.0018
+NeutralKnight	8	658	0.0002	0.0023
+SparringGuard	8	634	0.0004	0.0023
+NeutralArcher	7	473	0.0003	0.002
+NeutralMage	7	524	0.0009	0.0062
+FortressKing_TeamA	8	670	0.0003	0.0021
+FortressKing_TeamB	8	652	0.0003	0.0022
+StoneWarden	10	981	0.0003	0.004
+TimberWolf_DuskLarge	8	568	0.0005	0.0104
+BrownBear_DuskLarge	7	699	0.0018	0.0604
+NeutralKnight_Dusk	8	658	0.0002	0.0027
+StoneWarden_Dusk	10	981	0.0003	0.0066
