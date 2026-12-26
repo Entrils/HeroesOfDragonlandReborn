@@ -27,6 +27,12 @@ namespace HeroesOfDragonland.Multiplayer
         private NetworkCharacterStats networkStats;
         private NetworkPlayerCombat combat;
         private NetworkPlayerDodge dodge;
+        private Vector3 pullRemaining;
+
+        internal void RequestPull(Vector3 offset)
+        {
+            if (HasStateAuthority && Runner.IsServer) pullRemaining = offset;
+        }
         private readonly ServerInputContinuity inputContinuity = new();
         private void Awake()
         {
@@ -95,10 +101,17 @@ namespace HeroesOfDragonland.Multiplayer
             // Consume attack press counters even while dead/paused, so rejected input cannot replay after revival.
             combat.TickIntent(input, facing, dodge != null && dodge.Busy, input.HasSample);
             if (!NetworkMatch.AllowsGameplay(Runner)) return;
-            if (networkStats != null && networkStats.Dead) return;
+            if (networkStats != null && networkStats.Dead) { pullRemaining = default; return; }
             bool dodging = dodge != null && dodge.Busy;
             Vector3 offset = dodging ? dodge.StepDisplacement()
                 : direction * (movementSpeed * combat.MovementMultiplier * Runner.DeltaTime);
+            if (dodging) pullRemaining = default;
+            else
+            {
+                Vector3 pull = Vector3.ClampMagnitude(pullRemaining, 6 * Runner.DeltaTime);
+                pullRemaining -= pull;
+                offset += combat.ArtStep(Runner.DeltaTime) + pull;
+            }
             Vector3 position = transform.position + Sweep(offset * combat.DeployableMovementMultiplier, !dodging);
             position.x = Mathf.Clamp(position.x, -arenaHalfExtent, arenaHalfExtent);
             position.z = Mathf.Clamp(position.z, -arenaHalfExtent, arenaHalfExtent);
@@ -112,6 +125,7 @@ namespace HeroesOfDragonland.Multiplayer
 
         internal void ResetConnectionInput()
         {
+            pullRemaining = default;
             inputContinuity.Reset();
             combat?.ResetConnectionInput();
             dodge?.ResetConnectionInput();

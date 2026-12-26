@@ -53,6 +53,7 @@ namespace HeroesOfDragonland.Combat
         private RelicEffects relics;
         private void OnDisable() { stats.Died -= HandleDeath; ResetRelics(); }
         internal void TickRelics(float seconds) => relics?.Tick(this, seconds);
+        internal void Bleed(GameObject source, float damage) => (relics ??= new RelicEffects()).Bleed(source, damage);
         internal void ResetRelics() => relics = null;
 
         internal float Secondary(float amount, GameObject source, string action, ImpactWeapon kind)

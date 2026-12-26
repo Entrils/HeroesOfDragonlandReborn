@@ -120,7 +120,7 @@ namespace HeroesOfDragonland.Combat
         private bool TryBeginAttack(Vector3? facing, float multiplier, bool spendStamina, float manaCost = 0, bool heavy = false,
             bool continuation = false, int index = 0)
         {
-            if (!isActiveAndEnabled || !stats.CanMutate || (IsBusy && !continuation) || (!continuation && !chain.CanStart)
+            if (!isActiveAndEnabled || !stats.CanMutate || GetComponent<WeaponArts>() is { Busy: true } || (IsBusy && !continuation) || (!continuation && !chain.CanStart)
                 || Definition == null || stats.IsDead) return false;
             if (GetComponent<CombatDefense>() is { ActionsBlocked: true } || GetComponent<HeroesOfDragonland.Abilities.AbilityCaster>() is { IsCasting: true }) return false;
             var dodge = GetComponent<HeroesOfDragonland.Player.PlayerDodge>();

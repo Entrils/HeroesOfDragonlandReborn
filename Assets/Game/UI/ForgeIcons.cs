@@ -1,4 +1,5 @@
 using HeroesOfDragonland.Abilities;
+using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.Items;
 using HeroesOfDragonland.Skills;
 using UnityEngine;
@@ -9,7 +10,14 @@ namespace HeroesOfDragonland.UI
     // One shared texture per sheet. Author-assigned sprites take precedence.
     internal static class ForgeIcons
     {
-        private static Texture2D items, skills, slots;
+        private static Texture2D items, skills, slots, artSheet;
+
+        internal static Texture2D ArtSheet => artSheet ? artSheet : artSheet = Resources.Load<Texture2D>("Dragonland/WeaponArts");
+        internal static Rect ArtRect(WeaponArt art)
+        {
+            int tile = art == WeaponArt.None ? 7 : (int)art - 1;
+            return new Rect(tile % 4 * .25f, (1 - tile / 4) * .5f, .25f, .5f);
+        }
 
         internal static Image Create(int size)
         {

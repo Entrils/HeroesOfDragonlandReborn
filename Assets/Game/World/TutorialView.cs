@@ -1,4 +1,5 @@
 using HeroesOfDragonland.Player;
+using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.UI;
 using UnityEngine;
 
@@ -66,6 +67,7 @@ namespace HeroesOfDragonland.World
             if (flow.OpenPanel == TutorialFlow.Panel.None)
             {
                 DrawMarker();
+                DrawWeaponArts();
                 var cue = flow.DefenseCue;
                 if (cue.Length > 0)
                 {
@@ -82,6 +84,32 @@ namespace HeroesOfDragonland.World
 
             if (flow.Feedback.Length > 0)
                 GUI.Box(new Rect((Screen.width - width) * .5f, Screen.height - 78, width, 36), flow.Feedback, centered);
+        }
+
+        private void DrawWeaponArts()
+        {
+            if (!flow.Stats.TryGetComponent<WeaponArts>(out var arts)) return;
+            var main = arts.Equipped(false);
+            var shield = arts.Equipped(true);
+            float x = Screen.width * .5f - (main.Art != WeaponArt.None && shield.Art != WeaponArt.None ? 68 : 33);
+            float y = Screen.height - (flow.Feedback.Length > 0 ? 172 : 100);
+            void Draw(WeaponArtRules rule, bool offhand)
+            {
+                if (rule.Art == WeaponArt.None || !ForgeIcons.ArtSheet) return;
+                GUI.Box(new Rect(x, y, 66, 86), "");
+                var cell = new Rect(x + 6, y + 6, 54, 54);
+                var color = GUI.color;
+                float remaining = arts.Remaining(offhand);
+                if (!arts.Affordable(rule) || remaining > 0) GUI.color = new Color(.42f, .42f, .42f);
+                GUI.DrawTextureWithTexCoords(cell, ForgeIcons.ArtSheet, ForgeIcons.ArtRect(rule.Art));
+                GUI.color = color;
+                if (remaining > 0) GUI.Label(cell, Mathf.CeilToInt(remaining).ToString(), centered);
+                var key = offhand ? PlayerControl.ShieldArt : PlayerControl.WeaponArt;
+                GUI.Label(new Rect(x, y + 60, 66, 21), PlayerBindings.Hint(key), centered);
+                x += 70;
+            }
+            Draw(main, false);
+            Draw(shield, true);
         }
 
         private static string CurrentPrompt(TutorialFlow.Lesson step, string fallback)

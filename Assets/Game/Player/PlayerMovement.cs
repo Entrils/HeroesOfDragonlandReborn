@@ -17,6 +17,7 @@ namespace HeroesOfDragonland.Player
         private CharacterController characterController;
         private float verticalSpeed;
         private Vector3 planarVelocity;
+        internal float MovementSpeed => movementSpeed;
         public bool IsGrounded => characterController != null && characterController.isGrounded;
 
         private void Awake() => characterController = GetComponent<CharacterController>();

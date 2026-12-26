@@ -1,4 +1,5 @@
 en	ru	de	fr	zh-Hans	it	ko
+ · +{0}% damage · +{1}% radius	 · +{0}% урона · +{1}% к радиусу	 · +{0}% Schaden · +{1}% Radius	 · +{0}% de dégâts · +{1}% de rayon	 · 伤害 +{0}% · 范围 +{1}%	 · +{0}% danni · +{1}% raggio	 · 피해 +{0}% · 반경 +{1}%
 +1 Vitality	+1 к живучести	+1 Vitalität	+1 vitalité	活力 +1	+1 Vitalità	활력 +1
 A bow can only be paired with a quiver.	К луку можно надеть только колчан.	Zum Bogen passt nur ein Köcher.	Seul un carquois accompagne l’arc.	弓只能搭配箭袋。	Con l’arco puoi usare solo una faretra.	활에는 화살통만 장착할 수 있습니다.
 A buried oath lies beneath the central boss. Black thorns pierce the metal.	Под умбоном запечатана клятва первого владельца. Металл пронзают чёрные шипы.	Unter dem Schildbuckel ruht ein Eid. Schwarze Dornen durchbohren das Metall.	Un serment repose sous l’umbo. Des épines noires percent le métal.	盾脐下埋藏着誓言。黑刺穿透金属。	Un giuramento riposa sotto l’umbone. Spine nere trafiggono il metallo.	방패 중앙의 돌기 아래 맹세가 묻혀 있다. 검은 가시가 금속을 꿰뚫는다.
@@ -17,6 +18,7 @@ A prayer for silence is carved inside the visor. Cast from a chapel bell.	Изн
 A prayer for silence is carved inside the visor. Tempered in glacial water.	Изнутри на забрале вырезана молитва о тишине. Закалено в ледниковой воде.	Innen am Visier steht ein Gebet um Stille. In Gletscherwasser gehärtet.	Une prière pour le silence est gravée dans la visière. Métal trempé dans l’eau d’un glacier.	面甲内侧刻着祈求寂静的祷文。以冰川之水淬炼。	Dentro la visiera è incisa una preghiera per il silenzio. Tempra in acqua glaciale.	면갑 안쪽에 침묵을 비는 기도가 새겨져 있다. 빙하수에 담금질했다.
 A rare scale traded by collectors.	Редкая чешуйка, которую ценят коллекционеры.	Eine seltene Schuppe für Sammler.	Une écaille rare prisée des collectionneurs.	收藏家珍爱的稀有鳞片。	Una scaglia rara per collezionisti.	수집가들이 찾는 희귀한 비늘.
 A successful block restores 4 HP.	Успешный блок восстанавливает 4 ОЗ.	Ein erfolgreicher Block heilt 4 LP.	Bloquer rend 4 PV.	格挡成功恢复4点生命。	Una parata ripristina 4 PS.	방어 성공 시 체력 4 회복.
+Abyssal Rift · Pull enemies into a vortex	Разлом бездны · Воронка притягивает врагов	Abgrundriss · Zieht Feinde in einen Strudel	Faille abyssale · Attire les ennemis dans un vortex	深渊裂隙 · 将敌人吸入漩涡	Fenditura abissale · Attira i nemici in un vortice	심연의 균열 · 소용돌이로 적을 끌어당긴다
 Achievements	Достижения	Erfolge	Succès	成就	Obiettivi	업적
 Acquired	Получено	Erhalten	Obtenu	已获得	Ottenuto	획득
 Agility	Ловкость	Beweglichkeit	Agilité	敏捷	Agilità	민첩
@@ -29,6 +31,7 @@ Approach the chest and press {0} to claim its loot.	Подойдите к сун
 Approach the lever and press {0}.	Подойдите к рычагу и нажмите {0}.	Geh zum Hebel und drücke {0}.	Approchez du levier et appuyez sur {0}.	靠近拉杆并按下 {0}。	Avvicinati alla leva e premi {0}.	레버에 접근해 {0} 키를 누르세요.
 Arcane	Тайное	Arkan	Arcanique	奥秘	Arcano	비전
 Armor	Броня	Rüstung	Armure	护甲	Armatura	방어구
+Arrow Rain · Four volleys at the target	Дождь стрел · Четыре залпа по области	Pfeilregen · Vier Salven auf das Ziel	Pluie de flèches · Quatre salves sur la cible	箭雨 · 向目标区域齐射四次	Pioggia di frecce · Quattro salve sul bersaglio	화살비 · 목표 지점에 네 차례 일제 사격
 ArrowDamage	Урон стрел	Pfeilschaden	Dégâts des flèches	箭矢伤害	Danni delle frecce	화살 피해
 Assign to quick slot	Назначить в быстрый слот	Schnellplatz zuweisen	Assigner à un emplacement rapide	分配到快捷栏	Assegna a uno slot rapido	빠른 슬롯에 지정
 Assign to quick slot [{0}]	В быстрый слот [{0}]	Schnellplatz zuweisen [{0}]	Assigner au raccourci [{0}]	分配到快捷栏 [{0}]	Assegna allo slot rapido [{0}]	빠른 슬롯에 지정 [{0}]
@@ -42,10 +45,13 @@ Audio	Звук	Audio	Audio	音频	Audio	오디오
 BAG	Сумка	Tasche	Sac	背包	Borsa	가방
 Back	Назад	Zurück	Retour	返回	Indietro	뒤로
 Base damage	Базовый урон	Grundschaden	Dégâts de base	基础伤害	Danni base	기본 피해
+Bastion · Stun with a shield bash	Бастион · Удар щитом оглушает врагов	Bastion · Betäubender Schildstoß	Bastion · Étourdit d’un coup de bouclier	堡垒 · 盾击眩晕敌人	Bastione · Stordisce con lo scudo	보루 · 방패로 적을 기절시킨다
 Bear Trap	Капкан	Bärenfalle	Piège à ours	捕兽夹	Tagliola	덫
 Binding cleared.	Назначение удалено.	Belegung entfernt.	Raccourci effacé.	绑定已清除。	Comando rimosso.	키 지정을 해제했습니다.
+Blade Dance · Three swift cuts	Танец клинков · Три стремительных удара	Klingentanz · Drei schnelle Hiebe	Danse des lames · Trois coups rapides	剑舞 · 三次快速斩击	Danza delle lame · Tre fendenti rapidi	검무 · 빠르게 세 번 벤다
 Block / aim bow	Блок / прицеливание из лука	Blocken / mit dem Bogen zielen	Bloquer / viser à l’arc	格挡／弓箭瞄准	Blocca / mira con l’arco	방어 / 활 조준
 Block a strike	Заблокируйте удар	Blocke einen Schlag	Bloquer une attaque	格挡攻击	Blocca un colpo	공격을 막으세요
+Blood Whirlwind · Spin and inflict bleeding	Кровавый вихрь · Круговые удары вызывают кровотечение	Blutwirbel · Drehhiebe verursachen Blutungen	Tourbillon sanglant · Fait saigner les ennemis	血腥旋风 · 旋斩造成流血	Vortice di sangue · Colpi rotanti che causano sanguinamento	핏빛 소용돌이 · 회전 공격으로 출혈을 일으킨다
 Blood effects	Эффекты крови	Bluteffekte	Effets de sang	血液效果	Effetti del sangue	혈흔 효과
 Bloodletting · Three hits in 5 s deal {0} extra damage.	Кровопускание · Три удара за 5 с наносят ещё {0} урона.	Aderlass · Drei Treffer in 5 s verursachen {0} Extraschaden.	Saignée · Trois coups en 5 s infligent {0} dégâts supplémentaires.	放血 · 5秒内命中三次，额外造成{0}点伤害。	Salasso · Tre colpi in 5 s infliggono {0} danni extra.	출혈 · 5초 내 3회 적중 시 추가 피해 {0}.
 Bloodstone	Кровавик	Blutstein	Pierre de sang	血石	Pietra di sangue	혈석
@@ -115,6 +121,7 @@ EQUIPMENT	Экипировка	Ausrüstung	Équipement	装备	Equipaggiamento	�
 Each barb bears the mark of a fallen rider. Black thorns pierce the metal.	На каждом зубце стоит знак павшего всадника. Металл пронзают чёрные шипы.	Jeder Widerhaken trägt das Zeichen eines gefallenen Reiters. Schwarze Dornen durchbohren das Metall.	Chaque ardillon porte le signe d’un cavalier tombé. Des épines noires percent le métal.	每根倒刺都刻有一名阵亡骑士的印记。黑刺穿透金属。	Ogni uncino porta il marchio di un cavaliere caduto. Spine nere trafiggono il metallo.	갈고리마다 쓰러진 기사의 문장이 새겨져 있다. 검은 가시가 금속을 꿰뚫는다.
 Each barb bears the mark of a fallen rider. Cast from a chapel bell.	На каждом зубце стоит знак павшего всадника. Отлито из колокола часовни.	Jeder Widerhaken trägt das Zeichen eines gefallenen Reiters. Aus einer Kapellenglocke gegossen.	Chaque ardillon porte le signe d’un cavalier tombé. Métal issu d’une cloche de chapelle.	每根倒刺都刻有一名阵亡骑士的印记。由小教堂的钟熔铸而成。	Ogni uncino porta il marchio di un cavaliere caduto. Metallo di una campana di cappella.	갈고리마다 쓰러진 기사의 문장이 새겨져 있다. 예배당 종을 녹여 만들었다.
 Each barb bears the mark of a fallen rider. Tempered in glacial water.	На каждом зубце стоит знак павшего всадника. Закалено в ледниковой воде.	Jeder Widerhaken trägt das Zeichen eines gefallenen Reiters. In Gletscherwasser gehärtet.	Chaque ardillon porte le signe d’un cavalier tombé. Métal trempé dans l’eau d’un glacier.	每根倒刺都刻有一名阵亡骑士的印记。以冰川之水淬炼。	Ogni uncino porta il marchio di un cavaliere caduto. Tempra in acqua glaciale.	갈고리마다 쓰러진 기사의 문장이 새겨져 있다. 빙하수에 담금질했다.
+Earthsplitter · Unleash a shock wave	Раскол земли · Ударная волна перед героем	Erdspalter · Entfesselt eine Schockwelle	Brise-terre · Déclenche une onde de choc	裂地斩 · 释放冲击波	Spaccaterra · Scatena un’onda d’urto	대지 가르기 · 충격파를 일으킨다
 Effects volume	Громкость эффектов	Effektlautstärke	Volume des effets	音效音量	Volume degli effetti	효과음 볼륨
 Effects when equipped:	Эффекты снаряжения	Ausrüstungseffekte	Effets de l’équipement	装备效果	Effetti equipaggiamento	장착 효과
 Emberbrand · Burn for {0} damage per second for 3 s.	Клеймо пламени · Огонь наносит {0} урона в секунду в течение 3 с.	Glutmal · 3 s lang {0} Brandschaden pro Sekunde.	Marque de braise · {0} dégâts de feu par seconde pendant 3 s.	烙印 · 每秒造成{0}点灼烧伤害，持续3秒。	Marchio di brace · {0} danni da fuoco al secondo per 3 s.	불의 낙인 · 3초 동안 초당 화염 피해 {0}.
@@ -172,6 +179,7 @@ Hold the secondary button to aim. Press attack to draw and loose a basic arrow.	
 Host tools	Инструменты хоста	Host-Werkzeuge	Outils de l’hôte	房主工具	Strumenti host	호스트 도구
 Hunting Bow	Охотничий лук	Jagdbogen	Arc de chasse	猎弓	Arco da caccia	사냥꾼의 활
 ITEM DETAILS	Предмет	Gegenstandsdetails	Détails de l’objet	物品详情	Dettagli oggetto	아이템 상세
+Impale · Lunge through a line of enemies	Пронзающий выпад · Пробивает врагов на одной линии	Durchbohren · Durchstößt Gegner in einer Reihe	Empalement · Transperce les ennemis en ligne	贯穿突刺 · 穿透直线上的敌人	Affondo · Trafigge i nemici in linea	관통 찌르기 · 일직선으로 적을 꿰뚫는다
 Individual statistics	Личная статистика	Einzelstatistik	Statistiques individuelles	个人数据	Statistiche individuali	개인 통계
 Inspect your inventory	Осмотрите инвентарь	Prüfe dein Inventar	Examiner l’inventaire	查看物品栏	Controlla l’inventario	인벤토리를 확인하세요
 Intelligence	Интеллект	Intelligenz	Intelligence	智力	Intelligenza	지능
@@ -226,6 +234,7 @@ Magic Mine	Магическая мина	Magische Mine	Mine magique	魔法地雷
 MagicalDefense	Защита от магии	Magieabwehr	Défense magique	魔法防御	Difesa magica	마법 방어력
 Main menu	Главное меню	Hauptmenü	Menu principal	主菜单	Menu principale	메인 메뉴
 MainHand	Основная рука	Haupthand	Main principale	主手	Mano principale	주 무기
+Mana	Мана	Mana	Mana	法力	Mana	마나
 Mana Potion	Зелье маны	Manatrank	Potion de mana	法力药水	Pozione di mana	마나 물약
 Mana potion	Зелье маны	Manatrank	Potion de mana	法力药水	Pozione di mana	마나 물약
 Master volume	Общая громкость	Gesamtlautstärke	Volume général	主音量	Volume generale	전체 볼륨
@@ -353,6 +362,7 @@ Session skills	Навыки матча	Partiefertigkeiten	Compétences de partie
 Set Not Ready	Снять готовность	Bereitschaft aufheben	Annuler la disponibilité	取消就绪	Annulla pronto	준비 취소
 Set Ready	Готов к матчу	Bereit melden	Se déclarer prêt	准备就绪	Dichiara pronto	준비하기
 Settings	Настройки	Einstellungen	Paramètres	设置	Impostazioni	설정
+Shield art	Приём щита	Schildkunst	Art du bouclier	盾技	Arte dello scudo	방패 기술
 Shockwave incoming	Сейчас ударная волна	Schockwelle im Anflug	Onde de choc imminente	冲击波来袭	Onda d’urto imminente	충격파 임박
 Shortsword of White Ash	Меч Белого пепла	Kurzschwert der Weißen Asche	Épée courte des Cendres blanches	白烬短剑	Spada corta della Cenere Bianca	백색 재의 한손검
 Shortsword of the Last Vigil	Меч Последнего дозора	Kurzschwert der Letzten Wache	Épée courte de la Dernière Veille	终夜守望短剑	Spada corta dell’Ultima Veglia	마지막 파수의 한손검
@@ -441,6 +451,7 @@ Ward of the Last Vigil	Щит Последнего дозора	Schild der Letzt
 Ward of the Thorn King	Щит Тернового короля	Schild des Dornenkönigs	Bouclier du Roi des épines	荆棘王盾牌	Scudo del Re delle Spine	가시왕의 방패
 Warrior	Воин	Krieger	Guerrier	战士	Guerriero	전사
 Weapon	Оружие	Waffe	Arme	武器	Arma	무기
+Weapon art	Приём оружия	Waffenkunst	Art de l’arme	武器战技	Arte dell’arma	무기 기술
 Weight	Вес	Gewicht	Poids	重量	Peso	무게
 White Ash	Белый пепел	Weiße Asche	Cendre blanche	白烬	Cenere bianca	흰 재
 Winterbind · Three hits in 5 s freeze for {0:0.0} s.	Оковы зимы · Три удара за 5 с замораживают цель на {0:0.0} с.	Winterbann · Drei Treffer in 5 s frieren das Ziel für {0:0.0} s ein.	Entrave d’hiver · Trois coups en 5 s gèlent la cible pendant {0:0.0} s.	冬缚 · 5秒内命中三次，冻结目标{0:0.0}秒。	Gelo · Tre colpi in 5 s congelano il bersaglio per {0:0.0} s.	겨울의 속박 · 5초 내 3회 적중 시 {0:0.0}초 동안 빙결.
@@ -452,5 +463,6 @@ need +{0}	нужно ещё {0}	weitere {0} nötig	encore {0} requis	还需 {0}	
 {0} (secondary)	{0} (дополнительная)	{0} (sekundär)	{0} (secondaire)	{0}（备用）	{0} (secondario)	{0}(보조)
 {0} / {1} / {2} / {3} · Follow the gold marker.	{0} / {1} / {2} / {3} · Идите к золотой отметке.	{0} / {1} / {2} / {3} · Folge der goldenen Markierung.	{0} / {1} / {2} / {3} · Suivez le marqueur doré.	{0} / {1} / {2} / {3} · 跟随金色标记。	{0} / {1} / {2} / {3} · Segui il segnale dorato.	{0} / {1} / {2} / {3} · 금색 표시를 따라가세요.
 {0} / {1} slots used	Занято {0} из {1}	{0} / {1} belegt	{0} / {1} utilisés	已用 {0} / {1}	{0} / {1} occupati	{0} / {1} 사용
+{0} s	{0} с	{0} s	{0} s	{0} 秒	{0} s	{0}초
 {0} skill points	Очки навыков: {0}	Fertigkeitspunkte: {0}	Points de compétence : {0}	技能点：{0}	Punti abilità: {0}	스킬 포인트: {0}
 {0} wins  ·  Round {1}  ·  {2}	Победитель — {0}  ·  Раунд {1}  ·  {2}	{0} gewinnt  ·  Runde {1}  ·  {2}	Victoire de {0}  ·  Manche {1}  ·  {2}	{0}获胜  ·  第{1}回合  ·  {2}	Vince {0}  ·  Round {1}  ·  {2}	{0} 승리  ·  {1}라운드  ·  {2}

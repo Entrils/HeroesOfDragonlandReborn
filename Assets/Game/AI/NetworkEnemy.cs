@@ -196,7 +196,7 @@ namespace HeroesOfDragonland.Multiplayer
             var magic = source.GetComponent<HeroesOfDragonland.Abilities.NetworkAbilities>();
             if (magic != null && magic.AllowsProjectileDamage(Runner)) return HeroesOfDragonland.Teams.TeamIdentity.CanDamage(source, gameObject);
             var player = source.GetComponent<NetworkPlayerCombat>();
-            if (player != null && player.AllowsArrowDamage(Runner))
+            if (player != null && (player.AllowsArrowDamage(Runner) || player.AllowsArtDamage(Runner)))
                 return HeroesOfDragonland.Teams.TeamIdentity.CanDamage(source, gameObject);
             return player != null && player.AllowsMeleeDamage(Runner)
                 && HeroesOfDragonland.Teams.TeamIdentity.CanDamage(source, gameObject);

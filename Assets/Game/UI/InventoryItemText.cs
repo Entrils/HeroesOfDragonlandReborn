@@ -1,4 +1,5 @@
 using HeroesOfDragonland.Player;
+using HeroesOfDragonland.Combat;
 using System.Text;
 using HeroesOfDragonland.EquipmentSystem;
 using HeroesOfDragonland.Items;
@@ -29,6 +30,9 @@ namespace HeroesOfDragonland.UI
                 if (text.Length != 0) text.AppendLine();
             }
             text.AppendLine(Translate("Quantity") + ": " + quantity).AppendLine(Translate(item.Description));
+            var art = WeaponArts.Describe(item);
+            if (localized && art.Art != WeaponArt.None)
+                text.AppendLine(WeaponArtText.Description(art));
             if (item.EquipmentSlot != EquipmentSlot.None)
             {
                 string slot = item.IsBow ? "Left hand" : item.IsQuiver ? "Right hand" :

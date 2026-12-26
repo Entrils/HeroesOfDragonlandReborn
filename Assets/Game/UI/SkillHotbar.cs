@@ -1,4 +1,5 @@
 using HeroesOfDragonland.Player;
+using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -39,6 +40,7 @@ namespace HeroesOfDragonland.UI
         }
 
         private readonly Slot[] slots = new Slot[Keys.Length];
+        private readonly Slot weapon = new(), shield = new();
         private bool hasSkills, local;
         internal bool Visible => hasSkills && local;
 
@@ -56,6 +58,9 @@ namespace HeroesOfDragonland.UI
                 slots[i] = new Slot();
                 Add(slots[i]);
             }
+            weapon.style.marginLeft = 14;
+            Add(weapon);
+            Add(shield);
             SetLocal(false);
         }
 
@@ -76,6 +81,9 @@ namespace HeroesOfDragonland.UI
                 hasSkills = true;
                 slots[i].Refresh(skills, index, Keys[i]);
             }
+            var arts = skills != null ? skills.GetComponent<WeaponArts>() : null;
+            hasSkills |= weapon.RefreshArt(arts, false);
+            hasSkills |= shield.RefreshArt(arts, true);
             SetLocal(local);
         }
 
@@ -85,6 +93,19 @@ namespace HeroesOfDragonland.UI
             private readonly Label key = new(), countdown = new();
             private readonly VisualElement shade = new();
             private SkillDefinition current;
+
+            internal bool RefreshArt(WeaponArts arts, bool offhand)
+            {
+                var rules = arts != null ? arts.Equipped(offhand) : default;
+                bool visible = rules.Art != WeaponArt.None;
+                style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!visible) return false;
+                icon.image = ForgeIcons.ArtSheet;
+                icon.uv = ForgeIcons.ArtRect(rules.Art);
+                var action = offhand ? PlayerControl.ShieldArt : PlayerControl.WeaponArt;
+                RefreshState(action, arts.Affordable(rules), arts.Remaining(offhand), rules.Cooldown);
+                return true;
+            }
 
             internal Slot()
             {
@@ -127,13 +148,18 @@ namespace HeroesOfDragonland.UI
                 }
                 bool learned = skills.IsLearned(index);
                 float left = learned ? skills.CooldownRemaining(index) : 0;
+                RefreshState(action, learned, left, skills.Cooldown(node));
+            }
+
+            private void RefreshState(PlayerControl action, bool learned, float left, float duration)
+            {
                 var hint = PlayerBindings.Hint(action);
                 key.text = hint == L.Tr("Unassigned") ? "—" : hint;
                 key.style.fontSize = key.text.Length > 6 ? 10 : 14;
                 key.style.color = key.style.borderBottomColor = learned ? HudMetalwork.Brass : Color.gray;
                 icon.style.opacity = learned ? 1f : .27f;
                 shade.style.display = left > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-                if (left > 0) shade.style.height = 52 * Mathf.Clamp01(left / Mathf.Max(.01f, skills.Cooldown(node)));
+                if (left > 0) shade.style.height = 52 * Mathf.Clamp01(left / Mathf.Max(.01f, duration));
                 countdown.text = left > 0 ? Mathf.CeilToInt(left).ToString() : "";
             }
         }

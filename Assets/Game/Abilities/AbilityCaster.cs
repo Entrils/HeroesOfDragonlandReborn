@@ -57,7 +57,7 @@ namespace HeroesOfDragonland.Abilities
             if (definition == null || !definition.IsValid) reason = "Ability data is invalid.";
             else if (IsCasting) reason = "Already casting.";
             else if (stats.IsDead) reason = "Cannot cast while dead.";
-            else if (GetComponent<MeleeAttack>()?.IsBusy == true || GetComponent<CombatDefense>()?.ActionsBlocked == true
+            else if (GetComponent<WeaponArts>() is { Busy: true } || GetComponent<MeleeAttack>()?.IsBusy == true || GetComponent<CombatDefense>()?.ActionsBlocked == true
                 || GetComponent<NetworkPlayerDodge>()?.Busy == true || GetComponent<HeroesOfDragonland.Player.PlayerDodge>()?.IsBusy == true)
                 reason = "Finish your current action first.";
             else if (!ValidTarget(definition, target)) reason = "Requires a living ally or self within range and line of sight.";

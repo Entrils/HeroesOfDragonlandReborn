@@ -29,7 +29,7 @@ namespace HeroesOfDragonland.Combat
         {
             var networkDodge = GetComponent<HeroesOfDragonland.Multiplayer.NetworkPlayerDodge>();
             if (!isActiveAndEnabled || !defense.isActiveAndEnabled || !stats.CanMutate || stats.IsDead || definition == null || !definition.IsValid
-                || IsBusy || cooldown > 0 || defense.IsStaggered || GetComponent<MeleeAttack>() is { IsBusy: true }
+                || GetComponent<WeaponArts>() is { Busy: true } || IsBusy || cooldown > 0 || defense.IsStaggered || GetComponent<MeleeAttack>() is { IsBusy: true }
                 || GetComponent<HeroesOfDragonland.Player.PlayerDodge>() is { IsBusy: true }
                 || (networkDodge != null && networkDodge.Busy)) return false;
             direction.y = 0;

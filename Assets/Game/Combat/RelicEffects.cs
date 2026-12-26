@@ -32,6 +32,17 @@ namespace HeroesOfDragonland.Combat
         }
 
         private Buildup frost, wounds;
+        private GameObject bleeder;
+        private int bleedTicks;
+        private float bleedDelay, bleedDamage;
+        internal void Bleed(GameObject source, float damage)
+        {
+            if (bleedTicks == 0) bleedDelay = .8f;
+            bleeder = source;
+            bleedDamage = damage;
+            bleedTicks = 3;
+        }
+
         private GameObject igniter;
         private int ticks;
         private float untilTick, burnDamage;
@@ -40,6 +51,17 @@ namespace HeroesOfDragonland.Combat
         {
             frost.Tick(seconds);
             wounds.Tick(seconds);
+            if (bleedTicks > 0)
+            {
+                bleedDelay -= seconds;
+                while (bleedDelay <= 0 && bleedTicks > 0 && victim.IsAlive)
+                {
+                    bleedDelay += .8f;
+                    bleedTicks--;
+                    if (victim.Secondary(bleedDamage, bleeder, "Hemorrhage", ImpactWeapon.Greatsword) > 0)
+                        Signal(victim, RelicPower.Rend);
+                }
+            }
             if (ticks <= 0) return;
             if (!igniter || !igniter.activeInHierarchy ||
                 !igniter.TryGetComponent<CharacterStats>(out var source) || source.IsDead || !source.CanMutate)

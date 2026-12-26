@@ -12,6 +12,7 @@ namespace HeroesOfDragonland.Multiplayer
         public uint LightAttackPress;
         public uint HeavyAttackPress;
         public uint ParryPress;
+        public uint WeaponArtPress, ShieldArtPress;
         public NetworkBool SuppressAttacks;
         public NetworkBool Block;
         public uint DodgePress;

@@ -25,6 +25,7 @@ namespace HeroesOfDragonland.Player
         private InputAction jumpAction;
         private InputAction attackAction;
         private Equipment equipment;
+        private WeaponArts arts;
         internal BowShot LocalBow { get; private set; }
 
         private void Awake()
@@ -33,6 +34,7 @@ namespace HeroesOfDragonland.Player
             targetLock = GetComponent<TargetLock>();
             meleeAttack = GetComponent<MeleeAttack>();
             equipment = GetComponent<Equipment>();
+            arts = WeaponArts.Attach(gameObject);
             LocalBow = new BowShot(gameObject);
             if (GetComponent<BowPresentation>() == null) gameObject.AddComponent<BowPresentation>();
             LocalBow.Impact += (point, confirmed) => GetComponent<BowPresentation>()?.PresentImpact(point, null, Teams.TeamId.Unassigned, confirmed);
@@ -95,7 +97,28 @@ namespace HeroesOfDragonland.Player
             if (!LocalBow.Drawing && captured && wasCaptured && PlayerBindings.Pressed(PlayerControl.Parry))
                 GetComponent<ParryDefense>()?.TryStart(facing ?? transform.forward);
             defense?.SetBlockIntent(!usingBow && captured && wasCaptured && PlayerBindings.Held(PlayerControl.Block),
-                LocalBow.Drawing || (meleeAttack != null && meleeAttack.IsBusy) || (dodge != null && dodge.IsBusy));
+                arts.Busy || LocalBow.Drawing || (meleeAttack != null && meleeAttack.IsBusy) || (dodge != null && dodge.IsBusy));
+            if (captured && wasCaptured && !LocalBow.Drawing && !LocalBow.InFlight && LocalBow.ReleaseRemaining <= 0
+                && !(dodge?.IsBusy ?? false) && !dodgeAction.WasPressedThisFrame() && !PlayerBindings.Pressed(PlayerControl.Dodge))
+            {
+                bool shield = PlayerBindings.Pressed(PlayerControl.ShieldArt);
+                if (shield || PlayerBindings.Pressed(PlayerControl.WeaponArt))
+                {
+                    Vector3 aim = targetLock?.CurrentTarget != null
+                        ? (targetLock.CurrentTarget.AimPosition - BowShot.Origin(transform)).normalized
+                        : BowAim.Read(followCamera.GetComponent<Camera>(), transform, 22);
+                    arts.TryStart(shield, facing ?? yaw * Vector3.forward, aim);
+                }
+            }
+            if (arts.Busy)
+            {
+                float dt = Time.deltaTime;
+                movement.Tick(Vector3.zero, false, dt, arts.Facing, arts.Step(dt) / Mathf.Max(.0001f, dt)
+                    + direction * (movement.MovementSpeed * arts.Movement));
+                arts.Tick(dt);
+                return;
+            }
+            arts.Tick(Time.deltaTime);
             if (usingBow)
             {
                 var aim = BowAim.Read(followCamera.GetComponent<Camera>(), transform, weapon.Range);
@@ -140,6 +163,7 @@ namespace HeroesOfDragonland.Player
 
         private void OnDisable()
         {
+            arts?.Cancel();
             LocalBow?.Cancel();
             moveAction?.Disable();
             lookAction?.Disable();

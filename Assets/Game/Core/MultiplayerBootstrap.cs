@@ -46,7 +46,7 @@ namespace HeroesOfDragonland.Multiplayer
                 try { handler(state); } catch (Exception e) { Debug.LogException(e, this); }
         }
         private int nextParticipant;
-        private uint lightAttackPress, heavyAttackPress, parryPress, dodgePress;
+        private uint lightAttackPress, heavyAttackPress, parryPress, dodgePress, weaponArtPress, shieldArtPress;
         private bool dodgeHeld;
         private bool lightAttackHeld, heavyAttackHeld, parryHeld, suppressAttacks;
         private int lastAttackCaptureFrame = -1;
@@ -155,6 +155,8 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 if (lightTap || (light && !lightAttackHeld)) lightAttackPress = unchecked(lightAttackPress + 1);
                 if (heavyTap || (heavy && !heavyAttackHeld)) heavyAttackPress = unchecked(heavyAttackPress + 1);
+                if (PlayerBindings.Pressed(PlayerControl.WeaponArt)) weaponArtPress = unchecked(weaponArtPress + 1);
+                if (PlayerBindings.Pressed(PlayerControl.ShieldArt)) shieldArtPress = unchecked(shieldArtPress + 1);
                 if (parryTap || (parry && !parryHeld)) parryPress = unchecked(parryPress + 1);
                 if (dodgeTap || (dodge && !dodgeHeld)) dodgePress = unchecked(dodgePress + 1);
             }
@@ -228,7 +230,7 @@ namespace HeroesOfDragonland.Multiplayer
                 Application.runInBackground = true;
                 roster.Clear(); players.Clear(); pendingSpawns.Clear(); nextParticipant = 0;
                 ActionAudit.Reset();
-                lightAttackPress = heavyAttackPress = parryPress = dodgePress = 0; lastAttackCaptureFrame = -1;
+                lightAttackPress = heavyAttackPress = parryPress = dodgePress = weaponArtPress = shieldArtPress = 0; lastAttackCaptureFrame = -1;
                 RoomName = sessionName?.Trim();
                 SessionId = mode == GameMode.Client ? null : Guid.NewGuid().ToString("N");
                 var runnerObject = new GameObject("Multiplayer Runner");
@@ -572,7 +574,7 @@ namespace HeroesOfDragonland.Multiplayer
             CaptureAttackPresses();
             if (GetComponent<HeroesOfDragonland.Player.LocalGameplayInputGate>() is { IsBlocked: true })
             {
-                input.Set(new NetworkPlayerInput { HasSample = true, LightAttackPress = lightAttackPress, HeavyAttackPress = heavyAttackPress, ParryPress = parryPress, DodgePress = dodgePress, SuppressAttacks = true });
+                input.Set(new NetworkPlayerInput { HasSample = true, LightAttackPress = lightAttackPress, HeavyAttackPress = heavyAttackPress, ParryPress = parryPress, WeaponArtPress = weaponArtPress, ShieldArtPress = shieldArtPress, DodgePress = dodgePress, SuppressAttacks = true });
                 return;
             }
             Vector2 move = Vector2.zero;
@@ -598,10 +600,10 @@ namespace HeroesOfDragonland.Multiplayer
                 if (targeting != null) facing = targeting.FacingIntent;
                 if(targeting!=null)lockedOn=targeting.IsLockedOn;
                 var weapon = local.GetComponent<HeroesOfDragonland.EquipmentSystem.Equipment>()?.EquippedWeapon;
-                if (weapon != null && weapon.Archetype == HeroesOfDragonland.Items.WeaponArchetype.Bow)
+                if (weapon != null && weapon.Archetype is HeroesOfDragonland.Items.WeaponArchetype.Bow or HeroesOfDragonland.Items.WeaponArchetype.Staff)
                 {
-                    bowAim = HeroesOfDragonland.Combat.BowAim.Read(Camera.main, local.transform, weapon.Range);
-                    if (block && !lockedOn) facing = new Vector2(bowAim.x, bowAim.z).normalized;
+                    bowAim = HeroesOfDragonland.Combat.BowAim.Read(Camera.main, local.transform, Mathf.Max(22, weapon.Range));
+                    if (block && !lockedOn && weapon.Archetype == HeroesOfDragonland.Items.WeaponArchetype.Bow) facing = new Vector2(bowAim.x, bowAim.z).normalized;
                     if (lockedOn && local.GetComponent<HeroesOfDragonland.Player.TargetLock>()?.CurrentTarget
                         ?.GetComponentInParent<NetworkObject>() is { } target && target.IsValid)
                         bowTarget = target.Id;
@@ -619,7 +621,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (TestBowTarget != default) bowTarget = TestBowTarget;
 #endif
             input.Set(new NetworkPlayerInput { HasSample = true, DodgePress = dodgePress, Move = Vector2.ClampMagnitude(move, 1), Attack = attack, HeavyAttack = heavy,
-                LightAttackPress = lightAttackPress, HeavyAttackPress = heavyAttackPress, ParryPress = parryPress, SuppressAttacks = suppressAttacks,
+                LightAttackPress = lightAttackPress, HeavyAttackPress = heavyAttackPress, ParryPress = parryPress, WeaponArtPress = weaponArtPress, ShieldArtPress = shieldArtPress, SuppressAttacks = suppressAttacks,
                 Block = block, Dodge = dodge, Facing = facing, LockedOn=lockedOn, BowAim = bowAim, BowTarget = bowTarget });
         }
 

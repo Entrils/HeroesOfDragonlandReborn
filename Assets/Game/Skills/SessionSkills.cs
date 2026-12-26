@@ -157,7 +157,7 @@ namespace HeroesOfDragonland.Skills
             else if (cooldowns[index] > 0) reason = "Skill is on cooldown.";
             else if (stats.CurrentMana < ManaCost(definition))
                 reason = HeroesOfDragonland.Abilities.AbilityCaster.ManaRequired(stats.CurrentMana, ManaCost(definition));
-            else if (GetComponent<MeleeAttack>()?.IsBusy == true || GetComponent<HeroesOfDragonland.Multiplayer.NetworkPlayerCombat>()?.AttackBusy == true
+            else if (GetComponent<WeaponArts>() is { Busy: true } || GetComponent<MeleeAttack>()?.IsBusy == true || GetComponent<HeroesOfDragonland.Multiplayer.NetworkPlayerCombat>()?.AttackBusy == true
                 || GetComponent<HeroesOfDragonland.Multiplayer.NetworkPlayerDodge>()?.Busy == true
                 || GetComponent<HeroesOfDragonland.Player.PlayerDodge>()?.IsBusy == true) reason = "Finish your current action first.";
             else if (definition.Effect == SkillEffect.MeleeStrike && GetComponent<MeleeAttack>()?.Definition == null) reason = "Melee attack is not configured.";

@@ -6,7 +6,7 @@ using System;
 namespace HeroesOfDragonland.Combat
 {
     // Only the stats authority advances timers or resolves defense. Clients receive snapshots.
-    public enum DefenseInterrupt { None, PoiseBreak, GuardBreak, Parried, Frozen }
+    public enum DefenseInterrupt { None, PoiseBreak, GuardBreak, Parried, Frozen, Stunned }
 
     [DisallowMultipleComponent, RequireComponent(typeof(CharacterStats), typeof(CharacterPoise))]
     public sealed class CombatDefense : MonoBehaviour
@@ -89,6 +89,11 @@ namespace HeroesOfDragonland.Combat
             if (!isActiveAndEnabled || !stats.CanMutate || stats.IsDead || immunity > 0) return;
             if (poise != null && poise.ApplyDamage(power)) Interrupt(StaggerDuration, DefenseInterrupt.PoiseBreak);
         }
+        internal void Stun(float duration)
+        {
+            if (isActiveAndEnabled && stats.CanMutate && !stats.IsDead) Interrupt(duration, DefenseInterrupt.Stunned);
+        }
+
         internal bool Freeze(float duration)
         {
             if (!stats.CanMutate || stats.IsDead || immunity > 0 || remaining > 0) return false;
@@ -117,6 +122,7 @@ namespace HeroesOfDragonland.Combat
         private void CancelCommittedActions()
         {
             GetComponent<MeleeAttack>()?.Cancel();
+            GetComponent<WeaponArts>()?.Cancel();
             GetComponent<HeroesOfDragonland.AI.EnemyMeleeAttack>()?.Cancel();
             GetComponent<HeroesOfDragonland.Player.PlayerDodge>()?.Cancel();
             GetComponent<HeroesOfDragonland.Multiplayer.NetworkPlayerDodge>()?.CancelForRespawn();

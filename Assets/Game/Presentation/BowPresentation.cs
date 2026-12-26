@@ -50,12 +50,14 @@ namespace HeroesOfDragonland.Presentation
                 if (inventory != null && inventory.TryResolveItem(combat.BowItemId.ToString(), out var item))
                     profile = item.Weapon?.Bow;
                 ShowProjectile(combat.ArrowInFlight, profile, combat.ArrowPosition, combat.ArrowDirection);
-                SetPose(combat.BowDrawing, combat.BowDrawProgress, combat.BowReleaseProgress);
+                if (combat.ActiveArt != WeaponArt.ArrowRain)
+                    SetPose(combat.BowDrawing, combat.BowDrawProgress, combat.BowReleaseProgress);
             }
             else if (bow != null)
             {
                 ShowProjectile(bow.InFlight, bow.Profile, bow.Position, bow.Direction);
-                SetPose(bow.Drawing, bow.DrawProgress, bow.ReleaseRemaining > 0 ? bow.ReleaseRemaining / bow.ReleaseDuration : 0);
+                if (GetComponent<WeaponArts>()?.Rules.Art != WeaponArt.ArrowRain)
+                    SetPose(bow.Drawing, bow.DrawProgress, bow.ReleaseRemaining > 0 ? bow.ReleaseRemaining / bow.ReleaseDuration : 0);
             }
         }
 
@@ -75,7 +77,12 @@ namespace HeroesOfDragonland.Presentation
 
         private void HideArrow() { if (arrow != null) arrow.SetActive(false); }
 
-        private void SetPose(bool drawing, float draw, float release)
+        internal void ArtDraw(float draw, float release)
+        {
+            SetPose(draw < 1, draw, release, .85f);
+        }
+
+        private void SetPose(bool drawing, float draw, float release, float elevation = 0)
         {
             PoseWeight = drawing ? Mathf.SmoothStep(.1f, 1, draw) : release;
             if (PoseWeight <= 0 || visual == null || visual.Animator == null || !visual.Animator.isHuman
@@ -83,7 +90,7 @@ namespace HeroesOfDragonland.Presentation
             { ResetGrip(); return; }
             // The left arm holds the bow, the right draws the string to the cheek.
             var root = visual.transform;
-            var aim = root.forward;
+            var aim = (root.forward + root.up * elevation).normalized;
             Point(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, aim - root.right * .2f, PoseWeight);
             Point(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, aim, PoseWeight);
             Point(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm,

@@ -49,6 +49,8 @@ namespace HeroesOfDragonland.Player
         Skill3,
         Skill4,
         Skill5,
+        WeaponArt,
+        ShieldArt,
 #if UNITY_EDITOR || DEBUG
         Feedback
 #endif
@@ -120,6 +122,8 @@ namespace HeroesOfDragonland.Player
             new(PlayerControl.Skill3, L.Source("Skills"), L.Source("Quick skill 3"), "Digit3", ""),
             new(PlayerControl.Skill4, L.Source("Skills"), L.Source("Quick skill 4"), "Digit4", ""),
             new(PlayerControl.Skill5, L.Source("Skills"), L.Source("Quick skill 5"), "Digit5", ""),
+            new(PlayerControl.WeaponArt, L.Source("Skills"), L.Source("Weapon art"), "Digit6", ""),
+            new(PlayerControl.ShieldArt, L.Source("Skills"), L.Source("Shield art"), "Digit7", ""),
 #if UNITY_EDITOR || DEBUG
             new(PlayerControl.Feedback, L.Source("Interface"), L.Source("Development feedback"), "F8", ""),
 #endif
@@ -150,7 +154,7 @@ namespace HeroesOfDragonland.Player
                 if (item != null && item.Slot == slot && item.Action == definition.Id
                     && (item.Button == "" || IsValid(item.Button))) return item.Button;
             // A saved pre-hotbar binding takes priority over a newly introduced default.
-            if (slot == 0 && (int)action >= (int)PlayerControl.Skill1 && (int)action <= (int)PlayerControl.Skill5)
+            if (slot == 0 && (int)action >= (int)PlayerControl.Skill1 && (int)action <= (int)PlayerControl.ShieldArt)
                 foreach (var saved in Preferences)
                     if (saved != null && saved.Button == definition.Primary && saved.Slot is 0 or 1
                         && Enum.TryParse<PlayerControl>(saved.Action, out var owner)

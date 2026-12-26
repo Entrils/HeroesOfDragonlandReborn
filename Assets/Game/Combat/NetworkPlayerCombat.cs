@@ -56,15 +56,47 @@ namespace HeroesOfDragonland.Multiplayer
         private NetworkTestPlayer player;
         private Equipment gear;
         private BowShot bow;
+        private WeaponArts arts;
+        private readonly AttackPressSequence artPresses = new();
+        [Networked] public WeaponArt ActiveArt { get; private set; }
+        [Networked] public ItemRarity ArtRarity { get; private set; }
+        [Networked] public Vector3 ArtFacing { get; private set; }
+        [Networked] public Vector3 ArtCenter { get; private set; }
+        [Networked] public int ArtStartTick { get; private set; }
+        [Networked] private TickTimer WeaponCooldown { get; set; }
+        [Networked] private TickTimer ShieldCooldown { get; set; }
+
+        internal float ArtRemaining(bool shield) => Object != null && Object.IsValid
+            ? ((shield ? ShieldCooldown : WeaponCooldown).RemainingTime(Runner) ?? 0) : 0;
+
+        internal void PublishArt(WeaponArts cast, ItemRarity rarity, bool shield)
+        {
+            ActiveArt = cast.Rules.Art;
+            ArtRarity = rarity;
+            ArtFacing = cast.Facing;
+            ArtCenter = cast.Center;
+            ArtStartTick = Runner.Tick.Raw;
+            var timer = TickTimer.CreateFromSeconds(Runner, cast.Rules.Cooldown);
+            if (shield) ShieldCooldown = timer;
+            else WeaponCooldown = timer;
+        }
+
+        internal void EndArt()
+        {
+            if (Object != null && Object.IsValid && HasStateAuthority) ActiveArt = WeaponArt.None;
+        }
+
+        internal Vector3 ArtStep(float dt) => arts.Step(dt);
+        internal bool AllowsArtDamage(NetworkRunner runner) => arts != null && arts.Resolving && CanApplyRelic(runner);
         private readonly AttackPressSequence presses = new AttackPressSequence();
         private readonly AttackPressSequence parryPresses = new AttackPressSequence();
         public bool CanDodgeCancel => melee != null && melee.CanDodgeCancel;
         public bool ResolvingAttack { get; private set; }
         public MeleeAttackDefinition Definition => melee.Definition;
-        public bool IsBusy => melee.IsBusy || (bow != null && (bow.Drawing || bow.ReleaseRemaining > 0));
-        public Vector3 ActionFacing => bow.Drawing && bow.Facing.sqrMagnitude > .01f ? bow.Facing
+        public bool IsBusy => (arts != null && arts.Busy) || melee.IsBusy || (bow != null && (bow.Drawing || bow.ReleaseRemaining > 0));
+        public Vector3 ActionFacing => arts.Busy ? arts.Facing : bow.Drawing && bow.Facing.sqrMagnitude > .01f ? bow.Facing
             : melee.IsBusy ? AttackFacing : transform.forward;
-        public float MovementMultiplier => (bow.Drawing ? .55f : melee.MovementMultiplier)
+        public float MovementMultiplier => (arts.Busy ? arts.Movement : bow.Drawing ? .55f : melee.MovementMultiplier)
             * (Defense != null ? Defense.MovementMultiplier : 1f);
         public float DeployableMovementMultiplier => !TrapRoot.ExpiredOrNotRunning(Runner) ? 0
             : !TrapSlow.ExpiredOrNotRunning(Runner) ? TrapSlowMultiplier : 1;
@@ -87,6 +119,7 @@ namespace HeroesOfDragonland.Multiplayer
             stats = GetComponent<CharacterStats>();
             player = GetComponent<NetworkTestPlayer>();
             gear = GetComponent<Equipment>();
+            arts = WeaponArts.Attach(gameObject);
             bow = new BowShot(gameObject);
             bow.Impact += BroadcastArrowImpact;
             if (GetComponent<BowPresentation>() == null) gameObject.AddComponent<BowPresentation>();
@@ -106,6 +139,8 @@ namespace HeroesOfDragonland.Multiplayer
             if (!IsAdmitted()) return;
             AttackInputKind attack = AttackInputKind.Light;
             bool pressed = sampled && presses.TryRead(input.LightAttackPress, input.HeavyAttackPress, out attack);
+            AttackInputKind hand = AttackInputKind.Light;
+            bool artPressed = sampled && artPresses.TryRead(input.WeaponArtPress, input.ShieldArtPress, out hand);
             bool parryPressed = sampled && parryPresses.TryRead(input.ParryPress, 0, out _);
             if (!NetworkMatch.AllowsGameplay(Runner) || input.SuppressAttacks || stats.IsDead)
             {
@@ -119,6 +154,23 @@ namespace HeroesOfDragonland.Multiplayer
             Defense?.SetBlockIntent(input.Block && !bowEquipped, dodgeBusy || IsBusy);
             PublishDefense();
             if (dodgeBusy || ActionsBlocked) { bow.CancelDraw(); melee.DiscardBufferedAttack(); return; }
+            if (arts.Busy) return;
+            if (artPressed && !IsBusy && !bow.InFlight && ValidBowIntent(input.BowAim))
+            {
+                Vector3 aim = input.BowAim;
+                if (input.LockedOn && input.BowTarget != default && Runner.TryFindObject(input.BowTarget, out var locked)
+                    && locked.GetComponentInChildren<Targetable>() is { IsValid: true } targetable)
+                {
+                    var assisted = (targetable.AimPosition - BowShot.Origin(transform)).normalized;
+                    if (Vector3.Dot(assisted, facing) > .5f) aim = assisted;
+                }
+                // The second counter uses the existing heavy-input priority for simultaneous taps.
+                if (arts.TryStart(hand == AttackInputKind.Heavy, facing, aim))
+                {
+                    melee.DiscardBufferedAttack();
+                    return;
+                }
+            }
             if (bowEquipped)
             {
                 melee.DiscardBufferedAttack();
@@ -168,12 +220,13 @@ namespace HeroesOfDragonland.Multiplayer
         public void AfterTick()
         {
             if (!IsAdmitted()) return;
-            if (!NetworkMatch.AllowsGameplay(Runner)) { melee.Cancel(); ResetBow(); Defense?.ResetState(); PublishDefense(); AttackBusy = false; return; }
+            if (!NetworkMatch.AllowsGameplay(Runner)) { arts.Cancel(); melee.Cancel(); ResetBow(); Defense?.ResetState(); PublishDefense(); AttackBusy = false; return; }
             // Every player's movement tick has completed before server hit geometry is sampled.
             Physics.SyncTransforms();
             ResolvingAttack = true;
             try { melee.TickAttack(Runner.DeltaTime); }
             finally { ResolvingAttack = false; }
+            arts.Tick(Runner.DeltaTime);
             bow.Tick(Runner.DeltaTime, ActionsBlocked);
             PublishBow();
             AttackBusy = melee.IsBusy && !stats.IsDead;
@@ -221,16 +274,16 @@ namespace HeroesOfDragonland.Multiplayer
         internal void SuspendConnection()
         {
             if (!Runner.IsServer || !HasStateAuthority) return;
-            melee.Cancel(); ResetBow(); Defense?.ResetState(); PublishDefense(); AttackBusy = false;
+            arts.Cancel(); melee.Cancel(); ResetBow(); Defense?.ResetState(); PublishDefense(); AttackBusy = false;
             ResetConnectionInput();
         }
-        internal void ResetConnectionInput() { presses.Reset(); parryPresses.Reset(); }
+        internal void ResetConnectionInput() { presses.Reset(); parryPresses.Reset(); artPresses.Reset(); }
 
         internal void CancelForRespawn()
         {
             if (!IsAdmitted()) return;
             TrapRoot = TrapSlow = TickTimer.None;
-            melee.Cancel(); ResetBow(); Defense?.ResetState(); PublishDefense(); AttackBusy = false;
+            arts.Cancel(); melee.Cancel(); ResetBow(); Defense?.ResetState(); PublishDefense(); AttackBusy = false;
         }
 
         private void PublishDefense()
@@ -273,7 +326,7 @@ namespace HeroesOfDragonland.Multiplayer
                 return enemy.Runner == Runner && enemy.IsResolvingAttack && (guard == null || guard.IsEnemy(player));
             }
             var attacker = source.GetComponent<NetworkPlayerCombat>();
-            if (attacker != null && attacker.AllowsArrowDamage(Runner))
+            if (attacker != null && (attacker.AllowsArrowDamage(Runner) || attacker.AllowsArtDamage(Runner)))
                 return TeamIdentity.AreEnemies(TeamIdentity.Find(source), GetComponent<TeamIdentity>());
             return attacker != null && attacker.AllowsMeleeDamage(Runner)
                 && player.Team != TeamId.Unassigned && attacker.player.Team != TeamId.Unassigned
