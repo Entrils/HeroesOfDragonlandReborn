@@ -220,7 +220,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.CharacterVisual
   animator: {fileID: 5984543353760476733}
-  animationLibrary: {fileID: 11400000, guid: fcd28fb250d95084db2ddd5ea669f36f, type: 2}
+  animationLibrary: {fileID: 11400000, guid: 3eb1bb0daa9c0154fa50096d4bf04a69, type: 2}
   bodyRenderers:
   - {fileID: 6381785234766724892}
   rightHand: {fileID: 7648725317412427859}
@@ -1119,7 +1119,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: 2e221f7b41d9ee247aeedcb25d12df6f, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: 69b3e59e675cca1498462c65a39e9722, type: 2}
+      objectReference: {fileID: 9100000, guid: 6dbea041875faa148bcef52e161b3496, type: 2}
     - target: {fileID: 5866666021909216657, guid: 2e221f7b41d9ee247aeedcb25d12df6f, type: 3}
       propertyPath: m_CullingMode
       value: 0

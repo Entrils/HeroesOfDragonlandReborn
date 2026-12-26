@@ -157,7 +157,7 @@ namespace HeroesOfDragonland.UI
             targetName.style.unityTextAlign = TextAnchor.MiddleCenter;
             targetHealth = new HudMeter(targetPanel, new Color32(180, 89, 65, 255), 7);
             executionHint = Label(targetPanel, "");
-            executionHint.style.color = new Color32(255, 167, 93, 255);
+            executionHint.style.color = (Color)new Color32(255, 167, 93, 255);
             executionHint.style.unityTextAlign = TextAnchor.MiddleCenter;
             executionHint.style.unityFontStyleAndWeight = FontStyle.Bold;
             executionHint.style.fontSize = 14;

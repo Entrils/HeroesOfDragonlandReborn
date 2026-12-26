@@ -189,6 +189,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.World.LootChest
   lootTable: {fileID: 11400000, guid: f6620b31c2c92a54496902cb84cac02b, type: 2}
+  campLootTable: {fileID: 11400000, guid: 3dfca7d8932150a4a90296de5a33e037, type: 2}
   interactionRange: 3
   hasAuthority: 0
 --- !u!114 &91038198642862988
@@ -545,7 +546,7 @@ TextMesh:
   m_GameObject: {fileID: 6097529413984230558}
   m_Text: 'WARDEN RELIQUARY
 
-    MYTHIC / LEGENDARY - FIRST CLAIM WINS'
+    MYTHIC+ - FIRST CLAIM WINS'
   m_OffsetZ: 0
   m_CharacterSize: 0.08
   m_LineSpacing: 1

@@ -145,8 +145,8 @@ namespace HeroesOfDragonland.UI
             tooltip = new Label(); tooltip.pickingMode = PickingMode.Ignore;
             tooltip.style.position = Position.Absolute; tooltip.style.width = 300; tooltip.style.maxHeight = Length.Percent(85);
             tooltip.style.whiteSpace = WhiteSpace.Normal; tooltip.style.fontSize = 14;
-            tooltip.style.backgroundColor = new Color32(20, 17, 15, 252);
-            tooltip.style.color = new Color32(241, 225, 195, 255);
+            tooltip.style.backgroundColor = (Color)new Color32(20, 17, 15, 252);
+            tooltip.style.color = (Color)new Color32(241, 225, 195, 255);
             tooltip.style.borderLeftWidth = 2;
             tooltip.style.borderLeftColor = HudMetalwork.Brass;
             tooltip.style.paddingLeft = tooltip.style.paddingRight = 12; tooltip.style.paddingTop = tooltip.style.paddingBottom = 10;

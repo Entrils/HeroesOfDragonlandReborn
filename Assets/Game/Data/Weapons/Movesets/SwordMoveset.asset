@@ -16,7 +16,7 @@ MonoBehaviour:
   animationSet: {fileID: 11400000, guid: bcb6142839da4254ca0bd5f23c77dac5, type: 2}
   lightAttacks:
   - profile: {fileID: 11400000, guid: bbce15b7be6d56549a54d70b4dc5595a, type: 2}
-    animation: {fileID: -623603649343465320, guid: cfa2d4b0890c453498c59c6cb6749523, type: 3}
+    animation: {fileID: -623603649343465320, guid: 9eb5c80f07e68c346bf581a8773d91ce, type: 3}
     attackSpeed: 1
     staminaCost: 25
     range: 2.1
@@ -32,7 +32,7 @@ MonoBehaviour:
     staggerPower: 23
     damageMultiplier: 1.1
   - profile: {fileID: 11400000, guid: 599b54f3846f83942a43d07801ed16e3, type: 2}
-    animation: {fileID: -623603649343465320, guid: cfa2d4b0890c453498c59c6cb6749523, type: 3}
+    animation: {fileID: -623603649343465320, guid: 9eb5c80f07e68c346bf581a8773d91ce, type: 3}
     attackSpeed: 1
     staminaCost: 25
     range: 2.1
@@ -41,7 +41,7 @@ MonoBehaviour:
     damageMultiplier: 1.2
   heavyAttack:
     profile: {fileID: 11400000, guid: c8ea2cbd9acf1e34585a31926393ec7a, type: 2}
-    animation: {fileID: -623603649343465320, guid: 4935de8c7b5f2a142b1ddeae8a9df4f5, type: 3}
+    animation: {fileID: -623603649343465320, guid: 2abfc70c69294bf41aeb7e79146b2fb0, type: 3}
     attackSpeed: 1
     staminaCost: 40
     range: 2.1

@@ -23,6 +23,6 @@ MonoBehaviour:
   experienceReward: 25
   experienceRadius: 9
   chestPrefab: {fileID: 5472945512594405666, guid: 839f8dce50553e940a557c3ffff04b85, type: 3}
-  chestOffset: {x: 0, y: 0, z: -1.5}
+  chestOffset: {x: 0, y: 0, z: -0.35}
   initialSpawnDelay: 0
   respawnDelay: 75

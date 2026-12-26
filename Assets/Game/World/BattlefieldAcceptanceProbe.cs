@@ -25,6 +25,43 @@ namespace HeroesOfDragonland.World
             Debug.Log("[BattlefieldCheck] PASS "+label);
         }
 #if UNITY_EDITOR
+        [ContextMenu("Verify camp chest movement")]
+        public void VerifyCampChestMovement() => StartCoroutine(CheckCampChest());
+
+        private System.Collections.IEnumerator CheckCampChest()
+        {
+            var bootstrap = GetComponent<MultiplayerBootstrap>();
+            var runner = bootstrap.Runner;
+            if (runner == null || runner.GameMode != GameMode.Single || !GetComponent<NetworkFortressSpawner>().Match.CanPlay)
+                throw new InvalidOperationException("Start a local battlefield round first.");
+            var actor = runner.GetPlayerObject(runner.LocalPlayer).GetComponent<NetworkTransform>();
+            var original = actor.transform.position;
+            var rotation = actor.transform.rotation;
+            var input = bootstrap.TestInput;
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Data/Battlefield/MediumChest.prefab");
+            var center = new Vector3(0, 0, 6);
+            NetworkObject chest = null;
+            try
+            {
+                actor.Teleport(center + new Vector3(-.46f, 1, .26f), Quaternion.identity);
+                chest = runner.Spawn(prefab.GetComponent<NetworkObject>(), center, Quaternion.identity);
+                bootstrap.TestInput = Vector2.right;
+                yield return new WaitForSeconds(.65f);
+                var edge = chest.GetComponent<BoxCollider>().bounds.max.x;
+                Check(actor.transform.position.x > edge + .6f, "escape overlapping camp chest");
+                bootstrap.TestInput = Vector2.left;
+                yield return new WaitForSeconds(.8f);
+                float clearance = actor.transform.position.x - edge;
+                Check(clearance > .46f && clearance < .56f, "camp chest still blocks approach from outside");
+            }
+            finally
+            {
+                bootstrap.TestInput = input;
+                if (chest != null) runner.Despawn(chest);
+                actor.Teleport(original, rotation);
+            }
+        }
+
         [ContextMenu("Verify battlefield perimeter movement")]
         public void VerifyPerimeterMovement() => StartCoroutine(CheckPerimeter());
 
@@ -73,9 +110,10 @@ namespace HeroesOfDragonland.World
                 var camps=FindObjectsByType<NetworkCamp>(FindObjectsInactive.Exclude).Where(camp=>camp.Runner==runner).ToArray();
                 Check(match.TeamACount==3 && match.TeamBCount==3 && match.RequiredPlayers==6,"actual-3v3-match-start");
                 Check(camps.Length==11 && camps.Count(camp=>camp.State==NetworkCampState.Active)==8
-                    && camps.Count(camp=>camp.State==NetworkCampState.Pending && camp.ConfiguredFirstSpawn==150)==2
+                    && camps.Count(camp=>camp.State==NetworkCampState.Pending && camp.Definition.Difficulty==CampDifficulty.Tier3
+                        && camp.ConfiguredFirstSpawn==150)==2
                     && camps.Count(camp=>camp.State==NetworkCampState.Pending && camp.Definition.Difficulty==CampDifficulty.Contested
-                        && camp.ConfiguredFirstSpawn==120)==1,"eight-active-two-delayed-and-boss-at-two-minutes");
+                        && camp.ConfiguredFirstSpawn==240)==1,"eight-active-two-delayed-and-boss-at-four-minutes");
                 Check(camps.Count(camp=>camp.Definition.Difficulty==CampDifficulty.Tier1)==4
                     && camps.Count(camp=>camp.Definition.Difficulty==CampDifficulty.Tier2)==4
                     && camps.Count(camp=>camp.Definition.Difficulty==CampDifficulty.Tier3)==2

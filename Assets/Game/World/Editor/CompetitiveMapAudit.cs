@@ -82,7 +82,7 @@ namespace HeroesOfDragonland.World.Editor
                         throw new InvalidOperationException("Enemy off NavMesh at camp " + (i + 1));
                 balance.TryGetCamp(definition.Difficulty, out var pacing);
                 bool boss = definition.Enemies.Any(member => member.Prefab.GetComponent<EnemyBrain>().Definition.Boss != null);
-                var loot = new SerializedObject(definition.ChestPrefab.GetComponent<LootChest>().Table);
+                var loot = new SerializedObject(definition.ChestPrefab.GetComponent<LootChest>().CampTable);
                 int maxDrops = loot.FindProperty("maximumDrops").intValue;
                 if (pacing.LootDropCap > 0) maxDrops = Mathf.Min(maxDrops, pacing.LootDropCap);
                 int minDrops = Mathf.Min(loot.FindProperty("minimumDrops").intValue, maxDrops);

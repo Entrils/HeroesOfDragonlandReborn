@@ -102,6 +102,7 @@ namespace HeroesOfDragonland.Multiplayer
             foreach (var hit in Physics.CapsuleCastAll(root.position + Vector3.up * .5f, root.position - Vector3.up * .5f,
                 .48f, direction.normalized, distance, ~0, QueryTriggerInteraction.Ignore))
                 if (hit.transform != root && !hit.transform.IsChildOf(root) && hit.normal.y < .7f
+                    && !NetworkTestPlayer.OverlapsSpawnedChest(hit, root.position)
                     && !(hit.collider.TryGetComponent<FortressPassage>(out var passage) && passage.Admits(player.Team))) return false;
             return true;
         }

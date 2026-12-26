@@ -8,13 +8,15 @@
 
 - FBX содержит 16 самостоятельных клипов для 22 костей исходного скелета. Один отсчёт на кадр, диапазон начинается с кадра 1. В циклах последняя поза повторяет первую.
 - BorderScout60.blend хранит библиотеку Actions без копии модели. В исходнике ArtSource/Characters/SK_BorderScout/SK_BorderScout.blend используйте File → Append → BorderScout60.blend → Action. Назначьте нужное действие объекту SK_PrototypeHumanoid при 60 FPS.
-- Это отдельная версия для оценки. Установка в M100 не выполнена.
+- В проекте версия 60 FPS подключена к `PV_BorderScout` в бою и обучении. Исходная библиотека M100 сохранена.
 
 ## Подключение в Unity 6
 
 Скопируйте только FBX в новую папку Assets/Art/Animations/BorderScout60. Укажите Humanoid и Copy From Other Avatar с аватаром SK_BorderScout. Сохраните иерархию и настройки осей исходного персонажа. Для первого просмотра отключите сжатие анимаций. Для Root Transform Rotation, Position Y и XZ включите Bake Into Pose и Based Upon Original. Оставьте Apply Root Motion выключенным.
 
-Названия после AN_BorderScout60_ соответствуют CharacterMotion. Для проверки используйте копии AC_BorderScout и BorderScoutAnimationLibrary, заменив ссылки в обоих наборах. Проверьте также SwordMoveset и SwordAnimations, поскольку CharacterVisual.SetWeaponPresentation заменяет удары на уровне оружия. Существующий слой Combat оставляет ноги в локомоции. В просмотре действия показаны целиком.
+Названия после AN_BorderScout60_ соответствуют CharacterMotion. В папке импорта находятся `AC_BorderScout60.controller` и `BorderScout60AnimationLibrary.asset`. Оба используют все 16 клипов. В `SwordMoveset` и `SwordAnimations` обновлены ссылки на LightAttack и HeavyAttack. Второй удар серии сохраняет отдельный клип Attack. Слой Combat оставляет ноги в локомоции.
+
+В Play Mode на DragonlandBattlefield запустите **Heroes of Dragonland → Characters → Run Border Scout 60 Play Validation**. Проверка охватывает переходы Animator, поздний вход в атаку, повтор удара, смерть и возрождение.
 
 | Клип | Цикл | Настройки |
 | --- | --- | --- |

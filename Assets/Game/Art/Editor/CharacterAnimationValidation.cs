@@ -28,12 +28,27 @@ namespace HeroesOfDragonland.Art.Editor
             foreach (CharacterMotion motion in Enum.GetValues(typeof(CharacterMotion)))
                 Check(library.Get(motion) != null && library.Get(motion).humanMotion, motion + " retargetable clip");
             foreach (var layer in controller.layers) ValidateMachine(layer.stateMachine);
+            const string scoutFolder = "Assets/Art/Animations/BorderScout60/";
+            var scoutLibrary = AssetDatabase.LoadAssetAtPath<CharacterAnimationLibrary>(scoutFolder + "BorderScout60AnimationLibrary.asset");
+            var scoutController = AssetDatabase.LoadAssetAtPath<AnimatorController>(scoutFolder + "AC_BorderScout60.controller");
+            Check(scoutLibrary && scoutController && scoutController.layers.Length == 3, "Border Scout 60 assets");
+            foreach (var layer in scoutController.layers) ValidateMachine(layer.stateMachine);
+            foreach (CharacterMotion motion in Enum.GetValues(typeof(CharacterMotion)))
+            {
+                var clip = scoutLibrary.Get(motion);
+                Check(clip && clip.humanMotion && Mathf.Approximately(clip.frameRate, 60) &&
+                    clip.name == "AN_BorderScout60_" + motion && scoutController.animationClips.Contains(clip), "Scout motion " + motion);
+            }
             foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Game/Data" }))
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
                 if (prefab.GetComponent<NetworkTestPlayer>() == null) continue;
                 Check(prefab.GetComponent<NetworkCharacterAnimationState>() != null, prefab.name + " replicated presentation metadata");
-                Check(prefab.GetComponent<NetworkCharacterVisual>().Visual.AnimationLibrary == library, prefab.name + " library reference");
+                var visual = prefab.GetComponent<NetworkCharacterVisual>().Visual;
+                bool scout = visual.Animator.avatar.name == "SK_BorderScoutAvatar";
+                Check(visual.AnimationLibrary == (scout ? scoutLibrary : library), prefab.name + " library reference");
+                if (scout) Check(visual.Animator.runtimeAnimatorController == scoutController && !visual.Animator.applyRootMotion,
+                    prefab.name + " Scout controller and root motion");
             }
             Debug.Log("[AnimationValidation] PASS 16 Humanoid motions, modular layers/mask, event allowlist and player references.");
         }
@@ -53,7 +68,13 @@ namespace HeroesOfDragonland.Art.Editor
         public static void Start()
         {
             Check(Application.isPlaying, "Play Mode required"); ValidateAssets(); Status = "RUNNING";
-            UnityEngine.Object.FindAnyObjectByType<MultiplayerBootstrap>().StartCoroutine(Run());
+            UnityEngine.Object.FindAnyObjectByType<MultiplayerBootstrap>().StartCoroutine(Run(HumanoidAssetBuilder.VisualPath));
+        }
+        [MenuItem("Heroes of Dragonland/Characters/Run Border Scout 60 Play Validation")]
+        public static void StartScout()
+        {
+            Check(Application.isPlaying, "Play Mode required"); ValidateAssets(); Status = "RUNNING";
+            UnityEngine.Object.FindAnyObjectByType<MultiplayerBootstrap>().StartCoroutine(Run("Assets/Art/Characters/Prefabs/PV_BorderScout.prefab"));
         }
         private static IEnumerator Settle(CharacterVisual visual, CharacterVisualState state, float seconds = .14f)
         {
@@ -64,9 +85,9 @@ namespace HeroesOfDragonland.Art.Editor
                 yield return null;
             }
         }
-        private static IEnumerator Run()
+        private static IEnumerator Run(string path)
         {
-            var fixture = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(HumanoidAssetBuilder.VisualPath));
+            var fixture = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
             fixture.transform.position = new Vector3(0, 0, 40);
             var visual = fixture.GetComponent<CharacterVisual>();
             var origin = fixture.transform.position;

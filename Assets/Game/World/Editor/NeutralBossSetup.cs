@@ -148,9 +148,12 @@ namespace HeroesOfDragonland.World.Editor
             var root = PrefabUtility.LoadPrefabContents(path);
             try {
                 root.name = "Warden Reliquary";
-                Edit(root.GetComponent<HeroesOfDragonland.World.LootChest>(), data => data.FindProperty("lootTable").objectReferenceValue = loot);
+                Edit(root.GetComponent<HeroesOfDragonland.World.LootChest>(), data => {
+                    data.FindProperty("lootTable").objectReferenceValue = loot;
+                    data.FindProperty("campLootTable").objectReferenceValue = AssetDatabase.LoadAssetAtPath<LootTable>(Folder + "/BossLoot.asset");
+                });
                 var label = root.GetComponentInChildren<TextMesh>();
-                if (label != null) { label.text = "WARDEN RELIQUARY\nMYTHIC / LEGENDARY - FIRST CLAIM WINS"; label.color = new Color(1, .8f, .2f); }
+                if (label != null) { label.text = "WARDEN RELIQUARY\nMYTHIC+ - FIRST CLAIM WINS"; label.color = new Color(1, .8f, .2f); }
                 var material = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/WardenGold.mat");
                 if (material == null) {
                     material = new Material(Shader.Find("Universal Render Pipeline/Lit"));

@@ -187,6 +187,15 @@ namespace HeroesOfDragonland.Multiplayer
             return travelled + SweepSegment(origin + travelled, alongWall, out _);
         }
 
+        // A camp reward can spawn around an avatar. Only the already overlapping chest
+        // may be crossed while leaving it. A cast from outside still stops at the box.
+        internal static bool OverlapsSpawnedChest(RaycastHit hit, Vector3 origin)
+        {
+            if (hit.distance > 0 || !hit.collider.TryGetComponent<NetworkLootChest>(out _)) return false;
+            var lower = origin - Vector3.up * .5f;
+            return (hit.collider.ClosestPoint(lower) - lower).sqrMagnitude < .48f * .48f;
+        }
+
         private Vector3 SweepSegment(Vector3 origin, Vector3 offset, out RaycastHit contact)
         {
             contact = default;
@@ -198,6 +207,7 @@ namespace HeroesOfDragonland.Multiplayer
                 distance + 0.02f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
+                if (OverlapsSpawnedChest(hit, origin)) continue;
                 if (hit.collider.TryGetComponent<FortressPassage>(out var passage) && passage.Admits(Team)) continue;
                 float clearance = Mathf.Max(0, hit.distance - 0.02f);
                 if (clearance >= allowed) continue;

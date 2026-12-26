@@ -24,7 +24,8 @@ public class CampDifficultyValidation
             Check(definition.TryValidate(out var reason), reason);
             Check((int)definition.Difficulty == tier && definition.ExperienceReward > previousXp, "Tier/XP progression");
             previousXp = definition.ExperienceReward;
-            var table = definition.ChestPrefab.GetComponent<LootChest>().Table;
+            var table = definition.ChestPrefab.GetComponent<LootChest>().CampTable;
+            Check(table == AssetDatabase.LoadAssetAtPath<LootTable>(folder + names[tier] + "Loot.asset"), names[tier] + " camp reward table");
             Check(table.TryValidate(catalog, out reason), reason);
             var seen = new bool[6];
             var random = new System.Random(1729);
@@ -38,7 +39,8 @@ public class CampDifficultyValidation
                     Check(catalog.TryGet(reward.ItemId, out var item), "Catalog resolution");
                     if (bow != null)
                     {
-                        Check(item.IsQuiver && (item.BaseId ?? item.Id) == bow.QuiverAt((int)item.Rarity)?.Id && reward.Amount == 1, "Bow must include a matching quiver");
+                        string templateId = item.Enchantment == 0 ? item.Id : item.BaseId;
+                        Check(item.IsQuiver && templateId == bow.QuiverAt((int)item.Rarity)?.Id && reward.Amount == 1, "Bow must include a matching quiver");
                         bow = null;
                     }
                     else

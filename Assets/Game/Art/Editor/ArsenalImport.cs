@@ -15,6 +15,7 @@ namespace HeroesOfDragonland.Art.Editor
         {
             if (!assetPath.StartsWith("Assets/Art/Arsenal/Resources/Arsenal/", System.StringComparison.Ordinal)) return;
             var importer = (ModelImporter)assetImporter;
+            importer.useFileScale = true;
             importer.animationType = ModelImporterAnimationType.None;
             importer.importAnimation = false;
             importer.importCameras = importer.importLights = importer.addCollider = false;

@@ -13,6 +13,8 @@ namespace HeroesOfDragonland.AI
         [SerializeField] private Animator animator;
         [SerializeField] private AnimationClip idle;
         [SerializeField] private AnimationClip move;
+        [SerializeField] private AnimationClip walk, trot, alert;
+        [SerializeField] private AnimationClip hit, death, release;
         [SerializeField] private AnimationClip block;
         [SerializeField] private AnimationClip[] attacks = Array.Empty<AnimationClip>();
         [SerializeField] private AnimationClip[] phaseTwo = Array.Empty<AnimationClip>();
@@ -23,6 +25,10 @@ namespace HeroesOfDragonland.AI
         [SerializeField, Min(0)] private float poseBlendSeconds;
 
         private EnemyMeleeAttack attack;
+        private EnemyBrain brain;
+        private float hitStart = float.NegativeInfinity;
+        private float deathStart, alertStart;
+        private bool alerting;
         private NetworkEnemy network;
         private Combat.CombatDefense defense;
         private CharacterStats stats;
@@ -41,7 +47,7 @@ namespace HeroesOfDragonland.AI
         private float contact;
         private float windup;
         private float lastAge;
-        private float recoveryTime;
+        private float recoveryTime = -1;
         private float castPoseRemaining;
         private bool wasInFlight;
         private bool wasWindingUp;
@@ -80,6 +86,7 @@ namespace HeroesOfDragonland.AI
         internal void PresentContact(Vector3 direction, float distance, float pause)
         {
             if (!isActiveAndEnabled || !canRecoil || presentedDeath) return;
+            hitStart = Time.time;
             double now = Time.unscaledTimeAsDouble;
             recoil = animator.transform.parent.InverseTransformDirection(direction.normalized) * Mathf.Min(distance, .08f);
             recoilUntil = now + .14;
@@ -99,6 +106,7 @@ namespace HeroesOfDragonland.AI
         private void Awake()
         {
             attack = GetComponent<EnemyMeleeAttack>();
+            brain = GetComponent<EnemyBrain>();
             network = GetComponent<NetworkEnemy>();
             defense = GetComponent<Combat.CombatDefense>();
             stats = GetComponent<CharacterStats>();
@@ -145,9 +153,11 @@ namespace HeroesOfDragonland.AI
             RestoreFall();
             if (graph.IsValid()) graph.Destroy();
             currentClip = null;
+            hitStart = float.NegativeInfinity;
+            alerting = false;
             wasWindingUp = false;
             wasInFlight = false;
-            recoveryTime = 0;
+            recoveryTime = -1;
             castPoseRemaining = 0;
         }
 
@@ -160,17 +170,20 @@ namespace HeroesOfDragonland.AI
                 if (!presentedDeath)
                 {
                     presentedDeath = true;
+                    deathStart = Time.time;
+                    hitStart = float.NegativeInfinity;
                     if (currentClip == null) Sample(idle, 0);
-                    if (canRecoil)
-                    {
-                        var kind = GetComponent<EnemyBrain>()?.Definition?.Archetype ?? EnemyArchetype.Standard;
-                        fall = new EnemyFallPose(animator.transform, kind);
-                        if (Time.time - deathSignal < .35f) fall.Direct(deathDirection, execution);
-                    }
                     if (bow != null) bow.SetBlendShapeWeight(bowDraw, 0);
                     if (bowLeather != null) bowLeather.SetBlendShapeWeight(drawClearance, 0);
                 }
-                fall?.Sample();
+                // Finishers keep the directional fall, even if the network cue arrives a frame late.
+                if (fall == null && canRecoil && (death == null || (execution && Time.time - deathSignal < .35f)))
+                {
+                    fall = new EnemyFallPose(animator.transform, brain?.Definition?.Archetype ?? EnemyArchetype.Standard);
+                    if (Time.time - deathSignal < .35f) fall.Direct(deathDirection, execution);
+                }
+                if (fall != null) fall.Sample();
+                else if (death != null) Sample(death, Mathf.Min(Time.time - deathStart, death.length));
                 return;
             }
             if (presentedDeath)
@@ -178,7 +191,8 @@ namespace HeroesOfDragonland.AI
                 RestoreFall();
                 previousPosition = transform.position;
                 wasWindingUp = wasInFlight = false;
-                recoveryTime = castPoseRemaining = 0;
+                recoveryTime = -1;
+                castPoseRemaining = 0;
             }
             if (Time.unscaledTimeAsDouble < freezeUntil) { ApplyRecoil(); return; }
             bool replicated = network != null && network.Object != null && network.Object.IsValid;
@@ -207,11 +221,17 @@ namespace HeroesOfDragonland.AI
             }
             windingUp &= !inFlight;
 
-            bool moving = (transform.position - previousPosition).sqrMagnitude > .000001f;
+            float distance = Vector3.Distance(transform.position, previousPosition);
+            float speed = distance / Mathf.Max(.0001f, Time.deltaTime);
+            var state = replicated ? network.State : brain != null ? brain.State : EnemyState.Idle;
+            if (state == EnemyState.Alert && !alerting) alertStart = Time.time;
+            alerting = state == EnemyState.Alert;
             previousPosition = transform.position;
             float progress = windingUp ? Mathf.Clamp01(age / windup) : 0;
             if (windingUp)
             {
+                castPoseRemaining = 0;
+                hitStart = float.NegativeInfinity;
                 var clips = secondPhase && phaseTwo.Length > 0 ? phaseTwo : attacks;
                 var timing = secondPhase && phaseTwo.Length > 0 ? phaseTwoContacts : contacts;
                 attackClip = clips.Length == 0 ? null : clips[index % clips.Length];
@@ -223,20 +243,23 @@ namespace HeroesOfDragonland.AI
                     if (forward.sqrMagnitude > .001f) animator.transform.rotation = Quaternion.LookRotation(forward);
                 }
                 Sample(attackClip ?? idle, contact * progress);
-                recoveryTime = 0;
+                recoveryTime = -1;
             }
             else
             {
-                if (inFlight && !wasInFlight && bow == null && useAttackReadyPose && attackClip != null)
+                if (release == null && inFlight && !wasInFlight && bow == null && useAttackReadyPose && attackClip != null)
                     castPoseRemaining = .12f;
                 if (wasWindingUp && attackClip != null && windup - lastAge <= Mathf.Max(Time.deltaTime * 2, .08f))
-                    recoveryTime = contact;
+                {
+                    if (release != null) { attackClip = release; recoveryTime = 0; }
+                    else recoveryTime = contact;
+                }
                 if (castPoseRemaining > 0)
                 {
                     Sample(attackClip, contact);
                     castPoseRemaining -= Time.deltaTime;
                 }
-                else if (recoveryTime > 0 && attackClip != null && recoveryTime < attackClip.length)
+                else if (recoveryTime >= 0 && attackClip != null && recoveryTime < attackClip.length)
                 {
                     Sample(attackClip, recoveryTime);
                     recoveryTime += Time.deltaTime;
@@ -244,10 +267,17 @@ namespace HeroesOfDragonland.AI
                 else
                 {
                     bool blocking = replicated ? network.Blocking : defense != null && defense.IsBlocking;
-                    var clip = blocking && block != null ? block : moving && move != null ? move : idle;
-                    bool ready = useAttackReadyPose && !moving && !blocking && attacks.Length > 0;
-                    if (ready) clip = attacks[0];
-                    Sample(clip, ready || clip == null ? 0 : Time.time % clip.length);
+                    if (blocking && block != null) Sample(block, Time.time % block.length);
+                    else if (hit != null && Time.time - hitStart < hit.length) Sample(hit, Time.time - hitStart);
+                    else if (alerting && alert != null) Sample(alert, Mathf.Min(Time.time - alertStart, alert.length));
+                    else if (distance > .001f && move != null)
+                    {
+                        var gait = state == EnemyState.Chase ? move : walk != null && speed < 2.2f ? walk
+                            : trot != null && speed < 4f ? trot : move;
+                        Sample(gait, Time.time % gait.length);
+                    }
+                    else if (useAttackReadyPose && attacks.Length > 0) Sample(attacks[0], 0);
+                    else if (idle != null) Sample(idle, Time.time % idle.length);
                 }
             }
             if (bow != null) bow.SetBlendShapeWeight(bowDraw, 100 * progress);

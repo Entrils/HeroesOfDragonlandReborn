@@ -24,7 +24,8 @@ namespace HeroesOfDragonland.Combat.Editor
             Trial("Enemies/Wolf", .20f, true, false, false, true);
             Trial("Enemies/Wolf", .21f, true, false, false, false);
             Trial("Enemies/Wolf", .19f, false, false, false, false);
-            Trial("Enemies/Wolf", .19f, true, true, false, false);
+            // Wolves have no stamina. Use a guard-capable enemy to exercise the block.
+            Trial("MultiplayerPve/Knight", .19f, true, true, false, false);
             Trial("Enemies/Wolf", .19f, true, false, true, false);
             Trial("MultiplayerPve/Knight", .15f, true, false, false, true);
             Trial("Battlefield/BossKnight", .1f, true, false, false, false);
@@ -69,7 +70,13 @@ namespace HeroesOfDragonland.Combat.Editor
                 var hp = target.GetComponent<CharacterStats>();
                 hp.ApplyDamage(hp.MaxHealth * (1 - fraction));
                 float before = hp.CurrentHealth;
-                if (block) target.GetComponent<CombatDefense>().SetBlockIntent(true, false);
+                if (block)
+                {
+                    var defense = target.GetComponent<CombatDefense>();
+                    defense.SetBlockIntent(true, false);
+                    Check(defense.IsBlocking, "guard active before contact");
+                }
+                bool vulnerable = FinishingBlow.Vulnerable(hp);
                 int hits = 0, deaths = 0;
                 DamageImpact last = default;
                 DamageImpactCue cue = default;
@@ -80,7 +87,8 @@ namespace HeroesOfDragonland.Combat.Editor
                 melee.TickAttack(melee.SwingDuration * .5f);
                 melee.TickAttack(.01f);
                 Check(hits == (ally ? 0 : 1), "one accepted contact");
-                Check(deaths == (execute ? 1 : 0) && hp.IsDead == execute && last.Execution == execute, "execute " + path);
+                Check(deaths == (execute ? 1 : 0) && hp.IsDead == execute && last.Execution == execute,
+                    $"execute {path} at {fraction}, HP {before}/{hp.MaxHealth} -> {hp.CurrentHealth}, vulnerable={vulnerable}, heavy={last.Heavy}, cue={cue}, flags={last.Flags}, deaths={deaths}");
                 if (ally) Check(hp.CurrentHealth == before, "friendly fire");
                 else if (block) Check(cue == DamageImpactCue.Blocked && last.Flags == ContactFlags.None, "blocked");
                 else

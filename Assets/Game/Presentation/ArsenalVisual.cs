@@ -210,7 +210,7 @@ namespace HeroesOfDragonland.Presentation
             main.startSpeed = new ParticleSystem.MinMaxCurve(.025f, .07f + rank * .038f);
             main.startLifetime = new ParticleSystem.MinMaxCurve(.32f, .54f + .12f * rank);
             main.startSize = new ParticleSystem.MinMaxCurve(.016f, .036f + .013f * rank);
-            main.startColor = lights[rank];
+            main.startColor = (Color)lights[rank];
             var emission = ps.emission;
             emission.rateOverTime = 3 + rank * rank * 2;
             var shape = ps.shape;

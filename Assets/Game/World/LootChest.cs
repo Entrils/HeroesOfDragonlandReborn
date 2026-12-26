@@ -13,6 +13,8 @@ namespace HeroesOfDragonland.World
     public sealed class LootChest : MonoBehaviour, IInteractable
     {
         [SerializeField] private LootTable lootTable;
+        [Tooltip("Optional table for the network camp reward. Standalone chests keep their own loot.")]
+        [SerializeField] private LootTable campLootTable;
         [SerializeField, Min(0.1f)] private float interactionRange = 3f;
         [SerializeField] private bool hasAuthority = true;
         private Inventory claimant;
@@ -23,6 +25,7 @@ namespace HeroesOfDragonland.World
         private int networkDropCap;
         internal void ConfigureNetworkRoll(float weight, int dropCap)
         {
+            lootTable = CampTable;
             upgradedLootWeight = weight;
             networkDropCap = dropCap;
         }
@@ -34,6 +37,7 @@ namespace HeroesOfDragonland.World
         public long Revision { get; private set; }
         public bool HasAuthority => GetComponent<ILootChestAuthority>()?.CanMutateChest ?? hasAuthority;
         public LootTable Table => lootTable;
+        public LootTable CampTable => campLootTable != null ? campLootTable : lootTable;
         public float InteractionRange => interactionRange;
         // Factories configure inactive, unopened instances; never replaces rolled rewards.
         public bool TryConfigureSpawn(LootTable table, bool authority)

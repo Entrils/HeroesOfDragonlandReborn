@@ -61,6 +61,16 @@ namespace HeroesOfDragonland.Combat
                 var config = new SerializedObject(inventory);
                 config.FindProperty("catalog").objectReferenceValue = catalog;
                 config.ApplyModifiedPropertiesWithoutUndo();
+                // The trial equips every weapon on the same actor, including high-requirement two-handers.
+                var attributes = new SerializedObject(actor.AddComponent<CharacterAttributes>());
+                var values = attributes.FindProperty("baseAttributes");
+                for (int i = 0; i < values.arraySize; i++)
+                {
+                    var entry = values.GetArrayElementAtIndex(i);
+                    if ((ItemStat)entry.FindPropertyRelative("stat").intValue != ItemStat.Level)
+                        entry.FindPropertyRelative("value").floatValue = 20;
+                }
+                attributes.ApplyModifiedPropertiesWithoutUndo();
                 var gear = actor.AddComponent<Equipment>();
                 var arts = actor.AddComponent<WeaponArts>();
                 var stats = actor.GetComponent<CharacterStats>();

@@ -599,18 +599,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.AI.EnemyModelAnimation
   animator: {fileID: 74657505231284201}
-  idle: {fileID: -623603649343465320, guid: 7ff0b2cec0a78624d828cddddf041e83, type: 3}
-  move: {fileID: 0}
-  block: {fileID: 0}
+  idle: {fileID: -623603649343465320, guid: 5a2ca00555cbd0d4cab19015888569d1, type: 3}
+  move: {fileID: -623603649343465320, guid: b6e1a6bad75b38b47b7193d14e621ccd, type: 3}
+  walk: {fileID: -623603649343465320, guid: 3d75984b0ba40b446a9da414b14baac2, type: 3}
+  trot: {fileID: 0}
+  alert: {fileID: 0}
+  hit: {fileID: -623603649343465320, guid: 1ed2480146b85aa469032a4987cee9ce, type: 3}
+  death: {fileID: -623603649343465320, guid: 2408eac510c92c84589bf36790e62f95, type: 3}
+  release: {fileID: 0}
+  block: {fileID: -623603649343465320, guid: ca2ed2266de0d304298fd62c8ba4c1d7, type: 3}
   attacks:
-  - {fileID: -623603649343465320, guid: b60a3da0567c53e41a34b3fff7da9273, type: 3}
+  - {fileID: -623603649343465320, guid: 67cafed1a953b4f49a1ada863e5605ec, type: 3}
+  - {fileID: -623603649343465320, guid: 87aead3a2fe023948b86218541f2b28e, type: 3}
   phaseTwo: []
   contacts:
+  - 0.65
   - 0.65
   phaseTwoContacts: []
   useAttackReadyPose: 0
   faceAttackDirection: 0
-  poseBlendSeconds: 0
+  poseBlendSeconds: 0.09
 --- !u!1001 &5792659582318811768
 PrefabInstance:
   m_ObjectHideFlags: 0

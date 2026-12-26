@@ -676,18 +676,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.AI.EnemyModelAnimation
   animator: {fileID: 8333735075249232468}
-  idle: {fileID: -623603649343465320, guid: 99be195dc04cef54497c74dec9420dbc, type: 3}
-  move: {fileID: 0}
+  idle: {fileID: -623603649343465320, guid: 38141bd9f991f3646b774e024c26cec1, type: 3}
+  move: {fileID: -623603649343465320, guid: a39d9d07d4ef9c44d84130101c4c6576, type: 3}
+  walk: {fileID: -623603649343465320, guid: 3a4811927b512f04fa897c9292411d1c, type: 3}
+  trot: {fileID: 0}
+  alert: {fileID: 0}
+  hit: {fileID: -623603649343465320, guid: 6155f01b852ba4349882f95f9701d542, type: 3}
+  death: {fileID: -623603649343465320, guid: 34f435e1f748c674ebcf53fa3d3385da, type: 3}
+  release: {fileID: 0}
   block: {fileID: 0}
   attacks:
-  - {fileID: -623603649343465320, guid: 817d73f63a37fdd418048d2f915ebc44, type: 3}
-  - {fileID: -623603649343465320, guid: b8c7e25c52846c246a7471ed1fc5774b, type: 3}
-  - {fileID: -623603649343465320, guid: add4b30e02dd207428a4a91676cdc2ce, type: 3}
+  - {fileID: -623603649343465320, guid: 58dc4ce5f95eac7469aacb7e4b0bc2d7, type: 3}
+  - {fileID: -623603649343465320, guid: 8cda24f22d4285e469a1269e29da59a0, type: 3}
+  - {fileID: -623603649343465320, guid: f8d59b10919c3b445a3ed60d17c6e57e, type: 3}
   phaseTwo:
-  - {fileID: -623603649343465320, guid: 817d73f63a37fdd418048d2f915ebc44, type: 3}
-  - {fileID: -623603649343465320, guid: 817d73f63a37fdd418048d2f915ebc44, type: 3}
-  - {fileID: -623603649343465320, guid: add4b30e02dd207428a4a91676cdc2ce, type: 3}
-  - {fileID: -623603649343465320, guid: add4b30e02dd207428a4a91676cdc2ce, type: 3}
+  - {fileID: -623603649343465320, guid: 557e846476a62214d8d7338b273c4f12, type: 3}
+  - {fileID: -623603649343465320, guid: 557e846476a62214d8d7338b273c4f12, type: 3}
+  - {fileID: -623603649343465320, guid: c12d30edf6fc1b142a7fe5d6c1fe8d52, type: 3}
+  - {fileID: -623603649343465320, guid: c12d30edf6fc1b142a7fe5d6c1fe8d52, type: 3}
   contacts:
   - 0.507
   - 0.575
@@ -699,7 +705,7 @@ MonoBehaviour:
   - 0.615
   useAttackReadyPose: 0
   faceAttackDirection: 0
-  poseBlendSeconds: 0
+  poseBlendSeconds: 0.09
 --- !u!1001 &2507882997021222853
 PrefabInstance:
   m_ObjectHideFlags: 0

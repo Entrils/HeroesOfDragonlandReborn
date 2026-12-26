@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b25196334e75d404fb07fda2b57abd91, type: 3}
+  m_Name: BorderScout60AnimationLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.CharacterAnimationLibrary
+  entries:
+  - motion: 0
+    clip: {fileID: -623603649343465320, guid: 15ab2b5b6b903d8459127c23fce18b62, type: 3}
+  - motion: 1
+    clip: {fileID: -623603649343465320, guid: 086ab7d4f78805e46bd907bf294b7b0c, type: 3}
+  - motion: 2
+    clip: {fileID: -623603649343465320, guid: 5fd2519cfbe549a46b1888afae74a804, type: 3}
+  - motion: 3
+    clip: {fileID: -623603649343465320, guid: 27a87f880cb0fb84b804d682914c475c, type: 3}
+  - motion: 4
+    clip: {fileID: -623603649343465320, guid: 1163803ecd03e20438fd21680b835180, type: 3}
+  - motion: 5
+    clip: {fileID: -623603649343465320, guid: f1c0262cc1d86b14990f611b5c38dc49, type: 3}
+  - motion: 6
+    clip: {fileID: -623603649343465320, guid: bd03c334cc943754192d2e5585bd118b, type: 3}
+  - motion: 7
+    clip: {fileID: -623603649343465320, guid: 84ebf2fd70cc81148b7513a9353898af, type: 3}
+  - motion: 8
+    clip: {fileID: -623603649343465320, guid: 8ceba660bb354ac4c81436d8718e1c20, type: 3}
+  - motion: 9
+    clip: {fileID: -623603649343465320, guid: 9d93d6535adb7f242a1f369e748cabb4, type: 3}
+  - motion: 10
+    clip: {fileID: -623603649343465320, guid: 9eb5c80f07e68c346bf581a8773d91ce, type: 3}
+  - motion: 11
+    clip: {fileID: -623603649343465320, guid: 2abfc70c69294bf41aeb7e79146b2fb0, type: 3}
+  - motion: 12
+    clip: {fileID: -623603649343465320, guid: 1478ca6537169c248828db7be53496be, type: 3}
+  - motion: 13
+    clip: {fileID: -623603649343465320, guid: d27bd0d1e6a17554191b2131c946617f, type: 3}
+  - motion: 14
+    clip: {fileID: -623603649343465320, guid: 91a6fcfe0d97068409a0e97d08090853, type: 3}
+  - motion: 15
+    clip: {fileID: -623603649343465320, guid: f3c9351ae726d3843a47ea12a38b60ba, type: 3}
