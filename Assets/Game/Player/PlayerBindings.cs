@@ -44,6 +44,11 @@ namespace HeroesOfDragonland.Player
         Resume,
         Hud,
         Audio,
+        Skill1,
+        Skill2,
+        Skill3,
+        Skill4,
+        Skill5,
 #if UNITY_EDITOR || DEBUG
         Feedback
 #endif
@@ -110,6 +115,11 @@ namespace HeroesOfDragonland.Player
             new(PlayerControl.Resume, L.Source("Interface"), L.Source("Resume match"), "Enter", ""),
             new(PlayerControl.Hud, L.Source("Interface"), L.Source("Show HUD details"), "H", ""),
             new(PlayerControl.Audio, L.Source("Interface"), L.Source("Quick audio settings"), "F10", ""),
+            new(PlayerControl.Skill1, L.Source("Skills"), L.Source("Quick skill 1"), "Digit1", ""),
+            new(PlayerControl.Skill2, L.Source("Skills"), L.Source("Quick skill 2"), "Digit2", ""),
+            new(PlayerControl.Skill3, L.Source("Skills"), L.Source("Quick skill 3"), "Digit3", ""),
+            new(PlayerControl.Skill4, L.Source("Skills"), L.Source("Quick skill 4"), "Digit4", ""),
+            new(PlayerControl.Skill5, L.Source("Skills"), L.Source("Quick skill 5"), "Digit5", ""),
 #if UNITY_EDITOR || DEBUG
             new(PlayerControl.Feedback, L.Source("Interface"), L.Source("Development feedback"), "F8", ""),
 #endif
@@ -139,6 +149,13 @@ namespace HeroesOfDragonland.Player
             foreach (var item in Preferences)
                 if (item != null && item.Slot == slot && item.Action == definition.Id
                     && (item.Button == "" || IsValid(item.Button))) return item.Button;
+            // A saved pre-hotbar binding takes priority over a newly introduced default.
+            if (slot == 0 && (int)action >= (int)PlayerControl.Skill1 && (int)action <= (int)PlayerControl.Skill5)
+                foreach (var saved in Preferences)
+                    if (saved != null && saved.Button == definition.Primary && saved.Slot is 0 or 1
+                        && Enum.TryParse<PlayerControl>(saved.Action, out var owner)
+                        && Enum.IsDefined(typeof(PlayerControl), owner) && owner.ToString() == saved.Action)
+                        return "";
             return slot == 0 ? definition.Primary : definition.Secondary;
         }
 
@@ -192,6 +209,7 @@ namespace HeroesOfDragonland.Player
         {
             "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB",
             "Mouse4" => "Mouse 4", "Mouse5" => "Mouse 5", "" => L.Tr("Unassigned"),
+            "Digit1" => "1", "Digit2" => "2", "Digit3" => "3", "Digit4" => "4", "Digit5" => "5",
             "Escape" => "Esc", "LeftShift" => "L Shift", "RightShift" => "R Shift",
             _ => Control(token)?.displayName ?? token
         };

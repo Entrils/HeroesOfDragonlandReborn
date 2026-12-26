@@ -1,28 +1,55 @@
 en	ru	de	fr	zh-Hans	it	ko
 +1 Vitality	+1 к живучести	+1 Vitalität	+1 vitalité	活力 +1	+1 Vitalità	활력 +1
+A buried oath lies beneath the central boss. Black thorns pierce the metal.	Под умбоном запечатана клятва первого владельца. Металл пронзают чёрные шипы.	Unter dem Schildbuckel ruht ein Eid. Schwarze Dornen durchbohren das Metall.	Un serment repose sous l’umbo. Des épines noires percent le métal.	盾脐下埋藏着誓言。黑刺穿透金属。	Un giuramento riposa sotto l’umbone. Spine nere trafiggono il metallo.	방패 중앙의 돌기 아래 맹세가 묻혀 있다. 검은 가시가 금속을 꿰뚫는다.
+A buried oath lies beneath the central boss. Cast from a chapel bell.	Под умбоном запечатана клятва первого владельца. Отлито из колокола часовни.	Unter dem Schildbuckel ruht ein Eid. Aus einer Kapellenglocke gegossen.	Un serment repose sous l’umbo. Métal issu d’une cloche de chapelle.	盾脐下埋藏着誓言。由小教堂的钟熔铸而成。	Un giuramento riposa sotto l’umbone. Metallo di una campana di cappella.	방패 중앙의 돌기 아래 맹세가 묻혀 있다. 예배당 종을 녹여 만들었다.
+A buried oath lies beneath the central boss. Tempered in glacial water.	Под умбоном запечатана клятва первого владельца. Закалено в ледниковой воде.	Unter dem Schildbuckel ruht ein Eid. In Gletscherwasser gehärtet.	Un serment repose sous l’umbo. Métal trempé dans l’eau d’un glacier.	盾脐下埋藏着誓言。以冰川之水淬炼。	Un giuramento riposa sotto l’umbone. Tempra in acqua glaciale.	방패 중앙의 돌기 아래 맹세가 묻혀 있다. 빙하수에 담금질했다.
+A dependable iron training sword.	Надёжный железный меч для тренировок.	Zuverlässiges Übungsschwert aus Eisen.	Une épée d’entraînement en fer fiable.	可靠的铁制训练剑。	Una robusta spada da allenamento in ferro.	튼튼한 훈련용 철검.
+A headsman ground the edge on the steps of the old keep. Black thorns pierce the metal.	Палач точил лезвие о ступени старой крепости. Металл пронзают чёрные шипы.	Ein Henker schliff die Schneide auf den Stufen der alten Burg. Schwarze Dornen durchbohren das Metall.	Un bourreau aiguisa le tranchant sur les marches du vieux donjon. Des épines noires percent le métal.	刽子手曾在旧城堡的台阶上磨利斧刃。黑刺穿透金属。	Un boia affilò la lama sui gradini della vecchia rocca. Spine nere trafiggono il metallo.	처형인이 옛 요새의 계단에서 날을 갈았다. 검은 가시가 금속을 꿰뚫는다.
+A headsman ground the edge on the steps of the old keep. Cast from a chapel bell.	Палач точил лезвие о ступени старой крепости. Отлито из колокола часовни.	Ein Henker schliff die Schneide auf den Stufen der alten Burg. Aus einer Kapellenglocke gegossen.	Un bourreau aiguisa le tranchant sur les marches du vieux donjon. Métal issu d’une cloche de chapelle.	刽子手曾在旧城堡的台阶上磨利斧刃。由小教堂的钟熔铸而成。	Un boia affilò la lama sui gradini della vecchia rocca. Metallo di una campana di cappella.	처형인이 옛 요새의 계단에서 날을 갈았다. 예배당 종을 녹여 만들었다.
+A headsman ground the edge on the steps of the old keep. Tempered in glacial water.	Палач точил лезвие о ступени старой крепости. Закалено в ледниковой воде.	Ein Henker schliff die Schneide auf den Stufen der alten Burg. In Gletscherwasser gehärtet.	Un bourreau aiguisa le tranchant sur les marches du vieux donjon. Métal trempé dans l’eau d’un glacier.	刽子手曾在旧城堡的台阶上磨利斧刃。以冰川之水淬炼。	Un boia affilò la lama sui gradini della vecchia rocca. Tempra in acqua glaciale.	처형인이 옛 요새의 계단에서 날을 갈았다. 빙하수에 담금질했다.
+A legendary blade carrying the heat of dragonfire.	Легендарный клинок, хранящий жар драконьего пламени.	Legendäre Klinge mit der Glut des Drachenfeuers.	Lame légendaire imprégnée de feu draconique.	蕴含龙焰的传说之刃。	Lama leggendaria intrisa di fuoco di drago.	용의 불꽃을 품은 전설의 검.
+A narrow fuller runs down the blade like a vein. Black thorns pierce the metal.	Вдоль клинка тонкой жилой тянется дол. Металл пронзают чёрные шипы.	Eine schmale Blutrinne durchzieht die Klinge wie eine Ader. Schwarze Dornen durchbohren das Metall.	Une fine gouttière parcourt la lame telle une veine. Des épines noires percent le métal.	一道细槽如血管般贯穿剑身。黑刺穿透金属。	Una sottile scanalatura solca la lama come una vena. Spine nere trafiggono il metallo.	가는 홈이 핏줄처럼 검신을 따라 흐른다. 검은 가시가 금속을 꿰뚫는다.
+A narrow fuller runs down the blade like a vein. Cast from a chapel bell.	Вдоль клинка тонкой жилой тянется дол. Отлито из колокола часовни.	Eine schmale Blutrinne durchzieht die Klinge wie eine Ader. Aus einer Kapellenglocke gegossen.	Une fine gouttière parcourt la lame telle une veine. Métal issu d’une cloche de chapelle.	一道细槽如血管般贯穿剑身。由小教堂的钟熔铸而成。	Una sottile scanalatura solca la lama come una vena. Metallo di una campana di cappella.	가는 홈이 핏줄처럼 검신을 따라 흐른다. 예배당 종을 녹여 만들었다.
+A narrow fuller runs down the blade like a vein. Tempered in glacial water.	Вдоль клинка тонкой жилой тянется дол. Закалено в ледниковой воде.	Eine schmale Blutrinne durchzieht die Klinge wie eine Ader. In Gletscherwasser gehärtet.	Une fine gouttière parcourt la lame telle une veine. Métal trempé dans l’eau d’un glacier.	一道细槽如血管般贯穿剑身。以冰川之水淬炼。	Una sottile scanalatura solca la lama come una vena. Tempra in acqua glaciale.	가는 홈이 핏줄처럼 검신을 따라 흐른다. 빙하수에 담금질했다.
+A prayer for silence is carved inside the visor. Black thorns pierce the metal.	Изнутри на забрале вырезана молитва о тишине. Металл пронзают чёрные шипы.	Innen am Visier steht ein Gebet um Stille. Schwarze Dornen durchbohren das Metall.	Une prière pour le silence est gravée dans la visière. Des épines noires percent le métal.	面甲内侧刻着祈求寂静的祷文。黑刺穿透金属。	Dentro la visiera è incisa una preghiera per il silenzio. Spine nere trafiggono il metallo.	면갑 안쪽에 침묵을 비는 기도가 새겨져 있다. 검은 가시가 금속을 꿰뚫는다.
+A prayer for silence is carved inside the visor. Cast from a chapel bell.	Изнутри на забрале вырезана молитва о тишине. Отлито из колокола часовни.	Innen am Visier steht ein Gebet um Stille. Aus einer Kapellenglocke gegossen.	Une prière pour le silence est gravée dans la visière. Métal issu d’une cloche de chapelle.	面甲内侧刻着祈求寂静的祷文。由小教堂的钟熔铸而成。	Dentro la visiera è incisa una preghiera per il silenzio. Metallo di una campana di cappella.	면갑 안쪽에 침묵을 비는 기도가 새겨져 있다. 예배당 종을 녹여 만들었다.
+A prayer for silence is carved inside the visor. Tempered in glacial water.	Изнутри на забрале вырезана молитва о тишине. Закалено в ледниковой воде.	Innen am Visier steht ein Gebet um Stille. In Gletscherwasser gehärtet.	Une prière pour le silence est gravée dans la visière. Métal trempé dans l’eau d’un glacier.	面甲内侧刻着祈求寂静的祷文。以冰川之水淬炼。	Dentro la visiera è incisa una preghiera per il silenzio. Tempra in acqua glaciale.	면갑 안쪽에 침묵을 비는 기도가 새겨져 있다. 빙하수에 담금질했다.
+A rare scale traded by collectors.	Редкая чешуйка, которую ценят коллекционеры.	Eine seltene Schuppe für Sammler.	Une écaille rare prisée des collectionneurs.	收藏家珍爱的稀有鳞片。	Una scaglia rara per collezionisti.	수집가들이 찾는 희귀한 비늘.
 Achievements	Достижения	Erfolge	Succès	成就	Obiettivi	업적
 Agility	Ловкость	Beweglichkeit	Agilité	敏捷	Agilità	민첩
 Aim at the dummy and press {0}.	Наведитесь на манекен и нажмите {0}.	Ziele auf die Puppe und drücke {0}.	Visez le mannequin et appuyez sur {0}.	瞄准训练假人并按下 {0}。	Mira al manichino e premi {0}.	훈련용 인형을 조준하고 {0} 키를 누르세요.
 All humans must be ready. Both teams must have an avatar.	Все игроки должны быть готовы. В обеих командах должен быть персонаж.	Alle Spieler müssen bereit sein. Beide Teams benötigen einen Avatar.	Tous les joueurs doivent être prêts. Chaque équipe doit avoir un avatar.	所有真人玩家必须就绪，且两队都必须有角色。	Tutti i giocatori devono essere pronti. Entrambe le squadre devono avere un avatar.	모든 실제 플레이어가 준비해야 하며 양 팀에 캐릭터가 필요합니다.
 Allow short match (ready players on both teams)	Разрешить матч с неполным составом	Partie mit weniger Spielern erlauben	Autoriser une partie à effectif réduit	允许人数不足时开局	Consenti partite a ranghi ridotti	인원이 부족해도 경기 허용
 Already assigned to {0}. Change that binding first.	Уже назначено действию «{0}». Сначала измените его клавишу.	Bereits „{0}“ zugewiesen. Ändere zuerst diese Belegung.	Déjà attribué à « {0} ». Modifiez d’abord ce raccourci.	已分配给“{0}”。请先修改该绑定。	Già assegnato a «{0}». Cambia prima quel comando.	이미 ‘{0}’에 지정되었습니다. 해당 설정을 먼저 변경하세요.
+Already casting.	Уже идёт подготовка заклинания.	Zauber wird gewirkt.	Incantation en cours.	正在施法。	Lancio in corso.	시전 중입니다.
 Approach the chest and press {0} to claim its loot.	Подойдите к сундуку и нажмите {0}, чтобы забрать добычу.	Geh zur Truhe und drücke {0}, um die Beute zu nehmen.	Approchez du coffre et appuyez sur {0} pour prendre le butin.	靠近宝箱并按下 {0} 拾取战利品。	Avvicinati al forziere e premi {0} per prendere il bottino.	상자에 접근해 {0} 키로 전리품을 획득하세요.
 Approach the lever and press {0}.	Подойдите к рычагу и нажмите {0}.	Geh zum Hebel und drücke {0}.	Approchez du levier et appuyez sur {0}.	靠近拉杆并按下 {0}。	Avvicinati alla leva e premi {0}.	레버에 접근해 {0} 키를 누르세요.
+Arcane	Тайное	Arkan	Arcanique	奥秘	Arcano	비전
+Armor	Броня	Rüstung	Armure	护甲	Armatura	방어구
+ArrowDamage	Урон стрел	Pfeilschaden	Dégâts des flèches	箭矢伤害	Danni delle frecce	화살 피해
 Assign to quick slot	Назначить в быстрый слот	Schnellplatz zuweisen	Assigner à un emplacement rapide	分配到快捷栏	Assegna a uno slot rapido	빠른 슬롯에 지정
 Assign to quick slot [{0}]	В быстрый слот [{0}]	Schnellplatz zuweisen [{0}]	Assigner au raccourci [{0}]	分配到快捷栏 [{0}]	Assegna allo slot rapido [{0}]	빠른 슬롯에 지정 [{0}]
+Assign with {0}. Close the bag, aim at nearby ground and press {1}.	Назначьте клавишей {0}. Закройте сумку, наведите на землю рядом и нажмите {1}.	Mit {0} zuweisen. Tasche schließen, auf den Boden zielen und {1} drücken.	Assignez avec {0}. Fermez le sac, visez le sol et appuyez sur {1}.	用 {0} 分配。关闭背包，瞄准附近地面并按 {1}。	Assegna con {0}. Chiudi la borsa, mira a terra e premi {1}.	{0}로 지정 후 가방을 닫고 근처 땅을 조준해 {1} 키를 누르세요.
 Assigned {0}.	Назначено: {0}.	{0} zugewiesen.	{0} attribué.	已分配 {0}。	Assegnato {0}.	{0} 지정 완료.
 Assists	Помощь	Unterstützungen	Assistances	助攻	Assist	도움
+Attack speed	Скорость атаки	Angriffstempo	Vitesse d’attaque	攻击速度	Velocità di attacco	공격 속도
 Attack the enemy gate to open a path to its King.	Атакуйте вражеские ворота, чтобы открыть путь к Королю.	Greife das gegnerische Tor an, um den Weg zum König zu öffnen.	Attaquez la porte ennemie pour ouvrir la voie vers le roi.	攻击敌方城门，打开通往国王的道路。	Attacca il cancello nemico per aprire la strada al re.	적 성문을 공격해 왕에게 가는 길을 여세요.
+AttackDamage	Урон атаки	Angriffsschaden	Dégâts d’attaque	攻击力	Danni d’attacco	공격력
 Audio	Звук	Audio	Audio	音频	Audio	오디오
 BAG	Сумка	Tasche	Sac	背包	Borsa	가방
 Back	Назад	Zurück	Retour	返回	Indietro	뒤로
+Base damage	Базовый урон	Grundschaden	Dégâts de base	基础伤害	Danni base	기본 피해
+Bear Trap	Капкан	Bärenfalle	Piège à ours	捕兽夹	Tagliola	덫
 Binding cleared.	Назначение удалено.	Belegung entfernt.	Raccourci effacé.	绑定已清除。	Comando rimosso.	키 지정을 해제했습니다.
 Block / aim bow	Блок / прицеливание из лука	Blocken / mit dem Bogen zielen	Bloquer / viser à l’arc	格挡／弓箭瞄准	Blocca / mira con l’arco	방어 / 활 조준
 Block a strike	Заблокируйте удар	Blocke einen Schlag	Bloquer une attaque	格挡攻击	Blocca un colpo	공격을 막으세요
+Boots	Ботинки	Stiefel	Bottes	战靴	Stivali	장화
 Borderless fullscreen	Полноэкранный режим без рамки	Randloser Vollbildmodus	Plein écran sans bordure	无边框全屏	Schermo intero senza bordi	테두리 없는 전체 화면
 Boss encounters joined	Бои с боссами	Bosskämpfe	Combats de boss	参与首领战	Scontri con i boss	보스전 참여
 Bot	Бот	Bot	Bot	机器人	Bot	봇
+Bow	Лук	Bogen	Arc	弓	Arco	활
 Breach the fortress	Прорвитесь в крепость	Durchbrich die Festung	Ouvrir une brèche	攻破要塞	Apri una breccia	요새를 돌파하세요
+Bursts for damage in an area.	Взрывается и наносит урон по площади.	Explodiert und verursacht Flächenschaden.	Explose et inflige des dégâts de zone.	爆炸造成范围伤害。	Esplode infliggendo danni ad area.	폭발하여 범위 피해를 줍니다.
 CLEAVE - step aside	Рассечение — уйдите в сторону	Spalthieb – ausweichen	Fendoir – écartez-vous	劈砍 — 侧闪	Fendente – spostati di lato	가르기 — 옆으로
 CRUSHING BLOW - dodge the cone	Сокрушение — выйдите из сектора	Zermalmen – Kegel verlassen	Coup écrasant – sortez du cône	重击 — 避开扇形区域	Colpo devastante – esci dal cono	강타 — 부채꼴 밖으로
 Camps cleared	Зачищено лагерей	Geräumte Lager	Camps nettoyés	清理营地	Accampamenti liberati	야영지 소탕
@@ -30,6 +57,7 @@ Cancel	Отмена	Abbrechen	Annuler	取消	Annulla	취소
 Cancel connection / Leave	Отменить подключение / выйти	Verbindung abbrechen / verlassen	Annuler la connexion / quitter	取消连接／离开	Annulla connessione / Esci	연결 취소 / 나가기
 Challenges	Испытания	Herausforderungen	Défis	挑战	Sfide	도전 과제
 Changes apply immediately and are saved to your profile.	Язык меняется сразу и сохраняется в профиле.	Die Sprache wechselt sofort und wird im Profil gespeichert.	La langue change immédiatement et est enregistrée dans votre profil.	更改立即生效并保存到个人资料。	La lingua cambia subito e viene salvata nel profilo.	언어가 즉시 변경되며 프로필에 저장됩니다.
+Chest	Доспех	Rüstung	Armure	胸甲	Corazza	갑옷
 Chests opened	Открыто сундуков	Geöffnete Truhen	Coffres ouverts	开启宝箱	Forzieri aperti	상자 열기
 Choose Equip sword in the bag.	Выберите «Экипировать меч» в сумке.	Wähle in der Tasche „Schwert ausrüsten“.	Choisissez « Équiper l’épée » dans le sac.	在背包中选择装备剑。	Scegli «Equipaggia spada» nella borsa.	가방에서 검 장착을 선택하세요.
 Choose a keycap to change it.	Выберите клавишу, чтобы изменить её.	Wähle die Taste, die du ändern möchtest.	Sélectionnez une touche à modifier.	选择要修改的按键。	Scegli un tasto da modificare.	변경할 키를 선택하세요.
@@ -38,8 +66,10 @@ Clear selected	Очистить выбранное	Auswahl entfernen	Effacer la 
 Clear the neutral camp	Зачистите нейтральный лагерь	Räume das neutrale Lager	Nettoyer le camp neutre	清理中立营地	Libera il campo neutrale	중립 캠프를 정리하세요
 Close	Закрыть	Schließen	Fermer	关闭	Chiudi	닫기
 Combat	Бой	Kampf	Combat	战斗	Combattimento	전투
+Common	Обычное	Gewöhnlich	Ordinaire	普通	Comune	일반
 Confirm discard	Подтвердить выброс	Wegwerfen bestätigen	Confirmer l’abandon	确认丢弃	Conferma scarto	버리기 확인
 Connection	Подключение	Verbindung	Connexion	连接	Connessione	연결
+Consumable	Расходник	Verbrauchsgegenstand	Consommable	消耗品	Consumabile	소모품
 Continue training	Продолжить тренировку	Training fortsetzen	Reprendre l’entraînement	继续训练	Continua l’allenamento	훈련 계속
 Controls	Управление	Steuerung	Commandes	操作	Comandi	조작
 Copy room code	Копировать код	Raumcode kopieren	Copier le code	复制房间码	Copia codice	방 코드 복사
@@ -47,48 +77,91 @@ Cosmetic collection	Коллекция обликов	Kosmetiksammlung	Collectio
 Could not connect to Photon. Check your internet connection and DNS, then retry.	Не удалось подключиться к Photon. Проверьте подключение к интернету и DNS, затем повторите попытку.	Verbindung zu Photon fehlgeschlagen. Prüfe Internet und DNS und versuche es erneut.	Impossible de se connecter à Photon. Vérifiez la connexion Internet et le DNS, puis réessayez.	无法连接 Photon。请检查网络连接和 DNS，然后重试。	Connessione a Photon non riuscita. Controlla la rete e il DNS, poi riprova.	Photon에 연결할 수 없습니다. 인터넷 연결과 DNS를 확인한 후 다시 시도하세요.
 Create custom lobby	Создать своё лобби	Eigene Lobby erstellen	Créer un salon personnalisé	创建自定义大厅	Crea lobby personalizzata	사용자 지정 로비 생성
 Create private match	Создать закрытый матч	Privates Spiel erstellen	Créer une partie privée	创建私人对局	Crea partita privata	비공개 경기 생성
+Crozier of White Ash	Посох Белого пепла	Stab der Weißen Asche	Crosse des Cendres blanches	白烬法杖	Bastone della Cenere Bianca	백색 재의 지팡이
+Crozier of the Last Vigil	Посох Последнего дозора	Stab der Letzten Wache	Crosse de la Dernière Veille	终夜守望法杖	Bastone dell’Ultima Veglia	마지막 파수의 지팡이
+Crozier of the Thorn King	Посох Тернового короля	Stab des Dornenkönigs	Crosse du Roi des épines	荆棘王法杖	Bastone del Re delle Spine	가시왕의 지팡이
+Cuirass of White Ash	Кираса Белого пепла	Kürass der Weißen Asche	Cuirasse des Cendres blanches	白烬胸甲	Corazza della Cenere Bianca	백색 재의 흉갑
+Cuirass of the Last Vigil	Кираса Последнего дозора	Kürass der Letzten Wache	Cuirasse de la Dernière Veille	终夜守望胸甲	Corazza dell’Ultima Veglia	마지막 파수의 흉갑
+Cuirass of the Thorn King	Кираса Тернового короля	Kürass des Dornenkönigs	Cuirasse du Roi des épines	荆棘王胸甲	Corazza del Re delle Spine	가시왕의 흉갑
 Custom	Своё лобби	Eigene Lobby	Personnalisé	自定义	Personalizzata	사용자 지정
 Customize character	Настроить персонажа	Charakter anpassen	Personnaliser le personnage	自定义角色	Personalizza personaggio	캐릭터 꾸미기
 Damage potion	Зелье урона	Schadenstrank	Potion de dégâts	伤害药水	Pozione di danno	공격력 물약
 Damage taken	Полученный урон	Erhaltener Schaden	Dégâts subis	承受伤害	Danni subiti	받은 피해
+Deals damage and briefly stops movement.	Наносит урон и ненадолго обездвиживает.	Verursacht Schaden und hält kurz fest.	Inflige des dégâts et immobilise brièvement.	造成伤害并短暂定身。	Infligge danni e immobilizza brevemente.	피해를 주고 잠시 이동을 막습니다.
 Deaths	Смерти	Tode	Morts	死亡	Morti	사망
 Defeat	Поражение	Niederlage	Défaite	战败	Sconfitta	패배
 Defeat the camp guard. Camps award XP and leave loot.	Победите стража лагеря, чтобы получить опыт и добычу.	Besiege die Lagerwache für EP und Beute.	Battez le gardien du camp pour gagner de l’XP et du butin.	击败营地守卫可获得经验与战利品。	Sconfiggi la guardia del campo per ottenere PE e bottino.	캠프 경비를 처치해 경험치와 전리품을 얻으세요.
 Defeat the enemy King	Победите вражеского Короля	Besiege den feindlichen König	Vaincre le roi ennemi	击败敌方国王	Sconfiggi il re nemico	적 왕을 처치하세요
 Defense potion	Зелье защиты	Verteidigungstrank	Potion de défense	防御药水	Pozione di difesa	방어력 물약
+Deployable	Ловушка	Falle	Piège	陷阱	Trappola	함정
 Development feedback	Отзыв для разработчиков	Entwicklerfeedback	Retour aux développeurs	开发反馈	Feedback agli sviluppatori	개발 피드백
+Dexterity	Ловкость	Geschick	Dextérité	敏捷	Destrezza	민첩
 Discard stack	Выбросить стопку	Stapel wegwerfen	Jeter la pile	丢弃整组	Scarta la pila	묶음 버리기
 Display	Экран	Anzeige	Affichage	显示	Schermo	화면
 Display name	Отображаемое имя	Anzeigename	Nom affiché	显示名称	Nome visualizzato	표시 이름
 Dodge	Уклонение	Ausweichen	Esquiver	闪避	Schivata	회피
 Dodge if the bar is full, then pause to recover stamina.	Если шкала полная, уклонитесь. Затем дождитесь восстановления.	Weiche bei voller Leiste aus und warte auf die Erholung.	Si la jauge est pleine, esquivez puis attendez pour récupérer.	耐力满时先闪避，再等待耐力恢复。	Se la barra è piena, schiva e poi attendi il recupero.	게이지가 가득 차면 회피한 뒤 기력이 회복될 때까지 기다리세요.
+Dragon Scale	Чешуя дракона	Drachenschuppe	Écaille de dragon	龙鳞	Scaglia di drago	용의 비늘
+Dragonblade	Клинок дракона	Drachenklinge	Lame du dragon	龙刃	Lama del drago	용의 검
 EQUIPMENT	Экипировка	Ausrüstung	Équipement	装备	Equipaggiamento	장비
+Each barb bears the mark of a fallen rider. Black thorns pierce the metal.	На каждом зубце стоит знак павшего всадника. Металл пронзают чёрные шипы.	Jeder Widerhaken trägt das Zeichen eines gefallenen Reiters. Schwarze Dornen durchbohren das Metall.	Chaque ardillon porte le signe d’un cavalier tombé. Des épines noires percent le métal.	每根倒刺都刻有一名阵亡骑士的印记。黑刺穿透金属。	Ogni uncino porta il marchio di un cavaliere caduto. Spine nere trafiggono il metallo.	갈고리마다 쓰러진 기사의 문장이 새겨져 있다. 검은 가시가 금속을 꿰뚫는다.
+Each barb bears the mark of a fallen rider. Cast from a chapel bell.	На каждом зубце стоит знак павшего всадника. Отлито из колокола часовни.	Jeder Widerhaken trägt das Zeichen eines gefallenen Reiters. Aus einer Kapellenglocke gegossen.	Chaque ardillon porte le signe d’un cavalier tombé. Métal issu d’une cloche de chapelle.	每根倒刺都刻有一名阵亡骑士的印记。由小教堂的钟熔铸而成。	Ogni uncino porta il marchio di un cavaliere caduto. Metallo di una campana di cappella.	갈고리마다 쓰러진 기사의 문장이 새겨져 있다. 예배당 종을 녹여 만들었다.
+Each barb bears the mark of a fallen rider. Tempered in glacial water.	На каждом зубце стоит знак павшего всадника. Закалено в ледниковой воде.	Jeder Widerhaken trägt das Zeichen eines gefallenen Reiters. In Gletscherwasser gehärtet.	Chaque ardillon porte le signe d’un cavalier tombé. Métal trempé dans l’eau d’un glacier.	每根倒刺都刻有一名阵亡骑士的印记。以冰川之水淬炼。	Ogni uncino porta il marchio di un cavaliere caduto. Tempra in acqua glaciale.	갈고리마다 쓰러진 기사의 문장이 새겨져 있다. 빙하수에 담금질했다.
 Effects volume	Громкость эффектов	Effektlautstärke	Volume des effets	音效音量	Volume degli effetti	효과음 볼륨
+Effects when equipped:	Эффекты снаряжения	Ausrüstungseffekte	Effets de l’équipement	装备效果	Effetti equipaggiamento	장착 효과
 Empty slot	Пустая ячейка	Leerer Platz	Emplacement vide	空栏位	Spazio vuoto	빈 칸
 Enraged	В ярости	Erzürnt	Enragé	狂怒	In preda all’ira	격노
 Enter a custom lobby name of 1-48 characters.	Введите название лобби от 1 до 48 символов.	Gib einen Lobbynamen mit 1–48 Zeichen ein.	Saisissez un nom de salon de 1 à 48 caractères.	请输入 1 至 48 个字符的大厅名称。	Inserisci un nome della lobby da 1 a 48 caratteri.	로비 이름을 1~48자로 입력하세요.
 Enter the 10-character room code from the host.	Введите 10-значный код комнаты от организатора.	Gib den zehnstelligen Raumcode des Hosts ein.	Saisissez le code à 10 caractères fourni par l’hôte.	请输入房主提供的 10 位房间码。	Inserisci il codice di 10 caratteri fornito dall’host.	호스트가 준 10자리 방 코드를 입력하세요.
+Epic	Эпическое	Episch	Épique	史诗	Epico	영웅
 Equip	Экипировать	Ausrüsten	Équiper	装备	Equipaggia	장착
 Equip sword · Main hand	Экипировать меч · Основная рука	Schwert ausrüsten · Haupthand	Équiper l’épée · Main principale	装备剑 · 主手	Equipaggia spada · Mano primaria	검 장착 · 주무기
 Equip your sword	Экипируйте меч	Rüste dein Schwert aus	Équiper votre épée	装备你的剑	Equipaggia la spada	검을 장착하세요
+Equipped weight	Вес снаряжения	Ausrüstungsgewicht	Poids équipé	装备重量	Peso equipaggiato	장비 무게
 FRENZIED CLEAVE - step aside	Яростное рассечение — уйдите в сторону	Wilder Hieb – ausweichen	Frappe furieuse – écartez-vous	狂乱劈砍 — 侧闪	Fendente furioso – spostati di lato	광란의 가르기 — 옆으로
 Face the guard and hold {0}.	Повернитесь к стражу и удерживайте {0}.	Wende dich der Wache zu und halte {0} gedrückt.	Faites face au garde et maintenez {0}.	面向守卫并按住 {0}。	Voltati verso la guardia e tieni premuto {0}.	경비를 마주 보고 {0} 키를 누르고 계세요.
 Face the guard and press {0} just before impact.	Повернитесь к стражу и нажмите {0} прямо перед ударом.	Wende dich der Wache zu und drücke {0} kurz vor dem Treffer.	Faites face au garde et appuyez sur {0} juste avant l’impact.	面向守卫，在被击中前按下 {0}。	Voltati verso la guardia e premi {0} prima dell’impatto.	경비를 마주 보고 공격이 닿기 직전에 {0} 키를 누르세요.
 Feedback	Отзыв	Feedback	Avis	反馈	Feedback	피드백
 Find match · 3v3	Найти матч · 3 на 3	Partie suchen · 3 gegen 3	Trouver une partie · 3c3	查找对局 · 3 对 3	Cerca partita · 3 contro 3	경기 찾기 · 3대3
 Find ranked match · 3v3	Найти рейтинговый матч · 3 на 3	Ranglistenspiel suchen · 3 gegen 3	Trouver une partie classée · 3c3	查找排位赛 · 3 对 3	Cerca partita classificata · 3 contro 3	랭크 경기 찾기 · 3대3
+Finish your current action first.	Дождитесь завершения действия.	Erst die Aktion beenden.	Terminez votre action.	请先完成当前动作。	Completa prima l’azione.	현재 동작을 먼저 끝내세요.
+Gauntlets of White Ash	Перчатки Белого пепла	Panzerhandschuhe der Weißen Asche	Gantelets des Cendres blanches	白烬护手	Guanti d’arme della Cenere Bianca	백색 재의 건틀릿
+Gauntlets of the Last Vigil	Перчатки Последнего дозора	Panzerhandschuhe der Letzten Wache	Gantelets de la Dernière Veille	终夜守望护手	Guanti d’arme dell’Ultima Veglia	마지막 파수의 건틀릿
+Gauntlets of the Thorn King	Перчатки Тернового короля	Panzerhandschuhe des Dornenkönigs	Gantelets du Roi des épines	荆棘王护手	Guanti d’arme del Re delle Spine	가시왕의 건틀릿
 Get through the breach and defeat the King to win.	Пройдите через пролом и победите Короля.	Geh durch die Bresche und besiege den König.	Passez par la brèche et terrassez le roi.	穿过缺口并击败国王以获胜。	Attraversa la breccia e sconfiggi il re per vincere.	뚫린 성문으로 들어가 왕을 처치하세요.
+Grants a temporary combat bonus.	На время усиливает боевые характеристики.	Gewährt einen vorübergehenden Kampfbonus.	Confère un bonus temporaire au combat.	暂时提高战斗属性。	Conferisce un bonus temporaneo in battaglia.	일시적으로 전투 능력을 높입니다.
+Greataxe	Двуручный топор	Großaxt	Grande hache	双手斧	Ascia a due mani	양손 도끼
+Greataxe of White Ash	Секира Белого пепла	Großaxt der Weißen Asche	Grande hache des Cendres blanches	白烬巨斧	Ascia bipenne della Cenere Bianca	백색 재의 대형 도끼
+Greataxe of the Last Vigil	Секира Последнего дозора	Großaxt der Letzten Wache	Grande hache de la Dernière Veille	终夜守望巨斧	Ascia bipenne dell’Ultima Veglia	마지막 파수의 대형 도끼
+Greataxe of the Thorn King	Секира Тернового короля	Großaxt des Dornenkönigs	Grande hache du Roi des épines	荆棘王巨斧	Ascia bipenne del Re delle Spine	가시왕의 대형 도끼
+Greatsword	Двуручный меч	Großschwert	Espadon	大剑	Spadone	대검
+Greatsword of White Ash	Двуручник Белого пепла	Zweihänder der Weißen Asche	Espadon des Cendres blanches	白烬双手剑	Spadone della Cenere Bianca	백색 재의 양손검
+Greatsword of the Last Vigil	Двуручник Последнего дозора	Zweihänder der Letzten Wache	Espadon de la Dernière Veille	终夜守望双手剑	Spadone dell’Ultima Veglia	마지막 파수의 양손검
+Greatsword of the Thorn King	Двуручник Тернового короля	Zweihänder des Dornenkönigs	Espadon du Roi des épines	荆棘王双手剑	Spadone del Re delle Spine	가시왕의 양손검
+Greaves of White Ash	Поножи Белого пепла	Beinschienen der Weißen Asche	Grèves des Cendres blanches	白烬护胫	Schinieri della Cenere Bianca	백색 재의 각반
+Greaves of the Last Vigil	Поножи Последнего дозора	Beinschienen der Letzten Wache	Grèves de la Dernière Veille	终夜守望护胫	Schinieri dell’Ultima Veglia	마지막 파수의 각반
+Greaves of the Thorn King	Поножи Тернового короля	Beinschienen des Dornenkönigs	Grèves du Roi des épines	荆棘王护胫	Schinieri del Re delle Spine	가시왕의 각반
 Guards killed	Убито стражей	Getötete Wachen	Gardes tués	击杀守卫	Guardie uccise	경비병 처치
 HEAVY SWEEP - get behind	Размашистый удар — зайдите за спину	Rundschlag – hinter ihn stellen	Balayage lourd – passez derrière	横扫 — 绕到背后	Spazzata – passa alle spalle	휩쓸기 — 뒤로 이동
+Hands	Перчатки	Handschuhe	Gantelets	手套	Guanti	장갑
+Head	Шлем	Helm	Casque	头盔	Elmo	투구
 Healing	Исцеление	Heilung	Soins	治疗	Cure	치유
+Health Potion	Зелье здоровья	Heiltrank	Potion de soin	生命药水	Pozione di salute	체력 물약
 Health potion	Зелье здоровья	Heiltrank	Potion de soin	生命药水	Pozione di salute	체력 물약
+Heavy	Тяжёлая	Schwer	Lourd	重	Pesante	무거움
 Heavy attack	Тяжёлая атака	Schwerer Angriff	Attaque lourde	重攻击	Attacco pesante	강공격
+Helm of White Ash	Шлем Белого пепла	Helm der Weißen Asche	Heaume des Cendres blanches	白烬头盔	Elmo della Cenere Bianca	백색 재의 투구
+Helm of the Last Vigil	Шлем Последнего дозора	Helm der Letzten Wache	Heaume de la Dernière Veille	终夜守望头盔	Elmo dell’Ultima Veglia	마지막 파수의 투구
+Helm of the Thorn King	Шлем Тернового короля	Helm des Dornenkönigs	Heaume du Roi des épines	荆棘王头盔	Elmo del Re delle Spine	가시왕의 투구
 Hide host tools	Скрыть инструменты хоста	Host-Werkzeuge ausblenden	Masquer les outils de l’hôte	隐藏房主工具	Nascondi strumenti host	호스트 도구 숨기기
 Highest level	Высший уровень	Höchste Stufe	Niveau maximal	最高等级	Livello massimo	최고 레벨
+Hold the secondary button to aim. Press attack to draw and loose a basic arrow.	Удерживайте вторую кнопку для прицеливания. Нажмите атаку, чтобы выпустить стрелу.	Zweite Taste zum Zielen halten. Angriff zum Schießen drücken.	Maintenez la touche secondaire pour viser. Attaquez pour tirer.	按住副键瞄准，按攻击射箭。	Tieni premuto il tasto secondario per mirare. Attacca per scoccare.	보조 버튼으로 조준하고 공격 버튼으로 발사합니다.
 Host tools	Инструменты хоста	Host-Werkzeuge	Outils de l’hôte	房主工具	Strumenti host	호스트 도구
+Hunting Bow	Охотничий лук	Jagdbogen	Arc de chasse	猎弓	Arco da caccia	사냥꾼의 활
 ITEM DETAILS	Предмет	Gegenstandsdetails	Détails de l’objet	物品详情	Dettagli oggetto	아이템 상세
 Individual statistics	Личная статистика	Einzelstatistik	Statistiques individuelles	个人数据	Statistiche individuali	개인 통계
 Inspect your inventory	Осмотрите инвентарь	Prüfe dein Inventar	Examiner l’inventaire	查看物品栏	Controlla l’inventario	인벤토리를 확인하세요
+Intelligence	Интеллект	Intelligenz	Intelligence	智力	Intelligenza	지능
 Interact / open chest	Взаимодействие / открыть сундук	Interagieren / Truhe öffnen	Interagir / ouvrir un coffre	互动／开启宝箱	Interagisci / apri il forziere	상호작용 / 상자 열기
 Interact with the lever	Потяните рычаг	Betätige den Hebel	Actionner le levier	操作拉杆	Aziona la leva	레버를 작동시키세요
 Interface	Интерфейс	Oberfläche	Interface	界面	Interfaccia	인터페이스
@@ -96,6 +169,10 @@ Inventory	Инвентарь	Inventar	Inventaire	物品栏	Inventario	인벤토�
 Inventory & equipment	Инвентарь и экипировка	Inventar und Ausrüstung	Inventaire et équipement	物品栏与装备	Inventario ed equipaggiamento	인벤토리와 장비
 Inventory & items	Инвентарь и предметы	Inventar und Gegenstände	Inventaire et objets	物品栏与道具	Inventario e oggetti	인벤토리와 아이템
 Invite friends	Пригласить друзей	Freunde einladen	Inviter des amis	邀请好友	Invita amici	친구 초대
+Iron Sword	Железный меч	Eisenschwert	Épée en fer	铁剑	Spada di ferro	철검
+Iron scales cover the toes like the back of a wyrm. Black thorns pierce the metal.	Стопы покрыты железной чешуёй, словно спина дракона. Металл пронзают чёрные шипы.	Eisenschuppen bedecken die Zehen wie einen Drachenrücken. Schwarze Dornen durchbohren das Metall.	Des écailles de fer couvrent les orteils comme le dos d’un dragon. Des épines noires percent le métal.	铁鳞如龙背般覆盖脚趾。黑刺穿透金属。	Scaglie di ferro coprono le dita come il dorso di un drago. Spine nere trafiggono il metallo.	용의 등 같은 쇠비늘이 발가락을 감싼다. 검은 가시가 금속을 꿰뚫는다.
+Iron scales cover the toes like the back of a wyrm. Cast from a chapel bell.	Стопы покрыты железной чешуёй, словно спина дракона. Отлито из колокола часовни.	Eisenschuppen bedecken die Zehen wie einen Drachenrücken. Aus einer Kapellenglocke gegossen.	Des écailles de fer couvrent les orteils comme le dos d’un dragon. Métal issu d’une cloche de chapelle.	铁鳞如龙背般覆盖脚趾。由小教堂的钟熔铸而成。	Scaglie di ferro coprono le dita come il dorso di un drago. Metallo di una campana di cappella.	용의 등 같은 쇠비늘이 발가락을 감싼다. 예배당 종을 녹여 만들었다.
+Iron scales cover the toes like the back of a wyrm. Tempered in glacial water.	Стопы покрыты железной чешуёй, словно спина дракона. Закалено в ледниковой воде.	Eisenschuppen bedecken die Zehen wie einen Drachenrücken. In Gletscherwasser gehärtet.	Des écailles de fer couvrent les orteils comme le dos d’un dragon. Métal trempé dans l’eau d’un glacier.	铁鳞如龙背般覆盖脚趾。以冰川之水淬炼。	Scaglie di ferro coprono le dita come il dorso di un drago. Tempra in acqua glaciale.	용의 등 같은 쇠비늘이 발가락을 감싼다. 빙하수에 담금질했다.
 Items acquired	Получено предметов	Erhaltene Gegenstände	Objets obtenus	获得物品	Oggetti ottenuti	획득한 아이템
 Join custom lobby	Войти в своё лобби	Eigener Lobby beitreten	Rejoindre un salon personnalisé	加入自定义大厅	Entra in una lobby personalizzata	사용자 지정 로비 참가
 Join with code	Войти по коду	Mit Code beitreten	Rejoindre avec un code	使用代码加入	Entra con codice	코드로 참가
@@ -108,24 +185,38 @@ Land a light attack	Попадите лёгкой атакой	Triff mit einem l
 Language	Язык	Sprache	Langue	语言	Lingua	언어
 Last match results	Итоги последнего матча	Ergebnis der letzten Partie	Résultats de la dernière partie	上一局结果	Risultati dell’ultima partita	지난 경기 결과
 Learn	Изучить	Erlernen	Apprendre	学习	Apprendi	습득
+Learn this skill first.	Сначала изучите навык.	Erst Fertigkeit erlernen.	Apprenez cette compétence.	请先学习技能。	Impara prima questa abilità.	먼저 스킬을 배우세요.
 Leave lobby	Выйти из лобби	Lobby verlassen	Quitter le salon	离开大厅	Lascia la lobby	로비 나가기
 Leave match	Выйти из матча	Partie verlassen	Quitter la partie	离开对局	Lascia la partita	경기 나가기
 Leave this training session? You can restart it from the main menu.	Выйти из тренировки? Вы сможете начать её заново из главного меню.	Training verlassen? Du kannst es im Hauptmenü erneut starten.	Quitter cet entraînement ? Vous pourrez le relancer depuis le menu principal.	退出本次训练？你可以在主菜单重新开始。	Lasciare l’allenamento? Puoi ricominciarlo dal menu principale.	훈련을 나갈까요? 메인 메뉴에서 다시 시작할 수 있습니다.
 Leave training	Выйти из тренировки	Training verlassen	Quitter l’entraînement	退出训练	Lascia l’allenamento	훈련 나가기
+Legendary	Легендарное	Legendär	Légendaire	传说	Leggendario	전설
+Legs	Поножи	Beinschienen	Jambières	护腿	Schinieri	각반
+Light	Лёгкая	Leicht	Léger	轻	Leggero	가벼움
+Light armor favored by scouts.	Лёгкая броня, которую предпочитают разведчики.	Leichte Rüstung der Späher.	Armure légère des éclaireurs.	斥候青睐的轻甲。	Armatura leggera degli esploratori.	정찰병이 선호하는 가벼운 갑옷.
 Light attack / fire bow	Лёгкая атака / выстрел из лука	Leichter Angriff / Bogenschuss	Attaque légère / tirer à l’arc	轻攻击／射箭	Attacco leggero / scocca una freccia	약공격 / 활 발사
 Loading...	Загрузка…	Wird geladen…	Chargement…	加载中…	Caricamento…	불러오는 중…
 Lobby name	Название лобби	Lobbyname	Nom du salon	大厅名称	Nome della lobby	로비 이름
 Local test with bots	Локальный тест с ботами	Lokaler Test mit Bots	Test local avec des bots	本地机器人测试	Test locale con bot	봇과 로컬 테스트
 Lock onto the dummy	Захватите манекен в цель	Erfasse die Trainingspuppe	Verrouiller le mannequin	锁定训练假人	Aggancia il manichino	훈련용 인형을 고정하세요
+Longbow of White Ash	Длинный лук Белого пепла	Langbogen der Weißen Asche	Arc long des Cendres blanches	白烬长弓	Arco lungo della Cenere Bianca	백색 재의 장궁
+Longbow of the Last Vigil	Длинный лук Последнего дозора	Langbogen der Letzten Wache	Arc long de la Dernière Veille	终夜守望长弓	Arco lungo dell’Ultima Veglia	마지막 파수의 장궁
+Longbow of the Thorn King	Длинный лук Тернового короля	Langbogen des Dornenkönigs	Arc long du Roi des épines	荆棘王长弓	Arco lungo del Re delle Spine	가시왕의 장궁
 Look around	Осмотритесь	Sieh dich um	Regarder autour de soi	环顾四周	Guardati intorno	주변을 둘러보세요
 Loot the camp chest	Заберите добычу из сундука лагеря	Plündere die Lagertruhe	Piller le coffre du camp	拾取营地宝箱的战利品	Raccogli il bottino del forziere	캠프 상자의 전리품을 획득하세요
+MISSING	НЕ ХВАТАЕТ	FEHLT	MANQUE	不足	MANCA	부족
 Magic	Магия	Magie	Magie	魔法	Magia	마법
+Magic Mine	Магическая мина	Magische Mine	Mine magique	魔法地雷	Mina magica	마법 지뢰
 Main menu	Главное меню	Hauptmenü	Menu principal	主菜单	Menu principale	메인 메뉴
+MainHand	Основная рука	Haupthand	Main principale	主手	Mano principale	주 무기
+Mana Potion	Зелье маны	Manatrank	Potion de mana	法力药水	Pozione di mana	마나 물약
 Mana potion	Зелье маны	Manatrank	Potion de mana	法力药水	Pozione di mana	마나 물약
 Master volume	Общая громкость	Gesamtlautstärke	Volume général	主音量	Volume generale	전체 볼륨
 Match duration	Длительность матча	Spieldauer	Durée de la partie	对局时长	Durata partita	경기 시간
 Match menu	Меню матча	Spielmenü	Menu de la partie	对局菜单	Menu partita	경기 메뉴
 Match results	Результаты матча	Spielergebnis	Résultats de la partie	对局结果	Risultati della partita	경기 결과
+Medium	Средняя	Mittel	Moyen	中	Medio	보통
+Misc	Прочее	Sonstiges	Divers	杂项	Altro	기타
 Mouse sensitivity	Чувствительность мыши	Mausempfindlichkeit	Sensibilité de la souris	鼠标灵敏度	Sensibilità del mouse	마우스 감도
 Move backward	Движение назад	Rückwärts bewegen	Reculer	后退	Indietreggia	뒤로 이동
 Move forward	Движение вперёд	Vorwärts bewegen	Avancer	前进	Avanza	앞으로 이동
@@ -137,14 +228,27 @@ Move to the marker	Дойдите до отметки	Geh zur Markierung	Rejoind
 Movement	Движение	Bewegung	Déplacement	移动	Movimento	이동
 Multiplayer lobby	Сетевое лобби	Mehrspielerlobby	Salon multijoueur	多人游戏大厅	Lobby multigiocatore	멀티플레이 로비
 Music volume	Громкость музыки	Musiklautstärke	Volume de la musique	音乐音量	Volume della musica	음악 볼륨
+Mythic	Мифическое	Mythisch	Mythique	神话	Mitico	신화
 Next quick slot	Следующий быстрый слот	Nächster Schnellplatz	Emplacement rapide suivant	下一个快捷栏位	Slot rapido successivo	다음 빠른 슬롯
 Next target	Следующая цель	Nächstes Ziel	Cible suivante	下一个目标	Bersaglio successivo	다음 대상
+None	Нет	Keine	Aucun	无	Nessuno	없음
 Not ready	Не готов	Nicht bereit	Pas prêt	未就绪	Non pronto	준비 안 됨
+OffHand	Вторая рука	Nebenhand	Main secondaire	副手	Mano secondaria	보조 무기
 Open a chest	Откройте сундук	Öffne eine Truhe	Ouvrir un coffre	打开宝箱	Apri un forziere	상자를 여세요
 Open pause menu	Открыть меню паузы	Pausenmenü öffnen	Ouvrir le menu de pause	打开暂停菜单	Apri menu di pausa	일시 정지 메뉴 열기
 Open slot	Свободное место	Freier Platz	Place libre	空位	Posto libero	빈 자리
+Overlapping plates turn a descending blade aside. Black thorns pierce the metal.	Пластины внахлёст отводят рубящий удар. Металл пронзают чёрные шипы.	Überlappende Platten lenken Hiebe ab. Schwarze Dornen durchbohren das Metall.	Des plaques superposées dévient les coups. Des épines noires percent le métal.	重叠的甲片能拨开劈砍。黑刺穿透金属。	Le piastre sovrapposte deviano i fendenti. Spine nere trafiggono il metallo.	겹친 판금이 내려치는 칼을 흘린다. 검은 가시가 금속을 꿰뚫는다.
+Overlapping plates turn a descending blade aside. Cast from a chapel bell.	Пластины внахлёст отводят рубящий удар. Отлито из колокола часовни.	Überlappende Platten lenken Hiebe ab. Aus einer Kapellenglocke gegossen.	Des plaques superposées dévient les coups. Métal issu d’une cloche de chapelle.	重叠的甲片能拨开劈砍。由小教堂的钟熔铸而成。	Le piastre sovrapposte deviano i fendenti. Metallo di una campana di cappella.	겹친 판금이 내려치는 칼을 흘린다. 예배당 종을 녹여 만들었다.
+Overlapping plates turn a descending blade aside. Tempered in glacial water.	Пластины внахлёст отводят рубящий удар. Закалено в ледниковой воде.	Überlappende Platten lenken Hiebe ab. In Gletscherwasser gehärtet.	Des plaques superposées dévient les coups. Métal trempé dans l’eau d’un glacier.	重叠的甲片能拨开劈砍。以冰川之水淬炼。	Le piastre sovrapposte deviano i fendenti. Tempra in acqua glaciale.	겹친 판금이 내려치는 칼을 흘린다. 빙하수에 담금질했다.
 Parry	Парирование	Parieren	Parer	招架	Parata	쳐내기
 Parry a strike	Парируйте удар	Pariere einen Schlag	Parer une attaque	招架攻击	Para un colpo	공격을 쳐내세요
+Pauldrons of White Ash	Наплечники Белого пепла	Schulterplatten der Weißen Asche	Espauliers des Cendres blanches	白烬肩甲	Spallacci della Cenere Bianca	백색 재의 견갑
+Pauldrons of the Last Vigil	Наплечники Последнего дозора	Schulterplatten der Letzten Wache	Espauliers de la Dernière Veille	终夜守望肩甲	Spallacci dell’Ultima Veglia	마지막 파수의 견갑
+Pauldrons of the Thorn King	Наплечники Тернового короля	Schulterplatten des Dornenkönigs	Espauliers du Roi des épines	荆棘王肩甲	Spallacci del Re delle Spine	가시왕의 견갑
+Physical defense	Физическая защита	Physische Abwehr	Défense physique	物理防御	Difesa fisica	물리 방어
+Pike of White Ash	Копьё Белого пепла	Pike der Weißen Asche	Pique des Cendres blanches	白烬长矛	Picca della Cenere Bianca	백색 재의 창
+Pike of the Last Vigil	Копьё Последнего дозора	Pike der Letzten Wache	Pique de la Dernière Veille	终夜守望长矛	Picca dell’Ultima Veglia	마지막 파수의 창
+Pike of the Thorn King	Копьё Тернового короля	Pike des Dornenkönigs	Pique du Roi des épines	荆棘王长矛	Picca del Re delle Spine	가시왕의 창
 Ping danger	Отметка опасности	Gefahr markieren	Signaler un danger	标记危险	Segnala pericolo	위험 표시
 Ping location	Отметка места	Position markieren	Signaler une position	标记位置	Segnala posizione	위치 표시
 Ping retreat	Сигнал отступления	Rückzug melden	Signaler un repli	发出撤退信号	Segnala ritirata	후퇴 신호
@@ -162,65 +266,136 @@ Previous quick slot	Предыдущий быстрый слот	Vorheriger Schn
 Previous target	Предыдущая цель	Vorheriges Ziel	Cible précédente	上一个目标	Bersaglio precedente	이전 대상
 Private	Закрытый матч	Privat	Privé	私人对局	Privata	비공개
 Profile	Профиль	Profil	Profil	个人资料	Profilo	프로필
+Prototype greatsword.	Опытный образец двуручного меча.	Großschwertprototyp.	Prototype d’espadon.	大剑原型。	Prototipo di spadone.	대검 시제품.
+Prototype spear.	Опытный образец копья.	Speerprototyp.	Prototype de lance.	长矛原型。	Prototipo di lancia.	창 시제품.
+Prototype staff.	Опытный образец посоха.	Stabprototyp.	Prototype de bâton.	法杖原型。	Prototipo di bastone.	지팡이 시제품.
+Quantity	Количество	Anzahl	Quantité	数量	Quantità	수량
 Quick audio settings	Быстрая настройка звука	Audio-Schnelleinstellungen	Réglages audio rapides	快速音频设置	Impostazioni audio rapide	빠른 오디오 설정
+Quick skill 1	Быстрый навык 1	Schnellfertigkeit 1	Compétence rapide 1	快捷技能 1	Abilità rapida 1	빠른 스킬 1
+Quick skill 2	Быстрый навык 2	Schnellfertigkeit 2	Compétence rapide 2	快捷技能 2	Abilità rapida 2	빠른 스킬 2
+Quick skill 3	Быстрый навык 3	Schnellfertigkeit 3	Compétence rapide 3	快捷技能 3	Abilità rapida 3	빠른 스킬 3
+Quick skill 4	Быстрый навык 4	Schnellfertigkeit 4	Compétence rapide 4	快捷技能 4	Abilità rapida 4	빠른 스킬 4
+Quick skill 5	Быстрый навык 5	Schnellfertigkeit 5	Compétence rapide 5	快捷技能 5	Abilità rapida 5	빠른 스킬 5
 Quit	Выход	Beenden	Quitter	退出	Esci	종료
 Quit game	Выйти из игры	Spiel beenden	Quitter le jeu	退出游戏	Esci dal gioco	게임 종료
+Quiver	Колчан	Köcher	Carquois	箭袋	Faretra	화살통
+Quiver of White Ash	Колчан Белого пепла	Köcher der Weißen Asche	Carquois des Cendres blanches	白烬箭袋	Faretra della Cenere Bianca	백색 재의 화살통
+Quiver of the Last Vigil	Колчан Последнего дозора	Köcher der Letzten Wache	Carquois de la Dernière Veille	终夜守望箭袋	Faretra dell’Ultima Veglia	마지막 파수의 화살통
+Quiver of the Thorn King	Колчан Тернового короля	Köcher des Dornenkönigs	Carquois du Roi des épines	荆棘王箭袋	Faretra del Re delle Spine	가시왕의 화살통
 RESETTING	ВОЗВРАЩАЕТСЯ	RÜCKKEHR	RETOUR	正在返回	RITORNO	복귀 중
 Rank up	Повысить ранг	Rang erhöhen	Augmenter le rang	提升等级	Aumenta grado	등급 올리기
 Ranked	Рейтинговый	Rangliste	Classé	排位赛	Classificata	랭크
 Ranked result	Результат рейтингового матча	Ranglistenergebnis	Résultat classé	排位赛结果	Risultato classificato	랭크 경기 결과
+Rare	Редкое	Selten	Rare	稀有	Raro	희귀
+Reach	Дальность	Reichweite	Portée	攻击距离	Portata	사거리
 Ready	Готов	Bereit	Prêt	就绪	Pronto	준비 완료
 Reconnect to previous match	Вернуться в предыдущий матч	Erneut mit der letzten Partie verbinden	Se reconnecter à la partie précédente	重新连接上一局	Riconnettiti alla partita precedente	이전 경기 다시 연결
 Record playtest diagnostics	Записывать диагностику теста	Testdiagnose aufzeichnen	Enregistrer le diagnostic de test	记录测试诊断	Registra diagnostica del test	플레이 테스트 진단 기록
 Recover stamina	Восстановите выносливость	Erhole deine Ausdauer	Récupérer de l’endurance	恢复耐力	Recupera vigore	기력을 회복하세요
 Reduce 3D render scale to 75%	Снизить разрешение 3D до 75%	3D-Renderskalierung auf 75 % senken	Réduire le rendu 3D à 75 %	将 3D 渲染比例降至 75%	Riduci il rendering 3D al 75%	3D 렌더링 비율을 75%로 낮추기
+Reduces movement speed temporarily.	На время снижает скорость передвижения.	Verlangsamt die Bewegung vorübergehend.	Ralentit temporairement les déplacements.	暂时降低移动速度。	Riduce temporaneamente la velocità.	일시적으로 이동 속도가 감소합니다.
+Remove the shield first.	Сначала сними щит.	Lege zuerst den Schild ab.	Retirez d’abord le bouclier.	请先卸下盾牌。	Prima togli lo scudo.	먼저 방패를 해제하세요.
 Replay training	Повторить тренировку	Training wiederholen	Rejouer l’entraînement	重玩训练	Ripeti allenamento	훈련 다시 하기
+Requirements (base + allocated):	Требования (база + вложенные очки)	Voraussetzungen (Basis + Punkte)	Prérequis (base + points)	需求（基础 + 加点）	Requisiti (base + punti)	요구 사항 (기본 + 배분)
 Requires six human players	Требуется шесть игроков	Sechs menschliche Spieler erforderlich	Six joueurs humains requis	需要六名真人玩家	Richiede sei giocatori umani	실제 플레이어 6명 필요
 Restore	Восстановить	Wiederherstellen	Rétablir	恢复	Ripristina	복원
 Restore all default bindings?	Восстановить все клавиши по умолчанию?	Alle Standardbelegungen wiederherstellen?	Rétablir tous les raccourcis par défaut ?	恢复所有默认按键？	Ripristinare tutti i comandi predefiniti?	모든 키 설정을 기본값으로 복원할까요?
 Restore defaults	Восстановить по умолчанию	Standards wiederherstellen	Rétablir les réglages par défaut	恢复默认设置	Ripristina predefiniti	기본값 복원
+Restores a portion of the named resource.	Частично восполняет запас ресурса.	Stellt einen Teil der Ressource wieder her.	Restaure une partie de la ressource.	恢复部分资源。	Ripristina parte della risorsa.	자원을 일부 회복합니다.
 Resume	Продолжить	Fortsetzen	Reprendre	继续	Riprendi	계속
 Resume [{0}]	Продолжить [{0}]	Fortsetzen [{0}]	Reprendre [{0}]	继续 [{0}]	Riprendi [{0}]	계속 [{0}]
 Resume match	Продолжить матч	Partie fortsetzen	Reprendre la partie	继续对局	Riprendi partita	경기 재개
 Retry preparation	Повторить подготовку	Vorbereitung wiederholen	Relancer la préparation	重试准备	Ripeti preparazione	준비 다시 시도
 Return to main menu	Вернуться в главное меню	Zum Hauptmenü zurück	Retour au menu principal	返回主菜单	Torna al menu principale	메인 메뉴로 돌아가기
+Ring	Кольцо	Ring	Anneau	戒指	Anello	반지
+Ring1	Кольцо I	Ring I	Anneau I	戒指 I	Anello I	반지 I
+Ring2	Кольцо II	Ring II	Anneau II	戒指 II	Anello II	반지 II
 Room code	Код комнаты	Raumcode	Code du salon	房间码	Codice stanza	방 코드
 SEISMIC STOMP - move out	Сотрясение — отойдите	Erdbeben – zurück	Séisme – éloignez-vous	地震践踏 — 远离	Sisma – allontanati	지진 — 멀리 이동
 SHOCKWAVE - escape the ring	Ударная волна — покиньте круг	Schockwelle – Ring verlassen	Onde de choc – sortez du cercle	冲击波 — 离开圆环	Onda d’urto – esci dal cerchio	충격파 — 원 밖으로
 STOMP - move out	Топот — отойдите	Stampfer – zurück	Piétinement – éloignez-vous	践踏 — 远离	Pestone – allontanati	짓밟기 — 멀리 이동
+Sabatons of White Ash	Сабатоны Белого пепла	Eisenschuhe der Weißen Asche	Solerets des Cendres blanches	白烬铁靴	Calzari della Cenere Bianca	백색 재의 철화
+Sabatons of the Last Vigil	Сабатоны Последнего дозора	Eisenschuhe der Letzten Wache	Solerets de la Dernière Veille	终夜守望铁靴	Calzari dell’Ultima Veglia	마지막 파수의 철화
+Sabatons of the Thorn King	Сабатоны Тернового короля	Eisenschuhe des Dornenkönigs	Solerets du Roi des épines	荆棘王铁靴	Calzari del Re delle Spine	가시왕의 철화
 Save name	Сохранить имя	Namen speichern	Enregistrer le nom	保存名称	Salva nome	이름 저장
+Scout Armor	Доспех разведчика	Späherrüstung	Armure d’éclaireur	斥候护甲	Armatura da esploratore	정찰병 갑옷
 Select a slot to inspect it. Hover an item for its tooltip.	Выберите ячейку. Наведите курсор на предмет для подсказки.	Wähle einen Platz aus. Fahre für Infos über einen Gegenstand.	Sélectionnez un emplacement. Survolez un objet pour afficher son infobulle.	选择栏位查看，悬停在物品上可显示提示。	Seleziona uno slot. Passa sopra un oggetto per i dettagli.	슬롯을 선택하세요. 아이템 위에 커서를 두면 도움말이 표시됩니다.
+Select a slot with {0} or {1} and assign with {2}.	Выберите ячейку клавишами {0} и {1}, затем нажмите {2}.	Platz mit {0} oder {1} wählen und mit {2} zuweisen.	Sélectionnez avec {0} ou {1} et assignez avec {2}.	用 {0} 或 {1} 选择栏位，按 {2} 分配。	Scegli con {0} o {1} e assegna con {2}.	{0} 또는 {1}로 선택 후 {2}로 지정하세요.
 Select an item.	Выберите предмет.	Gegenstand auswählen.	Sélectionnez un objet.	选择物品。	Seleziona un oggetto.	아이템을 선택하세요.
 Session skills	Навыки матча	Partiefertigkeiten	Compétences de partie	对局技能	Abilità di partita	경기 스킬
 Set Not Ready	Снять готовность	Bereitschaft aufheben	Annuler la disponibilité	取消就绪	Annulla pronto	준비 취소
 Set Ready	Готов к матчу	Bereit melden	Se déclarer prêt	准备就绪	Dichiara pronto	준비하기
 Settings	Настройки	Einstellungen	Paramètres	设置	Impostazioni	설정
 Shockwave incoming	Сейчас ударная волна	Schockwelle im Anflug	Onde de choc imminente	冲击波来袭	Onda d’urto imminente	충격파 임박
+Shortsword of White Ash	Меч Белого пепла	Kurzschwert der Weißen Asche	Épée courte des Cendres blanches	白烬短剑	Spada corta della Cenere Bianca	백색 재의 한손검
+Shortsword of the Last Vigil	Меч Последнего дозора	Kurzschwert der Letzten Wache	Épée courte de la Dernière Veille	终夜守望短剑	Spada corta dell’Ultima Veglia	마지막 파수의 한손검
+Shortsword of the Thorn King	Меч Тернового короля	Kurzschwert des Dornenkönigs	Épée courte du Roi des épines	荆棘王短剑	Spada corta del Re delle Spine	가시왕의 한손검
+Shoulders	Наплечники	Schultern	Épaules	肩部	Spalle	어깨
 Show HUD details	Показать подробности HUD	HUD-Details anzeigen	Afficher les détails du HUD	显示 HUD 详情	Mostra dettagli HUD	HUD 세부 정보 보기
+Signet of White Ash	Перстень Белого пепла	Siegelring der Weißen Asche	Sceau des Cendres blanches	白烬印戒	Sigillo della Cenere Bianca	백색 재의 인장 반지
+Signet of the Last Vigil	Перстень Последнего дозора	Siegelring der Letzten Wache	Sceau de la Dernière Veille	终夜守望印戒	Sigillo dell’Ultima Veglia	마지막 파수의 인장 반지
+Signet of the Thorn King	Перстень Тернового короля	Siegelring des Dornenkönigs	Sceau du Roi des épines	荆棘王印戒	Sigillo del Re delle Spine	가시왕의 인장 반지
+Skill is on cooldown.	Навык восстанавливается.	Fertigkeit lädt auf.	Compétence en recharge.	技能冷却中。	Abilità in ricarica.	스킬 재사용 대기 중입니다.
 Skills	Навыки	Fertigkeiten	Compétences	技能	Abilità	스킬
 Skills & progression	Навыки и развитие	Fertigkeiten und Fortschritt	Compétences et progression	技能与成长	Abilità e progressione	스킬과 성장
 Skills and skill points reset each session. Requirements use base + allocated attributes.	Навыки и очки сбрасываются после матча. Требования учитывают базовые и вложенные характеристики.	Fertigkeiten und Punkte werden zurückgesetzt. Voraussetzungen nutzen Basiswerte und verteilte Punkte.	Les compétences et points sont réinitialisés à chaque partie. Les prérequis incluent les attributs de base et attribués.	技能与技能点每局重置。要求按基础与已分配属性计算。	Abilità e punti si azzerano a ogni sessione. I requisiti includono attributi base e assegnati.	스킬과 포인트는 경기마다 초기화됩니다. 요구 조건은 기본 및 배분 능력치를 합산합니다.
+Slot	Ячейка	Platz	Emplacement	栏位	Slot	슬롯
+Slow Trap	Замедляющая ловушка	Verlangsamungsfalle	Piège de ralentissement	减速陷阱	Trappola rallentante	감속 함정
+Spear	Копьё	Speer	Lance	长矛	Lancia	창
 Spectate next ally	Наблюдать за следующим союзником	Nächsten Verbündeten beobachten	Observer l’allié suivant	观战下一名队友	Osserva l’alleato successivo	다음 아군 관전
 Spectate previous ally	Наблюдать за предыдущим союзником	Vorherigen Verbündeten beobachten	Observer l’allié précédent	观战上一名队友	Osserva l’alleato precedente	이전 아군 관전
 Spend a level-up point	Потратьте очко уровня	Verteile einen Stufenpunkt	Dépenser un point de niveau	分配升级点	Spendi un punto livello	레벨업 포인트를 사용하세요
 Spend mana	Потратьте ману	Verbrauche Mana	Dépenser du mana	消耗法力	Consuma mana	마나를 사용하세요
+Staff	Посох	Stab	Bâton	法杖	Bastone	지팡이
+Stamina	Выносливость	Ausdauer	Endurance	耐力	Vigore	기력
+Stamina Potion	Зелье выносливости	Ausdauertrank	Potion d’endurance	耐力药水	Pozione di vigore	기력 물약
 Stamina potion	Зелье выносливости	Ausdauertrank	Potion d’endurance	耐力药水	Pozione di vigore	기력 물약
 Start match	Начать матч	Partie starten	Lancer la partie	开始对局	Avvia partita	경기 시작
 Stone Warden	Каменный страж	Steinwächter	Gardien de pierre	岩石守卫	Guardiano di pietra	돌 수호자
+Strength	Сила	Stärke	Force	力量	Forza	힘
 Survival	Выживание	Überleben	Survie	生存	Sopravvivenza	생존
+Sword	Меч	Schwert	Épée	剑	Spada	검
 TEAM A	КОМАНДА А	TEAM A	ÉQUIPE A	A 队	SQUADRA A	A팀
 TEAM B	КОМАНДА Б	TEAM B	ÉQUIPE B	B 队	SQUADRA B	B팀
 Team & spectator	Команда и наблюдение	Team und Zuschauer	Équipe et spectateur	队伍与观战	Squadra e spettatore	팀과 관전
 Team A	Команда А	Team A	Équipe A	A队	Squadra A	A 팀
 Team B	Команда Б	Team B	Équipe B	B队	Squadra B	B 팀
 Team comparison	Сравнение команд	Teamvergleich	Comparaison des équipes	队伍对比	Confronto squadre	팀 비교
+Temporary Damage Potion	Зелье урона	Schadenstrank	Potion de dégâts	伤害药水	Pozione di danno	공격력 물약
+Temporary Defense Potion	Зелье защиты	Abwehrtrank	Potion de défense	防御药水	Pozione di difesa	방어 물약
 The enemy King fell. Your team wins.	Вражеский Король пал. Ваша команда победила.	Der feindliche König ist gefallen. Dein Team gewinnt.	Le roi ennemi est tombé. Votre équipe gagne.	敌方国王已倒下。你的队伍获胜。	Il re nemico è caduto. La tua squadra vince.	적 왕이 쓰러졌습니다. 아군이 승리했습니다.
+The fletching is bound in waxed silk to silence the draw. Black thorns pierce the metal.	Оперение стянуто вощёным шёлком, чтобы стрелы не шуршали. Металл пронзают чёрные шипы.	Gewachste Seide dämpft das Rascheln der Federn. Schwarze Dornen durchbohren das Metall.	La soie cirée étouffe le bruit des plumes. Des épines noires percent le métal.	蜡丝缠住箭羽，抽箭无声。黑刺穿透金属。	La seta cerata attutisce il fruscio delle piume. Spine nere trafiggono il metallo.	밀랍을 먹인 비단이 깃의 소리를 죽인다. 검은 가시가 금속을 꿰뚫는다.
+The fletching is bound in waxed silk to silence the draw. Cast from a chapel bell.	Оперение стянуто вощёным шёлком, чтобы стрелы не шуршали. Отлито из колокола часовни.	Gewachste Seide dämpft das Rascheln der Federn. Aus einer Kapellenglocke gegossen.	La soie cirée étouffe le bruit des plumes. Métal issu d’une cloche de chapelle.	蜡丝缠住箭羽，抽箭无声。由小教堂的钟熔铸而成。	La seta cerata attutisce il fruscio delle piume. Metallo di una campana di cappella.	밀랍을 먹인 비단이 깃의 소리를 죽인다. 예배당 종을 녹여 만들었다.
+The fletching is bound in waxed silk to silence the draw. Tempered in glacial water.	Оперение стянуто вощёным шёлком, чтобы стрелы не шуршали. Закалено в ледниковой воде.	Gewachste Seide dämpft das Rascheln der Federn. In Gletscherwasser gehärtet.	La soie cirée étouffe le bruit des plumes. Métal trempé dans l’eau d’un glacier.	蜡丝缠住箭羽，抽箭无声。以冰川之水淬炼。	La seta cerata attutisce il fruscio delle piume. Tempra in acqua glaciale.	밀랍을 먹인 비단이 깃의 소리를 죽인다. 빙하수에 담금질했다.
+The focus turns cold when the dead are near. Black thorns pierce the metal.	Кристалл холодеет в присутствии мёртвых. Металл пронзают чёрные шипы.	Der Kristall wird in der Nähe der Toten kalt. Schwarze Dornen durchbohren das Metall.	Le cristal se glace près des morts. Des épines noires percent le métal.	死者靠近时，晶石会变冷。黑刺穿透金属。	Il cristallo si raffredda vicino ai morti. Spine nere trafiggono il metallo.	망자가 다가오면 수정이 차가워진다. 검은 가시가 금속을 꿰뚫는다.
+The focus turns cold when the dead are near. Cast from a chapel bell.	Кристалл холодеет в присутствии мёртвых. Отлито из колокола часовни.	Der Kristall wird in der Nähe der Toten kalt. Aus einer Kapellenglocke gegossen.	Le cristal se glace près des morts. Métal issu d’une cloche de chapelle.	死者靠近时，晶石会变冷。由小教堂的钟熔铸而成。	Il cristallo si raffredda vicino ai morti. Metallo di una campana di cappella.	망자가 다가오면 수정이 차가워진다. 예배당 종을 녹여 만들었다.
+The focus turns cold when the dead are near. Tempered in glacial water.	Кристалл холодеет в присутствии мёртвых. Закалено в ледниковой воде.	Der Kristall wird in der Nähe der Toten kalt. In Gletscherwasser gehärtet.	Le cristal se glace près des morts. Métal trempé dans l’eau d’un glacier.	死者靠近时，晶石会变冷。以冰川之水淬炼。	Il cristallo si raffredda vicino ai morti. Tempra in acqua glaciale.	망자가 다가오면 수정이 차가워진다. 빙하수에 담금질했다.
+The hooked lugs once caught the blades of royal guards. Black thorns pierce the metal.	Боковые упоры ловили клинки королевской стражи. Металл пронзают чёрные шипы.	Die Haken fingen einst die Klingen der Königsgarde ab. Schwarze Dornen durchbohren das Metall.	Les crochets bloquaient les lames des gardes royaux. Des épines noires percent le métal.	剑钩曾挡住王家卫队的刀锋。黑刺穿透金属。	Gli uncini fermavano le lame delle guardie reali. Spine nere trafiggono il metallo.	갈고리는 한때 왕실 근위대의 칼날을 막았다. 검은 가시가 금속을 꿰뚫는다.
+The hooked lugs once caught the blades of royal guards. Cast from a chapel bell.	Боковые упоры ловили клинки королевской стражи. Отлито из колокола часовни.	Die Haken fingen einst die Klingen der Königsgarde ab. Aus einer Kapellenglocke gegossen.	Les crochets bloquaient les lames des gardes royaux. Métal issu d’une cloche de chapelle.	剑钩曾挡住王家卫队的刀锋。由小教堂的钟熔铸而成。	Gli uncini fermavano le lame delle guardie reali. Metallo di una campana di cappella.	갈고리는 한때 왕실 근위대의 칼날을 막았다. 예배당 종을 녹여 만들었다.
+The hooked lugs once caught the blades of royal guards. Tempered in glacial water.	Боковые упоры ловили клинки королевской стражи. Закалено в ледниковой воде.	Die Haken fingen einst die Klingen der Königsgarde ab. In Gletscherwasser gehärtet.	Les crochets bloquaient les lames des gardes royaux. Métal trempé dans l’eau d’un glacier.	剑钩曾挡住王家卫队的刀锋。以冰川之水淬炼。	Gli uncini fermavano le lame delle guardie reali. Tempra in acqua glaciale.	갈고리는 한때 왕실 근위대의 칼날을 막았다. 빙하수에 담금질했다.
+The knee guards are scarred from kneeling on salt. Black thorns pierce the metal.	На коленях остались следы покаяния на соли. Металл пронзают чёрные шипы.	Das Knien auf Salz zeichnete die Knieplatten. Schwarze Dornen durchbohren das Metall.	Le sel a marqué les genouillères des pénitents. Des épines noires percent le métal.	膝甲留下了跪在盐上的伤痕。黑刺穿透金属。	Il sale ha segnato le ginocchiere dei penitenti. Spine nere trafiggono il metallo.	소금 위에 꿇은 무릎의 자국이 남았다. 검은 가시가 금속을 꿰뚫는다.
+The knee guards are scarred from kneeling on salt. Cast from a chapel bell.	На коленях остались следы покаяния на соли. Отлито из колокола часовни.	Das Knien auf Salz zeichnete die Knieplatten. Aus einer Kapellenglocke gegossen.	Le sel a marqué les genouillères des pénitents. Métal issu d’une cloche de chapelle.	膝甲留下了跪在盐上的伤痕。由小教堂的钟熔铸而成。	Il sale ha segnato le ginocchiere dei penitenti. Metallo di una campana di cappella.	소금 위에 꿇은 무릎의 자국이 남았다. 예배당 종을 녹여 만들었다.
+The knee guards are scarred from kneeling on salt. Tempered in glacial water.	На коленях остались следы покаяния на соли. Закалено в ледниковой воде.	Das Knien auf Salz zeichnete die Knieplatten. In Gletscherwasser gehärtet.	Le sel a marqué les genouillères des pénitents. Métal trempé dans l’eau d’un glacier.	膝甲留下了跪在盐上的伤痕。以冰川之水淬炼。	Il sale ha segnato le ginocchiere dei penitenti. Tempra in acqua glaciale.	소금 위에 꿇은 무릎의 자국이 남았다. 빙하수에 담금질했다.
+The knuckles still bear the dents of a locked gate. Black thorns pierce the metal.	На костяшках остались вмятины от запертых ворот. Металл пронзают чёрные шипы.	Die Knöchel tragen noch die Dellen eines verriegelten Tors. Schwarze Dornen durchbohren das Metall.	Les jointures portent les traces d’une porte verrouillée. Des épines noires percent le métal.	指节仍留有敲击紧闭大门的凹痕。黑刺穿透金属。	Le nocche portano i segni di un cancello sprangato. Spine nere trafiggono il metallo.	손마디에는 잠긴 문을 두드린 자국이 남았다. 검은 가시가 금속을 꿰뚫는다.
+The knuckles still bear the dents of a locked gate. Cast from a chapel bell.	На костяшках остались вмятины от запертых ворот. Отлито из колокола часовни.	Die Knöchel tragen noch die Dellen eines verriegelten Tors. Aus einer Kapellenglocke gegossen.	Les jointures portent les traces d’une porte verrouillée. Métal issu d’une cloche de chapelle.	指节仍留有敲击紧闭大门的凹痕。由小教堂的钟熔铸而成。	Le nocche portano i segni di un cancello sprangato. Metallo di una campana di cappella.	손마디에는 잠긴 문을 두드린 자국이 남았다. 예배당 종을 녹여 만들었다.
+The knuckles still bear the dents of a locked gate. Tempered in glacial water.	На костяшках остались вмятины от запертых ворот. Закалено в ледниковой воде.	Die Knöchel tragen noch die Dellen eines verriegelten Tors. In Gletscherwasser gehärtet.	Les jointures portent les traces d’une porte verrouillée. Métal trempé dans l’eau d’un glacier.	指节仍留有敲击紧闭大门的凹痕。以冰川之水淬炼。	Le nocche portano i segni di un cancello sprangato. Tempra in acqua glaciale.	손마디에는 잠긴 문을 두드린 자국이 남았다. 빙하수에 담금질했다.
+The ribs hide a second breastplate over the heart. Black thorns pierce the metal.	Под рёбрами над сердцем скрыта вторая пластина. Металл пронзают чёрные шипы.	Die Rippen verbergen eine zweite Platte über dem Herzen. Schwarze Dornen durchbohren das Metall.	Les nervures cachent une seconde plaque sur le cœur. Des épines noires percent le métal.	棱脊之下另有一层护心甲。黑刺穿透金属。	Le nervature celano una seconda piastra sul cuore. Spine nere trafiggono il metallo.	늑골 장식 아래 또 하나의 판이 심장을 덮는다. 검은 가시가 금속을 꿰뚫는다.
+The ribs hide a second breastplate over the heart. Cast from a chapel bell.	Под рёбрами над сердцем скрыта вторая пластина. Отлито из колокола часовни.	Die Rippen verbergen eine zweite Platte über dem Herzen. Aus einer Kapellenglocke gegossen.	Les nervures cachent une seconde plaque sur le cœur. Métal issu d’une cloche de chapelle.	棱脊之下另有一层护心甲。由小教堂的钟熔铸而成。	Le nervature celano una seconda piastra sul cuore. Metallo di una campana di cappella.	늑골 장식 아래 또 하나의 판이 심장을 덮는다. 예배당 종을 녹여 만들었다.
+The ribs hide a second breastplate over the heart. Tempered in glacial water.	Под рёбрами над сердцем скрыта вторая пластина. Закалено в ледниковой воде.	Die Rippen verbergen eine zweite Platte über dem Herzen. In Gletscherwasser gehärtet.	Les nervures cachent une seconde plaque sur le cœur. Métal trempé dans l’eau d’un glacier.	棱脊之下另有一层护心甲。以冰川之水淬炼。	Le nervature celano una seconda piastra sul cuore. Tempra in acqua glaciale.	늑골 장식 아래 또 하나의 판이 심장을 덮는다. 빙하수에 담금질했다.
+The seal belongs to a house struck from the rolls. Black thorns pierce the metal.	Печать принадлежит дому, вычеркнутому из летописей. Металл пронзают чёрные шипы.	Das Siegel gehört einem aus den Listen getilgten Haus. Schwarze Dornen durchbohren das Metall.	Le sceau appartient à une maison rayée des registres. Des épines noires percent le métal.	印章属于被从名册抹去的家族。黑刺穿透金属。	Il sigillo appartiene a una casata cancellata dai registri. Spine nere trafiggono il metallo.	기록에서 지워진 가문의 인장이다. 검은 가시가 금속을 꿰뚫는다.
+The seal belongs to a house struck from the rolls. Cast from a chapel bell.	Печать принадлежит дому, вычеркнутому из летописей. Отлито из колокола часовни.	Das Siegel gehört einem aus den Listen getilgten Haus. Aus einer Kapellenglocke gegossen.	Le sceau appartient à une maison rayée des registres. Métal issu d’une cloche de chapelle.	印章属于被从名册抹去的家族。由小教堂的钟熔铸而成。	Il sigillo appartiene a una casata cancellata dai registri. Metallo di una campana di cappella.	기록에서 지워진 가문의 인장이다. 예배당 종을 녹여 만들었다.
+The seal belongs to a house struck from the rolls. Tempered in glacial water.	Печать принадлежит дому, вычеркнутому из летописей. Закалено в ледниковой воде.	Das Siegel gehört einem aus den Listen getilgten Haus. In Gletscherwasser gehärtet.	Le sceau appartient à une maison rayée des registres. Métal trempé dans l’eau d’un glacier.	印章属于被从名册抹去的家族。以冰川之水淬炼。	Il sigillo appartiene a una casata cancellata dai registri. Tempra in acqua glaciale.	기록에서 지워진 가문의 인장이다. 빙하수에 담금질했다.
+The string hums a second time after the arrow is gone. Black thorns pierce the metal.	Тетива поёт дважды, когда стрела уже в полёте. Металл пронзают чёрные шипы.	Die Sehne singt erneut, wenn der Pfeil längst fort ist. Schwarze Dornen durchbohren das Metall.	La corde chante à nouveau après le départ de la flèche. Des épines noires percent le métal.	箭离弦后，弓弦还会再鸣一次。黑刺穿透金属。	La corda canta ancora dopo il volo della freccia. Spine nere trafiggono il metallo.	화살이 떠난 뒤 시위가 다시 울린다. 검은 가시가 금속을 꿰뚫는다.
+The string hums a second time after the arrow is gone. Cast from a chapel bell.	Тетива поёт дважды, когда стрела уже в полёте. Отлито из колокола часовни.	Die Sehne singt erneut, wenn der Pfeil längst fort ist. Aus einer Kapellenglocke gegossen.	La corde chante à nouveau après le départ de la flèche. Métal issu d’une cloche de chapelle.	箭离弦后，弓弦还会再鸣一次。由小教堂的钟熔铸而成。	La corda canta ancora dopo il volo della freccia. Metallo di una campana di cappella.	화살이 떠난 뒤 시위가 다시 울린다. 예배당 종을 녹여 만들었다.
+The string hums a second time after the arrow is gone. Tempered in glacial water.	Тетива поёт дважды, когда стрела уже в полёте. Закалено в ледниковой воде.	Die Sehne singt erneut, wenn der Pfeil längst fort ist. In Gletscherwasser gehärtet.	La corde chante à nouveau après le départ de la flèche. Métal trempé dans l’eau d’un glacier.	箭离弦后，弓弦还会再鸣一次。以冰川之水淬炼。	La corda canta ancora dopo il volo della freccia. Tempra in acqua glaciale.	화살이 떠난 뒤 시위가 다시 울린다. 빙하수에 담금질했다.
 This key is reserved. Choose another key.	Эта клавиша зарезервирована. Выберите другую.	Diese Taste ist reserviert. Wähle eine andere.	Cette touche est réservée. Choisissez-en une autre.	此按键已保留，请选择其他按键。	Questo tasto è riservato. Scegline un altro.	예약된 키입니다. 다른 키를 선택하세요.
+This weapon requires both hands.	Это оружие занимает обе руки.	Diese Waffe erfordert beide Hände.	Cette arme nécessite les deux mains.	此武器需要双手使用。	Questa arma richiede entrambe le mani.	이 무기는 양손으로 사용해야 합니다.
 Toggle target lock	Захватить или отпустить цель	Zielerfassung umschalten	Activer ou désactiver le verrouillage	切换目标锁定	Attiva o disattiva il puntamento	대상 고정 전환
 Training complete	Тренировка завершена	Training abgeschlossen	Entraînement terminé	训练完成	Allenamento completato	훈련 완료
 Training grounds	Тренировочная площадка	Trainingsplatz	Terrain d’entraînement	训练场	Campo di addestramento	훈련장
 Training paused	Тренировка на паузе	Training pausiert	Entraînement en pause	训练已暂停	Allenamento in pausa	훈련 일시 정지
 Unassigned	Не назначено	Nicht belegt	Non attribué	未分配	Non assegnato	미지정
+Uncommon	Необычное	Ungewöhnlich	Inhabituel	优秀	Non comune	고급
 Unequip	Снять	Ablegen	Déséquiper	卸下	Rimuovi	해제
 Unranked	Обычный	Ohne Rang	Non classé	普通对局	Non classificata	일반
 Use	Применить	Einsetzen	Utiliser	使用	Usa	사용
@@ -230,11 +405,18 @@ Victory	Победа	Sieg	Victoire	胜利	Vittoria	승리
 Voice language	Язык озвучки	Sprachausgabe	Langue des voix	配音语言	Lingua del doppiaggio	음성 언어
 Voice language is saved for future voice-over.	Язык озвучки сохраняется на будущее.	Die Sprache wird für die spätere Vertonung gespeichert.	La langue est enregistrée pour le futur doublage.	语音语言设置将保留，供将来推出配音时使用。	La lingua viene salvata per il doppiaggio futuro.	선택한 언어는 향후 음성 더빙을 위해 저장됩니다.
 Waiting for host to start.	Ожидание запуска организатором.	Warten, bis der Host startet.	En attente du lancement par l’hôte.	等待房主开始。	In attesa che l’host avvii la partita.	호스트가 시작할 때까지 기다리는 중입니다.
+Ward of White Ash	Щит Белого пепла	Schild der Weißen Asche	Bouclier des Cendres blanches	白烬盾牌	Scudo della Cenere Bianca	백색 재의 방패
+Ward of the Last Vigil	Щит Последнего дозора	Schild der Letzten Wache	Bouclier de la Dernière Veille	终夜守望盾牌	Scudo dell’Ultima Veglia	마지막 파수의 방패
+Ward of the Thorn King	Щит Тернового короля	Schild des Dornenkönigs	Bouclier du Roi des épines	荆棘王盾牌	Scudo del Re delle Spine	가시왕의 방패
 Warrior	Воин	Krieger	Guerrier	战士	Guerriero	전사
+Weapon	Оружие	Waffe	Arme	武器	Arma	무기
+Weight	Вес	Gewicht	Poids	重量	Peso	무게
 XP earned	Получено опыта	Verdiente EP	EXP gagnée	获得经验	PE guadagnati	획득 경험치
+need +{0}	нужно ещё {0}	weitere {0} nötig	encore {0} requis	还需 {0}	servono altri {0}	{0} 더 필요
 {0} (preset)	{0} (сборка)	{0} (Vorlage)	{0} (préréglage)	{0}（预设）	{0} (configurazione)	{0}(프리셋)
 {0} (primary)	{0} (основная)	{0} (primär)	{0} (principale)	{0}（主要）	{0} (principale)	{0}(기본)
 {0} (secondary)	{0} (дополнительная)	{0} (sekundär)	{0} (secondaire)	{0}（备用）	{0} (secondario)	{0}(보조)
 {0} / {1} / {2} / {3} · Follow the gold marker.	{0} / {1} / {2} / {3} · Идите к золотой отметке.	{0} / {1} / {2} / {3} · Folge der goldenen Markierung.	{0} / {1} / {2} / {3} · Suivez le marqueur doré.	{0} / {1} / {2} / {3} · 跟随金色标记。	{0} / {1} / {2} / {3} · Segui il segnale dorato.	{0} / {1} / {2} / {3} · 금색 표시를 따라가세요.
+{0} / {1} slots used	Занято {0} из {1}	{0} / {1} belegt	{0} / {1} utilisés	已用 {0} / {1}	{0} / {1} occupati	{0} / {1} 사용
 {0} skill points	Очки навыков: {0}	Fertigkeitspunkte: {0}	Points de compétence : {0}	技能点：{0}	Punti abilità: {0}	스킬 포인트: {0}
 {0} wins  ·  Round {1}  ·  {2}	Победитель — {0}  ·  Раунд {1}  ·  {2}	{0} gewinnt  ·  Runde {1}  ·  {2}	Victoire de {0}  ·  Manche {1}  ·  {2}	{0}获胜  ·  第{1}回合  ·  {2}	Vince {0}  ·  Round {1}  ·  {2}	{0} 승리  ·  {1}라운드  ·  {2}

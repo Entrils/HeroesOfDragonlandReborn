@@ -125,7 +125,7 @@ namespace HeroesOfDragonland.UI
         }
         public void SelectEquipment(EquipmentSlot slot)
         {
-            if (!view.IsOpen || equipment == null || slot < EquipmentSlot.MainHand || slot > EquipmentSlot.Legs) return;
+            if (!view.IsOpen || equipment == null || slot < EquipmentSlot.MainHand || slot > EquipmentSlot.Quiver) return;
             selectedEquipment = slot; selectedIndex = -1; selectedId = equipment.GetItemId(slot);
             confirmDiscardUntil = 0; feedback = ""; Refresh();
         }
@@ -181,26 +181,32 @@ namespace HeroesOfDragonland.UI
             {
                 var slot = inventory.GetSlot(i); inventory.TryResolveItem(slot.ItemId, out var item);
                 if (slot.Amount > 0) used++;
-                view.SetInventorySlot(i, item, slot.Amount, selectedIndex == i, InventoryItemText.Describe(item, slot.Amount, equipment, out _));
+                view.SetInventorySlot(i, item, slot.Amount, selectedIndex == i, InventoryItemText.Describe(item, slot.Amount, equipment, out _, localized: true));
             }
             view.SetCapacity(used, inventory.SlotCount);
-            for (int i = 1; i <= 6; i++)
+            for (int i = 1; i <= EquipmentSlots.Count; i++)
             {
                 var slot = (EquipmentSlot)i; var item = equipment.GetItem(slot);
-                view.SetEquipmentSlot(slot, item, selectedEquipment == slot, InventoryItemText.Describe(item, 1, equipment, out _));
+                view.SetEquipmentSlot(slot, item, selectedEquipment == slot, InventoryItemText.Describe(item, 1, equipment, out _, localized: true));
             }
             bool met;
-            string description = InventoryItemText.Describe(selected, quantity, equipment, out met, includeHeading: false);
+            string description = InventoryItemText.Describe(selected, quantity, equipment, out met, includeHeading: false, localized: true);
             string block = BlockReason();
             bool valid = selected != null && selected.TryValidate(out _);
             bool room = selected != null && inventory.CanAdd(selected.Id);
             bool canEquip = selectedIndex >= 0 && valid && selected.EquipmentSlot != EquipmentSlot.None && met && block.Length == 0;
+            string conflict = "";
+            if (canEquip && selected.TwoHanded && equipment.GetItemId(EquipmentSlot.OffHand) != null)
+                conflict = L.Tr("Remove the shield first.");
+            if (canEquip && selected.EquipmentSlot == EquipmentSlot.OffHand && equipment.GetItem(EquipmentSlot.MainHand)?.TwoHanded == true)
+                conflict = L.Tr("This weapon requires both hands.");
+            canEquip &= conflict.Length == 0;
             bool canUnequip = selectedEquipment != EquipmentSlot.None && valid && room && block.Length == 0;
             view.SetDetails(description, canEquip, canUnequip,
                 selected != null && (selected.Category == ItemCategory.Consumable || selected.Category == ItemCategory.Deployable), selected);
             bool confirming = selected != null && block.Length == 0 && confirmDiscardUntil > Time.unscaledTime;
             view.SetDiscard(selectedIndex >= 0 && selected != null, block.Length == 0 && quantity > 0, confirming);
-            string message = block.Length > 0 ? block : feedback;
+            string message = block.Length > 0 ? block : conflict.Length > 0 ? conflict : feedback;
             if (confirming) message = "Discard " + quantity + " × " + selected.DisplayName + "? Click Confirm discard to remove the stack.";
             else if (message.Length == 0 && selected != null && !met) message = "Cannot equip · Increase the attributes marked MISSING.";
             else if (message.Length == 0 && selectedEquipment != EquipmentSlot.None && selected != null && !room) message = "Bag full · Free a slot before unequipping.";
@@ -212,7 +218,7 @@ namespace HeroesOfDragonland.UI
             var item = SelectedItem(out _);
             if (!view.IsOpen || !view.EquipEnabled || item == null) return;
             BeginRequest();
-            if (!networkEquipment.RequestEquip(selectedIndex, item.EquipmentSlot)) OnResolved(false, "Equipment request could not be sent.");
+            if (!networkEquipment.RequestEquip(selectedIndex, equipment.PreferredSlot(item))) OnResolved(false, "Equipment request could not be sent.");
             dirty = true;
         }
         public void RequestUnequip()

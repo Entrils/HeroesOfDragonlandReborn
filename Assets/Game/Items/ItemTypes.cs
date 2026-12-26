@@ -5,12 +5,12 @@ namespace HeroesOfDragonland.Items
 {
     // Explicit values are part of the save/network contract. Never renumber entries.
     public enum ItemCategory { Weapon = 0, Armor = 1, Consumable = 2, Misc = 3, Deployable = 4 }
-    public enum ItemRarity { Common = 0, Uncommon = 1, Rare = 2, Epic = 3, Legendary = 4 }
+    public enum ItemRarity { Common = 0, Uncommon = 1, Rare = 2, Mythic = 3, Legendary = 4, Arcane = 5 }
     public enum ItemStat
     {
         MaxHealth = 0, MaxStamina = 1, MaxMana = 2,
         Strength = 3, Dexterity = 4, Intelligence = 5, Armor = 6, AttackDamage = 7, Level = 8,
-        Vitality = 9, Endurance = 10, Mind = 11, MagicalDefense = 12
+        Vitality = 9, Endurance = 10, Mind = 11, MagicalDefense = 12, ArrowDamage = 13
     }
     public enum StatModifierOperation { Flat = 0, AdditivePercent = 1 }
 

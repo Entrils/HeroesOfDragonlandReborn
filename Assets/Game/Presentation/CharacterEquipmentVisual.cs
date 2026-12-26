@@ -25,6 +25,7 @@ namespace HeroesOfDragonland.Presentation
         private sealed class SlotView
         {
             internal string ItemId;
+            internal ItemDefinition Item;
             internal EquipmentVisualDefinition Definition;
             internal GameObject WeaponPrefab;
             internal CharacterSocket Socket;
@@ -56,7 +57,7 @@ namespace HeroesOfDragonland.Presentation
         {
             if (equipment != null) equipment.VisualChanged -= Changed;
             if (visual != null) visual.PresentationCue -= OnPresentationCue;
-            for (int i = 1; i <= 6; i++) Clear((EquipmentSlot)i);
+            for (int i = 1; i <= EquipmentSlots.Count; i++) Clear((EquipmentSlot)i);
             dirty = false;
         }
         private void Changed(EquipmentSlot slot, ItemDefinition item)
@@ -70,7 +71,7 @@ namespace HeroesOfDragonland.Presentation
             if (!isActiveAndEnabled || equipment == null) return;
             if (Suspended) { dirty = true; return; }
             dirty = false;
-            for (int i = 1; i <= 6; i++) Reconcile((EquipmentSlot)i, equipment.GetItem((EquipmentSlot)i));
+            for (int i = 1; i <= EquipmentSlots.Count; i++) Reconcile((EquipmentSlot)i, equipment.GetItem((EquipmentSlot)i));
         }
         private void LateUpdate()
         {
@@ -102,12 +103,18 @@ namespace HeroesOfDragonland.Presentation
         }
         private void Reconcile(EquipmentSlot slot, ItemDefinition item)
         {
-            if (slot < EquipmentSlot.MainHand || slot > EquipmentSlot.Legs) return;
-            if (item == null || visual == null || item.EquipmentSlot != slot) { Clear(slot); return; }
+            if (slot < EquipmentSlot.MainHand || slot > EquipmentSlot.Quiver) return;
+            if (item == null || visual == null || !item.Fits(slot)) { Clear(slot); return; }
             var definition = visualCatalog != null ? visualCatalog.Resolve(item) : null;
             bool weapon = slot == EquipmentSlot.MainHand || slot == EquipmentSlot.OffHand;
             var prefab = weapon ? definition != null && definition.Parts.Count > 0 ? definition.Parts[0]?.Prefab : null : null;
             if (weapon && prefab == null) prefab = item.Weapon != null ? item.Weapon.WeaponPrefab : null;
+            if (item.IsArsenal)
+            {
+                prefab = Resources.Load<GameObject>("Arsenal/" + item.ArsenalModel);
+                if (!prefab) { Clear(slot); Debug.LogError("Missing arsenal model " + item.ArsenalModel, this); return; }
+                if (!weapon) definition = null;
+            }
             if (views.TryGetValue(slot, out var current) && current.ItemId == item.Id && current.Definition == definition && current.WeaponPrefab == prefab)
             {
                 bool intact = true;
@@ -117,7 +124,7 @@ namespace HeroesOfDragonland.Presentation
             Clear(slot); // Hide stale gear immediately, even if the next recipe is invalid.
             if (definition != null && (definition.Slot != slot || !definition.TryValidate(out _)))
             { Debug.LogWarning("Invalid equipment visual recipe for " + item.name, this); return; }
-            var next = new SlotView { ItemId = item.Id, Definition = definition, WeaponPrefab = prefab, Weapon = weapon };
+            var next = new SlotView { Item = item, ItemId = item.Id, Definition = definition, WeaponPrefab = prefab, Weapon = weapon };
             if (weapon)
             {
                 next.Socket = slot == EquipmentSlot.MainHand ? stowed ? CharacterSocket.Back : CharacterSocket.RightHand : CharacterSocket.LeftHand;
@@ -127,11 +134,21 @@ namespace HeroesOfDragonland.Presentation
                 if (definition != null)
                     (stowed && slot == EquipmentSlot.MainHand ? definition.StowedPose : definition.Parts[0].Pose).Apply(instance.transform);
                 next.Parts.Add(instance);
+                ArsenalVisual.Arm(instance, item);
                 if (slot == EquipmentSlot.MainHand && definition != null && definition.SwingEmberMaterial != null)
                     swingEmbers = WeaponSwingEmbers.Create(instance.transform, definition.SwingEmberMaterial);
                 if (slot == EquipmentSlot.MainHand && definition != null && definition.CastMoteMaterial != null)
                     StaffFocusVfx.Attach(instance, visual.GetSocket(CharacterSocket.RightHand),
                         GetComponent<AbilityCaster>(), definition.CastMoteMaterial);
+            }
+            else if (item.IsArsenal)
+            {
+                if (!ArsenalVisual.Wear(visual, prefab, item, slot, next.Parts))
+                {
+                    foreach (var part in next.Parts) EquipmentVisualSafety.Release(part);
+                    Debug.LogWarning("Cannot mount " + item.ArsenalModel + " on this rig", this);
+                    return;
+                }
             }
             else
             {
@@ -195,7 +212,8 @@ namespace HeroesOfDragonland.Presentation
                 var part = view.Parts[0];
                 if (part != null)
                 {
-                    if (view.Definition != null) (value ? view.Definition.StowedPose : view.Definition.Parts[0].Pose).Apply(part.transform);
+                    if (view.Item.IsArsenal) ArsenalVisual.Grip(part.transform, view.Item);
+                    else if (view.Definition != null) (value ? view.Definition.StowedPose : view.Definition.Parts[0].Pose).Apply(part.transform);
                     else { part.transform.localPosition = Vector3.zero; part.transform.localRotation = Quaternion.identity; part.transform.localScale = Vector3.one; }
                 }
             }

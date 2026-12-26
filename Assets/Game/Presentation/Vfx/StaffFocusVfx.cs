@@ -11,7 +11,7 @@ namespace HeroesOfDragonland.Presentation
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
         private AbilityCaster caster;
         private Transform weapon, hand;
-        private MeshRenderer surface;
+        private MeshRenderer[] surfaces;
         private MaterialPropertyBlock properties;
         private ParticleSystem motes;
         private Color emissionTint;
@@ -33,7 +33,8 @@ namespace HeroesOfDragonland.Presentation
                 effect.weapon = staff.transform;
                 effect.hand = hand;
                 effect.caster = caster;
-                effect.surface = surface;
+                effect.surfaces = System.Array.FindAll(staff.GetComponentsInChildren<MeshRenderer>(),
+                    mesh => mesh.sharedMaterial == surface.sharedMaterial);
                 effect.properties = new MaterialPropertyBlock();
                 effect.emissionTint = surface.sharedMaterial.GetColor(EmissionColor);
                 effect.motes = root.AddComponent<ParticleSystem>();
@@ -143,9 +144,13 @@ namespace HeroesOfDragonland.Presentation
             }
             intensity += 6f * Mathf.Clamp01((flashUntil - now) / FlashDuration);
             // Weapon skins also use the property block on this material slot.
-            surface.GetPropertyBlock(properties, 0);
-            properties.SetColor(EmissionColor, emissionTint * intensity);
-            surface.SetPropertyBlock(properties, 0);
+            foreach (var surface in surfaces)
+            {
+                if (!surface) continue;
+                surface.GetPropertyBlock(properties, 0);
+                properties.SetColor(EmissionColor, emissionTint * intensity);
+                surface.SetPropertyBlock(properties, 0);
+            }
         }
     }
 }

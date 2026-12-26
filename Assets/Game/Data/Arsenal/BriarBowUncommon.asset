@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: BriarBowUncommon
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: fb3c429f7a8356fbb1307311afc0fff4
+  displayName: Longbow of the Thorn King
+  description: The string hums a second time after the arrow is gone. Black thorns pierce the metal.
+  icon: {fileID: 0}
+  arsenalModel: BriarBow
+  arsenalTile: 19
+  category: 0
+  rarity: 1
+  equipmentSlot: 1
+  maximumStackSize: 1
+  value: 116
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 2
+    operation: 0
+    value: 3
+  weight: 2.35
+  weapon: {fileID: 11400000, guid: e336370271b254ebbe9dc0039431688b, type: 2}
+  companionQuivers:
+  - {fileID: 11400000, guid: 9b42400511a55696bfca896fc7e804d7, type: 2}
+  - {fileID: 11400000, guid: c038cb7f1abf5ce981c7df9000ec0cd3, type: 2}
+  - {fileID: 11400000, guid: 904063ecb1695f8ea6d7a29b42b49dd7, type: 2}
+  - {fileID: 11400000, guid: 931c6aa2a24159dc8a07b0f13ef8ac87, type: 2}
+  - {fileID: 11400000, guid: ae6a180ffc5f56fbbb37e815f0f0dc36, type: 2}
+  - {fileID: 11400000, guid: 3fac60d5fbb05af6aecc22099b99fd8c, type: 2}

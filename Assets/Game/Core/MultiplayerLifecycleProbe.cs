@@ -73,7 +73,7 @@ namespace HeroesOfDragonland.Multiplayer
                         Check(progression.Level == 1 && progression.CurrentXP == 0 && progression.ProgressionPoints == 0, "level-xp-points-reset");
                         foreach (var stat in new[] { ItemStat.Vitality, ItemStat.Endurance, ItemStat.Mind, ItemStat.Strength, ItemStat.Dexterity })
                             Check(progression.GetAllocatedPoints(stat) == 0, "allocated-attribute-reset");
-                        for (int i = 1; i <= 6; i++) Check(string.IsNullOrEmpty(player.GetComponent<Equipment>().GetItemId((EquipmentSlot)i)), "equipment-reset");
+                        for (int i = 1; i <= EquipmentSlots.Count; i++) Check(string.IsNullOrEmpty(player.GetComponent<Equipment>().GetItemId((EquipmentSlot)i)), "equipment-reset");
                         if (runner.IsServer || player.HasInputAuthority)
                             for (int i = 0; i < player.GetComponent<Inventory>().SlotCount; i++)
                                 Check(player.GetComponent<Inventory>().GetSlot(i).Amount == 0, "inventory-reset");

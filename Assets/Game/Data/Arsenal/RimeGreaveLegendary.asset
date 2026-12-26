@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: RimeGreaveLegendary
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: a5b18b2bda515f2e8a0a0e8515877aad
+  displayName: Greaves of White Ash
+  description: The knee guards are scarred from kneeling on salt. Tempered in glacial water.
+  icon: {fileID: 0}
+  arsenalModel: RimeGreave
+  arsenalTile: 11
+  category: 1
+  rarity: 4
+  equipmentSlot: 6
+  maximumStackSize: 1
+  value: 805
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 1
+    operation: 0
+    value: 6
+  - stat: 6
+    operation: 0
+    value: 9
+  weight: 3.19
+  weapon: {fileID: 0}

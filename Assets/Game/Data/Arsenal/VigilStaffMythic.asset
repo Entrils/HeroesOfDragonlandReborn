@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: VigilStaffMythic
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 1f7fcfebf85353e8bad40b788b04b0af
+  displayName: Crozier of the Last Vigil
+  description: The focus turns cold when the dead are near. Cast from a chapel bell.
+  icon: {fileID: 0}
+  arsenalModel: VigilStaff
+  arsenalTile: 6
+  category: 0
+  rarity: 3
+  equipmentSlot: 1
+  maximumStackSize: 1
+  value: 407
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 0
+    operation: 0
+    value: 5
+  weight: 3.3
+  weapon: {fileID: 11400000, guid: 8c0c74b7767c5bbb836f207d1809c4e0, type: 2}

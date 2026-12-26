@@ -24,6 +24,8 @@ namespace HeroesOfDragonland.Presentation
         private GameObject arrowPrefab;
         private Transform posedBow;
         private Quaternion restingGrip;
+        private MeshRenderer[] forgedBow;
+        private MaterialPropertyBlock stringProperties;
         public bool ProjectileVisible => arrow != null && arrow.activeSelf;
         public float PoseWeight { get; private set; }
         public int ImpactsPresented { get; private set; }
@@ -95,6 +97,8 @@ namespace HeroesOfDragonland.Presentation
                 ResetGrip();
                 posedBow = bow.transform;
                 restingGrip = posedBow.localRotation;
+                forgedBow = equipment.GetItem(EquipmentSlot.MainHand)?.IsArsenal == true
+                    ? bow.GetComponentsInChildren<MeshRenderer>() : null;
             }
             posedBow.rotation = Quaternion.LookRotation(aim, root.up);
             SetString(posedBow, drawing ? draw : 0);
@@ -107,11 +111,24 @@ namespace HeroesOfDragonland.Presentation
                 if (posedBow.parent == visual.GetSocket(CharacterSocket.RightHand)) posedBow.localRotation = restingGrip;
                 SetString(posedBow, 0);
             }
+            forgedBow = null;
             posedBow = null;
         }
 
-        private static void SetString(Transform bow, float draw)
+        private void SetString(Transform bow, float draw)
         {
+            if (forgedBow != null)
+            {
+                stringProperties ??= new MaterialPropertyBlock();
+                foreach (var mesh in forgedBow)
+                {
+                    if (!mesh) continue;
+                    mesh.GetPropertyBlock(stringProperties);
+                    stringProperties.SetFloat("_Draw", draw * .34f);
+                    mesh.SetPropertyBlock(stringProperties);
+                }
+                return;
+            }
             var center = new Vector3(0, 0, -.01f - draw * .34f);
             FitString(bow.Find("StringUpper"), new Vector3(0, .72f, -.01f), center);
             FitString(bow.Find("StringLower"), new Vector3(0, -.72f, -.01f), center);

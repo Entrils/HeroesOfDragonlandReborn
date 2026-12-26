@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: BriarHelmCommon
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: d33b7e7322e15d3fb012dcc9714204e3
+  displayName: Helm of the Thorn King
+  description: A prayer for silence is carved inside the visor. Black thorns pierce the metal.
+  icon: {fileID: 0}
+  arsenalModel: BriarHelm
+  arsenalTile: 14
+  category: 1
+  rarity: 0
+  equipmentSlot: 3
+  maximumStackSize: 1
+  value: 50
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 2
+    operation: 0
+    value: 2
+  - stat: 6
+    operation: 0
+    value: 4
+  - stat: 12
+    operation: 0
+    value: 2
+  weight: 2.91
+  weapon: {fileID: 0}

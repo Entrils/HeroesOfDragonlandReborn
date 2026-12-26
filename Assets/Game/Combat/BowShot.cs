@@ -140,7 +140,8 @@ namespace HeroesOfDragonland.Combat
             releasedFrom = item?.DisplayName ?? "Bow shot";
             distance = weapon.Range;
             speed = Profile.ProjectileSpeed * arrow.SpeedMultiplier;
-            damage = gear.GetModifiedStat(ItemStat.AttackDamage, weapon.BaseDamage) * arrow.DamageMultiplier;
+            float arrowBonus = gear.GetModifiedStat(ItemStat.ArrowDamage, 0);
+            damage = (gear.GetModifiedStat(ItemStat.AttackDamage, weapon.BaseDamage) + arrowBonus) * arrow.DamageMultiplier;
             inFlight = float.IsFinite(speed) && float.IsFinite(damage);
             CancelDraw();
         }

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: VigilGauntletMythic
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 5c571947920253118f8cc9bf6e19b984
+  displayName: Gauntlets of the Last Vigil
+  description: The knuckles still bear the dents of a locked gate. Cast from a chapel bell.
+  icon: {fileID: 0}
+  arsenalModel: VigilGauntlet
+  arsenalTile: 3
+  category: 1
+  rarity: 3
+  equipmentSlot: 5
+  maximumStackSize: 1
+  value: 387
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 0
+    operation: 0
+    value: 5
+  - stat: 6
+    operation: 0
+    value: 4
+  weight: 1.4
+  weapon: {fileID: 0}

@@ -7,54 +7,58 @@ namespace HeroesOfDragonland.UI
 {
     public static class InventoryItemText
     {
-        internal static string Heading(ItemDefinition item)
-            => item.DisplayName + System.Environment.NewLine + item.Rarity + " | " + item.Category + System.Environment.NewLine;
+        internal static string Heading(ItemDefinition item, bool localized = true)
+            => !localized ? item.DisplayName + System.Environment.NewLine + item.Rarity + " | " + item.Category + System.Environment.NewLine
+                : L.Tr(item.DisplayName) + System.Environment.NewLine + L.Tr(item.Rarity.ToString()) + " | " + L.Tr(item.Category.ToString()) + System.Environment.NewLine;
 
-        public static string Describe(ItemDefinition item, int quantity, Equipment equipment, out bool requirementsMet, bool includeHeading = true)
+        public static string Describe(ItemDefinition item, int quantity, Equipment equipment, out bool requirementsMet, bool includeHeading = true, bool localized = false)
         {
+            string Translate(string value) => localized ? L.Tr(value) : value;
+            string Format(string value, params object[] args) => localized ? L.Format(value, args) : string.Format(value, args);
             requirementsMet = true;
-            if (item == null) return "Empty slot";
+            if (item == null) return Translate("Empty slot");
             var text = new StringBuilder();
-            if (includeHeading) text.Append(Heading(item));
-            text.AppendLine("Quantity: " + quantity).AppendLine(item.Description);
-            if (item.EquipmentSlot != EquipmentSlot.None) text.AppendLine("Slot: " + item.EquipmentSlot);
-            text.AppendLine("Weight: " + item.Weight.ToString("0.##"));
-            if (equipment != null) text.AppendLine("Equipped weight: " + equipment.TotalWeight.ToString("0.##") + " (" + equipment.WeightClass + ")");
+            if (includeHeading) text.Append(Heading(item, localized));
+            text.AppendLine(Translate("Quantity") + ": " + quantity).AppendLine(Translate(item.Description));
+            if (item.EquipmentSlot != EquipmentSlot.None) text.AppendLine(Translate("Slot") + ": " + Translate(item.EquipmentSlot == EquipmentSlot.Ring1 ? "Ring" : item.EquipmentSlot.ToString()));
+            text.AppendLine(Translate("Weight") + ": " + item.Weight.ToString("0.##"));
+            if (equipment != null) text.AppendLine(Translate("Equipped weight") + ": " + equipment.TotalWeight.ToString("0.##") + " (" + Translate(equipment.WeightClass.ToString()) + ")");
             if (item.Weapon != null)
             {
                 var weapon = item.Weapon;
-                text.AppendLine().AppendLine(weapon.Archetype.ToString())
-                    .AppendLine("Base damage: " + weapon.BaseDamage.ToString("0.##"))
-                    .AppendLine("Stamina: " + weapon.StaminaCost.ToString("0.##"))
-                    .AppendLine("Attack speed: " + weapon.AttackSpeed.ToString("0.##") + "x")
-                    .AppendLine("Reach: " + weapon.Range.ToString("0.##") + " m");
+                text.AppendLine().AppendLine(Translate(weapon.Archetype.ToString()))
+                    .AppendLine(Translate("Base damage") + ": " + weapon.BaseDamage.ToString("0.##"))
+                    .AppendLine(Translate("Stamina") + ": " + weapon.StaminaCost.ToString("0.##"))
+                    .AppendLine(Translate("Attack speed") + ": " + weapon.AttackSpeed.ToString("0.##") + "x")
+                    .AppendLine(Translate("Reach") + ": " + weapon.Range.ToString("0.##") + " m");
             }
-            text.AppendLine().AppendLine("Requirements (base + allocated):");
-            if (item.EquipmentRequirements.Count == 0) text.AppendLine("None");
+            text.AppendLine().AppendLine(Translate("Requirements (base + allocated):"));
+            if (item.EquipmentRequirements.Count == 0) text.AppendLine(Translate("None"));
             foreach (var requirement in item.EquipmentRequirements)
             {
                 float current = 0;
                 bool known = equipment != null && equipment.TryGetRequirementValue(requirement.Stat, out current);
                 bool met = known && current >= requirement.MinimumValue;
                 requirementsMet &= met;
-                text.Append(met ? "OK  " : "MISSING  ").Append(requirement.Stat).Append(": ")
+                text.Append(met ? "OK  " : Translate("MISSING") + "  ").Append(Translate(requirement.Stat.ToString())).Append(": ")
                     .Append(known ? current.ToString("0.##") : "unknown").Append(" / ").Append(requirement.MinimumValue.ToString("0.##"));
-                if (!met && known) text.Append(" (need +").Append((requirement.MinimumValue - current).ToString("0.##")).Append(')');
+                if (!met && known) text.Append(" (").Append(Format("need +{0}", (requirement.MinimumValue - current).ToString("0.##"))).Append(')');
                 text.AppendLine();
             }
             if (item.StatModifiers.Count > 0)
             {
-                text.AppendLine().AppendLine("Effects when equipped:");
+                text.AppendLine().AppendLine(Translate("Effects when equipped:"));
                 foreach (var modifier in item.StatModifiers)
                 {
                     float value = modifier.Operation == StatModifierOperation.AdditivePercent ? modifier.Value * 100 : modifier.Value;
-                    text.Append(modifier.Stat == ItemStat.Armor ? "Physical defense" : modifier.Stat.ToString()).Append(' ').Append(value >= 0 ? "+" : "").Append(value.ToString("0.##"))
+                    text.Append(Translate(modifier.Stat == ItemStat.Armor ? "Physical defense" : modifier.Stat.ToString())).Append(' ').Append(value >= 0 ? "+" : "").Append(value.ToString("0.##"))
                         .AppendLine(modifier.Operation == StatModifierOperation.AdditivePercent ? "%" : "");
                 }
             }
-            if (item.Category == ItemCategory.Consumable) text.AppendLine().AppendLine("Choose a quick slot with [ or ], then assign this item with F6.");
+            if (item.Category == ItemCategory.Consumable) text.AppendLine().AppendLine(Format("Select a slot with {0} or {1} and assign with {2}.",
+                PlayerBindings.Hint(PlayerControl.PreviousSlot), PlayerBindings.Hint(PlayerControl.NextSlot), PlayerBindings.Hint(PlayerControl.AssignSlot)));
             if (item.Category == ItemCategory.Deployable)
-                text.AppendLine().AppendLine($"Assign with {PlayerBindings.Hint(PlayerControl.AssignSlot)}. Close the bag, aim at nearby ground and press {PlayerBindings.Hint(PlayerControl.UseSlot)}.");
+                text.AppendLine().AppendLine(Format("Assign with {0}. Close the bag, aim at nearby ground and press {1}.", PlayerBindings.Hint(PlayerControl.AssignSlot), PlayerBindings.Hint(PlayerControl.UseSlot)));
             return text.ToString();
         }
     }

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: BriarCuirassMythic
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 17e18cfc1a6a5563926e6433394737e4
+  displayName: Cuirass of the Thorn King
+  description: The ribs hide a second breastplate over the heart. Black thorns pierce the metal.
+  icon: {fileID: 0}
+  arsenalModel: BriarCuirass
+  arsenalTile: 16
+  category: 1
+  rarity: 3
+  equipmentSlot: 4
+  maximumStackSize: 1
+  value: 393
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 2
+    operation: 0
+    value: 5
+  - stat: 6
+    operation: 0
+    value: 12
+  - stat: 12
+    operation: 0
+    value: 5
+  weight: 8.51
+  weapon: {fileID: 0}

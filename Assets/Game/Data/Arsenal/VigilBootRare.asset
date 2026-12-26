@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: VigilBootRare
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: cfd4e64347c35b379bb0dc0e86151bde
+  displayName: Sabatons of the Last Vigil
+  description: Iron scales cover the toes like the back of a wyrm. Cast from a chapel bell.
+  icon: {fileID: 0}
+  arsenalModel: VigilBoot
+  arsenalTile: 5
+  category: 1
+  rarity: 2
+  equipmentSlot: 8
+  maximumStackSize: 1
+  value: 186
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 0
+    operation: 0
+    value: 4
+  - stat: 6
+    operation: 0
+    value: 5
+  weight: 2
+  weapon: {fileID: 0}

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: VigilSpearMythic
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 8a9fba988705543b87702d0ddae16215
+  displayName: Pike of the Last Vigil
+  description: Each barb bears the mark of a fallen rider. Cast from a chapel bell.
+  icon: {fileID: 0}
+  arsenalModel: VigilSpear
+  arsenalTile: 2
+  category: 0
+  rarity: 3
+  equipmentSlot: 1
+  maximumStackSize: 1
+  value: 414
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 0
+    operation: 0
+    value: 5
+  weight: 3.8
+  weapon: {fileID: 11400000, guid: eea0e2cd6d73569887159b76c84197db, type: 2}

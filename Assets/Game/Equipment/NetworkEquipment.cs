@@ -9,7 +9,7 @@ namespace HeroesOfDragonland.Multiplayer
     [DisallowMultipleComponent, RequireComponent(typeof(NetworkInventory), typeof(Equipment))]
     public sealed class NetworkEquipment : NetworkBehaviour, IEquipmentChangePolicy
     {
-        [Networked, Capacity(6)] public NetworkArray<NetworkString<_32>> EquippedIds => default;
+        [Networked, Capacity(EquipmentSlots.Count)] public NetworkArray<NetworkString<_32>> EquippedIds => default;
         [Networked] public long SnapshotRevision { get; private set; }
         private Equipment equipment;
         private NetworkInventory inventory;
@@ -35,13 +35,13 @@ namespace HeroesOfDragonland.Multiplayer
         private void Publish(EquipmentSlot slot, string previous, string current)
         {
             if (!Runner.IsServer || !HasStateAuthority) return;
-            for (int i = 0; i < 6; i++) EquippedIds.Set(i, equipment.GetItemId((EquipmentSlot)(i + 1)) ?? "");
+            for (int i = 0; i < EquippedIds.Length; i++) EquippedIds.Set(i, equipment.GetItemId((EquipmentSlot)(i + 1)) ?? "");
             SnapshotRevision = equipment.Revision + 1;
         }
         public override void Render()
         {
             if (HasStateAuthority || SnapshotRevision <= equipment.Revision) return;
-            var ids = new string[6];
+            var ids = new string[EquippedIds.Length];
             for (int i = 0; i < ids.Length; i++)
             {
                 string id = EquippedIds[i].ToString();

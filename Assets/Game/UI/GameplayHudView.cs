@@ -20,6 +20,7 @@ namespace HeroesOfDragonland.UI
         private Label identity, phase, objective, matchNotice, respawn, result, targetName, pacing;
         private Label recapHeadline, recapRecent, recapAssists;
         private HudLoadout loadout;
+        private SkillHotbar hotbar;
         private Label bossReadout;
         private bool expanded;
         private VisualElement details;
@@ -86,6 +87,9 @@ namespace HeroesOfDragonland.UI
             staminaWarning = Label(personal, "");
             loadout = new HudLoadout();
             root.Add(loadout);
+            hotbar = new SkillHotbar();
+            root.Add(hotbar);
+            hotbar.RegisterCallback<GeometryChangedEvent>(_ => PositionLowerHud());
             SetQuickItem(0, 0, null, 0);
             var match = Panel("Match", null, 14, null, null, 234);
             matchPanel = match;
@@ -118,7 +122,7 @@ namespace HeroesOfDragonland.UI
             pacing = Label(details, "");
             pacing.name = "MatchPacing";
             controlHints = Label(details, "");
-            Label(details, "Map: ▲ You · ● Ally · □ Fort · K King · ◇ Camp · ◆ Boss · + Objective\n! Revealed · x Cleared · ? Unknown · – Unavailable");
+            Label(details, "Map: ▲ You · ● Ally · Crown: King · Towers: Fortress\nGold: Camp · Red core: Boss · Orange: Revealed enemy\nHollow: Unknown · Grey: Cleared · Bar: Unavailable");
             details.style.display = DisplayStyle.None;
             bossPanel = Panel("Boss", null, null, null, 24, 800);
             bossPanel.style.maxWidth = Length.Percent(47);
@@ -279,6 +283,8 @@ namespace HeroesOfDragonland.UI
         public void SetLocal(bool visible)
         {
             loadout.SetLocal(visible);
+            hotbar.SetLocal(visible);
+            PositionLowerHud();
             personal.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             helpKey.style.display = personal.style.display;
             if (visible) return;
@@ -294,12 +300,20 @@ namespace HeroesOfDragonland.UI
                 slotCount > 0 && quantity > 0);
         }
 
-        internal void SetActiveSkills(HeroesOfDragonland.Skills.SessionSkills value) => loadout?.SetSkills(value);
+        internal void SetActiveSkills(HeroesOfDragonland.Skills.SessionSkills value)
+        {
+            if (hotbar == null) return;
+            bool wasVisible = hotbar.Visible;
+            hotbar.Refresh(value);
+            if (wasVisible != hotbar.Visible) PositionLowerHud();
+        }
 
         private void PositionLowerHud()
         {
             if (targetPanel == null || context == null) return;
-            float bottom = HasBoss ? 36 + HeightOf(bossPanel, 91) : 28;
+            float bottom = hotbar.Visible ? 26 + HeightOf(hotbar, 82) : 28;
+            bossPanel.style.bottom = bottom;
+            if (HasBoss) bottom += 10 + HeightOf(bossPanel, 91);
             targetPanel.style.bottom = bottom;
             context.style.bottom = bottom + (locked && !bossIsTarget ? HeightOf(targetPanel, 50) + 10 : 10);
         }

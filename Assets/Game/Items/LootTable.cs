@@ -22,8 +22,8 @@ namespace HeroesOfDragonland.Items
         }
         [SerializeField, Range(0, 32)] private int minimumDrops = 2;
         [SerializeField, Range(0, 32)] private int maximumDrops = 4;
-        [Tooltip("Common, Uncommon, Rare, Epic, Legendary multipliers. Entry weight is multiplied by its item's rarity weight.")]
-        [SerializeField] private float[] rarityWeights = { 1f, 0.7f, 0.4f, 0.15f, 0.05f };
+        [Tooltip("Common, Uncommon, Rare, Mythic, Legendary, Arcane multipliers. Entry weight is multiplied by its item's rarity weight.")]
+        [SerializeField] private float[] rarityWeights = { 1f, 0.7f, 0.4f, 0.15f, 0.05f, 0.01f };
         [SerializeField] private Entry[] entries = Array.Empty<Entry>();
 
         public bool TryValidate(ItemCatalog catalog, out string reason)
@@ -31,7 +31,7 @@ namespace HeroesOfDragonland.Items
             reason = null;
             if (minimumDrops < 0 || maximumDrops < minimumDrops || maximumDrops > 32)
                 reason = "Loot drop range must be ordered and between 0 and 32.";
-            else if (rarityWeights == null || rarityWeights.Length != 5) reason = "Provide all five rarity weights.";
+            else if (rarityWeights == null || rarityWeights.Length is < 5 or > 6) reason = "Supply five legacy weights or six including Arcane.";
             if (reason != null) return false;
             foreach (float weight in rarityWeights)
                 if (weight < 0 || float.IsNaN(weight) || float.IsInfinity(weight))
@@ -41,14 +41,45 @@ namespace HeroesOfDragonland.Items
             foreach (var entry in entries)
             {
                 if (entry.Item == null || !entry.Item.TryValidate(out _)) reason = "Missing or invalid loot item.";
+                else if ((int)entry.Item.Rarity >= rarityWeights.Length) reason = "Missing rarity weight for this item.";
                 else if (entry.Weight < 0 || float.IsNaN(entry.Weight) || float.IsInfinity(entry.Weight)) reason = "Invalid drop weight.";
                 else if (entry.Minimum < 1 || entry.Maximum < entry.Minimum || entry.Maximum > 100000) reason = "Quantity range must be ordered and between 1 and 100000.";
                 else if (catalog != null && (!catalog.TryGet(entry.Item.Id, out var resolved) || resolved != entry.Item)) reason = "Loot item is absent from the recipient catalog.";
                 if (reason != null) return false;
+                if (entry.Item.IsBow)
+                {
+                    if (entry.Maximum != 1)
+                    { reason = "Each bow roll must grant exactly one bow and one quiver."; return false; }
+                    for (int tier = 0; tier < rarityWeights.Length; tier++)
+                    {
+                        if (rarityWeights[tier] <= 0) continue;
+                        var quiver = entry.Item.QuiverAt(tier);
+                        if (!quiver || quiver.EquipmentSlot != EquipmentSlot.Quiver || (int)quiver.Rarity != tier
+                            || !quiver.TryValidate(out _) || quiver.ArsenalOrder != entry.Item.ArsenalOrder
+                            || (catalog != null && (!catalog.TryGet(quiver.Id, out var companion) || companion != quiver)))
+                        { reason = "Missing or invalid quiver for " + entry.Item.name + " at tier " + tier; return false; }
+                    }
+                }
                 total += (double)entry.Weight * rarityWeights[(int)entry.Item.Rarity];
             }
             if (maximumDrops > 0 && total <= 0) { reason = "Loot table needs a positive effective weight."; return false; }
             return true;
+        }
+
+        // The pair is one draw against the camp cap. Roll its second quality independently,
+        // using the same camp tiers and match progression as the main roll.
+        private ItemDefinition RollQuiver(ItemDefinition bow, System.Random random, float upgrade)
+        {
+            double Weight(int tier) => (double)rarityWeights[tier] * (tier == 0 ? 1 : upgrade);
+            double sum = 0;
+            for (int tier = 0; tier < rarityWeights.Length; tier++) sum += Weight(tier);
+            double pick = random.NextDouble() * sum;
+            for (int tier = 0; tier < rarityWeights.Length; tier++)
+            {
+                pick -= Weight(tier);
+                if (pick < 0) return bow.QuiverAt(tier);
+            }
+            return bow.QuiverAt((int)bow.Rarity);
         }
 
         // Invoke only on the authority. Inject a seeded RNG for deterministic tests.
@@ -80,6 +111,8 @@ namespace HeroesOfDragonland.Items
                     selection -= weight;
                     if (selection >= 0) continue;
                     rolled.Add(new InventorySlot(entry.Item.Id, random.Next(entry.Minimum, entry.Maximum + 1)));
+                    if (entry.Item.IsBow)
+                        rolled.Add(new InventorySlot(RollQuiver(entry.Item, random, upgradedWeight).Id, 1));
                     break;
                 }
             }

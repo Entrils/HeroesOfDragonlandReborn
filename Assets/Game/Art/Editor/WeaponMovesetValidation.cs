@@ -122,7 +122,7 @@ namespace HeroesOfDragonland.Art.Editor
                         Check(targetStats.CurrentHealth < targetStats.MaxHealth, "server hit during/crossing window");
                         var expectedWeapon = weapon.Archetype switch
                         {
-                            WeaponArchetype.Greatsword => ImpactWeapon.Greatsword,
+                            WeaponArchetype.Greatsword or WeaponArchetype.Greataxe => ImpactWeapon.Greatsword,
                             WeaponArchetype.Spear => ImpactWeapon.Spear,
                             WeaponArchetype.Staff => ImpactWeapon.Staff,
                             _ => ImpactWeapon.Sword

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: RimeGauntletMythic
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: a6b2c092d8005f5cb386bcd77d6a00ed
+  displayName: Gauntlets of White Ash
+  description: The knuckles still bear the dents of a locked gate. Tempered in glacial water.
+  icon: {fileID: 0}
+  arsenalModel: RimeGauntlet
+  arsenalTile: 10
+  category: 1
+  rarity: 3
+  equipmentSlot: 5
+  maximumStackSize: 1
+  value: 387
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 1
+    operation: 0
+    value: 5
+  - stat: 6
+    operation: 0
+    value: 3
+  weight: 1.18
+  weapon: {fileID: 0}

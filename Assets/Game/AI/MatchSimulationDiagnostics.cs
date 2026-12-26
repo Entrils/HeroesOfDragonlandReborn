@@ -170,11 +170,11 @@ namespace HeroesOfDragonland.Multiplayer
                 else if (!inventory.TryResolveItem(slot.ItemId, out var item) || slot.Amount <= 0 || slot.Amount > item.MaximumStackSize) valid = false;
             }
             var equipment = player.GetComponent<HeroesOfDragonland.EquipmentSystem.Equipment>();
-            if (equipment != null && inventory != null) for (int i = 1; i <= 6; i++)
+            if (equipment != null && inventory != null) for (int i = 1; i <= HeroesOfDragonland.Items.EquipmentSlots.Count; i++)
             {
                 var slot = (HeroesOfDragonland.Items.EquipmentSlot)i;
                 string id = equipment.GetItemId(slot);
-                if (!string.IsNullOrEmpty(id) && (!inventory.TryResolveItem(id, out var item) || item.EquipmentSlot != slot)) valid = false;
+                if (!string.IsNullOrEmpty(id) && (!inventory.TryResolveItem(id, out var item) || !item.Fits(slot))) valid = false;
             }
             if (!valid && invalid.Add(player.GetEntityId())) { Total.invalidInventories++; Round.invalidInventories++; emit("invalid-inventory", "Malformed authoritative inventory/equipment snapshot", player); }
             if (valid) invalid.Remove(player.GetEntityId());

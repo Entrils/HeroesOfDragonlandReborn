@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: VigilGreataxeCommon
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 87897295240a5e41813ed128786f51c5
+  displayName: Greataxe of the Last Vigil
+  description: A headsman ground the edge on the steps of the old keep. Cast from a chapel bell.
+  icon: {fileID: 0}
+  arsenalModel: VigilGreataxe
+  arsenalTile: 4
+  category: 0
+  rarity: 0
+  equipmentSlot: 1
+  maximumStackSize: 1
+  value: 91
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 0
+    operation: 0
+    value: 2
+  weight: 8.4
+  weapon: {fileID: 11400000, guid: da67952b990b53009e4650fb7fdb424f, type: 2}

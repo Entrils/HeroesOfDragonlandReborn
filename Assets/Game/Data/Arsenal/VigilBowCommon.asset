@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: VigilBowCommon
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: f56469b2edea58b5b1b6a9f93240d206
+  displayName: Longbow of the Last Vigil
+  description: The string hums a second time after the arrow is gone. Cast from a chapel bell.
+  icon: {fileID: 0}
+  arsenalModel: VigilBow
+  arsenalTile: 5
+  category: 0
+  rarity: 0
+  equipmentSlot: 1
+  maximumStackSize: 1
+  value: 72
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 0
+    operation: 0
+    value: 2
+  weight: 2.1
+  weapon: {fileID: 11400000, guid: 63849d39fcd1580fbc9a0471854f4e42, type: 2}
+  companionQuivers:
+  - {fileID: 11400000, guid: 726cfe0e88d958e0a155a6e30ca09a6a, type: 2}
+  - {fileID: 11400000, guid: 8d4ebb2869f851f9b829f6936772118a, type: 2}
+  - {fileID: 11400000, guid: a43d2346c1965fc8a7bf6d246ff4231a, type: 2}
+  - {fileID: 11400000, guid: 9f1e283141535b29bc757a43b668007f, type: 2}
+  - {fileID: 11400000, guid: 6d34fb11d037574c80baa177bbbcb33b, type: 2}
+  - {fileID: 11400000, guid: 6df1edfc9d625469a491b7c5be8fd38e, type: 2}

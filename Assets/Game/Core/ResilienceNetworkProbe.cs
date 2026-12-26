@@ -50,7 +50,7 @@ namespace HeroesOfDragonland.Multiplayer
             return string.Join(";", Enumerable.Range(0, inv.SlotCount).Select(i => inv.GetSlot(i).ItemId + ":" + inv.GetSlot(i).Amount));
         }
         private string EquipmentKey(NetworkObject actor)
-            => string.Join(";", Enumerable.Range(1, 6).Select(i => actor.GetComponent<Equipment>().GetItemId((EquipmentSlot)i)));
+            => string.Join(";", Enumerable.Range(1, EquipmentSlots.Count).Select(i => actor.GetComponent<Equipment>().GetItemId((EquipmentSlot)i)));
         private void Record(NetworkObject actor)
         {
             recordedId = actor.Id; recordedOwner = actor.InputAuthority;

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HeroesOfDragonland.Items
 {
-    public enum WeaponArchetype { Sword = 0, Greatsword = 1, Spear = 2, Staff = 3, Bow = 4 }
+    public enum WeaponArchetype { Sword = 0, Greatsword = 1, Spear = 2, Staff = 3, Bow = 4, Greataxe = 5 }
 
     [Serializable]
     public struct WeaponScalingPlaceholder

@@ -219,7 +219,7 @@ namespace HeroesOfDragonland.Combat
                     var weapon = committedWeapon?.Archetype switch
                     {
                         WeaponArchetype.Sword => ImpactWeapon.Sword,
-                        WeaponArchetype.Greatsword => ImpactWeapon.Greatsword,
+                        WeaponArchetype.Greatsword or WeaponArchetype.Greataxe => ImpactWeapon.Greatsword,
                         WeaponArchetype.Spear => ImpactWeapon.Spear,
                         WeaponArchetype.Staff => ImpactWeapon.Staff,
                         _ => ImpactWeapon.Unarmed

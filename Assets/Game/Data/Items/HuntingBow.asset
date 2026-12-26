@@ -26,3 +26,10 @@ MonoBehaviour:
   weight: 0
   weapon: {fileID: 11400000, guid: 9b8ec238a50f3be45b9f864b7c04da11, type: 2}
   consumable: {fileID: 0}
+  companionQuivers:
+  - {fileID: 11400000, guid: 726cfe0e88d958e0a155a6e30ca09a6a, type: 2}
+  - {fileID: 11400000, guid: 8d4ebb2869f851f9b829f6936772118a, type: 2}
+  - {fileID: 11400000, guid: a43d2346c1965fc8a7bf6d246ff4231a, type: 2}
+  - {fileID: 11400000, guid: 9f1e283141535b29bc757a43b668007f, type: 2}
+  - {fileID: 11400000, guid: 6d34fb11d037574c80baa177bbbcb33b, type: 2}
+  - {fileID: 11400000, guid: 6df1edfc9d625469a491b7c5be8fd38e, type: 2}

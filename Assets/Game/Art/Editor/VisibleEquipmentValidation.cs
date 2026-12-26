@@ -115,6 +115,49 @@ namespace HeroesOfDragonland.Art.Editor
             var host = new GameObject("Temporary M58 validation").AddComponent<ArtPipelineValidationHost>();
             host.StartCoroutine(Run(host.gameObject));
         }
+        private static void CheckArsenal()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>("Assets/Game/Data/Items/TestItemCatalog.asset");
+            ItemDefinition Gear(string name) => catalog.Items.Single(item => item.name == name);
+            using var replica = new Fixture(catalog, false);
+            var ids = new[] { "VigilSwordRare", "BriarShieldMythic", "VigilHelmRare", "RimeCuirassLegendary",
+                "RimeGauntletRare", "VigilGreaveRare", "BriarMantleRare", "RimeBootArcane",
+                "VigilRingMythic", "RimeRingArcane", "RimeQuiverRare" }.Select(name => Gear(name).Id).ToArray();
+            Check(Snapshot(replica.Equipment, 1, ids), "Receive all eleven arsenal slots");
+            for (int i = 1; i <= EquipmentSlots.Count; i++)
+            {
+                var slot = (EquipmentSlot)i;
+                int count = slot is EquipmentSlot.Hands or EquipmentSlot.Legs or EquipmentSlot.Shoulders or EquipmentSlot.Boots ? 2 : 1;
+                Check(replica.View.VisualCount(slot) == count, "Missing arsenal part for " + slot);
+                var part = replica.View.GetVisual(slot);
+                var lod = part.GetComponent<LODGroup>();
+                Check(lod?.lodCount == 2, "Distance mesh missing for " + slot);
+                foreach (var level in lod.GetLODs())
+                    Check(level.renderers.Length == (int)replica.Equipment.GetItem(slot).Rarity + 1,
+                        "Wrong number of rarity layers for " + slot);
+                if (i <= 2) Check(part.GetComponentInChildren<ParticleSystem>() != null, "Missing cinders on " + slot);
+            }
+            Check(replica.Equipment.GetModifiedStat(ItemStat.ArrowDamage, 0) == 6, "Rare quiver bonus");
+            ids[0] = Gear("BriarGreataxeArcane").Id;
+            Check(!Snapshot(replica.Equipment, 2, ids), "Reject two-handed axe with shield");
+            ids[1] = null;
+            Check(Snapshot(replica.Equipment, 2, ids), "Accept two-handed axe alone");
+            ids[0] = Gear("RimeBowCommon").Id;
+            Check(Snapshot(replica.Equipment, 3, ids), "Equip common bow");
+            Check(replica.View.GetVisual(EquipmentSlot.MainHand).GetComponentInChildren<ParticleSystem>() == null,
+                "Common bow must not emit cinders");
+
+            using var local = new Fixture(catalog, true);
+            foreach (string name in new[] { "VigilRingMythic", "RimeRingArcane" })
+            {
+                var ring = Gear(name);
+                Check(local.Inventory.TryAdd(ring), "Give " + name);
+                Check(local.Equipment.TryEquip(Find(local.Inventory, ring.Id), local.Equipment.PreferredSlot(ring), out _), "Equip " + name);
+            }
+            Check(local.Equipment.GetItemId(EquipmentSlot.Ring1) == ids[8] &&
+                local.Equipment.GetItemId(EquipmentSlot.Ring2) == ids[9], "Both rings equipped");
+        }
+
         private static IEnumerator Run(GameObject host)
         {
             var owned = new List<UnityEngine.Object>();
@@ -171,7 +214,7 @@ namespace HeroesOfDragonland.Art.Editor
                 yield return null;
 
                 replica = new Fixture(catalog, false);
-                var ids = new string[6];
+                var ids = new string[EquipmentSlots.Count];
                 ids[0] = items[0].Id;
                 foreach (var item in items.Skip(4)) ids[(int)item.EquipmentSlot - 1] = item.Id;
                 replica.View.enabled = false;
@@ -194,8 +237,8 @@ namespace HeroesOfDragonland.Art.Editor
                 replica.Root.SetActive(false);
                 replica.Root.SetActive(true); // Lifecycle reconstruction, not a claimed real network reconnect.
                 foreach (var pair in counts) CheckParts(replica, pair.Item1, pair.Item2);
-                Check(Snapshot(replica.Equipment, ++remoteRevision, new string[6]), "Replicated unequip snapshot");
-                for (int i = 1; i <= 6; i++) Check(replica.View.VisualCount((EquipmentSlot)i) == 0, "Replica clears all removed slots");
+                Check(Snapshot(replica.Equipment, ++remoteRevision, new string[EquipmentSlots.Count]), "Replicated unequip snapshot");
+                for (int i = 1; i <= EquipmentSlots.Count; i++) Check(replica.View.VisualCount((EquipmentSlot)i) == 0, "Replica clears all removed slots");
                 foreach (var item in items.Skip(4)) Check(local.Equipment.TryUnequip(item.EquipmentSlot, out _), "Unequip each armor slot");
                 foreach (var pair in counts) Check(local.View.VisualCount(pair.Item1) == 0, "Armor visual removed on unequip");
                 var unsafePrefab = new GameObject("Unsafe equipment test");
@@ -203,7 +246,8 @@ namespace HeroesOfDragonland.Art.Editor
                 unsafePrefab.AddComponent<MeshRenderer>();
                 unsafePrefab.AddComponent<Camera>().enabled = false;
                 Check(!EquipmentVisualSafety.CanSpawn(unsafePrefab, out _), "Reject non-presentation prefab before instantiation");
-                Status = "PASS local four weapons/four armor slots, mounts, stow, idempotence, unequip, death pose, enable/recreation and trusted snapshot replica. Actual Fusion respawn/reconnect/remote sessions still pending.";
+                CheckArsenal();
+                Status = "PASS eleven arsenal slots, both rings, LODs, cinders and shield conflicts, local four weapons/four armor slots, mounts, stow, idempotence, unequip, death pose, enable/recreation and trusted snapshot replica. Actual Fusion respawn/reconnect/remote sessions still pending.";
                 Debug.Log("[M58 Validation] " + Status);
             }
             finally

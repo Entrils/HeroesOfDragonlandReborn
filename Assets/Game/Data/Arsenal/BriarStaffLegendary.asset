@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: BriarStaffLegendary
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: d8b3e30e87a95f1095be795d1335a6ab
+  displayName: Crozier of the Thorn King
+  description: The focus turns cold when the dead are near. Black thorns pierce the metal.
+  icon: {fileID: 0}
+  arsenalModel: BriarStaff
+  arsenalTile: 20
+  category: 0
+  rarity: 4
+  equipmentSlot: 1
+  maximumStackSize: 1
+  value: 822
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 2
+    operation: 0
+    value: 6
+  weight: 3.7
+  weapon: {fileID: 11400000, guid: b62ef26860765b58a8df6d50c9d9a7d1, type: 2}

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: BriarSpearRare
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: c0f40706a793530fa1f859514277ec96
+  displayName: Pike of the Thorn King
+  description: Each barb bears the mark of a fallen rider. Black thorns pierce the metal.
+  icon: {fileID: 0}
+  arsenalModel: BriarSpear
+  arsenalTile: 16
+  category: 0
+  rarity: 2
+  equipmentSlot: 1
+  maximumStackSize: 1
+  value: 212
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 2
+    operation: 0
+    value: 4
+  weight: 4.26
+  weapon: {fileID: 11400000, guid: 1e3f8326ac405919b98d240229421be7, type: 2}

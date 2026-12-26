@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: RimeQuiverLegendary
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 34a9b15fcc6e5f44be8eb1ec177529d8
+  displayName: Quiver of White Ash
+  description: The fletching is bound in waxed silk to silence the draw. Tempered in glacial water.
+  icon: {fileID: 0}
+  arsenalModel: RimeQuiver
+  arsenalTile: 7
+  category: 1
+  rarity: 4
+  equipmentSlot: 11
+  maximumStackSize: 1
+  value: 804
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 1
+    operation: 0
+    value: 6
+  - stat: 13
+    operation: 0
+    value: 10
+  weight: 1.09
+  weapon: {fileID: 0}

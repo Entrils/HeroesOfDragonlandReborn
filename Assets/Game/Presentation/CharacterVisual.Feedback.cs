@@ -163,7 +163,7 @@ namespace HeroesOfDragonland.Presentation
 
         private ImpactWeapon WeaponKind() => feedbackWeapon?.Archetype switch
         {
-            WeaponArchetype.Greatsword => ImpactWeapon.Greatsword,
+            WeaponArchetype.Greatsword or WeaponArchetype.Greataxe => ImpactWeapon.Greatsword,
             WeaponArchetype.Spear => ImpactWeapon.Spear,
             _ => ImpactWeapon.Sword
         };

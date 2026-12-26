@@ -19,8 +19,8 @@ namespace HeroesOfDragonland.World.Editor
         private static readonly int[] Xp = { 25, 50, 100, 300 };
         private static readonly int[] Respawn = { 75, 105, 150, 210 };
         private static readonly float[][] Weights = {
-            new[] { 1f, .5f, 0f, 0f, 0f }, new[] { 0f, 1f, .6f, 0f, 0f },
-            new[] { 0f, 0f, 1f, .5f, 0f }, new[] { 0f, 0f, 0f, 1f, .1f }
+            new[] { 1f, .5f, 0f, 0f, 0f, 0f }, new[] { 0f, 1f, .6f, 0f, 0f, 0f },
+            new[] { 0f, 0f, 1f, .5f, 0f, 0f }, new[] { 0f, 0f, 0f, 1f, .27f, .045f }
         };
 
         private static void Edit(UnityEngine.Object target, Action<SerializedObject> edit)
@@ -57,7 +57,9 @@ namespace HeroesOfDragonland.World.Editor
                 Edit(loot, data => {
                     data.FindProperty("minimumDrops").intValue = tier < 2 ? 1 : tier == 2 ? 2 : 3;
                     data.FindProperty("maximumDrops").intValue = tier + 1;
-                    for (int r = 0; r < 5; r++) data.FindProperty("rarityWeights").GetArrayElementAtIndex(r).floatValue = Weights[tier][r];
+                    var weights = data.FindProperty("rarityWeights");
+                    weights.arraySize = Weights[tier].Length;
+                    for (int r = 0; r < weights.arraySize; r++) weights.GetArrayElementAtIndex(r).floatValue = Weights[tier][r];
                 });
                 Edit(AssetDatabase.LoadAssetAtPath<GameObject>(prefix + "Chest.prefab").GetComponent<HeroesOfDragonland.World.LootChest>(),
                     data => data.FindProperty("lootTable").objectReferenceValue = loot);

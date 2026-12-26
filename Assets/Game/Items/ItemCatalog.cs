@@ -13,19 +13,26 @@ namespace HeroesOfDragonland.Items
         public float GlobalPotionCooldown => globalPotionCooldown;
         public IReadOnlyList<ItemDefinition> Items => Array.AsReadOnly(items ?? Array.Empty<ItemDefinition>());
 
+        private Dictionary<string, ItemDefinition> byId;
+        private void OnValidate() => byId = null;
+        private void OnEnable() => byId = null;
+
         // Resolve an ID received from a save/network payload against local content.
         // Unknown or ambiguous IDs fail closed; array order is never identity.
         public bool TryGet(string id, out ItemDefinition definition)
         {
             definition = null;
             if (string.IsNullOrWhiteSpace(id)) return false;
-            foreach (var item in Items)
+            if (byId == null)
             {
-                if (item == null || !string.Equals(item.Id, id, StringComparison.Ordinal)) continue;
-                if (definition != null) { definition = null; return false; }
-                definition = item;
+                byId = new Dictionary<string, ItemDefinition>(StringComparer.Ordinal);
+                foreach (var item in Items)
+                {
+                    if (item == null || string.IsNullOrWhiteSpace(item.Id)) continue;
+                    if (!byId.TryAdd(item.Id, item)) byId[item.Id] = null;
+                }
             }
-            return definition != null;
+            return byId.TryGetValue(id, out definition) && definition != null && definition.Id == id;
         }
 
         public bool TryValidate(out string error)

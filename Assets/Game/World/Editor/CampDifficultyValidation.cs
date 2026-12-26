@@ -26,21 +26,36 @@ public class CampDifficultyValidation
             previousXp = definition.ExperienceReward;
             var table = definition.ChestPrefab.GetComponent<LootChest>().Table;
             Check(table.TryValidate(catalog, out reason), reason);
-            var seen = new bool[5];
+            var seen = new bool[6];
             var random = new System.Random(1729);
             for (int roll = 0; roll < 2000; roll++)
             {
                 Check(table.TryRoll(random, out var rewards, out reason), reason);
-                Check(rewards.Length >= (tier < 2 ? 1 : tier == 2 ? 2 : 3) && rewards.Length <= tier + 1, "Drop count");
+                int draws = 0;
+                ItemDefinition bow = null;
                 foreach (var reward in rewards)
                 {
                     Check(catalog.TryGet(reward.ItemId, out var item), "Catalog resolution");
+                    if (bow != null)
+                    {
+                        Check(item == bow.QuiverAt((int)item.Rarity) && reward.Amount == 1, "Bow must include a matching quiver");
+                        bow = null;
+                    }
+                    else
+                    {
+                        Check(item.EquipmentSlot != EquipmentSlot.Quiver, "Unexpected loose quiver");
+                        if (item.IsBow) bow = item;
+                        draws++;
+                    }
                     int rarity = (int)item.Rarity;
-                    Check(rarity == tier || rarity == tier + 1, "Rarity outside tier range");
+                    Check(rarity == tier || rarity == tier + 1 || (tier == 3 && rarity == (int)ItemRarity.Arcane), "Rarity outside tier range");
                     seen[rarity] = true;
                 }
+                Check(bow == null, "Bow at end of roll without a quiver");
+                Check(draws >= (tier < 2 ? 1 : tier == 2 ? 2 : 3) && draws <= tier + 1, "Drop count");
             }
             Check(seen[tier] && seen[tier + 1], "Both rarities must be reachable");
+            if (tier == 3) Check(seen[(int)ItemRarity.Arcane], "Arcane drops must be reachable");
             Debug.Log(names[tier] + ": valid definition/catalog and 2000 seeded loot rolls");
         }
         var spawner = UnityEngine.Object.FindAnyObjectByType<NetworkCampSpawner>();

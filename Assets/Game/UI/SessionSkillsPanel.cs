@@ -30,6 +30,8 @@ namespace HeroesOfDragonland.UI
         private NetworkSessionSkills network;
         private SessionSkills skills;
         private LocalGameplayInputGate gate;
+        private GameplayHudPresenter hud;
+        private bool quickRequest;
         private string feedback = "";
         private bool open, pending;
         internal bool IsOpen => open;
@@ -42,6 +44,7 @@ namespace HeroesOfDragonland.UI
             document = GetComponent<UIDocument>();
             originalOrder = document.sortingOrder;
             gate = bootstrap != null ? bootstrap.GetComponent<LocalGameplayInputGate>() : null;
+            hud = bootstrap != null ? bootstrap.GetComponentInChildren<GameplayHudPresenter>(true) : null;
             var root = document.rootVisualElement;
             root.Clear(); root.pickingMode = PickingMode.Ignore;
             root.style.flexGrow = 1; root.style.alignItems = Align.Center; root.style.justifyContent = Justify.Center;
@@ -141,16 +144,35 @@ namespace HeroesOfDragonland.UI
                 && runner.TryGetPlayerObject(runner.LocalPlayer, out var actor) && actor != null && actor.IsValid && actor.HasInputAuthority)
                 found = actor.GetComponent<NetworkSessionSkills>();
             if (!ReferenceEquals(found, network)) Bind(found);
-            if (pending && Time.unscaledTime - requestAt > 4) { pending = false; feedback = "No response yet. Check skill state before retrying."; }
+            if (pending && Time.unscaledTime - requestAt > 4)
+                OnResolved(false, "No response yet. Check skill state before retrying.");
+            if (!open && !pending && skills != null && gate != null && !gate.IsBlocked && Application.isFocused)
+                CheckQuickSkill();
             if (open && Time.unscaledTime >= nextRefresh) { Refresh(); nextRefresh = Time.unscaledTime + .1f; }
         }
+        private void CheckQuickSkill()
+        {
+#if UNITY_EDITOR || DEBUG
+            if (ClosedAlphaFeedbackMenu.CapturesInput) return;
+#endif
+            if (UnityEngine.Cursor.lockState != CursorLockMode.Locked || PlayerBindings.Suppressed) return;
+            int index = SkillHotbar.PressedNode(skills);
+            if (index < 0 || network == null || !network.CanRequest) return;
+            if (!skills.CanActivate(index, out var reason))
+            {
+                if (hud != null) hud.SkillBlocked(reason);
+                return;
+            }
+            Request(index, false, quick: true);
+        }
+
         private void Bind(NetworkSessionSkills value)
         {
             SetOpen(false);
             if (network != null) network.RequestResolved -= OnResolved;
             network = value; skills = value != null ? value.GetComponent<SessionSkills>() : null;
             if (network != null) network.RequestResolved += OnResolved;
-            pending = false; feedback = "";
+            pending = quickRequest = false; feedback = "";
             if (toggle != null) toggle.style.display = skills != null ? DisplayStyle.Flex : DisplayStyle.None;
         }
 #if UNITY_EDITOR || DEBUG
@@ -212,7 +234,8 @@ namespace HeroesOfDragonland.UI
                 int targetRank = 0;
                 int priority = preset?.SkillPriority(definition, out targetRank) ?? 0;
                 string recommendation = priority > 0 ? $" | Preset #{priority}, target rank {targetRank}" : "";
-                names[i].text = L.Tr(definition.DisplayName);
+                string hint = definition.Kind == SkillKind.Active ? SkillHotbar.KeyHint(skills, i) : "";
+                names[i].text = L.Tr(definition.DisplayName) + (hint.Length > 0 ? $"   [{hint}]" : "");
                 ranks[i].text = definition.Kind + "   ·   Rank " + rank + " / " + definition.MaxRank;
                 cards[i].EnableInClassList("dl-learned", rank > 0);
                 descriptions[i].text = L.Tr(definition.Description) + recommendation + "\n\nRequires: " + requirements + " | Points: " + definition.PointCost
@@ -227,13 +250,20 @@ namespace HeroesOfDragonland.UI
                 + (caster.ShieldRemaining > 0 ? "Shield: " + caster.ShieldCapacity.ToString("0") + " / " + caster.ShieldRemaining.ToString("0.0") + "s. " : "") : "";
             status.text = magic + (pending ? "Waiting for server..." : !network.CanRequest ? "Skills require an active match." : feedback);
         }
-        private void Request(int index, bool learning)
+        private void Request(int index, bool learning, bool quick = false)
         {
-            if (!open || pending || network == null) return;
+            if ((!open && !quick) || pending || network == null) return;
+            quickRequest = quick;
             pending = true; requestAt = Time.unscaledTime;
             if (!(learning ? network.RequestLearn(index) : network.RequestActivate(index))) OnResolved(false, "Request is unavailable.");
-            Refresh();
+            if (open) Refresh();
         }
-        private void OnResolved(bool accepted, string reason) { pending = false; feedback = reason; nextRefresh = 0; }
+        private void OnResolved(bool accepted, string reason)
+        {
+            if (quickRequest && !accepted && hud != null) hud.SkillBlocked(reason);
+            feedback = quickRequest ? "" : reason;
+            pending = quickRequest = false;
+            nextRefresh = 0;
+        }
     }
 }

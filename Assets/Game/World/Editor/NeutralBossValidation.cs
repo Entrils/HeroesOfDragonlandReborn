@@ -38,7 +38,7 @@ namespace HeroesOfDragonland.World.Editor
             var loot = camp.ChestPrefab.GetComponent<LootChest>().Table;
             Check(loot.TryValidate(catalog, out reason), "boss rewards in player catalog " + reason);
             Check(loot.TryRoll(new System.Random(47), out var rewards, out reason) && rewards.Length >= 4 && rewards.Length <= 5, "high value roll");
-            foreach (var reward in rewards) Check(catalog.TryGet(reward.ItemId, out var item) && item.Rarity >= ItemRarity.Epic, "epic or legendary rewards only");
+            foreach (var reward in rewards) Check(catalog.TryGet(reward.ItemId, out var item) && item.Rarity >= ItemRarity.Mythic, "mythic or legendary rewards only");
             var objects = new List<GameObject>(); Vector3 origin = new Vector3(1100, 0, 1100);
             var sources = new List<NavMeshBuildSource> { new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = new Vector3(60, 1, 60),
                 transform = Matrix4x4.TRS(origin - Vector3.up * .5f, Quaternion.identity, Vector3.one), area = 0 } };

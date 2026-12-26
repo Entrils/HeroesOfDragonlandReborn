@@ -20,7 +20,7 @@ namespace HeroesOfDragonland.Multiplayer
         public ItemDefinition GetItem(EquipmentSlot slot) => equipment.GetItem(slot);
         public void Refresh()
         {
-            for (int i = 1; i <= 6; i++) VisualChanged?.Invoke((EquipmentSlot)i, equipment.GetItem((EquipmentSlot)i));
+            for (int i = 1; i <= EquipmentSlots.Count; i++) VisualChanged?.Invoke((EquipmentSlot)i, equipment.GetItem((EquipmentSlot)i));
         }
     }
 }

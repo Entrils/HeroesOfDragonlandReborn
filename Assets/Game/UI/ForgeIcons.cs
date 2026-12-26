@@ -9,7 +9,7 @@ namespace HeroesOfDragonland.UI
     // One shared texture per sheet. Author-assigned sprites take precedence.
     internal static class ForgeIcons
     {
-        private static Texture2D items, skills;
+        private static Texture2D items, skills, slots;
 
         internal static Image Create(int size)
         {
@@ -21,6 +21,15 @@ namespace HeroesOfDragonland.UI
 
         internal static bool Item(Image icon, ItemDefinition item)
         {
+            // The new atlases already contain the enamel ground. Reuse it behind legacy icons.
+            icon.style.backgroundImage = StyleKeyword.Null;
+            if (item != null && (!item.IsArsenal || item.Icon != null))
+            {
+                string key = "Dragonland/ArsenalGround" + item.Rarity;
+                if (!atlases.TryGetValue(key, out var ground) || !ground)
+                    atlases[key] = ground = Resources.Load<Texture2D>(key);
+                if (ground) icon.style.backgroundImage = new StyleBackground(ground);
+            }
             if (item != null && item.Icon != null)
             {
                 icon.image = null;
@@ -29,8 +38,45 @@ namespace HeroesOfDragonland.UI
                 icon.style.display = DisplayStyle.Flex;
                 return true;
             }
+            if (item != null && item.IsArsenal)
+                return Arsenal(icon, item.ArsenalAtlas, item.IconCell, item.IconColumns);
             if (item != null && !items) items = Resources.Load<Texture2D>("Dragonland/ForgeItems");
             return Tile(icon, items, item == null ? -1 : ItemTile(item.Id));
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, Texture2D> atlases = new();
+        private static bool Arsenal(Image icon, string path, int tile, int columns = 7)
+        {
+            if (!atlases.TryGetValue(path, out var atlas) || !atlas)
+                atlases[path] = atlas = Resources.Load<Texture2D>(path);
+            icon.sprite = null;
+            icon.image = atlas;
+            icon.uv = new Rect((tile % columns) / (float)columns, (2 - tile / columns) / 3f, 1f / columns, 1f / 3);
+            icon.style.display = atlas ? DisplayStyle.Flex : DisplayStyle.None;
+            return atlas != null;
+        }
+
+        internal static void EmptySlot(Image icon, EquipmentSlot slot)
+        {
+            if (slot == EquipmentSlot.Quiver)
+            {
+                Arsenal(icon, "Dragonland/ArsenalQuivers", 0, 6);
+                return;
+            }
+            if (slot >= EquipmentSlot.Shoulders)
+            {
+                Arsenal(icon, "Dragonland/ArsenalMailCommon", slot switch
+                {
+                    EquipmentSlot.Shoulders => 1, EquipmentSlot.Boots => 5, _ => 6
+                });
+                return;
+            }
+            if (!slots) slots = Resources.Load<Texture2D>("Dragonland/ForgeSlots");
+            int cell = (int)slot - 1;
+            icon.sprite = null;
+            icon.image = slots;
+            icon.uv = new Rect(cell % 3 / 3f, (1 - cell / 3) * .5f, 1f / 3, .5f);
+            icon.style.display = slots != null ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         // Stable catalog IDs, independent of language and asset renames.

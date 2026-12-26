@@ -12,7 +12,9 @@ namespace HeroesOfDragonland.UI.Minimap
         [SerializeField] private bool showWorldObjectiveIcons;
         private VisualElement root, panel, map, background, symbols, worldLayer;
         private Label compass;
-        private readonly List<Label> icons = new(), worldIcons = new();
+        private readonly List<Label> worldIcons = new();
+        private readonly List<(MapMarker marker, Vector2 uv)> plotted = new(80);
+        private Texture2D chart;
         private TacticalMapDefinition drawnDefinition;
         private int revision = -1;
         public int VisibleMarkerCount { get; private set; }
@@ -24,14 +26,20 @@ namespace HeroesOfDragonland.UI.Minimap
             panel.style.position = Position.Absolute; panel.style.right = 22; panel.style.top = 22;
             panel.style.color = HudMetalwork.Brass;
             GameplayHudView.StyleSurface(panel);
-            panel.style.paddingLeft = panel.style.paddingRight = 8; panel.style.paddingTop = panel.style.paddingBottom = 6;
-            compass = new Label("N ↑"); compass.style.fontSize = 11;
+            panel.style.paddingLeft = panel.style.paddingRight = 8; panel.style.paddingTop = panel.style.paddingBottom = 8;
+            compass = new Label("N ↑"); compass.style.fontSize = 13;
+            compass.style.marginBottom = 4;
+            compass.style.unityFontStyleAndWeight = FontStyle.Bold;
             compass.style.unityTextAlign = TextAnchor.MiddleCenter; panel.Add(compass);
             map = new VisualElement(); map.pickingMode = PickingMode.Ignore;
             map.style.position = Position.Relative; map.style.overflow = Overflow.Hidden; map.style.backgroundColor = new Color(.065f, .06f, .055f);
             background = new VisualElement(); Fill(background); map.Add(background);
-            symbols = new VisualElement(); Fill(symbols); map.Add(symbols); panel.Add(map);
-            root.Add(panel); CreatePingPresentation(); revision = -1; drawnDefinition = null; icons.Clear(); worldIcons.Clear();
+            chart = Resources.Load<Texture2D>("Dragonland/BorderwoodChart");
+            symbols = new VisualElement(); Fill(symbols);
+            symbols.generateVisualContent += TacticalMapInk.Frame;
+            symbols.generateVisualContent += DrawMarkers;
+            map.Add(symbols); panel.Add(map);
+            root.Add(panel); CreatePingPresentation(); revision = -1; drawnDefinition = null; plotted.Clear(); worldIcons.Clear();
             root.RegisterCallback<GeometryChangedEvent>(GeometryChanged); Layout();
         }
         private void GeometryChanged(GeometryChangedEvent change) => Layout();
@@ -40,7 +48,7 @@ namespace HeroesOfDragonland.UI.Minimap
         private void Layout()
         {
             if (!TacticalMapRules.Finite(root.resolvedStyle.width) || root.resolvedStyle.width <= 0) return;
-            float side = root.resolvedStyle.width < 1000 ? 126 : 148;
+            float side = Mathf.Clamp(root.resolvedStyle.width * .16f, 160, 238);
             map.style.width = map.style.height = side; panel.style.width = side + 16;
         }
         private static Color TeamColor(MapTeam team) => team == MapTeam.A ? new Color(.4f, .75f, 1) : team == MapTeam.B ? new Color(1, .48f, .35f) : new Color(.9f, .8f, .56f);
@@ -69,31 +77,51 @@ namespace HeroesOfDragonland.UI.Minimap
             bool visible = source != null && source.isActiveAndEnabled && source.Visible;
             panel.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             DrawPings(visible);
-            if (!visible) { VisibleMarkerCount = 0; foreach (var icon in worldIcons) icon.style.display = DisplayStyle.None; return; }
+            if (!visible) { revision = -1; VisibleMarkerCount = 0; foreach (var icon in worldIcons) icon.style.display = DisplayStyle.None; return; }
             if (revision != source.Revision)
             {
                 revision = source.Revision; var definition = source.Definition;
                 if (drawnDefinition != definition) { drawnDefinition = definition; DrawRegions(definition); }
-                int count = 0; Label localIcon = null;
+                plotted.Clear();
                 foreach (var marker in source.Markers)
                 {
-                    if (count >= 80) break;
-                    if (!TacticalMapRules.Project(marker.Position, definition.Center.x, definition.Center.y, definition.Size.x, definition.Size.y, out var u, out var v)) continue;
-                    var icon = Icon(icons, symbols, count++); icon.text = Glyph(marker); icon.tooltip = marker.Label;
-                    icon.style.color = marker.Kind == MapMarkerKind.LocalPlayer ? Color.white
-                        : marker.Kind == MapMarkerKind.RevealedEnemy ? new Color(1, .57f, .24f) : TeamColor(marker.Team);
-                    icon.style.left = Length.Percent((float)u * 100); icon.style.top = Length.Percent((float)v * 100); icon.style.display = DisplayStyle.Flex;
-                    if (marker.Kind == MapMarkerKind.LocalPlayer) localIcon = icon;
+                    if (plotted.Count >= 80) break;
+                    if (TacticalMapRules.Project(marker.Position, definition.Center.x, definition.Center.y,
+                        definition.Size.x, definition.Size.y, out var u, out var v))
+                        plotted.Add((marker, new Vector2((float)u, (float)v)));
                 }
-                localIcon?.BringToFront();
-                for (int i = count; i < icons.Count; i++) icons[i].style.display = DisplayStyle.None;
-                VisibleMarkerCount = count; compass.text = "N ↑    ·    " + TacticalMapRules.Compass(source.Heading) + " " + Mathf.RoundToInt(source.Heading) + "°";
+                symbols.MarkDirtyRepaint();
+                VisibleMarkerCount = plotted.Count;
+                compass.text = "N ↑    ·    " + TacticalMapRules.Compass(source.Heading) + " " + Mathf.RoundToInt(source.Heading) + "°";
             }
             DrawWorldIcons();
         }
+        private void DrawMarkers(MeshGenerationContext context)
+        {
+            float side = symbols.contentRect.width;
+            if (side < 24) return;
+            // Keep the player arrow readable even on top of a camp or gate.
+            for (int pass = 0; pass < 2; pass++)
+            foreach (var (marker, uv) in plotted)
+            {
+                if ((marker.Kind == MapMarkerKind.LocalPlayer) != (pass == 1)) continue;
+                float inset = pass == 1 ? 11 : 8;
+                var point = new Vector2(Mathf.Clamp(uv.x * side, inset, side - inset),
+                    Mathf.Clamp(uv.y * side, inset, side - inset));
+                TacticalMapInk.Draw(context.painter2D, marker, point, TeamColor(marker.Team));
+            }
+        }
+
         private void DrawRegions(TacticalMapDefinition definition)
         {
-            background.Clear(); float side = Mathf.Max(definition.Size.x, definition.Size.y);
+            background.Clear();
+            if (chart != null && definition.name == "BattlefieldTacticalMap")
+            {
+                background.style.backgroundImage = new StyleBackground(chart);
+                return;
+            }
+            background.style.backgroundImage = StyleKeyword.None;
+            float side = Mathf.Max(definition.Size.x, definition.Size.y);
             foreach (var region in definition.Regions)
             {
                 var rectangle = new VisualElement(); rectangle.pickingMode = PickingMode.Ignore; rectangle.style.position = Position.Absolute;
@@ -120,7 +148,7 @@ namespace HeroesOfDragonland.UI.Minimap
         private void OnDisable()
         {
             root?.UnregisterCallback<GeometryChangedEvent>(GeometryChanged);
-            root?.Clear(); icons.Clear(); worldIcons.Clear(); mapPings.Clear(); worldPings.Clear(); revision = -1; VisibleMarkerCount = 0;
+            root?.Clear(); plotted.Clear(); worldIcons.Clear(); mapPings.Clear(); worldPings.Clear(); revision = -1; VisibleMarkerCount = 0;
         }
     }
 }

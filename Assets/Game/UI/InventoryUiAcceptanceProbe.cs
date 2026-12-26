@@ -88,10 +88,10 @@ namespace HeroesOfDragonland.UI
                     presenter.Open(); Check(bootstrap.GetComponent<LocalGameplayInputGate>().IsBlocked, "inventory-blocks-combat-input");
                     Check(presenter.View.DisplayedSlotCount == inventory.SlotCount, "all-inventory-slots-rendered");
                     presenter.SelectInventory(Find(inventory, dragon));
-                    Check(!presenter.View.EquipEnabled && presenter.View.DetailsText.Contains("MISSING  Strength") && presenter.View.DetailsText.Contains("need +10"), "requirement-reason-and-disabled-equip");
+                    Check(!presenter.View.EquipEnabled && presenter.View.DetailsText.Contains(L.Tr("MISSING") + "  " + L.Tr("Strength")) && presenter.View.DetailsText.Contains(L.Format("need +{0}", 10)), "requirement-reason-and-disabled-equip");
                     long before = inventory.Revision; presenter.RequestEquip(); Check(inventory.Revision == before && !presenter.RequestPending, "disabled-button-does-not-request");
                     presenter.SelectInventory(Find(inventory, potion));
-                    Check(presenter.View.QuickAssignmentAvailable && presenter.View.DetailsText.Contains("Quantity: 3")
+                    Check(presenter.View.QuickAssignmentAvailable && presenter.View.DetailsText.Contains(L.Tr("Quantity") + ": 3")
                         && presenter.AssignSelectedToQuickSlot() && inventory.GetAmount(potion.Id) == 3,
                         "quick-assignment-keeps-quantity");
                     quickSlots.SelectPrevious();
@@ -141,7 +141,7 @@ namespace HeroesOfDragonland.UI
                     presenter.SelectEquipment(EquipmentSlot.MainHand); Check(presenter.View.UnequipEnabled, "space-update-enables-unequip"); presenter.RequestUnequip(); step++; break;
                 case 6:
                     if (equipment.GetItemId(EquipmentSlot.MainHand) != null || !equipment.TryGetRequirementValue(ItemStat.Strength, out float strength) || strength < 20) return;
-                    presenter.SelectInventory(Find(inventory, dragon)); Check(presenter.View.EquipEnabled && !presenter.View.DetailsText.Contains("MISSING"), "attribute-event-enables-equip"); presenter.RequestEquip(); step++; break;
+                    presenter.SelectInventory(Find(inventory, dragon)); Check(presenter.View.EquipEnabled && !presenter.View.DetailsText.Contains(L.Tr("MISSING")), "attribute-event-enables-equip"); presenter.RequestEquip(); step++; break;
                 case 7:
                     if (equipment.GetItemId(EquipmentSlot.MainHand) != dragon.Id) return;
                     Check(inventory.GetAmount(dragon.Id) == 0 && inventory.GetAmount(sword.Id) == 1, "final-server-equipment-state");

@@ -42,9 +42,11 @@ namespace HeroesOfDragonland.Presentation
             if (matched) return found;
             if (item.EquipmentSlot == EquipmentSlot.MainHand && item.Weapon != null)
             {
+                var archetype = item.Weapon.Archetype == WeaponArchetype.Greataxe
+                    ? WeaponArchetype.Greatsword : item.Weapon.Archetype;
                 foreach (var binding in weapons ?? Array.Empty<WeaponBinding>())
                 {
-                    if (binding == null || binding.Archetype != item.Weapon.Archetype) continue;
+                    if (binding == null || binding.Archetype != archetype) continue;
                     if (matched) return null;
                     matched = true;
                     found = binding.Visual;

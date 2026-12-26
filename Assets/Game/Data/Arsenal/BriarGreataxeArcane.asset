@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: BriarGreataxeArcane
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 8eb79eaad7455b908764d025c7317853
+  displayName: Greataxe of the Thorn King
+  description: A headsman ground the edge on the steps of the old keep. Black thorns pierce the metal.
+  icon: {fileID: 0}
+  arsenalModel: BriarGreataxe
+  arsenalTile: 18
+  category: 0
+  rarity: 5
+  equipmentSlot: 1
+  maximumStackSize: 1
+  value: 1635
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 2
+    operation: 0
+    value: 7
+  weight: 9.41
+  weapon: {fileID: 11400000, guid: 6d70bdb9a25455538490489339368b26, type: 2}

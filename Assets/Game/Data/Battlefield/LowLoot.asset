@@ -20,6 +20,7 @@ MonoBehaviour:
   - 0
   - 0
   - 0
+  - 0
   entries:
   - item: {fileID: 11400000, guid: b4d4a0612c1acd74d98f66ef3969959f, type: 2}
     weight: 30
@@ -71,5 +72,341 @@ MonoBehaviour:
     maximumQuantity: 1
   - item: {fileID: 11400000, guid: 9b4e0b24a5537434fa2262379a0f8c5b, type: 2}
     weight: 5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: cae3dc1300055d82a40e4485d95b69d8, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 14ea75e57fd459e1af48660addc7fcbb, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 0301d41110aa5ec285369462c0b5e899, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: dd5907426ca9505cb8e226ff5f1da721, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 87897295240a5e41813ed128786f51c5, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: f56469b2edea58b5b1b6a9f93240d206, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: f8a831b0e33d581299aa8cee51734fd3, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 69c7b318baa35703ac7716a8754188dc, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 368b5b026f415332bb7463ad748b6bc7, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 7b35d8fd75da53e0b4aafb2e5bc4267f, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: a51a25b1f5e25850a85b9ac5d3a6ec9d, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 75b2e444979950c5a70e754d675ab4fe, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 81004ce300d95ba9b1e341d55ef838ee, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 4f7e4009f06753fa9862074c7c592b6e, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 52fc220e4a385635be88dcc25b661e1c, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 0d1db3cb4cde5bb69a466254a36742b6, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 170f06e4a8075ae88fd827aa22095b12, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 1646821c254d5867be567895f6fb288a, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: cf79830fcdc95adeb9456d3ee49dc5c9, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 0e6ee69507065e3ea73a7ccdd4476e2f, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: a47f9a5d9ae351639e43f79e90a0723d, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 4bd71f5fcce9569b8cd32947a28af44e, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: feeec6fbc86c54c489095a4d394bcf03, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 4381cc29c3a05c03b5885ab27545e63d, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: e57a3092772852ce85f3bbf20c9cd629, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 52b42614164856b2b1b871b9701c224b, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: d306c6986a3556f0bbc7ba72b3866010, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 68f8dd8d272d5497bfdef5b44cb792af, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: fd31fd4b93fe59618dcd29178374c66e, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 6706129406f5535a862cebea944fdc62, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: a9ed5b8823e453f6b452b9bb4f1ea96a, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 59504be4e0b25428bfa92697d9890948, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 4ad8970d71295859ace059270ee6bf33, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: e6ffc46961e655be96c399c2e652cc17, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 71cd243182df58cb92b83517d6606003, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: d33b7e7322e15d3fb012dcc9714204e3, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 288345ddcc255525a6f36fd1249f8575, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 55b03e713cf95876b0145892ae68ae37, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 2dafc9a203d85aa78a5cb455550cedc5, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 8fd21b5c0b8b52919b1528384017822c, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: fc3085693e9354948ed2be18afe86690, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: f2efcaeb8a85524abdcc662f9a66673a, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 7659b90c32875b5d9935d78d20e879f5, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 70ce33d739125d4cb52871a394ebd53f, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: ac0a198473b35694a0978a9b10c1a5be, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: e3c485119ecf5ca59ecf080040cc24d2, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 36cb2cf68ae35aa985eae5237304f8b8, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: d7e1415cbcdf540d9d0d71d1908c524f, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: fab82c6d7877523887946dcf12ce6712, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 5684589541ee5559a3588e23e7f56e6d, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 5c16c2a461de5b98b020b6215af22a20, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 84ebfd4a3cdf5fdb864a99622c7baf75, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 916333df31315ff79dcbb50d59a619a2, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 7d0b6f8eb5625f1ab4a25e79693bb288, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 4a720ac58dbf576583de41f9dd2be0df, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: c232e3becd9b59fdaf5d390844217a2c, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 3276cd41c42551f190bf0a25a620a312, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: ce242de5da78531e97a453c070259540, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 4615733640d35497b55baee6de441793, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 5652940ae3ee5e808f9aa7bc915c7701, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: b83c7ba4127554ccb603e66a592ae5a5, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 80ee91ad17be5d67b505906e7b3e1401, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 51ca2268f28f565abafc3b2825d74055, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 20115465484156b2944c9948d89f3051, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 89c615c2e6225917869e0599e1fd9a0d, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: ef1233786046506bbf84b8c6a17abf8e, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 01ce348be86b58dc9ff9572aab3ea3f7, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: f2729d628f015b56ac9f6ba66b387711, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 11265a0bf0d55277ba0f10dae94cedd3, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 7c76e8f95fd6525697d1a2331b4defec, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 443cd8930ae259819087b2faa9012a6e, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 20240aa7eaf75ab1ab52dfa06ee29847, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 6d07e194aa455835b023e0390675f840, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 4c231b47b74c5d63b4e69535e263a98d, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: af5413338f0e57b2b6ca42518733b59e, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: fb3c429f7a8356fbb1307311afc0fff4, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 27a2065223ba5ab0bc65d6c4d81e2d1c, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 6b452afcce895c47b47fb0505f840f06, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 2816eaa81b2454929eeda983a86a00c7, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 890766b063655f708bf6ff62d4397d63, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 5b6c51f20dc35f628789e206df458aff, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 52f923d2ea935cdb9fb82dae786d86b5, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 3815778d6abf5bca9c13971e353e450e, type: 2}
+    weight: 1.5
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 8a1f6616686059cc9dd811089eb06558, type: 2}
+    weight: 1.5
     minimumQuantity: 1
     maximumQuantity: 1

@@ -67,21 +67,55 @@ namespace HeroesOfDragonland.UI
             var hint = L.Label("Select a slot to inspect it. Hover an item for its tooltip."); hint.style.marginBottom = 12; window.Add(hint);
             var columns = new VisualElement(); columns.style.flexDirection = FlexDirection.Row; columns.style.flexGrow = 1; columns.style.minHeight = 0;
             window.Add(columns);
-            var bag = Column(columns, L.Source("BAG"), 38);
+            var bag = Column(columns, L.Source("BAG"), 30);
             capacity = new Label(); bag.Add(capacity);
             var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.style.flexGrow = 1; bag.Add(scroll);
             grid = new VisualElement(); grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; scroll.Add(grid);
-            var gear = Column(columns, L.Source("EQUIPMENT"), 24);
-            var gearScroll = new ScrollView(ScrollViewMode.Vertical); gear.Add(gearScroll);
-            for (int i = 1; i <= 6; i++)
+            var gear = Column(columns, L.Source("EQUIPMENT"), 40);
+            var portrait = new VisualElement { name = "EquipmentPortrait", pickingMode = PickingMode.Ignore };
+            portrait.style.flexGrow = 1;
+            portrait.style.minHeight = 0;
+            portrait.style.backgroundColor = Color.black;
+            var knight = new Image
+            {
+                image = Resources.Load<Texture2D>("Dragonland/ForgeKnight"),
+                scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore
+            };
+            knight.StretchToParentSize();
+            portrait.Add(knight);
+            gear.Add(portrait);
+            for (int i = 1; i <= EquipmentSlots.Count; i++)
             {
                 var slot = (EquipmentSlot)i;
-                var button = new ItemButton(() => EquipmentSelected?.Invoke(slot), true);
-                button.style.height = 72; button.style.flexShrink = 0; button.style.marginBottom = 5;
+                var button = new ItemButton(() => EquipmentSelected?.Invoke(slot), slot);
+                button.name = "Gear" + slot;
+                button.style.position = Position.Absolute;
+                bool left = slot is EquipmentSlot.Head or EquipmentSlot.MainHand or EquipmentSlot.Hands or EquipmentSlot.Legs or EquipmentSlot.Ring1;
+                if (slot == EquipmentSlot.Quiver)
+                {
+                    button.style.left = Length.Percent(50);
+                    button.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50));
+                }
+                else if (left) button.style.left = 12;
+                else button.style.right = 12;
+                button.style.top = Length.Percent(slot switch
+                {
+                    EquipmentSlot.Head or EquipmentSlot.Shoulders => 10,
+                    EquipmentSlot.MainHand or EquipmentSlot.OffHand => 30,
+                    EquipmentSlot.Hands or EquipmentSlot.Chest => 50,
+                    EquipmentSlot.Legs or EquipmentSlot.Boots => 70,
+                    _ => 90
+                });
+                if (slot != EquipmentSlot.Quiver) button.style.translate = new Translate(0, Length.Percent(-50));
                 button.Set(null, 0, slot.ToString(), false, "Empty " + slot);
-                AttachTooltip(button); gearScroll.Add(button); equipmentSlots.Add(button);
+                AttachTooltip(button); portrait.Add(button); equipmentSlots.Add(button);
             }
-            var info = Column(columns, L.Source("ITEM DETAILS"), 38);
+            portrait.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                float side = Mathf.Min(84, evt.newRect.width * .19f, evt.newRect.height * .174f);
+                foreach (var slot in equipmentSlots) slot.style.width = slot.style.height = side;
+            });
+            var info = Column(columns, L.Source("ITEM DETAILS"), 30);
             var detailScroll = new ScrollView(ScrollViewMode.Vertical); detailScroll.style.flexGrow = 1; info.Add(detailScroll);
             detailIcon = ForgeIcons.Create(118);
             detailIcon.style.alignSelf = Align.Center;
@@ -134,7 +168,7 @@ namespace HeroesOfDragonland.UI
 
         private void AttachTooltip(ItemButton button)
         {
-            button.RegisterCallback<PointerEnterEvent>(evt => { if (button.HasItem) { tooltip.text = button.Description; tooltip.style.display = DisplayStyle.Flex; PositionTooltip(evt.position); } });
+            button.RegisterCallback<PointerEnterEvent>(evt => { if (button.HasItem || equipmentSlots.Contains(button)) { tooltip.text = button.Description; tooltip.style.display = DisplayStyle.Flex; PositionTooltip(evt.position); } });
             button.RegisterCallback<PointerMoveEvent>(evt => PositionTooltip(evt.position));
             button.RegisterCallback<PointerLeaveEvent>(_ => HideTooltip());
         }
@@ -161,14 +195,14 @@ namespace HeroesOfDragonland.UI
             for (int i = 0; i < count; i++)
             {
                 int index = i;
-                var button = new ItemButton(() => InventorySelected?.Invoke(index), false);
+                var button = new ItemButton(() => InventorySelected?.Invoke(index), EquipmentSlot.None);
                 button.style.width = Length.Percent(23); button.style.marginRight = Length.Percent(1); button.style.marginBottom = 5;
                 button.style.height = 80; AttachTooltip(button); grid.Add(button); inventorySlots.Add(button);
             }
         }
         internal void SetCapacity(int used, int total)
         {
-            capacity.text = total == 0 ? "" : used == total ? "Bag full · " + used + " / " + total : used + " / " + total + " slots used";
+            capacity.text = total == 0 ? "" : used == total ? "Bag full · " + used + " / " + total : L.Format("{0} / {1} slots used", used, total);
             capacity.style.color = total > 0 && used == total ? new Color(1, .77f, .34f) : Color.white;
         }
         internal void SetDiscard(bool visible, bool enabled, bool confirming)
@@ -205,19 +239,27 @@ namespace HeroesOfDragonland.UI
             private readonly Image image;
             private readonly PlaceholderIcon fallback;
             private readonly Label nameLabel, amountLabel;
-            private readonly bool equipment;
+            private readonly EquipmentSlot slot;
+            private bool IsGear => slot != EquipmentSlot.None;
             public string Description { get; private set; }
             public bool HasItem { get; private set; }
-            public ItemButton(Action clicked, bool equipment) : base(clicked)
+            public ItemButton(Action clicked, EquipmentSlot slot) : base(clicked)
             {
-                this.equipment = equipment;
+                this.slot = slot;
                 AddToClassList("forge-slot");
                 style.alignItems = Align.Center;
                 style.justifyContent = Justify.Center;
                 style.paddingLeft = style.paddingRight = 3;
-                style.flexDirection = equipment ? FlexDirection.Row : FlexDirection.Column;
-                var icon = new VisualElement(); icon.style.width = icon.style.height = equipment ? 46 : 62;
-                icon.style.maxWidth = Length.Percent(equipment ? 35 : 100); icon.style.flexShrink = 0;
+                style.flexDirection = FlexDirection.Column;
+                var icon = new VisualElement();
+                if (IsGear)
+                {
+                    icon.style.width = icon.style.height = Length.Percent(92);
+                    style.marginTop = style.marginBottom = style.marginLeft = style.marginRight = 0;
+                }
+                else icon.style.width = icon.style.height = 62;
+                icon.style.maxWidth = Length.Percent(100);
+                icon.style.flexShrink = 0;
                 image = new Image { scaleMode = ScaleMode.ScaleToFit }; image.StretchToParentSize(); icon.Add(image);
                 fallback = new PlaceholderIcon(); fallback.StretchToParentSize(); icon.Add(fallback); Add(icon);
                 nameLabel = new Label(); nameLabel.style.fontSize = 13; nameLabel.style.whiteSpace = WhiteSpace.Normal; Add(nameLabel);
@@ -230,15 +272,17 @@ namespace HeroesOfDragonland.UI
             {
                 HasItem = item != null; Description = description;
                 bool illustrated = ForgeIcons.Item(image, item);
-                image.parent.style.display = item != null ? DisplayStyle.Flex : DisplayStyle.None;
+                if (IsGear && !HasItem) ForgeIcons.EmptySlot(image, slot);
+                image.style.opacity = HasItem ? 1f : .52f;
+                image.parent.style.display = HasItem || IsGear ? DisplayStyle.Flex : DisplayStyle.None;
+                if (IsGear) Description = L.Tr(emptyName) + "\n" + (HasItem ? description : L.Tr("Empty slot"));
                 fallback.style.display = item != null && !illustrated ? DisplayStyle.Flex : DisplayStyle.None;
                 fallback.Item = item; fallback.MarkDirtyRepaint();
-                nameLabel.text = item == null ? (equipment ? L.Tr(emptyName) : "") :
-                    (equipment ? L.Tr(emptyName) + "\n" : "") + L.Tr(item.DisplayName);
-                nameLabel.style.display = equipment || (item != null && !illustrated) ? DisplayStyle.Flex : DisplayStyle.None;
-                amountLabel.text = item != null && !equipment && amount > 1 ? amount.ToString() : "";
+                nameLabel.text = HasItem ? L.Tr(item.DisplayName) : L.Tr(emptyName);
+                nameLabel.style.display = !IsGear && HasItem && !illustrated ? DisplayStyle.Flex : DisplayStyle.None;
+                amountLabel.text = HasItem && !IsGear && amount > 1 ? amount.ToString() : "";
                 Color rarity = item == null ? (Color)new Color32(65, 56, 45, 255) : RarityColor(item.Rarity);
-                Color edge = selected ? HudMetalwork.Brass : Color.Lerp(HudMetalwork.Ink, rarity, .55f);
+                Color edge = selected ? HudMetalwork.Brass : IsGear && !HasItem ? new Color(.51f, .4f, .25f) : Color.Lerp(HudMetalwork.Ink, rarity, .55f);
                 style.borderLeftColor = style.borderRightColor = style.borderTopColor = style.borderBottomColor = edge;
                 style.borderLeftWidth = style.borderRightWidth = style.borderTopWidth = style.borderBottomWidth = selected ? 2 : 1;
                 EnableInClassList("forge-picked", selected);
@@ -248,7 +292,8 @@ namespace HeroesOfDragonland.UI
         public static Color RarityColor(ItemRarity rarity) => rarity switch
         {
             ItemRarity.Uncommon => new Color(.4f, .9f, .5f), ItemRarity.Rare => new Color(.45f, .7f, 1),
-            ItemRarity.Epic => new Color(.8f, .5f, 1), ItemRarity.Legendary => new Color(1, .7f, .25f), _ => new Color(.85f, .87f, .9f)
+            ItemRarity.Arcane => new Color(.32f, 1, .95f),
+            ItemRarity.Mythic => new Color(.8f, .5f, 1), ItemRarity.Legendary => new Color(1, .7f, .25f), _ => new Color(.85f, .87f, .9f)
         };
         private sealed class PlaceholderIcon : VisualElement
         {

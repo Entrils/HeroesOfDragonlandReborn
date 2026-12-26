@@ -136,10 +136,10 @@ namespace HeroesOfDragonland.Presentation
                 var player=actor.GetComponent<NetworkTestPlayer>();var equipment=actor.GetComponent<Equipment>();
                 var view=actor.GetComponent<CharacterEquipmentVisual>();
                 Check(view!=null,"Missing equipment view");
-                for(int i=1;i<=6;i++)
+                for(int i=1;i<=EquipmentSlots.Count;i++)
                 {
                     var item=equipment.GetItem((EquipmentSlot)i);var recipe=view.Catalog.Resolve(item);
-                    int expected=item==null?0:i<=2?1:recipe!=null?recipe.Parts.Count:-1;
+                    int expected=item==null?0:i<=2?1:item.IsArsenal?ArsenalVisual.PartCount((EquipmentSlot)i):recipe!=null?recipe.Parts.Count:-1;
                     Check(view.VisualCount((EquipmentSlot)i)==expected,"Equipment visual count differs on "+actor.Id);
                 }
                 if(player.Team!=team)Check(!source.Markers.Any(m=>m.Id=="ally:"+actor.Id),"Opponent on tactical map");

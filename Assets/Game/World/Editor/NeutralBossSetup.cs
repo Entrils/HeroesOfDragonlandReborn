@@ -140,7 +140,7 @@ namespace HeroesOfDragonland.World.Editor
             Edit(loot, data => {
                 data.FindProperty("minimumDrops").intValue = 4; data.FindProperty("maximumDrops").intValue = 5;
                 var weights = data.FindProperty("rarityWeights");
-                for (int i = 0; i < 5; i++) weights.GetArrayElementAtIndex(i).floatValue = i == 3 ? 1 : i == 4 ? .5f : 0;
+                for (int i = 0; i < weights.arraySize; i++) weights.GetArrayElementAtIndex(i).floatValue = i == 3 ? 1 : i == 4 ? .5f : 0;
             });
             if (!loot.TryValidate(null, out var reason)) throw new InvalidOperationException(reason);
             string path = Folder + "/WardenReliquary.prefab";
@@ -150,7 +150,7 @@ namespace HeroesOfDragonland.World.Editor
                 root.name = "Warden Reliquary";
                 Edit(root.GetComponent<HeroesOfDragonland.World.LootChest>(), data => data.FindProperty("lootTable").objectReferenceValue = loot);
                 var label = root.GetComponentInChildren<TextMesh>();
-                if (label != null) { label.text = "WARDEN RELIQUARY\nEPIC / LEGENDARY - FIRST CLAIM WINS"; label.color = new Color(1, .8f, .2f); }
+                if (label != null) { label.text = "WARDEN RELIQUARY\nMYTHIC / LEGENDARY - FIRST CLAIM WINS"; label.color = new Color(1, .8f, .2f); }
                 var material = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/WardenGold.mat");
                 if (material == null) {
                     material = new Material(Shader.Find("Universal Render Pipeline/Lit"));

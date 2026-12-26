@@ -34,6 +34,23 @@ namespace HeroesOfDragonland.Items
         public string DisplayName => displayName;
         public string Description => description;
         public Sprite Icon => icon;
+        [SerializeField] private string arsenalModel;
+        [SerializeField] private int arsenalTile;
+        public string ArsenalModel => arsenalModel;
+        public bool IsArsenal => !string.IsNullOrEmpty(arsenalModel);
+        [SerializeField] private ItemDefinition[] companionQuivers = Array.Empty<ItemDefinition>();
+        public bool IsBow => weapon != null && weapon.Archetype == WeaponArchetype.Bow;
+        public ItemDefinition QuiverAt(int tier) => companionQuivers != null && tier >= 0 &&
+            tier < companionQuivers.Length ? companionQuivers[tier] : null;
+        public string ArsenalAtlas => equipmentSlot == EquipmentSlot.Quiver ? "Dragonland/ArsenalQuivers" :
+            "Dragonland/Arsenal" + (equipmentSlot is EquipmentSlot.MainHand or EquipmentSlot.OffHand ? "Arms" : "Mail") + rarity;
+        public int ArsenalOrder => arsenalTile / 7;
+        public int IconColumns => equipmentSlot == EquipmentSlot.Quiver ? 6 : 7;
+        public int IconCell => equipmentSlot == EquipmentSlot.Quiver ? ArsenalOrder * 6 + (int)rarity : arsenalTile;
+        public bool Fits(EquipmentSlot slot) => slot == equipmentSlot ||
+            (equipmentSlot == EquipmentSlot.Ring1 && slot == EquipmentSlot.Ring2);
+        public bool TwoHanded => weapon != null && weapon.Archetype is WeaponArchetype.Greatsword
+            or WeaponArchetype.Greataxe or WeaponArchetype.Bow or WeaponArchetype.Staff;
         public ItemCategory Category => category;
         public ItemRarity Rarity => rarity;
         public EquipmentSlot EquipmentSlot => equipmentSlot;

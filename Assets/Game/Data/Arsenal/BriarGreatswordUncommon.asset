@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: BriarGreatswordUncommon
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 4c231b47b74c5d63b4e69535e263a98d
+  displayName: Greatsword of the Thorn King
+  description: The hooked lugs once caught the blades of royal guards. Black thorns pierce the metal.
+  icon: {fileID: 0}
+  arsenalModel: BriarGreatsword
+  arsenalTile: 17
+  category: 0
+  rarity: 1
+  equipmentSlot: 1
+  maximumStackSize: 1
+  value: 131
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 2
+    operation: 0
+    value: 3
+  weight: 8.06
+  weapon: {fileID: 11400000, guid: deb372d936bf5552aba9b50f7c235bf5, type: 2}

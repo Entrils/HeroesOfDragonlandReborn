@@ -35,7 +35,7 @@ namespace HeroesOfDragonland.Presentation
             if (state == signature) return;
             signature = state;
             string error = null;
-            for (int i = 1; i <= 6 && error == null; i++)
+            for (int i = 1; i <= HeroesOfDragonland.Items.EquipmentSlots.Count && error == null; i++)
             {
                 var slot = (HeroesOfDragonland.Items.EquipmentSlot)i;
                 if (player.IsSuspended)
@@ -49,7 +49,7 @@ namespace HeroesOfDragonland.Presentation
                 var item = equipment.GetItem(slot);
                 var recipe = view.Catalog != null ? view.Catalog.Resolve(item) : null;
                 bool weapon = i <= 2;
-                int expected = item == null ? 0 : weapon ? 1 : recipe != null ? recipe.Parts.Count : -1;
+                int expected = item == null ? 0 : weapon ? 1 : item.IsArsenal ? ArsenalVisual.PartCount(slot) : recipe != null ? recipe.Parts.Count : -1;
                 if (view.VisualCount(slot) != expected) { error = slot + " visual count"; break; }
                 for (int p = 0; p < expected; p++)
                 {

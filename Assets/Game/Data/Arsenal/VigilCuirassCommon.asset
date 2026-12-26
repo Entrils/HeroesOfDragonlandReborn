@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: VigilCuirassCommon
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 7b35d8fd75da53e0b4aafb2e5bc4267f
+  displayName: Cuirass of the Last Vigil
+  description: The ribs hide a second breastplate over the heart. Cast from a chapel bell.
+  icon: {fileID: 0}
+  arsenalModel: VigilCuirass
+  arsenalTile: 2
+  category: 1
+  rarity: 0
+  equipmentSlot: 4
+  maximumStackSize: 1
+  value: 54
+  equipmentRequirements: []
+  statModifiers:
+  - stat: 0
+    operation: 0
+    value: 2
+  - stat: 6
+    operation: 0
+    value: 9
+  weight: 7.6
+  weapon: {fileID: 0}

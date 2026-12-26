@@ -127,7 +127,11 @@ namespace HeroesOfDragonland.World
                     IsOpen = true;
                     openedNow = true;
                 }
-                bool collected = player.TryDeposit(pending, remainder => { pending = remainder; Revision++; });
+                // Network grants are already atomic. Also keep a local bow and quiver together
+                // when the bag has only one space left, retaining the original roll for retry.
+                bool paired = Array.Exists(pending, reward =>
+                    player.TryResolveItem(reward.ItemId, out var definition) && definition.IsBow);
+                bool collected = player.TryDeposit(pending, remainder => { pending = remainder; Revision++; }, requireAll: paired);
                 if (openedNow && !collected) Revision++;
                 if (openedNow || collected) Changed?.Invoke();
                 message = pending.Length == 0 ? "Chest looted." : "Inventory full. Free space and interact again to collect remaining rewards.";
