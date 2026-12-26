@@ -36,7 +36,6 @@ namespace HeroesOfDragonland.EquipmentSystem
             }
         }
         public float PhysicalDefense => GetModifiedStat(ItemStat.Armor, 0);
-        // Exposed for future magical damage; current damage is physical.
         public float MagicalDefense => GetModifiedStat(ItemStat.MagicalDefense, 0);
         public EquipmentWeightClass WeightClass => armorRules != null ? armorRules.Classify(TotalWeight)
             : TotalWeight >= 30 ? EquipmentWeightClass.Heavy : TotalWeight >= 15 ? EquipmentWeightClass.Medium : EquipmentWeightClass.Light;
@@ -156,13 +155,43 @@ namespace HeroesOfDragonland.EquipmentSystem
             return true;
         }
 
-        // Recomputed from current gear: no accumulating bonuses or asset mutation.
+        // No changes to the bag or network state during previews.
+        public int SetCount(ArmorOrder order)
+        {
+            if (order == ArmorOrder.None) return 0;
+            int count = 0;
+            foreach (string id in equippedIds)
+                if (id != null && Inventory.TryResolveItem(id, out var item) && RelicRules.Order(item) == order) count++;
+            return count;
+        }
+
+        public ItemRarity BestRelic()
+        {
+            var best = ItemRarity.Common;
+            foreach (string id in equippedIds)
+                if (id != null && Inventory.TryResolveItem(id, out var item) && item.IsArsenal && item.Rarity > best)
+                    best = item.Rarity;
+            return best;
+        }
+
         public float GetModifiedStat(ItemStat stat, float baseValue)
+            => PreviewStat(stat, baseValue, EquipmentSlot.None, null);
+
+        public float PreviewStat(ItemStat stat, float baseValue, EquipmentSlot replace, ItemDefinition candidate)
         {
             float flat = 0, percent = 0;
-            foreach (string id in equippedIds)
+            int vigil = 0, rime = 0, briar = 0;
+            for (int i = 0; i < equippedIds.Length; i++)
             {
-                if (id == null || !Inventory.TryResolveItem(id, out var item)) continue;
+                var slot = (EquipmentSlot)(i + 1);
+                var item = slot == replace ? candidate : GetItem(slot);
+                if (item == null) continue;
+                switch (RelicRules.Order(item))
+                {
+                    case ArmorOrder.Vigil: vigil++; break;
+                    case ArmorOrder.Rime: rime++; break;
+                    case ArmorOrder.Briar: briar++; break;
+                }
                 foreach (var modifier in item.StatModifiers)
                 {
                     if (modifier.Stat != stat) continue;
@@ -170,7 +199,19 @@ namespace HeroesOfDragonland.EquipmentSystem
                     else if (modifier.Operation == StatModifierOperation.AdditivePercent) percent += modifier.Value;
                 }
             }
+            flat += Bonus(ArmorOrder.Vigil, vigil) + Bonus(ArmorOrder.Rime, rime) + Bonus(ArmorOrder.Briar, briar);
             return Mathf.Max(0, (baseValue + flat) * (1 + percent));
+
+            float Bonus(ArmorOrder order, int count)
+            {
+                float sum = 0;
+                for (int step = 2; step <= 4 && count >= step; step += 2)
+                {
+                    var bonus = RelicRules.Bonus(order, step);
+                    if (bonus.Stat == stat) sum += bonus.Value;
+                }
+                return sum;
+            }
         }
     }
 }

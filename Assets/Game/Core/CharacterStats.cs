@@ -15,6 +15,7 @@ namespace HeroesOfDragonland.Stats
         private ResourcePool stamina;
         private ResourcePool mana;
         private CharacterAttributes attributes;
+        private Equipment standaloneGear;
         private SessionSkills skills;
         public bool CanMutate => GetComponent<ICharacterStatsAuthority>()?.CanMutateStats ?? true;
         public bool UsesNetworkClock => GetComponent<ICharacterStatsAuthority>() != null;
@@ -45,17 +46,23 @@ namespace HeroesOfDragonland.Stats
             skills = GetComponent<SessionSkills>();
             if (skills != null) skills.RanksChanged += RefreshMaximums;
             if (attributes != null) attributes.Changed += RefreshMaximums;
+            standaloneGear = attributes == null ? GetComponent<Equipment>() : null;
+            if (standaloneGear != null) standaloneGear.Changed += GearChanged;
             RefreshMaximums();
         }
         private void OnDisable()
         {
             if (attributes != null) attributes.Changed -= RefreshMaximums;
+            if (standaloneGear != null) standaloneGear.Changed -= GearChanged;
             if (skills != null) skills.RanksChanged -= RefreshMaximums;
         }
+        private void GearChanged(EquipmentSlot slot, string previous, string current) => RefreshMaximums();
+
         private float CalculateMaximum(ItemStat stat, float baseline)
         {
             var source = GetComponent<CharacterAttributes>();
-            float maximum = source != null ? source.CalculateResourceMaximum(stat, baseline) : baseline;
+            float maximum = source != null ? source.CalculateResourceMaximum(stat, baseline)
+                : GetComponent<Equipment>()?.GetModifiedStat(stat, baseline) ?? baseline;
             return maximum + (stat switch
             {
                 ItemStat.MaxHealth => SkillBonus(SkillEffect.Health),
@@ -122,7 +129,8 @@ namespace HeroesOfDragonland.Stats
                 if (provider.IsInvulnerable) return 0f;
             if (amount <= 0 || float.IsNaN(amount) || float.IsInfinity(amount)) return 0f;
             var gear = GetComponent<Equipment>();
-            if (gear != null) amount = gear.ReducePhysicalDamage(amount);
+            if (gear != null) amount = weapon == HeroesOfDragonland.Combat.ImpactWeapon.Magic
+                ? amount * 100f / (100f + gear.MagicalDefense) : gear.ReducePhysicalDamage(amount);
             amount *= SkillCostMultiplier(SkillEffect.Defense);
             amount = GetComponent<HeroesOfDragonland.Abilities.AbilityCaster>()?.Absorb(amount) ?? amount;
             float removed = health.Remove(amount);
@@ -197,6 +205,8 @@ namespace HeroesOfDragonland.Stats
             float oldStamina = stamina.Current;
             float oldMana = mana.Current;
             GetComponent<HeroesOfDragonland.Combat.CombatDefense>()?.Tick(deltaTime);
+            GetComponent<HeroesOfDragonland.Combat.DamageReceiver>()?.TickRelics(deltaTime);
+            if (IsDead) return;
             stamina.Tick(deltaTime);
             mana.Tick(deltaTime);
             if (stamina.Current != oldStamina) StaminaChanged?.Invoke(stamina.Current, stamina.Maximum);
@@ -210,6 +220,7 @@ namespace HeroesOfDragonland.Stats
             health.ResetToFull();
             stamina.ResetToFull();
             mana.ResetToFull();
+            GetComponent<HeroesOfDragonland.Combat.DamageReceiver>()?.ResetRelics();
             GetComponent<HeroesOfDragonland.Combat.CharacterPoise>()?.ResetForSpawn();
             HealthChanged?.Invoke(health.Current, health.Maximum);
             StaminaChanged?.Invoke(stamina.Current, stamina.Maximum);
@@ -223,6 +234,7 @@ namespace HeroesOfDragonland.Stats
             RestoreResource(mana, manaPolicy);
             RestoreResource(stamina, staminaPolicy);
             health.ResetToFull();
+            GetComponent<HeroesOfDragonland.Combat.DamageReceiver>()?.ResetRelics();
             GetComponent<HeroesOfDragonland.Combat.CharacterPoise>()?.ResetForSpawn();
             HealthChanged?.Invoke(health.Current, health.Maximum);
             StaminaChanged?.Invoke(stamina.Current, stamina.Maximum);

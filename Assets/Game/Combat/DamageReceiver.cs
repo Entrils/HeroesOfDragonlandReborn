@@ -1,5 +1,6 @@
 using System;
 using HeroesOfDragonland.Stats;
+using HeroesOfDragonland.Items;
 using HeroesOfDragonland.Multiplayer;
 using UnityEngine;
 
@@ -12,8 +13,9 @@ namespace HeroesOfDragonland.Combat
         public readonly ImpactWeapon Weapon;
         public readonly Vector3 Point, Direction;
         public readonly bool Heavy;
-        public DamageImpact(ImpactWeapon weapon, Vector3 point, Vector3 direction, bool heavy = false)
-        { Weapon = weapon; Point = point; Direction = direction; Heavy = heavy; }
+        public readonly ItemDefinition Relic;
+        public DamageImpact(ImpactWeapon weapon, Vector3 point, Vector3 direction, bool heavy = false, ItemDefinition relic = null)
+        { Weapon = weapon; Point = point; Direction = direction; Heavy = heavy; Relic = relic; }
     }
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterStats), typeof(CombatDefense))]
@@ -46,7 +48,18 @@ namespace HeroesOfDragonland.Combat
 
         private void Awake() => stats = GetComponent<CharacterStats>();
         private void OnEnable() => stats.Died += HandleDeath;
-        private void OnDisable() => stats.Died -= HandleDeath;
+        private RelicEffects relics;
+        private void OnDisable() { stats.Died -= HandleDeath; ResetRelics(); }
+        internal void TickRelics(float seconds) => relics?.Tick(this, seconds);
+        internal void ResetRelics() => relics = null;
+
+        internal float Secondary(float amount, GameObject source, string action, ImpactWeapon kind)
+        {
+            if (!source || source == gameObject || !source.TryGetComponent<CharacterStats>(out var attacker)
+                || !attacker.CanMutate || attacker.IsDead || !attacker.isActiveAndEnabled) return 0;
+            return Resolve(amount, source, action, new DamageImpact(kind, transform.position + Vector3.up,
+                (transform.position - source.transform.position).normalized), true, out _);
+        }
 
         public float TakeDamage(float amount, GameObject source) => TakeDamage(amount, source, null);
 
@@ -55,22 +68,37 @@ namespace HeroesOfDragonland.Combat
 
         internal float TakeDamage(float amount, GameObject source, string action, DamageImpact? contact, out bool confirmed)
         {
+            return Resolve(amount, source, action, contact, false, out confirmed);
+        }
+
+        private float Resolve(float amount, GameObject source, string action, DamageImpact? contact, bool secondary, out bool confirmed)
+        {
             confirmed = false;
             if (!IsAlive || !HeroesOfDragonland.Teams.TeamIdentity.CanDamage(source, gameObject)) return 0f;
             foreach (var policy in GetComponents<IDamagePolicy>())
-                if (!policy.AllowsDamage(source)) return 0f;
+            {
+                // A server-owned burn can tick after the melee window closes. Other policies
+                // (including guards and objectives) still apply to every individual tick.
+                bool allowed = secondary ? policy switch
+                {
+                    NetworkEnemy enemy => enemy.AllowsRelic(source),
+                    NetworkPlayerCombat player => player.AllowsRelic(source),
+                    _ => policy.AllowsDamage(source)
+                } : policy.AllowsDamage(source);
+                if (!allowed) return 0f;
+            }
             if (!stats.CanMutate || amount <= 0 || float.IsNaN(amount) || float.IsInfinity(amount)) return 0;
             foreach (var provider in GetComponents<IInvulnerabilityProvider>())
                 if (provider.IsInvulnerable) return 0;
             var defense = GetComponent<CombatDefense>();
             IMeleeImpactSource impact = null;
-            if (source != null)
+            if (!secondary && source != null)
                 foreach (var candidate in source.GetComponents<IMeleeImpactSource>())
                     if (candidate.IsResolvingMeleeHit) { impact = candidate; break; }
             if (GetComponent<ParryDefense>() is { } parry && parry.TryResolve(impact))
             { confirmed = true; PresentImpact(DamageImpactCue.Parried, source, contact); return 0; }
             bool blocked = defense != null && defense.IsBlocking;
-            if (source != null && source.TryGetComponent<NetworkInventory>(out var attackerInventory))
+            if (!secondary && source != null && source.TryGetComponent<NetworkInventory>(out var attackerInventory))
                 amount *= attackerInventory.OutgoingPotionMultiplier;
             if (TryGetComponent<NetworkInventory>(out var defenderInventory))
                 amount *= defenderInventory.IncomingPotionMultiplier;
@@ -83,16 +111,23 @@ namespace HeroesOfDragonland.Combat
             {
                 if (impact != null) defense.ApplyPoiseDamage(impact.PoiseDamage);
             }
+            if (!secondary && source != null && source != gameObject && (blocked || applied > 0))
+            {
+                var state = relics ??= new RelicEffects();
+                state.OnHit(this, stats, source, contact, applied, blocked, guardBroken);
+                if (stats.IsDead) ResetRelics();
+            }
             if (applied > 0f) DamageTaken?.Invoke(applied, source);
             confirmed = blocked || applied > 0;
             if (blocked) PresentImpact(guardBroken ? DamageImpactCue.GuardBreak : DamageImpactCue.Blocked, source, contact);
             else if (applied > 0)
-                PresentImpact(impact != null || contact.HasValue ? DamageImpactCue.MeleeHit : DamageImpactCue.OtherDamage, source, contact);
+                PresentImpact(!secondary && (impact != null || contact.HasValue) ? DamageImpactCue.MeleeHit : DamageImpactCue.OtherDamage, source, contact);
             return applied;
         }
 
         private void HandleDeath()
         {
+            ResetRelics();
             GetComponent<CombatDefense>()?.ResetState();
             if (deactivateOnDeath) gameObject.SetActive(false);
         }

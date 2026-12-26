@@ -15,8 +15,11 @@ namespace HeroesOfDragonland.World
             chest = GetComponent<LootChest>();
             if (lidPivot != null) closedLidRotation = lidPivot.localRotation;
         }
-        private void OnEnable() { chest.Changed += Refresh; Refresh(); }
-        private void OnDisable() => chest.Changed -= Refresh;
+        private void OnEnable() { chest.Changed += Refresh; chest.LootRevealed += Beacon; Refresh(); }
+        private void OnDisable() { chest.Changed -= Refresh; chest.LootRevealed -= Beacon; }
+        private void Beacon(HeroesOfDragonland.Items.ItemRarity rarity)
+            => HeroesOfDragonland.Presentation.RelicFeedback.Beacon(chest.InteractionPoint,
+                HeroesOfDragonland.UI.InventoryEquipmentView.RarityColor(rarity), (int)rarity);
         private void Refresh()
         {
             if (lidPivot != null)

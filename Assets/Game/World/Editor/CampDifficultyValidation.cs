@@ -38,7 +38,7 @@ public class CampDifficultyValidation
                     Check(catalog.TryGet(reward.ItemId, out var item), "Catalog resolution");
                     if (bow != null)
                     {
-                        Check(item == bow.QuiverAt((int)item.Rarity) && reward.Amount == 1, "Bow must include a matching quiver");
+                        Check((item.BaseId ?? item.Id) == bow.QuiverAt((int)item.Rarity)?.Id && reward.Amount == 1, "Bow must include a matching quiver");
                         bow = null;
                     }
                     else

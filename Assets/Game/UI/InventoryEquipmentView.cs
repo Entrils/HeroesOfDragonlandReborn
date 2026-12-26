@@ -14,7 +14,7 @@ namespace HeroesOfDragonland.UI
         private Button toggle, equip, unequip, consume, discard;
         private Label details, status, tooltip, capacity;
         private Image detailIcon;
-        private Label detailName, detailType;
+        private Label detailName, detailType, comparison;
         private string detailText;
         private readonly List<ItemButton> inventorySlots = new();
         private readonly List<ItemButton> equipmentSlots = new();
@@ -131,6 +131,11 @@ namespace HeroesOfDragonland.UI
             detailType.style.color = HudMetalwork.Brass;
             detailScroll.Add(detailType);
             HudMetalwork.Inlay(detailScroll);
+            comparison = new Label { enableRichText = true };
+            comparison.style.whiteSpace = WhiteSpace.Normal;
+            comparison.style.color = HudMetalwork.Brass;
+            comparison.style.marginBottom = 10;
+            detailScroll.Add(comparison);
             details = new Label("Select an item."); details.style.whiteSpace = WhiteSpace.Normal; detailScroll.Add(details);
             equip = new Button(() => EquipRequested?.Invoke()) { text = L.Tr("Equip") }; equip.style.height = 32; info.Add(equip);
             unequip = new Button(() => UnequipRequested?.Invoke()) { text = L.Tr("Unequip") }; unequip.style.height = 32; info.Add(unequip);
@@ -215,14 +220,16 @@ namespace HeroesOfDragonland.UI
             => inventorySlots[index].Set(item, amount, "Slot " + (index + 1), selected, text);
         public void SetEquipmentSlot(EquipmentSlot slot, ItemDefinition item, bool selected, string text)
             => equipmentSlots[(int)slot - 1].Set(item, item != null ? 1 : 0, slot.ToString(), selected, text);
-        public void SetDetails(string text, bool canEquip, bool canUnequip, bool consumable, ItemDefinition item = null)
+        public void SetDetails(string text, bool canEquip, bool canUnequip, bool consumable, ItemDefinition item = null, string comparisonText = null)
         {
             ForgeIcons.Item(detailIcon, item);
             detailText = text;
+            comparison.text = comparisonText ?? "";
+            comparison.style.display = string.IsNullOrEmpty(comparisonText) ? DisplayStyle.None : DisplayStyle.Flex;
             detailName.style.display = detailType.style.display = item != null ? DisplayStyle.Flex : DisplayStyle.None;
             if (item != null)
             {
-                detailName.text = L.Tr(item.DisplayName);
+                detailName.text = RelicText.Name(item);
                 detailName.style.color = RarityColor(item.Rarity);
                 detailType.text = L.Tr(item.Rarity.ToString()) + "   ·   " + L.Tr(item.Category.ToString());
                 detailText = InventoryItemText.Heading(item) + text;
@@ -278,7 +285,7 @@ namespace HeroesOfDragonland.UI
                 if (IsGear) Description = L.Tr(emptyName) + "\n" + (HasItem ? description : L.Tr("Empty slot"));
                 fallback.style.display = item != null && !illustrated ? DisplayStyle.Flex : DisplayStyle.None;
                 fallback.Item = item; fallback.MarkDirtyRepaint();
-                nameLabel.text = HasItem ? L.Tr(item.DisplayName) : L.Tr(emptyName);
+                nameLabel.text = HasItem ? RelicText.Name(item) : L.Tr(emptyName);
                 nameLabel.style.display = !IsGear && HasItem && !illustrated ? DisplayStyle.Flex : DisplayStyle.None;
                 amountLabel.text = HasItem && !IsGear && amount > 1 ? amount.ToString() : "";
                 Color rarity = item == null ? (Color)new Color32(65, 56, 45, 255) : RarityColor(item.Rarity);

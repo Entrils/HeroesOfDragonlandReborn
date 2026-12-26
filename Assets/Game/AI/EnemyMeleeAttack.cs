@@ -132,7 +132,10 @@ namespace HeroesOfDragonland.AI
                 if (victim != null && GetComponent<EnemyPerception>().CanTarget(victim))
                 {
                     ResolvingHit = true;
-                    try { victim.Receiver.TakeDamage(definition.Damage, gameObject, definition.Archetype == EnemyArchetype.Archer ? "Arrow" : "Amethyst Bolt"); }
+                    bool arrow = definition.Archetype == EnemyArchetype.Archer;
+                    try { victim.Receiver.TakeDamage(definition.Damage, gameObject, arrow ? "Arrow" : "Amethyst Bolt",
+                        new HeroesOfDragonland.Combat.DamageImpact(arrow ? HeroesOfDragonland.Combat.ImpactWeapon.Bow :
+                            HeroesOfDragonland.Combat.ImpactWeapon.Magic, hit.point, facing)); }
                     finally { ResolvingHit = false; }
                 }
                 Cancel(); return;

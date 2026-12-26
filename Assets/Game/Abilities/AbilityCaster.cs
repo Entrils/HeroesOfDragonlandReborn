@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Fusion;
 using HeroesOfDragonland.Combat;
+using HeroesOfDragonland.EquipmentSystem;
+using HeroesOfDragonland.Items;
 using HeroesOfDragonland.Multiplayer;
 using HeroesOfDragonland.Skills;
 using HeroesOfDragonland.Stats;
@@ -17,6 +19,7 @@ namespace HeroesOfDragonland.Abilities
         private sealed class Projectile
         {
             public AbilityDefinition Definition;
+            public ItemDefinition Focus;
             public Vector3 Position, Direction;
             public float Remaining;
         }
@@ -140,7 +143,8 @@ namespace HeroesOfDragonland.Abilities
             switch (definition.Effect)
             {
                 case AbilityEffect.FireProjectile:
-                    projectiles.Add(new Projectile { Definition = definition, Position = origin, Direction = castDirection, Remaining = definition.Range }); break;
+                    projectiles.Add(new Projectile { Definition = definition,
+                        Focus = GetComponent<Equipment>()?.GetItem(EquipmentSlot.MainHand), Position = origin, Direction = castDirection, Remaining = definition.Range }); break;
                 case AbilityEffect.Heal:
                     float restored = target.Heal(definition.Magnitude);
                     if (restored > 0f) HeroesOfDragonland.Multiplayer.MatchSessionData.Credit(this,
@@ -166,7 +170,7 @@ namespace HeroesOfDragonland.Abilities
                     if (TeamIdentity.AreAllies(TeamIdentity.Find(gameObject), TeamIdentity.Find(receiver.gameObject))) continue;
                     IsResolvingProjectile = true;
                     try { receiver.TakeDamage(projectile.Definition.Magnitude, gameObject, "Fire Projectile",
-                        new DamageImpact(ImpactWeapon.Magic, hit.point, projectile.Direction), out confirmed); }
+                        new DamageImpact(ImpactWeapon.Magic, hit.point, projectile.Direction, relic: projectile.Focus), out confirmed); }
                     finally { IsResolvingProjectile = false; }
                 }
                 bool networkContact = confirmed && receiver.GetComponent<HeroesOfDragonland.Presentation.Vfx.NetworkImpactVfx>() != null;

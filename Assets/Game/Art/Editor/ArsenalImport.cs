@@ -50,12 +50,12 @@ namespace HeroesOfDragonland.Art.Editor
             }
             if (meshes.Count != 45 || icons.Count != 270)
                 throw new BuildFailedException("Arsenal catalog is incomplete.");
-            foreach (var name in new[] { "ForgedMetal", "Cinders" })
+            foreach (var name in new[] { "ForgedMetal", "Cinders", "RelicLight" })
             {
                 var shader = Resources.Load<Shader>("Arsenal/" + name);
                 if (!shader || ShaderUtil.ShaderHasError(shader)) throw new BuildFailedException("Check shader " + name);
             }
-            Debug.Log("Arsenal OK. 45 layered models with distance meshes, 270 icons and both shaders.");
+            Debug.Log("Arsenal OK. 45 layered models with distance meshes, 270 icons and all three shaders.");
         }
 
         private static void ValidateMesh(string path)

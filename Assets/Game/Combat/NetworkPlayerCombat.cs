@@ -251,6 +251,14 @@ namespace HeroesOfDragonland.Multiplayer
             LastDefenseInterrupt = Defense != null ? Defense.LastInterrupt : DefenseInterrupt.None;
         }
 
+        internal bool CanApplyRelic(NetworkRunner runner) => Object != null && Object.IsValid
+            && Runner == runner && Runner.IsServer && HasStateAuthority && IsAdmitted()
+            && NetworkMatch.AllowsGameplay(Runner) && !stats.IsDead;
+
+        internal bool AllowsRelic(GameObject source) => CanApplyRelic(Runner)
+            && source.TryGetComponent<NetworkPlayerCombat>(out var attacker) && attacker.CanApplyRelic(Runner)
+            && TeamIdentity.AreEnemies(TeamIdentity.Find(source), GetComponent<TeamIdentity>());
+
         public bool AllowsDamage(GameObject source)
         {
             if (!IsAdmitted() || !NetworkMatch.AllowsGameplay(Runner) || stats.IsDead || source == null || source == gameObject) return false;

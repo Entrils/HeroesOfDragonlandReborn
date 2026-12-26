@@ -95,6 +95,14 @@ namespace HeroesOfDragonland.Multiplayer
         [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
         private void RPC_OpenResult([RpcTarget] PlayerRef recipient, bool accepted, string message)
             => OpenResolved?.Invoke(accepted, message);
+        internal void ShowBeam(HeroesOfDragonland.Items.ItemRarity tier)
+        {
+            if (Object != null && Object.IsValid && HasStateAuthority && Runner.IsServer) RPC_Beam(tier);
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        private void RPC_Beam(HeroesOfDragonland.Items.ItemRarity tier) => chest.Reveal(tier);
+
         public override void Render() { if (!HasStateAuthority) chest.ApplyReplicatedOpen(IsOpen); }
         public override void Despawned(NetworkRunner runner, bool hasState) => chest.Changed -= Publish;
     }

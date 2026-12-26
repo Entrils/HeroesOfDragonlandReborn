@@ -6,7 +6,7 @@ using System;
 namespace HeroesOfDragonland.Combat
 {
     // Only the stats authority advances timers or resolves defense. Clients receive snapshots.
-    public enum DefenseInterrupt { None, PoiseBreak, GuardBreak, Parried }
+    public enum DefenseInterrupt { None, PoiseBreak, GuardBreak, Parried, Frozen }
 
     [DisallowMultipleComponent, RequireComponent(typeof(CharacterStats), typeof(CharacterPoise))]
     public sealed class CombatDefense : MonoBehaviour
@@ -89,6 +89,13 @@ namespace HeroesOfDragonland.Combat
             if (!isActiveAndEnabled || !stats.CanMutate || stats.IsDead || immunity > 0) return;
             if (poise != null && poise.ApplyDamage(power)) Interrupt(StaggerDuration, DefenseInterrupt.PoiseBreak);
         }
+        internal bool Freeze(float duration)
+        {
+            if (!stats.CanMutate || stats.IsDead || immunity > 0 || remaining > 0) return false;
+            Interrupt(duration, DefenseInterrupt.Frozen);
+            return true;
+        }
+
         internal void OnParried(float duration)
         {
             if (!stats.CanMutate || stats.IsDead || duration <= 0 || float.IsNaN(duration) || float.IsInfinity(duration)) return;

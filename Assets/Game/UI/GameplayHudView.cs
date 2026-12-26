@@ -21,6 +21,8 @@ namespace HeroesOfDragonland.UI
         private Label recapHeadline, recapRecent, recapAssists;
         private HudLoadout loadout;
         private SkillHotbar hotbar;
+        private LootRibbon loot;
+        public void ShowLoot(HeroesOfDragonland.Items.ItemDefinition item) => loot?.Push(item);
         private Label bossReadout;
         private bool expanded;
         private VisualElement details;
@@ -191,6 +193,8 @@ namespace HeroesOfDragonland.UI
             root.Add(marker);
             details.BringToFront();
             targetPanel.RegisterCallback<GeometryChangedEvent>(_ => PositionLowerHud());
+            loot = new LootRibbon();
+            root.Add(loot);
             IgnorePicking(root);
             SetLocal(false); SetTarget(false); SetKing(true, 0, 0); SetKing(false, 0, 0);
             SetMatch("Not connected", "Join a match to see objectives.", "");
@@ -243,6 +247,7 @@ namespace HeroesOfDragonland.UI
         }
         private void Update()
         {
+            loot?.Tick();
             string Key(PlayerControl action) => PlayerBindings.Hint(action);
             if (helpKey != null) helpKey.text = Key(PlayerControl.Hud) + " · HUD";
             bool show = HasLocalPlayer && Application.isFocused && PlayerBindings.Held(PlayerControl.Hud)
@@ -284,6 +289,7 @@ namespace HeroesOfDragonland.UI
         {
             loadout.SetLocal(visible);
             hotbar.SetLocal(visible);
+            if (!visible) loot?.ResetQueue();
             PositionLowerHud();
             personal.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             helpKey.style.display = personal.style.display;

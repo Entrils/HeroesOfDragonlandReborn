@@ -52,6 +52,15 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (MaxHealth > 0f) stats.ApplyReplicatedHealth(Health, MaxHealth);
         }
+        internal void ShowRelic(HeroesOfDragonland.Items.RelicPower effect, Vector3 from, Vector3 at)
+        {
+            if (IsServerOwner && Runner.IsForward) RPC_Relic(effect, from, at);
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Unreliable)]
+        private void RPC_Relic(HeroesOfDragonland.Items.RelicPower effect, Vector3 from, Vector3 at)
+            => HeroesOfDragonland.Presentation.RelicFeedback.Play(effect, from, at);
+
         public override void Render() { if (!HasStateAuthority) ApplySnapshot(); }
         public override void Despawned(NetworkRunner runner, bool hasState)
         {

@@ -15,7 +15,9 @@ A prayer for silence is carved inside the visor. Black thorns pierce the metal.	
 A prayer for silence is carved inside the visor. Cast from a chapel bell.	Изнутри на забрале вырезана молитва о тишине. Отлито из колокола часовни.	Innen am Visier steht ein Gebet um Stille. Aus einer Kapellenglocke gegossen.	Une prière pour le silence est gravée dans la visière. Métal issu d’une cloche de chapelle.	面甲内侧刻着祈求寂静的祷文。由小教堂的钟熔铸而成。	Dentro la visiera è incisa una preghiera per il silenzio. Metallo di una campana di cappella.	면갑 안쪽에 침묵을 비는 기도가 새겨져 있다. 예배당 종을 녹여 만들었다.
 A prayer for silence is carved inside the visor. Tempered in glacial water.	Изнутри на забрале вырезана молитва о тишине. Закалено в ледниковой воде.	Innen am Visier steht ein Gebet um Stille. In Gletscherwasser gehärtet.	Une prière pour le silence est gravée dans la visière. Métal trempé dans l’eau d’un glacier.	面甲内侧刻着祈求寂静的祷文。以冰川之水淬炼。	Dentro la visiera è incisa una preghiera per il silenzio. Tempra in acqua glaciale.	면갑 안쪽에 침묵을 비는 기도가 새겨져 있다. 빙하수에 담금질했다.
 A rare scale traded by collectors.	Редкая чешуйка, которую ценят коллекционеры.	Eine seltene Schuppe für Sammler.	Une écaille rare prisée des collectionneurs.	收藏家珍爱的稀有鳞片。	Una scaglia rara per collezionisti.	수집가들이 찾는 희귀한 비늘.
+A successful block restores 4 HP.	Успешный блок восстанавливает 4 ОЗ.	Ein erfolgreicher Block heilt 4 LP.	Bloquer rend 4 PV.	格挡成功恢复4点生命。	Una parata ripristina 4 PS.	방어 성공 시 체력 4 회복.
 Achievements	Достижения	Erfolge	Succès	成就	Obiettivi	업적
+Acquired	Получено	Erhalten	Obtenu	已获得	Ottenuto	획득
 Agility	Ловкость	Beweglichkeit	Agilité	敏捷	Agilità	민첩
 Aim at the dummy and press {0}.	Наведитесь на манекен и нажмите {0}.	Ziele auf die Puppe und drücke {0}.	Visez le mannequin et appuyez sur {0}.	瞄准训练假人并按下 {0}。	Mira al manichino e premi {0}.	훈련용 인형을 조준하고 {0} 키를 누르세요.
 All humans must be ready. Both teams must have an avatar.	Все игроки должны быть готовы. В обеих командах должен быть персонаж.	Alle Spieler müssen bereit sein. Beide Teams benötigen einen Avatar.	Tous les joueurs doivent être prêts. Chaque équipe doit avoir un avatar.	所有真人玩家必须就绪，且两队都必须有角色。	Tutti i giocatori devono essere pronti. Entrambe le squadre devono avere un avatar.	모든 실제 플레이어가 준비해야 하며 양 팀에 캐릭터가 필요합니다.
@@ -43,6 +45,8 @@ Bear Trap	Капкан	Bärenfalle	Piège à ours	捕兽夹	Tagliola	덫
 Binding cleared.	Назначение удалено.	Belegung entfernt.	Raccourci effacé.	绑定已清除。	Comando rimosso.	키 지정을 해제했습니다.
 Block / aim bow	Блок / прицеливание из лука	Blocken / mit dem Bogen zielen	Bloquer / viser à l’arc	格挡／弓箭瞄准	Blocca / mira con l’arco	방어 / 활 조준
 Block a strike	Заблокируйте удар	Blocke einen Schlag	Bloquer une attaque	格挡攻击	Blocca un colpo	공격을 막으세요
+Bloodletting · Three hits in 5 s deal {0} extra damage.	Кровопускание · Три удара за 5 с наносят ещё {0} урона.	Aderlass · Drei Treffer in 5 s verursachen {0} Extraschaden.	Saignée · Trois coups en 5 s infligent {0} dégâts supplémentaires.	放血 · 5秒内命中三次，额外造成{0}点伤害。	Salasso · Tre colpi in 5 s infliggono {0} danni extra.	출혈 · 5초 내 3회 적중 시 추가 피해 {0}.
+Bloodstone	Кровавик	Blutstein	Pierre de sang	血石	Pietra di sangue	혈석
 Boots	Ботинки	Stiefel	Bottes	战靴	Stivali	장화
 Borderless fullscreen	Полноэкранный режим без рамки	Randloser Vollbildmodus	Plein écran sans bordure	无边框全屏	Schermo intero senza bordi	테두리 없는 전체 화면
 Boss encounters joined	Бои с боссами	Bosskämpfe	Combats de boss	参与首领战	Scontri con i boss	보스전 참여
@@ -96,6 +100,8 @@ Defense potion	Зелье защиты	Verteidigungstrank	Potion de défense	防
 Deployable	Ловушка	Falle	Piège	陷阱	Trappola	함정
 Development feedback	Отзыв для разработчиков	Entwicklerfeedback	Retour aux développeurs	开发反馈	Feedback agli sviluppatori	개발 피드백
 Dexterity	Ловкость	Geschick	Dextérité	敏捷	Destrezza	민첩
+Direct hits heal for 6% of damage.	Прямые попадания восстанавливают ОЗ в размере 6% урона.	Direkte Treffer heilen um 6% des Schadens.	Les coups directs rendent 6% des dégâts en PV.	直接命中时回复伤害量6%的生命。	I colpi diretti curano il 6% dei danni.	직접 적중 시 피해의 6%만큼 체력 회복.
+Direct hits restore 5 stamina.	Прямые попадания восстанавливают 5 ед. выносливости.	Direkte Treffer geben 5 Ausdauer zurück.	Les coups directs rendent 5 points d’endurance.	直接命中恢复5点耐力。	I colpi diretti ripristinano 5 vigore.	직접 적중 시 기력 5 회복.
 Discard stack	Выбросить стопку	Stapel wegwerfen	Jeter la pile	丢弃整组	Scarta la pila	묶음 버리기
 Display	Экран	Anzeige	Affichage	显示	Schermo	화면
 Display name	Отображаемое имя	Anzeigename	Nom affiché	显示名称	Nome visualizzato	표시 이름
@@ -109,7 +115,9 @@ Each barb bears the mark of a fallen rider. Cast from a chapel bell.	На каж
 Each barb bears the mark of a fallen rider. Tempered in glacial water.	На каждом зубце стоит знак павшего всадника. Закалено в ледниковой воде.	Jeder Widerhaken trägt das Zeichen eines gefallenen Reiters. In Gletscherwasser gehärtet.	Chaque ardillon porte le signe d’un cavalier tombé. Métal trempé dans l’eau d’un glacier.	每根倒刺都刻有一名阵亡骑士的印记。以冰川之水淬炼。	Ogni uncino porta il marchio di un cavaliere caduto. Tempra in acqua glaciale.	갈고리마다 쓰러진 기사의 문장이 새겨져 있다. 빙하수에 담금질했다.
 Effects volume	Громкость эффектов	Effektlautstärke	Volume des effets	音效音量	Volume degli effetti	효과음 볼륨
 Effects when equipped:	Эффекты снаряжения	Ausrüstungseffekte	Effets de l’équipement	装备效果	Effetti equipaggiamento	장착 효과
+Emberbrand · Burn for {0} damage per second for 3 s.	Клеймо пламени · Огонь наносит {0} урона в секунду в течение 3 с.	Glutmal · 3 s lang {0} Brandschaden pro Sekunde.	Marque de braise · {0} dégâts de feu par seconde pendant 3 s.	烙印 · 每秒造成{0}点灼烧伤害，持续3秒。	Marchio di brace · {0} danni da fuoco al secondo per 3 s.	불의 낙인 · 3초 동안 초당 화염 피해 {0}.
 Empty slot	Пустая ячейка	Leerer Platz	Emplacement vide	空栏位	Spazio vuoto	빈 칸
+Enchantment	Чары	Verzauberung	Enchantement	附魔	Incantamento	마법 부여
 Enraged	В ярости	Erzürnt	Enragé	狂怒	In preda all’ira	격노
 Enter a custom lobby name of 1-48 characters.	Введите название лобби от 1 до 48 символов.	Gib einen Lobbynamen mit 1–48 Zeichen ein.	Saisissez un nom de salon de 1 à 48 caractères.	请输入 1 至 48 个字符的大厅名称。	Inserisci un nome della lobby da 1 a 48 caratteri.	로비 이름을 1~48자로 입력하세요.
 Enter the 10-character room code from the host.	Введите 10-значный код комнаты от организатора.	Gib den zehnstelligen Raumcode des Hosts ein.	Saisissez le code à 10 caractères fourni par l’hôte.	请输入房主提供的 10 位房间码。	Inserisci il codice di 10 caratteri fornito dall’host.	호스트가 준 10자리 방 코드를 입력하세요.
@@ -121,10 +129,12 @@ Equipped weight	Вес снаряжения	Ausrüstungsgewicht	Poids équipé	�
 FRENZIED CLEAVE - step aside	Яростное рассечение — уйдите в сторону	Wilder Hieb – ausweichen	Frappe furieuse – écartez-vous	狂乱劈砍 — 侧闪	Fendente furioso – spostati di lato	광란의 가르기 — 옆으로
 Face the guard and hold {0}.	Повернитесь к стражу и удерживайте {0}.	Wende dich der Wache zu und halte {0} gedrückt.	Faites face au garde et maintenez {0}.	面向守卫并按住 {0}。	Voltati verso la guardia e tieni premuto {0}.	경비를 마주 보고 {0} 키를 누르고 계세요.
 Face the guard and press {0} just before impact.	Повернитесь к стражу и нажмите {0} прямо перед ударом.	Wende dich der Wache zu und drücke {0} kurz vor dem Treffer.	Faites face au garde et appuyez sur {0} juste avant l’impact.	面向守卫，在被击中前按下 {0}。	Voltati verso la guardia e premi {0} prima dell’impatto.	경비를 마주 보고 공격이 닿기 직전에 {0} 키를 누르세요.
+Fang	Клык	Fangzahn	Croc	獠牙	Zanna	송곳니
 Feedback	Отзыв	Feedback	Avis	反馈	Feedback	피드백
 Find match · 3v3	Найти матч · 3 на 3	Partie suchen · 3 gegen 3	Trouver une partie · 3c3	查找对局 · 3 对 3	Cerca partita · 3 contro 3	경기 찾기 · 3대3
 Find ranked match · 3v3	Найти рейтинговый матч · 3 на 3	Ranglistenspiel suchen · 3 gegen 3	Trouver une partie classée · 3c3	查找排位赛 · 3 对 3	Cerca partita classificata · 3 contro 3	랭크 경기 찾기 · 3대3
 Finish your current action first.	Дождитесь завершения действия.	Erst die Aktion beenden.	Terminez votre action.	请先完成当前动作。	Completa prima l’azione.	현재 동작을 먼저 끝내세요.
+Gale	Шквал	Sturm	Bourrasque	疾风	Burrasca	돌풍
 Gauntlets of White Ash	Перчатки Белого пепла	Panzerhandschuhe der Weißen Asche	Gantelets des Cendres blanches	白烬护手	Guanti d’arme della Cenere Bianca	백색 재의 건틀릿
 Gauntlets of the Last Vigil	Перчатки Последнего дозора	Panzerhandschuhe der Letzten Wache	Gantelets de la Dernière Veille	终夜守望护手	Guanti d’arme dell’Ultima Veglia	마지막 파수의 건틀릿
 Gauntlets of the Thorn King	Перчатки Тернового короля	Panzerhandschuhe des Dornenkönigs	Gantelets du Roi des épines	荆棘王护手	Guanti d’arme del Re delle Spine	가시왕의 건틀릿
@@ -173,6 +183,7 @@ Iron Sword	Железный меч	Eisenschwert	Épée en fer	铁剑	Spada di fe
 Iron scales cover the toes like the back of a wyrm. Black thorns pierce the metal.	Стопы покрыты железной чешуёй, словно спина дракона. Металл пронзают чёрные шипы.	Eisenschuppen bedecken die Zehen wie einen Drachenrücken. Schwarze Dornen durchbohren das Metall.	Des écailles de fer couvrent les orteils comme le dos d’un dragon. Des épines noires percent le métal.	铁鳞如龙背般覆盖脚趾。黑刺穿透金属。	Scaglie di ferro coprono le dita come il dorso di un drago. Spine nere trafiggono il metallo.	용의 등 같은 쇠비늘이 발가락을 감싼다. 검은 가시가 금속을 꿰뚫는다.
 Iron scales cover the toes like the back of a wyrm. Cast from a chapel bell.	Стопы покрыты железной чешуёй, словно спина дракона. Отлито из колокола часовни.	Eisenschuppen bedecken die Zehen wie einen Drachenrücken. Aus einer Kapellenglocke gegossen.	Des écailles de fer couvrent les orteils comme le dos d’un dragon. Métal issu d’une cloche de chapelle.	铁鳞如龙背般覆盖脚趾。由小教堂的钟熔铸而成。	Scaglie di ferro coprono le dita come il dorso di un drago. Metallo di una campana di cappella.	용의 등 같은 쇠비늘이 발가락을 감싼다. 예배당 종을 녹여 만들었다.
 Iron scales cover the toes like the back of a wyrm. Tempered in glacial water.	Стопы покрыты железной чешуёй, словно спина дракона. Закалено в ледниковой воде.	Eisenschuppen bedecken die Zehen wie einen Drachenrücken. In Gletscherwasser gehärtet.	Des écailles de fer couvrent les orteils comme le dos d’un dragon. Métal trempé dans l’eau d’un glacier.	铁鳞如龙背般覆盖脚趾。以冰川之水淬炼。	Scaglie di ferro coprono le dita come il dorso di un drago. Tempra in acqua glaciale.	용의 등 같은 쇠비늘이 발가락을 감싼다. 빙하수에 담금질했다.
+Ironbark	Железная кора	Eisenrinde	Écorce de fer	铁皮	Corteccia ferrea	강철 껍질
 Items acquired	Получено предметов	Erhaltene Gegenstände	Objets obtenus	获得物品	Oggetti ottenuti	획득한 아이템
 Join custom lobby	Войти в своё лобби	Eigener Lobby beitreten	Rejoindre un salon personnalisé	加入自定义大厅	Entra in una lobby personalizzata	사용자 지정 로비 참가
 Join with code	Войти по коду	Mit Code beitreten	Rejoindre avec un code	使用代码加入	Entra con codice	코드로 참가
@@ -183,6 +194,7 @@ King damage	Урон королю	Schaden am König	Dégâts au roi	对国王伤
 Land a heavy attack	Попадите тяжёлой атакой	Triff mit einem schweren Angriff	Réussir une attaque lourde	命中一次重攻击	Colpisci con un attacco pesante	강공격을 적중시키세요
 Land a light attack	Попадите лёгкой атакой	Triff mit einem leichten Angriff	Réussir une attaque légère	命中一次轻攻击	Colpisci con un attacco leggero	약공격을 적중시키세요
 Language	Язык	Sprache	Langue	语言	Lingua	언어
+Last Vigil	Последний дозор	Letzte Wacht	Dernière veille	最后守望	Ultima veglia	최후의 파수
 Last match results	Итоги последнего матча	Ergebnis der letzten Partie	Résultats de la dernière partie	上一局结果	Risultati dell’ultima partita	지난 경기 결과
 Learn	Изучить	Erlernen	Apprendre	学习	Apprendi	습득
 Learn this skill first.	Сначала изучите навык.	Erst Fertigkeit erlernen.	Apprenez cette compétence.	请先学习技能。	Impara prima questa abilità.	먼저 스킬을 배우세요.
@@ -207,6 +219,7 @@ Loot the camp chest	Заберите добычу из сундука лагер
 MISSING	НЕ ХВАТАЕТ	FEHLT	MANQUE	不足	MANCA	부족
 Magic	Магия	Magie	Magie	魔法	Magia	마법
 Magic Mine	Магическая мина	Magische Mine	Mine magique	魔法地雷	Mina magica	마법 지뢰
+MagicalDefense	Защита от магии	Magieabwehr	Défense magique	魔法防御	Difesa magica	마법 방어력
 Main menu	Главное меню	Hauptmenü	Menu principal	主菜单	Menu principale	메인 메뉴
 MainHand	Основная рука	Haupthand	Main principale	主手	Mano principale	주 무기
 Mana Potion	Зелье маны	Manatrank	Potion de mana	法力药水	Pozione di mana	마나 물약
@@ -215,8 +228,13 @@ Master volume	Общая громкость	Gesamtlautstärke	Volume général	�
 Match duration	Длительность матча	Spieldauer	Durée de la partie	对局时长	Durata partita	경기 시간
 Match menu	Меню матча	Spielmenü	Menu de la partie	对局菜单	Menu partita	경기 메뉴
 Match results	Результаты матча	Spielergebnis	Résultats de la partie	对局结果	Risultati della partita	경기 결과
+MaxHealth	Макс. здоровье	Max. Leben	PV max.	生命上限	PS massimi	최대 체력
+MaxMana	Макс. мана	Max. Mana	Mana max.	法力上限	Mana massimo	최대 마나
+MaxStamina	Макс. выносливость	Max. Ausdauer	Endurance max.	耐力上限	Vigore massimo	최대 기력
 Medium	Средняя	Mittel	Moyen	中	Medio	보통
+Mirror · Return {0}% of magic damage taken.	Зеркало · Отражает {0}% полученного магического урона.	Spiegel · Wirft {0}% des erlittenen Magieschadens zurück.	Miroir · Renvoie {0}% des dégâts magiques subis.	镜返 · 反弹所受魔法伤害的{0}%。	Specchio · Riflette il {0}% dei danni magici subiti.	거울 · 받은 마법 피해의 {0}% 반사.
 Misc	Прочее	Sonstiges	Divers	杂项	Altro	기타
+Moonwell	Лунный источник	Mondbrunnen	Puits de lune	月井	Pozzo lunare	달샘
 Mouse sensitivity	Чувствительность мыши	Mausempfindlichkeit	Sensibilité de la souris	鼠标灵敏度	Sensibilità del mouse	마우스 감도
 Move backward	Движение назад	Rückwärts bewegen	Reculer	后退	Indietreggia	뒤로 이동
 Move forward	Движение вперёд	Vorwärts bewegen	Avancer	前进	Avanza	앞으로 이동
@@ -295,6 +313,7 @@ Recover stamina	Восстановите выносливость	Erhole deine A
 Reduce 3D render scale to 75%	Снизить разрешение 3D до 75%	3D-Renderskalierung auf 75 % senken	Réduire le rendu 3D à 75 %	将 3D 渲染比例降至 75%	Riduci il rendering 3D al 75%	3D 렌더링 비율을 75%로 낮추기
 Reduces movement speed temporarily.	На время снижает скорость передвижения.	Verlangsamt die Bewegung vorübergehend.	Ralentit temporairement les déplacements.	暂时降低移动速度。	Riduce temporaneamente la velocità.	일시적으로 이동 속도가 감소합니다.
 Remove the shield first.	Сначала сними щит.	Lege zuerst den Schild ab.	Retirez d’abord le bouclier.	请先卸下盾牌。	Prima togli lo scudo.	먼저 방패를 해제하세요.
+Replacing	Вместо	Ersetzt	Remplace	替换	Sostituisce	교체 대상
 Replay training	Повторить тренировку	Training wiederholen	Rejouer l’entraînement	重玩训练	Ripeti allenamento	훈련 다시 하기
 Requirements (base + allocated):	Требования (база + вложенные очки)	Voraussetzungen (Basis + Punkte)	Prérequis (base + points)	需求（基础 + 加点）	Requisiti (base + punti)	요구 사항 (기본 + 배분)
 Requires six human players	Требуется шесть игроков	Sechs menschliche Spieler erforderlich	Six joueurs humains requis	需要六名真人玩家	Richiede sei giocatori umani	실제 플레이어 6명 필요
@@ -319,6 +338,7 @@ Sabatons of the Last Vigil	Сабатоны Последнего дозора	Ei
 Sabatons of the Thorn King	Сабатоны Тернового короля	Eisenschuhe des Dornenkönigs	Solerets du Roi des épines	荆棘王铁靴	Calzari del Re delle Spine	가시왕의 철화
 Save name	Сохранить имя	Namen speichern	Enregistrer le nom	保存名称	Salva nome	이름 저장
 Scout Armor	Доспех разведчика	Späherrüstung	Armure d’éclaireur	斥候护甲	Armatura da esploratore	정찰병 갑옷
+Second wind · Direct kills restore 12 HP. Does not stack.	Второе дыхание · Убийство прямым ударом даёт 12 ОЗ. Не суммируется.	Zweiter Atem · Direkte Todesstöße heilen 12 LP. Nicht stapelbar.	Second souffle · Tuer d’un coup direct rend 12 PV. Non cumulable.	再起 · 直接击杀恢复12点生命，不叠加。	Secondo fiato · Le uccisioni dirette curano 12 PS. Non cumulabile.	재기 · 직접 처치 시 체력 12 회복. 중첩 불가.
 Select a slot to inspect it. Hover an item for its tooltip.	Выберите ячейку. Наведите курсор на предмет для подсказки.	Wähle einen Platz aus. Fahre für Infos über einen Gegenstand.	Sélectionnez un emplacement. Survolez un objet pour afficher son infobulle.	选择栏位查看，悬停在物品上可显示提示。	Seleziona uno slot. Passa sopra un oggetto per i dettagli.	슬롯을 선택하세요. 아이템 위에 커서를 두면 도움말이 표시됩니다.
 Select a slot with {0} or {1} and assign with {2}.	Выберите ячейку клавишами {0} и {1}, затем нажмите {2}.	Platz mit {0} oder {1} wählen und mit {2} zuweisen.	Sélectionnez avec {0} ou {1} et assignez avec {2}.	用 {0} 或 {1} 选择栏位，按 {2} 分配。	Scegli con {0} o {1} e assegna con {2}.	{0} 또는 {1}로 선택 후 {2}로 지정하세요.
 Select an item.	Выберите предмет.	Gegenstand auswählen.	Sélectionnez un objet.	选择物品。	Seleziona un oggetto.	아이템을 선택하세요.
@@ -341,6 +361,8 @@ Skills & progression	Навыки и развитие	Fertigkeiten und Fortschri
 Skills and skill points reset each session. Requirements use base + allocated attributes.	Навыки и очки сбрасываются после матча. Требования учитывают базовые и вложенные характеристики.	Fertigkeiten und Punkte werden zurückgesetzt. Voraussetzungen nutzen Basiswerte und verteilte Punkte.	Les compétences et points sont réinitialisés à chaque partie. Les prérequis incluent les attributs de base et attribués.	技能与技能点每局重置。要求按基础与已分配属性计算。	Abilità e punti si azzerano a ogni sessione. I requisiti includono attributi base e assegnati.	스킬과 포인트는 경기마다 초기화됩니다. 요구 조건은 기본 및 배분 능력치를 합산합니다.
 Slot	Ячейка	Platz	Emplacement	栏位	Slot	슬롯
 Slow Trap	Замедляющая ловушка	Verlangsamungsfalle	Piège de ralentissement	减速陷阱	Trappola rallentante	감속 함정
+Soul feast · Direct kills restore 12 HP and 15 mana. Does not stack.	Пир душ · Убийство прямым ударом даёт 12 ОЗ и 15 маны. Не суммируется.	Seelenmahl · Direkte Todesstöße geben 12 LP und 15 Mana. Nicht stapelbar.	Festin d’âmes · Tuer d’un coup direct rend 12 PV et 15 mana. Non cumulable.	噬魂 · 直接击杀恢复12点生命和15点法力，不叠加。	Banchetto di anime · Le uccisioni dirette ridanno 12 PS e 15 mana. Non cumulabile.	영혼의 만찬 · 직접 처치 시 체력 12와 마나 15 회복. 중첩 불가.
+Soul siphon · Staff strikes and spell hits heal for {0}% of damage.	Жатва душ · Удары посохом и заклинания возвращают {0}% урона в виде ОЗ.	Seelenraub · Stabtreffer und Zauber heilen um {0}% des Schadens.	Siphon d’âme · Les coups de bâton et sorts rendent {0}% des dégâts en PV.	汲魂 · 法杖和法术命中时回复伤害量{0}%的生命。	Risucchio · Colpi di bastone e magie curano il {0}% dei danni.	영혼 흡수 · 지팡이와 주문 적중 시 피해의 {0}%만큼 체력 회복.
 Spear	Копьё	Speer	Lance	长矛	Lancia	창
 Spectate next ally	Наблюдать за следующим союзником	Nächsten Verbündeten beobachten	Observer l’allié suivant	观战下一名队友	Osserva l’alleato successivo	다음 아군 관전
 Spectate previous ally	Наблюдать за предыдущим союзником	Vorherigen Verbündeten beobachten	Observer l’allié précédent	观战上一名队友	Osserva l’alleato precedente	이전 아군 관전
@@ -352,6 +374,7 @@ Stamina Potion	Зелье выносливости	Ausdauertrank	Potion d’endu
 Stamina potion	Зелье выносливости	Ausdauertrank	Potion d’endurance	耐力药水	Pozione di vigore	기력 물약
 Start match	Начать матч	Partie starten	Lancer la partie	开始对局	Avvia partita	경기 시작
 Stone Warden	Каменный страж	Steinwächter	Gardien de pierre	岩石守卫	Guardiano di pietra	돌 수호자
+Stormcall · Lightning jumps to {0} nearby enemies within 5 m.	Зов грозы · Молния бьёт по соседним врагам в радиусе 5 м. Целей до {0}.	Sturmruf · Der Blitz trifft bis zu {0} weitere Gegner in 5 m.	Orage · La foudre frappe jusqu’à {0} autres cibles à 5 m.	唤雷 · 闪电跳向5米内至多{0}个敌人。	Tempesta · Il fulmine colpisce fino a {0} altri nemici entro 5 m.	폭풍 · 5m 내 다른 적 최대 {0}명에게 번개 전이.
 Strength	Сила	Stärke	Force	力量	Forza	힘
 Survival	Выживание	Überleben	Survie	生存	Sopravvivenza	생존
 Sword	Меч	Schwert	Épée	剑	Spada	검
@@ -390,6 +413,7 @@ The string hums a second time after the arrow is gone. Cast from a chapel bell.	
 The string hums a second time after the arrow is gone. Tempered in glacial water.	Тетива поёт дважды, когда стрела уже в полёте. Закалено в ледниковой воде.	Die Sehne singt erneut, wenn der Pfeil längst fort ist. In Gletscherwasser gehärtet.	La corde chante à nouveau après le départ de la flèche. Métal trempé dans l’eau d’un glacier.	箭离弦后，弓弦还会再鸣一次。以冰川之水淬炼。	La corda canta ancora dopo il volo della freccia. Tempra in acqua glaciale.	화살이 떠난 뒤 시위가 다시 울린다. 빙하수에 담금질했다.
 This key is reserved. Choose another key.	Эта клавиша зарезервирована. Выберите другую.	Diese Taste ist reserviert. Wähle eine andere.	Cette touche est réservée. Choisissez-en une autre.	此按键已保留，请选择其他按键。	Questo tasto è riservato. Scegline un altro.	예약된 키입니다. 다른 키를 선택하세요.
 This weapon requires both hands.	Это оружие занимает обе руки.	Diese Waffe erfordert beide Hände.	Cette arme nécessite les deux mains.	此武器需要双手使用。	Questa arma richiede entrambe le mani.	이 무기는 양손으로 사용해야 합니다.
+Thorn King	Терновый король	Dornenkönig	Roi des épines	荆棘之王	Re di spine	가시왕
 Toggle target lock	Захватить или отпустить цель	Zielerfassung umschalten	Activer ou désactiver le verrouillage	切换目标锁定	Attiva o disattiva il puntamento	대상 고정 전환
 Training complete	Тренировка завершена	Training abgeschlossen	Entraînement terminé	训练完成	Allenamento completato	훈련 완료
 Training grounds	Тренировочная площадка	Trainingsplatz	Terrain d’entraînement	训练场	Campo di addestramento	훈련장
@@ -411,6 +435,8 @@ Ward of the Thorn King	Щит Тернового короля	Schild des Dornenk
 Warrior	Воин	Krieger	Guerrier	战士	Guerriero	전사
 Weapon	Оружие	Waffe	Arme	武器	Arma	무기
 Weight	Вес	Gewicht	Poids	重量	Peso	무게
+White Ash	Белый пепел	Weiße Asche	Cendre blanche	白烬	Cenere bianca	흰 재
+Winterbind · Three hits in 5 s freeze for {0:0.0} s.	Оковы зимы · Три удара за 5 с замораживают цель на {0:0.0} с.	Winterbann · Drei Treffer in 5 s frieren das Ziel für {0:0.0} s ein.	Entrave d’hiver · Trois coups en 5 s gèlent la cible pendant {0:0.0} s.	冬缚 · 5秒内命中三次，冻结目标{0:0.0}秒。	Gelo · Tre colpi in 5 s congelano il bersaglio per {0:0.0} s.	겨울의 속박 · 5초 내 3회 적중 시 {0:0.0}초 동안 빙결.
 XP earned	Получено опыта	Verdiente EP	EXP gagnée	获得经验	PE guadagnati	획득 경험치
 need +{0}	нужно ещё {0}	weitere {0} nötig	encore {0} requis	还需 {0}	servono altri {0}	{0} 더 필요
 {0} (preset)	{0} (сборка)	{0} (Vorlage)	{0} (préréglage)	{0}（预设）	{0} (configurazione)	{0}(프리셋)

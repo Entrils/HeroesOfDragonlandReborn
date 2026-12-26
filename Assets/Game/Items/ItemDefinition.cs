@@ -31,6 +31,21 @@ namespace HeroesOfDragonland.Items
         public DeployableDefinition Deployable => deployable;
 
         public string Id => id;
+        public int Enchantment { get; private set; }
+        public string BaseId { get; private set; }
+
+        internal ItemDefinition EnchantedCopy(int roll)
+        {
+            var copy = Instantiate(this);
+            copy.hideFlags = HideFlags.HideAndDontSave;
+            copy.name = name;
+            copy.BaseId = id;
+            copy.id = RelicRules.VariantId(id, roll);
+            copy.Enchantment = roll;
+            Array.Resize(ref copy.statModifiers, (copy.statModifiers?.Length ?? 0) + 1);
+            copy.statModifiers[copy.statModifiers.Length - 1] = RelicRules.Enchantment(roll, rarity);
+            return copy;
+        }
         public string DisplayName => displayName;
         public string Description => description;
         public Sprite Icon => icon;

@@ -186,6 +186,10 @@ namespace HeroesOfDragonland.Multiplayer
             var player = target.GetComponent<NetworkPlayerCombat>();
             return player != null && player.Runner == Runner && player.IsAdmitted() && target.IsAlive;
         }
+        internal bool AllowsRelic(GameObject source) => CanSimulateEnemy && !stats.IsDead
+            && source.TryGetComponent<NetworkPlayerCombat>(out var attacker) && attacker.CanApplyRelic(Runner)
+            && HeroesOfDragonland.Teams.TeamIdentity.CanDamage(source, gameObject);
+
         public bool AllowsDamage(GameObject source)
         {
             if (!CanSimulateEnemy || stats.IsDead || source == null) return false;

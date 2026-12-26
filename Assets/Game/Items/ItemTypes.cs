@@ -28,6 +28,12 @@ namespace HeroesOfDragonland.Items
     [Serializable]
     public struct ItemStatModifier
     {
+        internal ItemStatModifier(ItemStat attribute, float amount)
+        {
+            stat = attribute;
+            operation = StatModifierOperation.Flat;
+            value = amount;
+        }
         [SerializeField] private ItemStat stat;
         [SerializeField] private StatModifierOperation operation;
         [Tooltip("Flat amount, or fractional percent: 0.1 means +10%. Negative values are penalties.")]

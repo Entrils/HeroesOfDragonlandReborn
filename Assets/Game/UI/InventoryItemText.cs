@@ -9,7 +9,7 @@ namespace HeroesOfDragonland.UI
     {
         internal static string Heading(ItemDefinition item, bool localized = true)
             => !localized ? item.DisplayName + System.Environment.NewLine + item.Rarity + " | " + item.Category + System.Environment.NewLine
-                : L.Tr(item.DisplayName) + System.Environment.NewLine + L.Tr(item.Rarity.ToString()) + " | " + L.Tr(item.Category.ToString()) + System.Environment.NewLine;
+                : RelicText.Name(item) + System.Environment.NewLine + L.Tr(item.Rarity.ToString()) + " | " + L.Tr(item.Category.ToString()) + System.Environment.NewLine;
 
         public static string Describe(ItemDefinition item, int quantity, Equipment equipment, out bool requirementsMet, bool includeHeading = true, bool localized = false)
         {
@@ -19,6 +19,12 @@ namespace HeroesOfDragonland.UI
             if (item == null) return Translate("Empty slot");
             var text = new StringBuilder();
             if (includeHeading) text.Append(Heading(item, localized));
+            bool showRelic = localized && !includeHeading && item.IsArsenal;
+            if (showRelic)
+            {
+                RelicText.Append(text, item, equipment);
+                if (text.Length != 0) text.AppendLine();
+            }
             text.AppendLine(Translate("Quantity") + ": " + quantity).AppendLine(Translate(item.Description));
             if (item.EquipmentSlot != EquipmentSlot.None) text.AppendLine(Translate("Slot") + ": " + Translate(item.EquipmentSlot == EquipmentSlot.Ring1 ? "Ring" : item.EquipmentSlot.ToString()));
             text.AppendLine(Translate("Weight") + ": " + item.Weight.ToString("0.##"));
@@ -45,11 +51,13 @@ namespace HeroesOfDragonland.UI
                 if (!met && known) text.Append(" (").Append(Format("need +{0}", (requirement.MinimumValue - current).ToString("0.##"))).Append(')');
                 text.AppendLine();
             }
-            if (item.StatModifiers.Count > 0)
+            int modifiers = item.StatModifiers.Count - (showRelic && item.Enchantment != 0 ? 1 : 0);
+            if (modifiers > 0)
             {
                 text.AppendLine().AppendLine(Translate("Effects when equipped:"));
-                foreach (var modifier in item.StatModifiers)
+                for (int i = 0; i < modifiers; ++i)
                 {
+                    var modifier = item.StatModifiers[i];
                     float value = modifier.Operation == StatModifierOperation.AdditivePercent ? modifier.Value * 100 : modifier.Value;
                     text.Append(Translate(modifier.Stat == ItemStat.Armor ? "Physical defense" : modifier.Stat.ToString())).Append(' ').Append(value >= 0 ? "+" : "").Append(value.ToString("0.##"))
                         .AppendLine(modifier.Operation == StatModifierOperation.AdditivePercent ? "%" : "");

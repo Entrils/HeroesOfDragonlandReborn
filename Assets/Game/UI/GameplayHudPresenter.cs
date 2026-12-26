@@ -26,6 +26,7 @@ namespace HeroesOfDragonland.UI
         public NetworkObject LocalActor => actor;
         internal bool IsLockedTarget(CharacterStats candidate) => target != null && targetStats == candidate;
         public GameplayHudView View => view;
+        private Inventory lootInventory;
         private QuickItemSlots quickItems;
         private HeroesOfDragonland.Skills.SessionSkills sessionSkills;
         private float refreshSkillsAt;
@@ -90,6 +91,9 @@ namespace HeroesOfDragonland.UI
             => match.Runner.TryFindObject(id, out var obj) && obj != null ? obj.GetComponent<CharacterStats>() : null;
         private void BindPlayer(NetworkObject value)
         {
+            if (lootInventory != null) lootInventory.RareLoot -= view.ShowLoot;
+            lootInventory = value != null ? value.GetComponent<Inventory>() : null;
+            if (lootInventory != null) lootInventory.RareLoot += view.ShowLoot;
             BindContext(value);
             if (stats != null) { stats.HealthChanged -= view.SetHealth; stats.StaminaChanged -= view.SetStamina; stats.ManaChanged -= view.SetMana; }
             if (progression != null) progression.Changed -= RefreshProgression;

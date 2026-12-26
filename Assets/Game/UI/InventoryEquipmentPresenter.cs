@@ -203,7 +203,8 @@ namespace HeroesOfDragonland.UI
             canEquip &= conflict.Length == 0;
             bool canUnequip = selectedEquipment != EquipmentSlot.None && valid && room && block.Length == 0;
             view.SetDetails(description, canEquip, canUnequip,
-                selected != null && (selected.Category == ItemCategory.Consumable || selected.Category == ItemCategory.Deployable), selected);
+                selected != null && (selected.Category == ItemCategory.Consumable || selected.Category == ItemCategory.Deployable), selected,
+                selectedIndex >= 0 ? RelicText.Compare(equipment, selected) : null);
             bool confirming = selected != null && block.Length == 0 && confirmDiscardUntil > Time.unscaledTime;
             view.SetDiscard(selectedIndex >= 0 && selected != null, block.Length == 0 && quantity > 0, confirming);
             string message = block.Length > 0 ? block : conflict.Length > 0 ? conflict : feedback;

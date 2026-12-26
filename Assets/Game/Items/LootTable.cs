@@ -110,9 +110,9 @@ namespace HeroesOfDragonland.Items
                     if (weight <= 0) continue;
                     selection -= weight;
                     if (selection >= 0) continue;
-                    rolled.Add(new InventorySlot(entry.Item.Id, random.Next(entry.Minimum, entry.Maximum + 1)));
+                    rolled.Add(new InventorySlot(RelicRules.DropId(entry.Item, random), random.Next(entry.Minimum, entry.Maximum + 1)));
                     if (entry.Item.IsBow)
-                        rolled.Add(new InventorySlot(RollQuiver(entry.Item, random, upgradedWeight).Id, 1));
+                        rolled.Add(new InventorySlot(RelicRules.DropId(RollQuiver(entry.Item, random, upgradedWeight), random), 1));
                     break;
                 }
             }

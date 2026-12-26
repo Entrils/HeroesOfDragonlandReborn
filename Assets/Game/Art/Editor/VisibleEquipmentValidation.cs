@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using HeroesOfDragonland.Combat;
+using HeroesOfDragonland.Stats;
 using HeroesOfDragonland.EquipmentSystem;
 using HeroesOfDragonland.InventorySystem;
 using HeroesOfDragonland.Items;
@@ -115,6 +117,176 @@ namespace HeroesOfDragonland.Art.Editor
             var host = new GameObject("Temporary M58 validation").AddComponent<ArtPipelineValidationHost>();
             host.StartCoroutine(Run(host.gameObject));
         }
+        [MenuItem("Heroes of Dragonland/Characters/Run Relics Play Validation (M103)")]
+        public static void CheckRelics()
+        {
+            Check(Application.isPlaying, "M103 requires Play Mode");
+            var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>("Assets/Game/Data/Items/TestItemCatalog.asset");
+            var table = AssetDatabase.LoadAssetAtPath<LootTable>("Assets/Game/Data/Battlefield/HighLoot.asset");
+            Check(catalog.TryValidate(out var error), error);
+            Check(table.TryValidate(catalog, out error), error);
+            var random = new System.Random(103);
+            var remote = UnityEngine.Object.Instantiate(catalog);
+            try
+            {
+                using var replica = new Fixture(remote, false);
+                var gear = replica.Equipment;
+                long revision = 0;
+                ItemDefinition loot = null;
+                for (int i = 0; i < 50 && !loot; i++)
+                {
+                    Check(table.TryRoll(random, out var drops, out error), error);
+                    foreach (var drop in drops)
+                    {
+                        Check(catalog.TryGet(drop.ItemId, out var item), "Resolve chest roll");
+                        if (!item.IsArsenal) continue;
+                        Check(item.Enchantment > 0 && item.Enchantment <= 5, "High camp enchantment");
+                        Check(catalog.TryGet(item.BaseId, out var original) && original.Enchantment == 0 &&
+                            item.StatModifiers.Count == original.StatModifiers.Count + 1, "Template remains unchanged");
+                        loot = item;
+                        break;
+                    }
+                }
+                Check(loot != null, "No enchanted roll");
+                var ids = new string[EquipmentSlots.Count];
+                ids[(int)loot.EquipmentSlot - 1] = loot.Id;
+                Check(Snapshot(gear, ++revision, ids), "Apply enchanted snapshot");
+                var copy = gear.GetItem(loot.EquipmentSlot);
+                Check(copy != loot && copy.Enchantment == loot.Enchantment && copy.BaseId == loot.BaseId &&
+                    copy.StatModifiers.Last().Equals(loot.StatModifiers.Last()), "Independent catalog reconstruction");
+
+                foreach (var order in new[] { ArmorOrder.Vigil, ArmorOrder.Rime, ArmorOrder.Briar })
+                {
+                    Array.Clear(ids, 0, ids.Length);
+                    var pieces = catalog.Items.Where(x => RelicRules.Order(x) == order && x.Rarity == ItemRarity.Common).ToArray();
+                    Check(pieces.Length == 6, "Six pieces per set");
+                    Check(Snapshot(gear, ++revision, ids), "Empty equipment");
+                    for (int i = 0; i < 6; i++)
+                    {
+                        var piece = pieces[i];
+                        var bonus = RelicRules.Bonus(order, i < 2 ? 2 : 4);
+                        float predicted = gear.PreviewStat(bonus.Stat, 0, piece.EquipmentSlot, piece);
+                        Check(gear.SetCount(order) == i && gear.Revision == revision, "Preview mutated gear");
+                        ids[(int)piece.EquipmentSlot - 1] = piece.Id;
+                        Check(Snapshot(gear, ++revision, ids) && gear.SetCount(order) == i + 1, "Armor count");
+                        float actual = gear.GetModifiedStat(bonus.Stat, 0);
+                        Check(Mathf.Approximately(predicted, actual), "Preview mismatch");
+                        if (i != 1 && i != 3) continue;
+                        float raw = pieces.Take(i + 1).SelectMany(x => x.StatModifiers)
+                            .Where(x => x.Stat == bonus.Stat).Sum(x => x.Value);
+                        Check(Mathf.Approximately(actual, raw + bonus.Value), "Set bonus missing or counted twice");
+                    }
+                }
+                CheckRelicDamage(catalog, replica, ref revision);
+                Debug.Log("M103 passed. Enchantments, replica, set thresholds, previews and six combat powers.");
+            }
+            finally { UnityEngine.Object.Destroy(remote); }
+        }
+
+        private static void CheckRelicDamage(ItemCatalog catalog, Fixture replica, ref long revision)
+        {
+            using var source = new Fixture(catalog, false);
+            using var extra = new Fixture(catalog, true);
+            var attacker = source.Root.AddComponent<DamageReceiver>();
+            var target = replica.Root.AddComponent<DamageReceiver>();
+            var neighbor = extra.Root.AddComponent<DamageReceiver>();
+            var owner = attacker.GetComponent<CharacterStats>();
+            var health = target.GetComponent<CharacterStats>();
+            var bystander = neighbor.GetComponent<CharacterStats>();
+            var ids = new string[EquipmentSlots.Count];
+            Check(Snapshot(replica.Equipment, ++revision, ids), "Clear armor");
+            var hit = typeof(DamageReceiver).GetMethod("TakeDamage", BindingFlags.Instance | BindingFlags.NonPublic,
+                null, new[] { typeof(float), typeof(GameObject), typeof(string), typeof(DamageImpact?) }, null);
+            ItemDefinition Gear(string name) => catalog.Items.Single(x => x.name == "Vigil" + name + "Rare");
+            void Strike(string name, ImpactWeapon weapon)
+            {
+                var contact = new DamageImpact(weapon, target.transform.position, Vector3.forward,
+                    relic: name == null ? null : Gear(name));
+                hit.Invoke(target, new object[] { 10f, source.Root, "M103 test", contact });
+            }
+
+            health.ResetToFull();
+            Strike("Sword", ImpactWeapon.Sword);
+            health.TickRegeneration(4);
+            Check(Mathf.Approximately(health.CurrentHealth, health.MaxHealth - 19), "Three burn ticks");
+            health.ResetToFull();
+            Strike("Sword", ImpactWeapon.Sword);
+            health.ResetToFull();
+            health.TickRegeneration(4);
+            Check(health.CurrentHealth == health.MaxHealth, "Burn carried into respawn");
+            Strike("Spear", ImpactWeapon.Spear);
+            health.TickRegeneration(5.1f);
+            Strike("Spear", ImpactWeapon.Spear);
+            Strike("Spear", ImpactWeapon.Spear);
+            var defense = target.GetComponent<CombatDefense>();
+            Check(!defense.IsStaggered, "Expired buildup counted");
+            Strike("Spear", ImpactWeapon.Spear);
+            Check(defense.IsStaggered && defense.LastInterrupt == DefenseInterrupt.Frozen, "Freeze");
+            health.TickRegeneration(3);
+            health.ResetToFull();
+            for (int i = 0; i < 3; i++) Strike("Greataxe", ImpactWeapon.Greatsword);
+            Check(Mathf.Approximately(health.CurrentHealth, health.MaxHealth - 50), "Rend triggers once");
+            owner.ApplyDamage(30);
+            float before = owner.CurrentHealth;
+            Strike("Staff", ImpactWeapon.Magic);
+            Check(Mathf.Approximately(owner.CurrentHealth, before + 1.2f), "Siphon uses actual damage");
+
+            target.transform.position = new Vector3(7000, 100, 7000);
+            neighbor.transform.position = target.transform.position + 2 * Vector3.right;
+            extra.Root.AddComponent<BoxCollider>().center = Vector3.up;
+            Physics.SyncTransforms();
+            Strike("Bow", ImpactWeapon.Bow);
+            Check(Mathf.Approximately(bystander.CurrentHealth, bystander.MaxHealth - 5.5f), "Storm jump");
+            ids[1] = Gear("Shield").Id;
+            Check(Snapshot(replica.Equipment, ++revision, ids), "Mirror shield");
+            before = owner.CurrentHealth;
+            float prior = health.CurrentHealth;
+            Strike(null, ImpactWeapon.Magic);
+            Check(Mathf.Abs(owner.CurrentHealth - before + (prior - health.CurrentHealth) * .2f) < .001f,
+                "Mirror reflects post-defense damage once");
+
+            // Exercise full-set triggers on real health and stamina pools.
+            long loadout = 0;
+            void Wear(ArmorOrder set)
+            {
+                var armor = new string[EquipmentSlots.Count];
+                foreach (var piece in catalog.Items.Where(x => x.Rarity == ItemRarity.Common &&
+                    RelicRules.Order(x) == set))
+                    armor[(int)piece.EquipmentSlot - 1] = piece.Id;
+                Check(Snapshot(source.Equipment, ++loadout, armor), "Equip " + set);
+            }
+            Check(Snapshot(replica.Equipment, ++revision, new string[EquipmentSlots.Count]), "Remove mirror shield");
+            health.ResetToFull();
+            Wear(ArmorOrder.Rime);
+            Check(owner.TrySpendStamina(20), "Spend stamina");
+            float stamina = owner.CurrentStamina;
+            Strike(null, ImpactWeapon.Unarmed);
+            Check(Mathf.Approximately(owner.CurrentStamina, stamina + 5), "White Ash recovery");
+            Wear(ArmorOrder.Briar);
+            before = owner.CurrentHealth;
+            Strike(null, ImpactWeapon.Unarmed);
+            Check(Mathf.Approximately(owner.CurrentHealth, before + .6f), "Thorn King recovery");
+            Wear(ArmorOrder.Vigil);
+            attacker.GetComponent<CombatDefense>().SetBlockIntent(true, false);
+            before = owner.CurrentHealth;
+            float taken = attacker.TakeDamage(10, target.gameObject);
+            Check(Mathf.Approximately(owner.CurrentHealth, before - taken + 4), "Last Vigil recovery");
+            attacker.GetComponent<CombatDefense>().SetBlockIntent(false, false);
+
+            var rings = new string[EquipmentSlots.Count];
+            rings[8] = catalog.Items.Single(x => x.name == "VigilRingLegendary").Id;
+            rings[9] = catalog.Items.Single(x => x.name == "RimeRingArcane").Id;
+            Check(Snapshot(source.Equipment, ++loadout, rings), "Two high-tier passives");
+            owner.ApplyDamage(30);
+            Check(owner.TrySpendMana(30), "Spend mana");
+            before = owner.CurrentHealth;
+            float mana = owner.CurrentMana;
+            health.ApplyDamage(health.CurrentHealth - 5);
+            Strike(null, ImpactWeapon.Unarmed);
+            Check(health.IsDead && Mathf.Approximately(owner.CurrentHealth, before + 12) &&
+                Mathf.Approximately(owner.CurrentMana, mana + 15), "Only the strongest kill effect applies");
+        }
+
         private static void CheckArsenal()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>("Assets/Game/Data/Items/TestItemCatalog.asset");

@@ -27,6 +27,7 @@ namespace HeroesOfDragonland.Combat
         private float speed;
         private float damage;
         private string releasedFrom;
+        private ItemDefinition releasedItem;
         private bool inFlight;
         private RaycastHit[] hits = new RaycastHit[16];
         private Collider[] overlaps = new Collider[8];
@@ -110,7 +111,7 @@ namespace HeroesOfDragonland.Combat
                 if (target != null)
                 {
                     ResolvingHit = true;
-                    try { target.TakeDamage(damage, owner, releasedFrom, new DamageImpact(ImpactWeapon.Bow, hit.point, Direction), out confirmed); }
+                    try { target.TakeDamage(damage, owner, releasedFrom, new DamageImpact(ImpactWeapon.Bow, hit.point, Direction, relic: releasedItem), out confirmed); }
                     finally { ResolvingHit = false; }
                 }
                 Impact?.Invoke(hit.point, confirmed && (!owner.TryGetComponent<Fusion.NetworkObject>(out var net)
@@ -137,6 +138,7 @@ namespace HeroesOfDragonland.Combat
                 Impact?.Invoke(Position, false);
                 return;
             }
+            releasedItem = item;
             releasedFrom = item?.DisplayName ?? "Bow shot";
             distance = weapon.Range;
             speed = Profile.ProjectileSpeed * arrow.SpeedMultiplier;

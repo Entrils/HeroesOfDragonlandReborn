@@ -22,6 +22,7 @@ namespace HeroesOfDragonland.Combat
         private float damageMultiplier = 1f;
         private MeleeAttackDefinition committedDefinition;
         private WeaponDefinition committedWeapon;
+        private ItemDefinition committedItem;
         private string committedRecapAction;
         private WeaponMove committedMove;
         private WeaponMoveset committedMoveset;
@@ -125,6 +126,7 @@ namespace HeroesOfDragonland.Combat
             if (continuation) Finish(false);
             committedDefinition = profile;
             committedWeapon = weapon;
+            committedItem = gear?.GetItem(EquipmentSlot.MainHand);
             committedRecapAction = !spendStamina ? "Power Strike" : gear?.GetItem(EquipmentSlot.MainHand)?.DisplayName
                 ?? weapon?.Archetype.ToString() ?? "Unarmed strike";
             committedMove = move;
@@ -225,7 +227,7 @@ namespace HeroesOfDragonland.Combat
                         _ => ImpactWeapon.Unarmed
                     };
                     combatReceiver.TakeDamage(damage, gameObject, committedRecapAction,
-                        new DamageImpact(weapon, point, committedFacing, IsHeavy));
+                        new DamageImpact(weapon, point, committedFacing, IsHeavy, committedItem));
                 }
                 else receiver.TakeDamage(damage, gameObject);
             }

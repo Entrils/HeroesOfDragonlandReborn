@@ -1,6 +1,7 @@
 """Offline checks for the native catalog, 13 Blender atlases and actual camp assets."""
 from collections import Counter
 from pathlib import Path
+import uuid
 import random
 import re
 from PIL import Image
@@ -38,6 +39,7 @@ for order,series in enumerate(ORDERS):
             key = guid(file)
             item = read(file)
             assert known[key]==t and field(item,'arsenalModel') == name
+            assert field(item,'maximumStackSize')=='1'
             assert field(item,'equipmentSlot')==str(slot) and field(item,'arsenalTile')==str(order*7+k%7)
             assert all(locale[field(item,'displayName')]) and all(locale[field(item,'description')])
             assert '  statModifiers:\n  - stat:' in item and float(field(item,'weight'))>0
@@ -50,6 +52,29 @@ for order,series in enumerate(ORDERS):
                 assert 'guid:' in field(stats,'bow' if kind=='Bow' else 'moveset')
             arsenal.add(key)
 assert len(arsenal)==270
+
+# Mirror Guid.ToByteArray + new Guid(bytes) in RelicRules. The value in a
+# Fusion slot must identify exactly one base item and one enchantment.
+variant_ids = {}
+for key in arsenal:
+    if known[key] == 0:
+        continue
+    for roll in range(1, 6):
+        raw = bytearray(uuid.UUID(hex=key).bytes_le)
+        raw[0] ^= 0xad
+        raw[1] ^= 0x73
+        raw[15] ^= roll
+        variant = uuid.UUID(bytes_le=bytes(raw)).hex
+        assert variant not in known and variant not in variant_ids
+        assert len(variant) == 32
+        variant_ids[variant] = (key, roll)
+assert len(variant_ids) == 1125
+for series in ORDERS:
+    for tier in TIERS:
+        pieces = [read(OUT/(series+kind+tier+'.asset')) for kind,slot,*_ in GEAR if 3 <= slot <= 8]
+        assert sorted(int(field(item, 'equipmentSlot')) for item in pieces) == list(range(3, 9))
+        assert all(int(field(item, 'arsenalTile'))//7 == ORDERS.index(series) for item in pieces)
+print('Relics:', len(variant_ids), 'distinct variant IDs, 3 complete 6-piece sets at every rarity.')
 
 pairs = {}
 for order,series in enumerate(ORDERS):
