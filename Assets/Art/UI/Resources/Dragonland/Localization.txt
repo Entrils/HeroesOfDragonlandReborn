@@ -46,6 +46,7 @@ Bear Trap	Капкан	Bärenfalle	Piège à ours	捕兽夹	Tagliola	덫
 Binding cleared.	Назначение удалено.	Belegung entfernt.	Raccourci effacé.	绑定已清除。	Comando rimosso.	키 지정을 해제했습니다.
 Block / aim bow	Блок / прицеливание из лука	Blocken / mit dem Bogen zielen	Bloquer / viser à l’arc	格挡／弓箭瞄准	Blocca / mira con l’arco	방어 / 활 조준
 Block a strike	Заблокируйте удар	Blocke einen Schlag	Bloquer une attaque	格挡攻击	Blocca un colpo	공격을 막으세요
+Blood effects	Эффекты крови	Bluteffekte	Effets de sang	血液效果	Effetti del sangue	혈흔 효과
 Bloodletting · Three hits in 5 s deal {0} extra damage.	Кровопускание · Три удара за 5 с наносят ещё {0} урона.	Aderlass · Drei Treffer in 5 s verursachen {0} Extraschaden.	Saignée · Trois coups en 5 s infligent {0} dégâts supplémentaires.	放血 · 5秒内命中三次，额外造成{0}点伤害。	Salasso · Tre colpi in 5 s infliggono {0} danni extra.	출혈 · 5초 내 3회 적중 시 추가 피해 {0}.
 Bloodstone	Кровавик	Blutstein	Pierre de sang	血石	Pietra di sangue	혈석
 Boots	Ботинки	Stiefel	Bottes	战靴	Stivali	장화
@@ -444,6 +445,7 @@ Weight	Вес	Gewicht	Poids	重量	Peso	무게
 White Ash	Белый пепел	Weiße Asche	Cendre blanche	白烬	Cenere bianca	흰 재
 Winterbind · Three hits in 5 s freeze for {0:0.0} s.	Оковы зимы · Три удара за 5 с замораживают цель на {0:0.0} с.	Winterbann · Drei Treffer in 5 s frieren das Ziel für {0:0.0} s ein.	Entrave d’hiver · Trois coups en 5 s gèlent la cible pendant {0:0.0} s.	冬缚 · 5秒内命中三次，冻结目标{0:0.0}秒。	Gelo · Tre colpi in 5 s congelano il bersaglio per {0:0.0} s.	겨울의 속박 · 5초 내 3회 적중 시 {0:0.0}초 동안 빙결.
 XP earned	Получено опыта	Verdiente EP	EXP gagnée	获得经验	PE guadagnati	획득 경험치
+[{0}] Finish	[{0}] Добить	[{0}] Hinrichten	[{0}] Achever	[{0}] 处决	[{0}] Finisci	[{0}] 처형
 need +{0}	нужно ещё {0}	weitere {0} nötig	encore {0} requis	还需 {0}	servono altri {0}	{0} 더 필요
 {0} (preset)	{0} (сборка)	{0} (Vorlage)	{0} (préréglage)	{0}（预设）	{0} (configurazione)	{0}(프리셋)
 {0} (primary)	{0} (основная)	{0} (primär)	{0} (principale)	{0}（主要）	{0} (principale)	{0}(기본)

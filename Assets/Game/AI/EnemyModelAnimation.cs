@@ -49,6 +49,30 @@ namespace HeroesOfDragonland.AI
         private Vector3 restPosition;
         private Quaternion restRotation;
         private bool presentedDeath;
+        private EnemyFallPose fall;
+        private Vector3 deathDirection;
+        private bool execution;
+        private float deathSignal = -1;
+
+        internal void PresentFall(Vector3 direction, bool finisher)
+        {
+            if (!isActiveAndEnabled || !canRecoil) return;
+            deathDirection = direction;
+            deathSignal = Time.time;
+            execution = finisher;
+            fall?.Direct(direction, finisher);
+        }
+
+        private void RestoreFall()
+        {
+            fall?.Restore();
+            if (presentedDeath && canRecoil && animator)
+                animator.transform.SetLocalPositionAndRotation(restPosition, restRotation);
+            fall = null;
+            presentedDeath = execution = false;
+            deathSignal = -1;
+        }
+
         private bool canRecoil;
         private Vector3 recoil, appliedRecoil;
         private double recoilUntil, freezeUntil, nextFreeze;
@@ -118,6 +142,7 @@ namespace HeroesOfDragonland.AI
             if (canRecoil && animator != null) animator.transform.localPosition -= appliedRecoil;
             appliedRecoil = Vector3.zero;
             recoilUntil = freezeUntil = nextFreeze = 0;
+            RestoreFall();
             if (graph.IsValid()) graph.Destroy();
             currentClip = null;
             wasWindingUp = false;
@@ -135,18 +160,22 @@ namespace HeroesOfDragonland.AI
                 if (!presentedDeath)
                 {
                     presentedDeath = true;
-                    Sample(idle, 0);
+                    if (currentClip == null) Sample(idle, 0);
+                    if (canRecoil)
+                    {
+                        var kind = GetComponent<EnemyBrain>()?.Definition?.Archetype ?? EnemyArchetype.Standard;
+                        fall = new EnemyFallPose(animator.transform, kind);
+                        if (Time.time - deathSignal < .35f) fall.Direct(deathDirection, execution);
+                    }
                     if (bow != null) bow.SetBlendShapeWeight(bowDraw, 0);
                     if (bowLeather != null) bowLeather.SetBlendShapeWeight(drawClearance, 0);
-                    animator.transform.localRotation = restRotation * Quaternion.Euler(0, 0, 90);
-                    animator.transform.localPosition = restPosition + Vector3.up * .45f;
                 }
+                fall?.Sample();
                 return;
             }
             if (presentedDeath)
             {
-                presentedDeath = false;
-                animator.transform.SetLocalPositionAndRotation(restPosition, restRotation);
+                RestoreFall();
                 previousPosition = transform.position;
                 wasWindingUp = wasInFlight = false;
                 recoveryTime = castPoseRemaining = 0;

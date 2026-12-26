@@ -85,7 +85,13 @@ namespace HeroesOfDragonland.UI
             RefreshRespawn();
             RefreshContext();
             if (!ReferenceEquals(target, null) && (target == null || !target.IsValid)) OnTargetChanged(null);
-            if (target != null) view.PlaceTarget(Camera.main, target.AimPosition);
+            if (target != null)
+            {
+                view.PlaceTarget(Camera.main, target.AimPosition);
+                bool vulnerable = actor && stats && !stats.IsDead && Combat.FinishingBlow.Vulnerable(targetStats);
+                view.SetExecutionHint(vulnerable && actor.TryGetComponent<Combat.MeleeAttack>(out var melee)
+                    && melee.InHeavyReach(target.FramingCenter));
+            }
         }
         private CharacterStats FindStats(NetworkId id)
             => match.Runner.TryFindObject(id, out var obj) && obj != null ? obj.GetComponent<CharacterStats>() : null;

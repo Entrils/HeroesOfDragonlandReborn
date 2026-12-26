@@ -18,6 +18,23 @@ namespace HeroesOfDragonland.Combat
         private CharacterStats stats;
         private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
         private float elapsed;
+        private bool finishedTarget;
+        internal bool CanFinish => IsResolvingMeleeHit && IsHeavy && !finishedTarget;
+        internal void MarkFinisher() => finishedTarget = true;
+
+        // A hint only. The authority still checks the live hit box and line of sight.
+        internal bool InHeavyReach(Vector3 position)
+        {
+            var weapon = CurrentWeapon;
+            if (!isActiveAndEnabled || weapon?.Archetype == WeaponArchetype.Bow) return false;
+            var move = weapon?.Moveset?.GetMove(true, 0);
+            var profile = move?.Profile ?? Definition;
+            if (!profile) return false;
+            float reach = move?.Range ?? weapon?.Range ?? (profile.HitCenter.z + profile.HitHalfExtents.z);
+            Vector3 offset = transform.InverseTransformPoint(position);
+            return Mathf.Abs(offset.y - profile.HitCenter.y) <= profile.HitHalfExtents.y &&
+                offset.x * offset.x + offset.z * offset.z <= reach * reach;
+        }
         private Vector3 committedFacing;
         private float damageMultiplier = 1f;
         private MeleeAttackDefinition committedDefinition;
@@ -149,6 +166,7 @@ namespace HeroesOfDragonland.Combat
             var skills = GetComponent<HeroesOfDragonland.Skills.SessionSkills>();
             if (skills != null) committedDamage = skills.ModifyMeleeDamage(committedDamage);
             IsHeavy = heavy;
+            finishedTarget = false;
             damageMultiplier = multiplier * (move != null ? move.DamageMultiplier : heavy ? profile.HeavyDamageMultiplier : 1f);
             committedFacing = facing ?? transform.forward;
             committedFacing.y = 0f;

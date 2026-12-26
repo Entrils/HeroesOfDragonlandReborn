@@ -50,7 +50,7 @@ namespace HeroesOfDragonland.Presentation.Vfx
             if (Object == null || !Object.IsValid || !Runner.IsServer || !HasStateAuthority || !Runner.IsForward) return;
             if (cue == DamageImpactCue.GuardBreak) guardBreak = defense.GuardBreakSequence;
             var origin = source != null ? source.GetComponent<NetworkObject>() : null;
-            RPC_Impact(++sequence, Runner.Tick.Raw, cue, impact.Weapon, impact.Point, impact.Direction, impact.Heavy,
+            RPC_Impact(++sequence, Runner.Tick.Raw, cue, impact.Weapon, impact.Point, impact.Direction, impact.Heavy, impact.Flags,
                 origin != null && origin.IsValid ? origin.Id : default, VfxAudience.Team(source),
                 TeamIdentity.Find(source)?.AllowFriendlyFire == true);
         }
@@ -66,12 +66,12 @@ namespace HeroesOfDragonland.Presentation.Vfx
 
         [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
         private void RPC_Impact(int number, int tick, DamageImpactCue cue, ImpactWeapon weapon, Vector3 point, Vector3 direction,
-            bool heavy, NetworkId source, TeamId team, bool friendlyFire)
+            bool heavy, ContactFlags flags, NetworkId source, TeamId team, bool friendlyFire)
         {
             if (number <= received) return;
             received = number;
             if (pending.Count >= 16) pending.Dequeue();
-            pending.Enqueue(new Contact(cue, new DamageImpact(weapon, point, direction, heavy), source, team, friendlyFire, tick));
+            pending.Enqueue(new Contact(cue, new DamageImpact(weapon, point, direction, heavy, flags: flags), source, team, friendlyFire, tick));
         }
 
         public override void Render()

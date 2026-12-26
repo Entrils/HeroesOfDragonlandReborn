@@ -18,6 +18,16 @@ namespace HeroesOfDragonland.Presentation
         private bool frozen;
         private Vector3 contactOffset, appliedOffset;
 
+        internal void PresentFinisher()
+        {
+            if (!isActiveAndEnabled || !State.HeavyAttack || State.Dead || !swingTrail ||
+                trailSequence != State.ActionSequence || !tracedWeapon) return;
+            swingTrail.time = .24f;
+            swingTrail.startWidth = .135f;
+            swingTrail.startColor = new Color(1f, .78f, .36f, .94f);
+            swingTrail.endColor = new Color(.83f, .08f, .015f, 0);
+        }
+
         internal void PresentContact(Vector3 direction, float recoil, float pause)
         {
             if (!isActiveAndEnabled || animator == null || State.Dead) return;
@@ -146,6 +156,7 @@ namespace HeroesOfDragonland.Presentation
                     trailSequence = state.ActionSequence;
                     trailTip = FindWeaponTip(weapon);
                     var profile = CombatFeedbackProfiles.Current.Resolve(DamageImpactCue.MeleeHit, WeaponKind());
+                    swingTrail.startWidth = .085f;
                     swingTrail.time = profile.trail;
                     swingTrail.startColor = profile.trailColor;
                     swingTrail.endColor = new Color(profile.trailColor.r, profile.trailColor.g, profile.trailColor.b, 0);

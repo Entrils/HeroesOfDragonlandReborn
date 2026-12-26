@@ -39,18 +39,24 @@ namespace HeroesOfDragonland.Presentation
             bool ranged = impact.Weapon is ImpactWeapon.Bow or ImpactWeapon.Magic;
             var effect = profile?.effect ?? VfxKind.MeleeHit;
             var pool = runner != null ? VfxAudience.Pool(runner) : Object.FindAnyObjectByType<VfxPool>();
+            bool presented = ImpactBursts.Play(target, cue, impact);
+            float scale = profile?.effectScale ?? 1;
+            if (presented && effect == VfxKind.MeleeHit) scale *= .58f;
             pool?.Play(effect, impact.Point, VfxAudience.Relation(runner, team, true, friendlyFire),
-                    direction: impact.Direction, scale: profile?.effectScale ?? 1);
+                direction: impact.Direction, scale: scale);
             if (profile == null || Application.isBatchMode) return;
 
-            audio?.PlayImpact(profile.sound, impact.Point, target, profile.pitch);
+            audio?.PlayImpact(profile.sound, impact.Point, target, impact.Execution ? .73f : profile.pitch);
             GameObject local = null;
             if (runner != null && runner.LocalPlayer != PlayerRef.None && runner.TryGetPlayerObject(runner.LocalPlayer, out var player) && player != null)
                 local = player.gameObject;
             else if (localView != null && localView.Target != null)
                 local = localView.Target.GetComponentInParent<PlayerController>()?.gameObject;
 
-            float weight = impact.Heavy ? 1.18f : 1;
+            float weight = impact.Execution ? 1.8f : impact.Heavy ? 1.18f : 1;
+            if (impact.Execution && source) source.GetComponentInChildren<CharacterVisual>()?.PresentFinisher();
+            if ((impact.Flags & ContactFlags.Fatal) != 0 && target.TryGetComponent<EnemyModelAnimation>(out var defeated))
+                defeated.PresentFall(impact.Direction, impact.Execution);
             var reacting = cue == DamageImpactCue.Parried && source != null ? source : target;
             var direction = cue == DamageImpactCue.Parried ? -impact.Direction : impact.Direction;
             float pause = local != null && (local == source || local == target) ? profile.hitStop * weight : 0;
@@ -66,7 +72,7 @@ namespace HeroesOfDragonland.Presentation
             CombatViewFeedback.Pulse(localView, reacting == target ? direction : -impact.Direction,
                 profile.shake * weight, profile.rumble * weight, local == target || (cue == DamageImpactCue.Parried && local == source));
             if (local == source && source != reacting && !ranged)
-                source.GetComponentInChildren<CharacterVisual>()?.PresentContact(Vector3.zero, 0, profile.hitStop * weight);
+                source.GetComponentInChildren<CharacterVisual>()?.PresentContact(Vector3.zero, 0, impact.Execution ? .085f : profile.hitStop * weight);
         }
     }
 }

@@ -36,6 +36,7 @@ namespace HeroesOfDragonland.Profiles
         public float MasterVolume = .8f, MusicVolume = .65f, EffectsVolume = .85f;
         public float MouseSensitivity = 1;
         public bool Fullscreen, VSync, ReducedResolution;
+        public bool HideBlood;
         public float Volume(int index) => index == 0 ? MasterVolume : index == 1 ? MusicVolume : EffectsVolume;
         internal void SetVolume(int index, float value)
         {

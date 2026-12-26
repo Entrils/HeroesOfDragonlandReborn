@@ -61,6 +61,11 @@ namespace HeroesOfDragonland.UI
             AddToggle(L.Source("VSync"), preferences.VSync, value => vsync = preferences.VSync = value);
             AddToggle(L.Source("Reduce 3D render scale to 75%"), preferences.ReducedResolution, value => reducedResolution = preferences.ReducedResolution = value);
 
+            var blood = new Toggle { value = !preferences.HideBlood };
+            L.Watch(blood, () => blood.label = L.Tr("Blood effects"));
+            blood.RegisterValueChangedCallback(evt => preferences.HideBlood = !evt.newValue);
+            page.Add(blood);
+
             void AddToggle(string label, bool initial, System.Action<bool> change)
             {
                 var toggle = new Toggle { value = initial };

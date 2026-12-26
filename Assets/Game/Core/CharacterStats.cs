@@ -122,7 +122,7 @@ namespace HeroesOfDragonland.Stats
         public float ApplyDamage(float amount) => ApplyDamage(amount, null, null);
 
         internal float ApplyDamage(float amount, GameObject source, string action,
-            HeroesOfDragonland.Combat.ImpactWeapon weapon = HeroesOfDragonland.Combat.ImpactWeapon.Unarmed)
+            HeroesOfDragonland.Combat.ImpactWeapon weapon = HeroesOfDragonland.Combat.ImpactWeapon.Unarmed, bool execute = false)
         {
             if (!CanMutate || IsDead) return 0f;
             foreach (var provider in GetComponents<HeroesOfDragonland.Combat.IInvulnerabilityProvider>())
@@ -133,6 +133,8 @@ namespace HeroesOfDragonland.Stats
                 ? amount * 100f / (100f + gear.MagicalDefense) : gear.ReducePhysicalDamage(amount);
             amount *= SkillCostMultiplier(SkillEffect.Defense);
             amount = GetComponent<HeroesOfDragonland.Abilities.AbilityCaster>()?.Absorb(amount) ?? amount;
+            // A confirmed execution consumes only remaining health. Fully absorbed hits still do nothing.
+            if (execute && amount > 0 && float.IsFinite(amount)) amount = health.Current;
             float removed = health.Remove(amount);
             if (removed <= 0f) return 0f;
             if (TryGetComponent<NetworkTestPlayer>(out var participant))

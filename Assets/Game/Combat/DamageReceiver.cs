@@ -14,8 +14,10 @@ namespace HeroesOfDragonland.Combat
         public readonly Vector3 Point, Direction;
         public readonly bool Heavy;
         public readonly ItemDefinition Relic;
-        public DamageImpact(ImpactWeapon weapon, Vector3 point, Vector3 direction, bool heavy = false, ItemDefinition relic = null)
-        { Weapon = weapon; Point = point; Direction = direction; Heavy = heavy; Relic = relic; }
+        public readonly ContactFlags Flags;
+        public bool Execution => (Flags & ContactFlags.Execution) != 0;
+        public DamageImpact(ImpactWeapon weapon, Vector3 point, Vector3 direction, bool heavy = false, ItemDefinition relic = null, ContactFlags flags = ContactFlags.None)
+        { Weapon = weapon; Point = point; Direction = direction; Heavy = heavy; Relic = relic; Flags = flags; }
     }
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterStats), typeof(CombatDefense))]
@@ -95,6 +97,21 @@ namespace HeroesOfDragonland.Combat
             if (!secondary && source != null)
                 foreach (var candidate in source.GetComponents<IMeleeImpactSource>())
                     if (candidate.IsResolvingMeleeHit) { impact = candidate; break; }
+            if (impact != null && !contact.HasValue)
+            {
+                // AI attacks supply their origin. Place the burst on the near side of the victim even
+                // if the accepted hit will disable the collider before presentation runs.
+                Vector3 point = transform.position + Vector3.up * .8f;
+                Vector3 approach = impact.ImpactOrigin;
+                if (TryGetComponent<Collider>(out var body) && body.enabled &&
+                    body is CapsuleCollider or BoxCollider or SphereCollider)
+                {
+                    approach.y = body.bounds.center.y;
+                    point = body.ClosestPoint(approach);
+                }
+                contact = new DamageImpact(ImpactWeapon.Unarmed, point,
+                    (transform.position - source.transform.position).normalized);
+            }
             if (GetComponent<ParryDefense>() is { } parry && parry.TryResolve(impact))
             { confirmed = true; PresentImpact(DamageImpactCue.Parried, source, contact); return 0; }
             bool blocked = defense != null && defense.IsBlocking;
@@ -106,7 +123,26 @@ namespace HeroesOfDragonland.Combat
             int previousGuardBreak = defense != null ? defense.GuardBreakSequence : 0;
             if (blocked) amount = defense.BlockDamage(amount);
             bool guardBroken = blocked && defense.GuardBreakSequence != previousGuardBreak;
-            float applied = stats.ApplyDamage(amount, source, action, contact?.Weapon ?? ImpactWeapon.Unarmed);
+            var melee = impact as MeleeAttack;
+            bool execute = !blocked && melee && melee.CanFinish && contact?.Heavy == true
+                && FinishingBlow.Vulnerable(stats);
+            bool direct = !secondary && !blocked && contact.HasValue;
+            var flags = direct ? FinishingBlow.Surface(gameObject) : ContactFlags.None;
+            float applied = stats.ApplyDamage(amount, source, action, contact?.Weapon ?? ImpactWeapon.Unarmed, execute);
+            if (direct && applied > 0)
+            {
+                if (stats.IsDead)
+                {
+                    flags |= ContactFlags.Fatal;
+                    if (execute)
+                    {
+                        melee.MarkFinisher();
+                        flags |= ContactFlags.Execution;
+                    }
+                }
+                var hit = contact.Value;
+                contact = new DamageImpact(hit.Weapon, hit.Point, hit.Direction, hit.Heavy, hit.Relic, flags);
+            }
             if (applied > 0 && !blocked && defense != null)
             {
                 if (impact != null) defense.ApplyPoiseDamage(impact.PoiseDamage);
@@ -121,7 +157,7 @@ namespace HeroesOfDragonland.Combat
             confirmed = blocked || applied > 0;
             if (blocked) PresentImpact(guardBroken ? DamageImpactCue.GuardBreak : DamageImpactCue.Blocked, source, contact);
             else if (applied > 0)
-                PresentImpact(!secondary && (impact != null || contact.HasValue) ? DamageImpactCue.MeleeHit : DamageImpactCue.OtherDamage, source, contact);
+                PresentImpact(direct ? DamageImpactCue.MeleeHit : DamageImpactCue.OtherDamage, source, contact);
             return applied;
         }
 

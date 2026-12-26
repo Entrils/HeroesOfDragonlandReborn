@@ -15,7 +15,7 @@ namespace HeroesOfDragonland.UI
         private bool locked, bossIsTarget;
         public bool HasBoss => bossPanel != null && bossPanel.style.display.value != DisplayStyle.None;
         public float BossHealthValue => bossHealth?.Fraction ?? 0;
-        private Label controlHints;
+        private Label controlHints, executionHint;
         private VisualElement root, personal, matchPanel, targetPanel, marker, notice, context;
         private Label identity, phase, objective, matchNotice, respawn, result, targetName, pacing;
         private Label recapHeadline, recapRecent, recapAssists;
@@ -156,6 +156,12 @@ namespace HeroesOfDragonland.UI
             Heading(targetName);
             targetName.style.unityTextAlign = TextAnchor.MiddleCenter;
             targetHealth = new HudMeter(targetPanel, new Color32(180, 89, 65, 255), 7);
+            executionHint = Label(targetPanel, "");
+            executionHint.style.color = new Color32(255, 167, 93, 255);
+            executionHint.style.unityTextAlign = TextAnchor.MiddleCenter;
+            executionHint.style.unityFontStyleAndWeight = FontStyle.Bold;
+            executionHint.style.fontSize = 14;
+            executionHint.style.display = DisplayStyle.None;
             notice = Panel("Notice", null, null, null, null, 460);
             Center(notice);
             notice.style.top = Length.Percent(40);
@@ -340,9 +346,17 @@ namespace HeroesOfDragonland.UI
         public void SetTarget(bool visible)
         {
             locked = visible;
+            SetExecutionHint(false);
             UpdateTargetPanel();
             marker.style.display = DisplayStyle.None;
         }
+        public void SetExecutionHint(bool available)
+        {
+            if (executionHint == null || available == (executionHint.style.display.value == DisplayStyle.Flex)) return;
+            if (available) executionHint.text = L.Format("[{0}] Finish", PlayerBindings.Hint(PlayerControl.Heavy));
+            executionHint.style.display = available ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         private void UpdateTargetPanel()
         {
             if (targetPanel != null) targetPanel.style.display = locked && !bossIsTarget ? DisplayStyle.Flex : DisplayStyle.None;
