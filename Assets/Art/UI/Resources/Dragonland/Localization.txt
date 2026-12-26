@@ -1,5 +1,6 @@
 en	ru	de	fr	zh-Hans	it	ko
 +1 Vitality	+1 к живучести	+1 Vitalität	+1 vitalité	活力 +1	+1 Vitalità	활력 +1
+A bow can only be paired with a quiver.	К луку можно надеть только колчан.	Zum Bogen passt nur ein Köcher.	Seul un carquois accompagne l’arc.	弓只能搭配箭袋。	Con l’arco puoi usare solo una faretra.	활에는 화살통만 장착할 수 있습니다.
 A buried oath lies beneath the central boss. Black thorns pierce the metal.	Под умбоном запечатана клятва первого владельца. Металл пронзают чёрные шипы.	Unter dem Schildbuckel ruht ein Eid. Schwarze Dornen durchbohren das Metall.	Un serment repose sous l’umbo. Des épines noires percent le métal.	盾脐下埋藏着誓言。黑刺穿透金属。	Un giuramento riposa sotto l’umbone. Spine nere trafiggono il metallo.	방패 중앙의 돌기 아래 맹세가 묻혀 있다. 검은 가시가 금속을 꿰뚫는다.
 A buried oath lies beneath the central boss. Cast from a chapel bell.	Под умбоном запечатана клятва первого владельца. Отлито из колокола часовни.	Unter dem Schildbuckel ruht ein Eid. Aus einer Kapellenglocke gegossen.	Un serment repose sous l’umbo. Métal issu d’une cloche de chapelle.	盾脐下埋藏着誓言。由小教堂的钟熔铸而成。	Un giuramento riposa sotto l’umbone. Metallo di una campana di cappella.	방패 중앙의 돌기 아래 맹세가 묻혀 있다. 예배당 종을 녹여 만들었다.
 A buried oath lies beneath the central boss. Tempered in glacial water.	Под умбоном запечатана клятва первого владельца. Закалено в ледниковой воде.	Unter dem Schildbuckel ruht ein Eid. In Gletscherwasser gehärtet.	Un serment repose sous l’umbo. Métal trempé dans l’eau d’un glacier.	盾脐下埋藏着誓言。以冰川之水淬炼。	Un giuramento riposa sotto l’umbone. Tempra in acqua glaciale.	방패 중앙의 돌기 아래 맹세가 묻혀 있다. 빙하수에 담금질했다.
@@ -123,6 +124,7 @@ Enter a custom lobby name of 1-48 characters.	Введите название л
 Enter the 10-character room code from the host.	Введите 10-значный код комнаты от организатора.	Gib den zehnstelligen Raumcode des Hosts ein.	Saisissez le code à 10 caractères fourni par l’hôte.	请输入房主提供的 10 位房间码。	Inserisci il codice di 10 caratteri fornito dall’host.	호스트가 준 10자리 방 코드를 입력하세요.
 Epic	Эпическое	Episch	Épique	史诗	Epico	영웅
 Equip	Экипировать	Ausrüsten	Équiper	装备	Equipaggia	장착
+Equip a bow first.	Сначала надень лук.	Lege zuerst einen Bogen an.	Équipez d’abord un arc.	请先装备弓。	Prima equipaggia un arco.	먼저 활을 장착하세요.
 Equip sword · Main hand	Экипировать меч · Основная рука	Schwert ausrüsten · Haupthand	Équiper l’épée · Main principale	装备剑 · 主手	Equipaggia spada · Mano primaria	검 장착 · 주무기
 Equip your sword	Экипируйте меч	Rüste dein Schwert aus	Équiper votre épée	装备你的剑	Equipaggia la spada	검을 장착하세요
 Equipped weight	Вес снаряжения	Ausrüstungsgewicht	Poids équipé	装备重量	Peso equipaggiato	장비 무게
@@ -202,6 +204,7 @@ Leave lobby	Выйти из лобби	Lobby verlassen	Quitter le salon	离开�
 Leave match	Выйти из матча	Partie verlassen	Quitter la partie	离开对局	Lascia la partita	경기 나가기
 Leave this training session? You can restart it from the main menu.	Выйти из тренировки? Вы сможете начать её заново из главного меню.	Training verlassen? Du kannst es im Hauptmenü erneut starten.	Quitter cet entraînement ? Vous pourrez le relancer depuis le menu principal.	退出本次训练？你可以在主菜单重新开始。	Lasciare l’allenamento? Puoi ricominciarlo dal menu principale.	훈련을 나갈까요? 메인 메뉴에서 다시 시작할 수 있습니다.
 Leave training	Выйти из тренировки	Training verlassen	Quitter l’entraînement	退出训练	Lascia l’allenamento	훈련 나가기
+Left hand	Левая рука	Linke Hand	Main gauche	左手	Mano sinistra	왼손
 Legendary	Легендарное	Legendär	Légendaire	传说	Leggendario	전설
 Legs	Поножи	Beinschienen	Jambières	护腿	Schinieri	각반
 Light	Лёгкая	Leicht	Léger	轻	Leggero	가벼움
@@ -312,6 +315,7 @@ Record playtest diagnostics	Записывать диагностику тест
 Recover stamina	Восстановите выносливость	Erhole deine Ausdauer	Récupérer de l’endurance	恢复耐力	Recupera vigore	기력을 회복하세요
 Reduce 3D render scale to 75%	Снизить разрешение 3D до 75%	3D-Renderskalierung auf 75 % senken	Réduire le rendu 3D à 75 %	将 3D 渲染比例降至 75%	Riduci il rendering 3D al 75%	3D 렌더링 비율을 75%로 낮추기
 Reduces movement speed temporarily.	На время снижает скорость передвижения.	Verlangsamt die Bewegung vorübergehend.	Ralentit temporairement les déplacements.	暂时降低移动速度。	Riduce temporaneamente la velocità.	일시적으로 이동 속도가 감소합니다.
+Remove the quiver first.	Сначала сними колчан.	Lege zuerst den Köcher ab.	Retirez d’abord le carquois.	请先卸下箭袋。	Prima togli la faretra.	먼저 화살통을 해제하세요.
 Remove the shield first.	Сначала сними щит.	Lege zuerst den Schild ab.	Retirez d’abord le bouclier.	请先卸下盾牌。	Prima togli lo scudo.	먼저 방패를 해제하세요.
 Replacing	Вместо	Ersetzt	Remplace	替换	Sostituisce	교체 대상
 Replay training	Повторить тренировку	Training wiederholen	Rejouer l’entraînement	重玩训练	Ripeti allenamento	훈련 다시 하기
@@ -326,6 +330,7 @@ Resume [{0}]	Продолжить [{0}]	Fortsetzen [{0}]	Reprendre [{0}]	继续 
 Resume match	Продолжить матч	Partie fortsetzen	Reprendre la partie	继续对局	Riprendi partita	경기 재개
 Retry preparation	Повторить подготовку	Vorbereitung wiederholen	Relancer la préparation	重试准备	Ripeti preparazione	준비 다시 시도
 Return to main menu	Вернуться в главное меню	Zum Hauptmenü zurück	Retour au menu principal	返回主菜单	Torna al menu principale	메인 메뉴로 돌아가기
+Right hand	Правая рука	Rechte Hand	Main droite	右手	Mano destra	오른손
 Ring	Кольцо	Ring	Anneau	戒指	Anello	반지
 Ring1	Кольцо I	Ring I	Anneau I	戒指 I	Anello I	반지 I
 Ring2	Кольцо II	Ring II	Anneau II	戒指 II	Anello II	반지 II
@@ -339,6 +344,7 @@ Sabatons of the Thorn King	Сабатоны Тернового короля	Eise
 Save name	Сохранить имя	Namen speichern	Enregistrer le nom	保存名称	Salva nome	이름 저장
 Scout Armor	Доспех разведчика	Späherrüstung	Armure d’éclaireur	斥候护甲	Armatura da esploratore	정찰병 갑옷
 Second wind · Direct kills restore 12 HP. Does not stack.	Второе дыхание · Убийство прямым ударом даёт 12 ОЗ. Не суммируется.	Zweiter Atem · Direkte Todesstöße heilen 12 LP. Nicht stapelbar.	Second souffle · Tuer d’un coup direct rend 12 PV. Non cumulable.	再起 · 直接击杀恢复12点生命，不叠加。	Secondo fiato · Le uccisioni dirette curano 12 PS. Non cumulabile.	재기 · 직접 처치 시 체력 12 회복. 중첩 불가.
+Secondary weapon	Доп. оружие	Zweitwaffe	Arme secondaire	副武器	Arma secondaria	보조 무기
 Select a slot to inspect it. Hover an item for its tooltip.	Выберите ячейку. Наведите курсор на предмет для подсказки.	Wähle einen Platz aus. Fahre für Infos über einen Gegenstand.	Sélectionnez un emplacement. Survolez un objet pour afficher son infobulle.	选择栏位查看，悬停在物品上可显示提示。	Seleziona uno slot. Passa sopra un oggetto per i dettagli.	슬롯을 선택하세요. 아이템 위에 커서를 두면 도움말이 표시됩니다.
 Select a slot with {0} or {1} and assign with {2}.	Выберите ячейку клавишами {0} и {1}, затем нажмите {2}.	Platz mit {0} oder {1} wählen und mit {2} zuweisen.	Sélectionnez avec {0} ou {1} et assignez avec {2}.	用 {0} 或 {1} 选择栏位，按 {2} 分配。	Scegli con {0} o {1} e assegna con {2}.	{0} 또는 {1}로 선택 후 {2}로 지정하세요.
 Select an item.	Выберите предмет.	Gegenstand auswählen.	Sélectionnez un objet.	选择物品。	Seleziona un oggetto.	아이템을 선택하세요.

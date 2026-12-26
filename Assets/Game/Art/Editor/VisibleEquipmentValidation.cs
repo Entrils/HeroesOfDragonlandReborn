@@ -150,6 +150,7 @@ namespace HeroesOfDragonland.Art.Editor
                 Check(loot != null, "No enchanted roll");
                 var ids = new string[EquipmentSlots.Count];
                 ids[(int)loot.EquipmentSlot - 1] = loot.Id;
+                if (loot.IsQuiver) ids[0] = catalog.Items.First(x => x.IsBow).Id;
                 Check(Snapshot(gear, ++revision, ids), "Apply enchanted snapshot");
                 var copy = gear.GetItem(loot.EquipmentSlot);
                 Check(copy != loot && copy.Enchantment == loot.Enchantment && copy.BaseId == loot.BaseId &&
@@ -294,8 +295,8 @@ namespace HeroesOfDragonland.Art.Editor
             using var replica = new Fixture(catalog, false);
             var ids = new[] { "VigilSwordRare", "BriarShieldMythic", "VigilHelmRare", "RimeCuirassLegendary",
                 "RimeGauntletRare", "VigilGreaveRare", "BriarMantleRare", "RimeBootArcane",
-                "VigilRingMythic", "RimeRingArcane", "RimeQuiverRare" }.Select(name => Gear(name).Id).ToArray();
-            Check(Snapshot(replica.Equipment, 1, ids), "Receive all eleven arsenal slots");
+                "VigilRingMythic", "RimeRingArcane" }.Select(name => Gear(name).Id).ToArray();
+            Check(Snapshot(replica.Equipment, 1, ids), "Receive all ten equipment slots");
             for (int i = 1; i <= EquipmentSlots.Count; i++)
             {
                 var slot = (EquipmentSlot)i;
@@ -309,7 +310,19 @@ namespace HeroesOfDragonland.Art.Editor
                         "Wrong number of rarity layers for " + slot);
                 if (i <= 2) Check(part.GetComponentInChildren<ParticleSystem>() != null, "Missing cinders on " + slot);
             }
-            Check(replica.Equipment.GetModifiedStat(ItemStat.ArrowDamage, 0) == 6, "Rare quiver bonus");
+            var quiver = Gear("RimeQuiverRare");
+            Check(quiver.IsQuiver && quiver.Fits(EquipmentSlot.OffHand) && !quiver.Fits(EquipmentSlot.MainHand)
+                && RelicRules.Power(quiver) == RelicPower.None, "Quiver is a secondary item, never a mirror shield");
+            Check(replica.Equipment.GetModifiedStat(ItemStat.ArrowDamage, 0) == 0, "No extra quiver with shield");
+            var shieldId = ids[1];
+            ids[1] = quiver.Id;
+            Check(!Snapshot(replica.Equipment, 2, ids), "Reject sword with quiver");
+            ids[0] = null;
+            Check(!Snapshot(replica.Equipment, 2, ids), "Reject quiver without bow");
+            ids[0] = Gear("VigilBowLegendary").Id;
+            ids[1] = shieldId;
+            Check(!Snapshot(replica.Equipment, 2, ids), "Reject bow with shield");
+            Check(replica.Equipment.GetItemId(EquipmentSlot.OffHand) == shieldId, "Rejected changes are atomic");
             ids[0] = Gear("BriarGreataxeArcane").Id;
             Check(!Snapshot(replica.Equipment, 2, ids), "Reject two-handed axe with shield");
             ids[1] = null;
@@ -319,7 +332,36 @@ namespace HeroesOfDragonland.Art.Editor
             Check(replica.View.GetVisual(EquipmentSlot.MainHand).GetComponentInChildren<ParticleSystem>() == null,
                 "Common bow must not emit cinders");
 
+            ids[1] = quiver.Id;
+            Check(Snapshot(replica.Equipment, 4, ids), "Bow with a different rarity quiver");
+            Check(replica.Equipment.GetModifiedStat(ItemStat.ArrowDamage, 0) == 6, "Rare quiver bonus");
+            Check(replica.Equipment.HandConflict(EquipmentSlot.MainHand, null) != null, "Remove quiver before bow");
+            void CheckArcher()
+            {
+                var bowPart = replica.View.GetVisual(EquipmentSlot.MainHand);
+                var arrows = replica.View.GetVisual(EquipmentSlot.OffHand);
+                Check(bowPart && bowPart.transform.parent == replica.Visual.GetSocket(CharacterSocket.LeftHand), "Left bow");
+                Check(arrows && arrows.transform.parent == replica.Visual.GetSocket(CharacterSocket.RightHand), "Right quiver");
+            }
+            CheckArcher();
+            replica.View.SetWeaponStowed(true);
+            replica.View.SetWeaponStowed(false);
+            CheckArcher();
+            ids[0] = Gear("VigilSwordRare").Id;
+            ids[1] = shieldId;
+            Check(Snapshot(replica.Equipment, 5, ids), "Restore sword and shield");
+            Check(replica.Equipment.GetModifiedStat(ItemStat.ArrowDamage, 0) == 0, "Unequipped quiver bonus cleared");
+            Check(replica.View.GetVisual(EquipmentSlot.OffHand).transform.parent ==
+                replica.Visual.GetSocket(CharacterSocket.LeftHand), "Shield restored on left");
+            ids[0] = Gear("VigilBowLegendary").Id;
+            ids[1] = quiver.Id;
+            Check(Snapshot(replica.Equipment, 6, ids), "Switch both hands in one snapshot");
+            CheckArcher();
+
             using var local = new Fixture(catalog, true);
+            Check(local.Inventory.TryAdd(quiver) &&
+                !local.Equipment.TryEquip(Find(local.Inventory, quiver.Id), EquipmentSlot.OffHand, out _) &&
+                Find(local.Inventory, quiver.Id) >= 0, "Reject loose quiver without losing the item");
             foreach (string name in new[] { "VigilRingMythic", "RimeRingArcane" })
             {
                 var ring = Gear(name);
@@ -419,7 +461,7 @@ namespace HeroesOfDragonland.Art.Editor
                 unsafePrefab.AddComponent<Camera>().enabled = false;
                 Check(!EquipmentVisualSafety.CanSpawn(unsafePrefab, out _), "Reject non-presentation prefab before instantiation");
                 CheckArsenal();
-                Status = "PASS eleven arsenal slots, both rings, LODs, cinders and shield conflicts, local four weapons/four armor slots, mounts, stow, idempotence, unequip, death pose, enable/recreation and trusted snapshot replica. Actual Fusion respawn/reconnect/remote sessions still pending.";
+                Status = "PASS ten equipment slots, both rings, LODs, cinders and shield conflicts, local four weapons/four armor slots, mounts, stow, idempotence, unequip, death pose, enable/recreation and trusted snapshot replica. Actual Fusion respawn/reconnect/remote sessions still pending.";
                 Debug.Log("[M58 Validation] " + Status);
             }
             finally

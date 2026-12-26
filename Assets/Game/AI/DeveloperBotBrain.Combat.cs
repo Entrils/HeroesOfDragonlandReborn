@@ -116,7 +116,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (AutomatedMatchSimulation.Active == null) MatchSimulationBotLoadout.Improve(player);
             EquipmentQuality = 0;
             if (equipment != null)
-                for (var slot = EquipmentSlot.MainHand; slot <= EquipmentSlot.Quiver; slot++)
+                for (var slot = EquipmentSlot.MainHand; EquipmentSlots.IsValid(slot); slot++)
                     if (equipment.GetItem(slot) is { } item)
                         EquipmentQuality += item.Rarity == ItemRarity.Common ? .07f : .16f;
             EquipmentQuality = Mathf.Clamp01(EquipmentQuality);

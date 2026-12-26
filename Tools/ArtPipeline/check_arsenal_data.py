@@ -43,6 +43,9 @@ for order,series in enumerate(ORDERS):
             assert field(item,'equipmentSlot')==str(slot) and field(item,'arsenalTile')==str(order*7+k%7)
             assert all(locale[field(item,'displayName')]) and all(locale[field(item,'description')])
             assert '  statModifiers:\n  - stat:' in item and float(field(item,'weight'))>0
+            assert ('  isQuiver: 1' in item) == (kind == 'Quiver')
+            if kind == 'Quiver':
+                assert slot == 2 and '  - stat: 13' in item and '  - stat: 6\n' not in item
             if slot==1:
                 weapon = OUT/(name+tier+'Weapon.asset')
                 assert guid(weapon) in field(item,'weapon')

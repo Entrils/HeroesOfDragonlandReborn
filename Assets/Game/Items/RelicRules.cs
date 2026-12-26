@@ -21,6 +21,7 @@ namespace HeroesOfDragonland.Items
         public static RelicPower Power(ItemDefinition item)
         {
             if (!item || !item.IsArsenal || item.Rarity < ItemRarity.Rare) return RelicPower.None;
+            if (item.IsQuiver) return RelicPower.None;
             if (item.EquipmentSlot == EquipmentSlot.OffHand) return RelicPower.Mirror;
             return item.Weapon?.Archetype switch
             {

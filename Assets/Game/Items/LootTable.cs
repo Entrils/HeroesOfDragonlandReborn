@@ -41,6 +41,7 @@ namespace HeroesOfDragonland.Items
             foreach (var entry in entries)
             {
                 if (entry.Item == null || !entry.Item.TryValidate(out _)) reason = "Missing or invalid loot item.";
+                else if (entry.Item.IsQuiver) reason = "Quivers drop only alongside bows.";
                 else if ((int)entry.Item.Rarity >= rarityWeights.Length) reason = "Missing rarity weight for this item.";
                 else if (entry.Weight < 0 || float.IsNaN(entry.Weight) || float.IsInfinity(entry.Weight)) reason = "Invalid drop weight.";
                 else if (entry.Minimum < 1 || entry.Maximum < entry.Minimum || entry.Maximum > 100000) reason = "Quantity range must be ordered and between 1 and 100000.";
@@ -54,7 +55,7 @@ namespace HeroesOfDragonland.Items
                     {
                         if (rarityWeights[tier] <= 0) continue;
                         var quiver = entry.Item.QuiverAt(tier);
-                        if (!quiver || quiver.EquipmentSlot != EquipmentSlot.Quiver || (int)quiver.Rarity != tier
+                        if (!quiver || !quiver.IsQuiver || (int)quiver.Rarity != tier
                             || !quiver.TryValidate(out _) || quiver.ArsenalOrder != entry.Item.ArsenalOrder
                             || (catalog != null && (!catalog.TryGet(quiver.Id, out var companion) || companion != quiver)))
                         { reason = "Missing or invalid quiver for " + entry.Item.name + " at tier " + tier; return false; }

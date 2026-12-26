@@ -60,7 +60,7 @@ namespace HeroesOfDragonland.Presentation
         public bool TryValidate(out string reason)
         {
             reason = null;
-            if (slot < EquipmentSlot.MainHand || slot > EquipmentSlot.Quiver) reason = "Invalid visual equipment slot.";
+            if (!EquipmentSlots.IsValid(slot)) reason = "Invalid visual equipment slot.";
             else if (parts == null || parts.Length == 0 || (IsWeapon && parts.Length != 1)) reason = "Visual needs parts; a weapon needs exactly one socket-mounted part.";
             else if (stowedPose == null || !stowedPose.IsValid) reason = "Invalid stowed pose.";
             else foreach (var part in parts)

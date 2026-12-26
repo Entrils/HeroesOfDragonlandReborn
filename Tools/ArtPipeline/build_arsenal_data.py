@@ -27,7 +27,7 @@ GEAR = [
     ('Greave',6,3.8,5,'Greaves','Поножи','The knee guards are scarred from kneeling on salt.','На коленях остались следы покаяния на соли.'),
     ('Boot',8,2,3,'Sabatons','Сабатоны','Iron scales cover the toes like the back of a wyrm.','Стопы покрыты железной чешуёй, словно спина дракона.'),
     ('Ring',9,.1,0,'Signet','Перстень','The seal belongs to a house struck from the rolls.','Печать принадлежит дому, вычеркнутому из летописей.'),
-    ('Quiver',11,1.3,4,'Quiver','Колчан','The fletching is bound in waxed silk to silence the draw.','Оперение стянуто вощёным шёлком, чтобы стрелы не шуршали.'),
+    ('Quiver',2,1.3,4,'Quiver','Колчан','The fletching is bound in waxed silk to silence the draw.','Оперение стянуто вощёным шёлком, чтобы стрелы не шуршали.'),
 ]
 LORE = [
     ('of the Last Vigil','Последнего дозора','Cast from a chapel bell.','Отлито из колокола часовни.'),
@@ -83,7 +83,7 @@ def gear(k,s,t):
     ref=weapon(model,name,s,t,base) if slot==1 else '{fileID: 0}'
     # Vigil favours health, Rime stamina, Briar mana. Rings specialise further.
     stats=[(s, (10+4*t) if slot==9 else (2+t))]
-    if slot==11:
+    if model=='Quiver':
         stats.append((13,2+2*t))
     elif slot==9:
         stats.append(([6,7,12][s],2+t))
@@ -110,6 +110,8 @@ def gear(k,s,t):
     for stat,v in stats:
         text+=f'  - stat: {stat}\n    operation: 0\n    value: {v}\n'
     text+=f'  weight: {round(mass*[1,.84,1.12][s],2)}\n  weapon: {ref}\n'
+    if model=='Quiver':
+        text+='  isQuiver: 1\n'
     if model=='Bow':
         text+=quivers(s)
     write(path,text)
@@ -146,7 +148,7 @@ def register(items):
             if weight:
                 # A quiver is rolled with its bow, never independently.
                 for i,guid in enumerate(items[t]):
-                    if GEAR[i%len(GEAR)][1]==11:
+                    if GEAR[i%len(GEAR)][0]=='Quiver':
                         continue
                     text+='  - item: {fileID: 11400000, guid: '+guid+', type: 2}\n'
                     text+=f'    weight: {[1.5,1,.55,.48][tier]}\n    minimumQuantity: 1\n    maximumQuantity: 1\n'

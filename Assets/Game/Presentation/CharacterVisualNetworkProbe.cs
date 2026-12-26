@@ -53,7 +53,8 @@ namespace HeroesOfDragonland.Presentation
                 if(remote)
                 {
                     if(visual.State.Speed>.25f)sawRemoteMotion=true;
-                    if(visual.GetAttachment(CharacterSocket.RightHand)!=null)sawRemoteWeapon=true;
+                    if (visual.GetAttachment(actor.GetComponent<Equipment>()?.GetItem(EquipmentSlot.MainHand)?.IsBow == true
+                        ? CharacterSocket.LeftHand : CharacterSocket.RightHand) != null) sawRemoteWeapon = true;
                     if(visual.State.Dead&&visual.Animator.GetCurrentAnimatorStateInfo(CharacterAnimationModel.ActionLayer).IsName("Death")) {sawRemoteDeath=true;remoteWasDead=true;}
                     if(remoteWasDead&&!visual.State.Dead&&age>13&&visual.Action!=CharacterAction.Death)sawRemoteRevive=true;
                 }

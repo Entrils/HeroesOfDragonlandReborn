@@ -125,7 +125,7 @@ namespace HeroesOfDragonland.UI
         }
         public void SelectEquipment(EquipmentSlot slot)
         {
-            if (!view.IsOpen || equipment == null || slot < EquipmentSlot.MainHand || slot > EquipmentSlot.Quiver) return;
+            if (!view.IsOpen || equipment == null || !EquipmentSlots.IsValid(slot)) return;
             selectedEquipment = slot; selectedIndex = -1; selectedId = equipment.GetItemId(slot);
             confirmDiscardUntil = 0; feedback = ""; Refresh();
         }
@@ -184,10 +184,11 @@ namespace HeroesOfDragonland.UI
                 view.SetInventorySlot(i, item, slot.Amount, selectedIndex == i, InventoryItemText.Describe(item, slot.Amount, equipment, out _, localized: true));
             }
             view.SetCapacity(used, inventory.SlotCount);
+            bool archery = equipment.GetItem(EquipmentSlot.MainHand)?.IsBow == true;
             for (int i = 1; i <= EquipmentSlots.Count; i++)
             {
                 var slot = (EquipmentSlot)i; var item = equipment.GetItem(slot);
-                view.SetEquipmentSlot(slot, item, selectedEquipment == slot, InventoryItemText.Describe(item, 1, equipment, out _, localized: true));
+                view.SetEquipmentSlot(slot, item, selectedEquipment == slot, InventoryItemText.Describe(item, 1, equipment, out _, localized: true), archery);
             }
             bool met;
             string description = InventoryItemText.Describe(selected, quantity, equipment, out met, includeHeading: false, localized: true);
@@ -195,13 +196,12 @@ namespace HeroesOfDragonland.UI
             bool valid = selected != null && selected.TryValidate(out _);
             bool room = selected != null && inventory.CanAdd(selected.Id);
             bool canEquip = selectedIndex >= 0 && valid && selected.EquipmentSlot != EquipmentSlot.None && met && block.Length == 0;
-            string conflict = "";
-            if (canEquip && selected.TwoHanded && equipment.GetItemId(EquipmentSlot.OffHand) != null)
-                conflict = L.Tr("Remove the shield first.");
-            if (canEquip && selected.EquipmentSlot == EquipmentSlot.OffHand && equipment.GetItem(EquipmentSlot.MainHand)?.TwoHanded == true)
-                conflict = L.Tr("This weapon requires both hands.");
-            canEquip &= conflict.Length == 0;
             bool canUnequip = selectedEquipment != EquipmentSlot.None && valid && room && block.Length == 0;
+            string reason = canEquip ? equipment.HandConflict(equipment.PreferredSlot(selected), selected)
+                : canUnequip ? equipment.HandConflict(selectedEquipment, null) : null;
+            string conflict = reason == null ? "" : L.Tr(reason);
+            canEquip &= reason == null;
+            canUnequip &= reason == null;
             view.SetDetails(description, canEquip, canUnequip,
                 selected != null && (selected.Category == ItemCategory.Consumable || selected.Category == ItemCategory.Deployable), selected,
                 selectedIndex >= 0 ? RelicText.Compare(equipment, selected) : null);

@@ -101,9 +101,16 @@ namespace HeroesOfDragonland.Presentation
                 visual.ClearAttachment(previous.Socket);
             else foreach (var part in previous.Parts) EquipmentVisualSafety.Release(part);
         }
+        private static CharacterSocket HandSocket(ItemDefinition item)
+        {
+            if (item.IsBow) return CharacterSocket.LeftHand;
+            return item.EquipmentSlot == EquipmentSlot.MainHand || item.IsQuiver
+                ? CharacterSocket.RightHand : CharacterSocket.LeftHand;
+        }
+
         private void Reconcile(EquipmentSlot slot, ItemDefinition item)
         {
-            if (slot < EquipmentSlot.MainHand || slot > EquipmentSlot.Quiver) return;
+            if (!EquipmentSlots.IsValid(slot)) return;
             if (item == null || visual == null || !item.Fits(slot)) { Clear(slot); return; }
             var definition = visualCatalog != null ? visualCatalog.Resolve(item) : null;
             bool weapon = slot == EquipmentSlot.MainHand || slot == EquipmentSlot.OffHand;
@@ -113,7 +120,7 @@ namespace HeroesOfDragonland.Presentation
             {
                 prefab = Resources.Load<GameObject>("Arsenal/" + item.ArsenalModel);
                 if (!prefab) { Clear(slot); Debug.LogError("Missing arsenal model " + item.ArsenalModel, this); return; }
-                if (!weapon) definition = null;
+                if (!weapon || item.IsQuiver) definition = null;
             }
             if (views.TryGetValue(slot, out var current) && current.ItemId == item.Id && current.Definition == definition && current.WeaponPrefab == prefab)
             {
@@ -127,7 +134,7 @@ namespace HeroesOfDragonland.Presentation
             var next = new SlotView { Item = item, ItemId = item.Id, Definition = definition, WeaponPrefab = prefab, Weapon = weapon };
             if (weapon)
             {
-                next.Socket = slot == EquipmentSlot.MainHand ? stowed ? CharacterSocket.Back : CharacterSocket.RightHand : CharacterSocket.LeftHand;
+                next.Socket = slot == EquipmentSlot.MainHand && stowed ? CharacterSocket.Back : HandSocket(item);
                 if (prefab == null || !EquipmentVisualSafety.CanSpawn(prefab, out _)) return;
                 var instance = visual.Attach(prefab, next.Socket);
                 if (instance == null) return;
@@ -205,7 +212,7 @@ namespace HeroesOfDragonland.Presentation
             if (stowed == value || visual == null) return;
             if (views.TryGetValue(EquipmentSlot.MainHand, out var view))
             {
-                var target = value ? CharacterSocket.Back : CharacterSocket.RightHand;
+                var target = value ? CharacterSocket.Back : HandSocket(view.Item);
                 if (visual.GetSocket(target) == null) return;
                 visual.MoveAttachment(view.Socket, target);
                 view.Socket = target;

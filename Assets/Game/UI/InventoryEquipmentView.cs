@@ -91,12 +91,7 @@ namespace HeroesOfDragonland.UI
                 button.name = "Gear" + slot;
                 button.style.position = Position.Absolute;
                 bool left = slot is EquipmentSlot.Head or EquipmentSlot.MainHand or EquipmentSlot.Hands or EquipmentSlot.Legs or EquipmentSlot.Ring1;
-                if (slot == EquipmentSlot.Quiver)
-                {
-                    button.style.left = Length.Percent(50);
-                    button.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50));
-                }
-                else if (left) button.style.left = 12;
+                if (left) button.style.left = 12;
                 else button.style.right = 12;
                 button.style.top = Length.Percent(slot switch
                 {
@@ -106,7 +101,7 @@ namespace HeroesOfDragonland.UI
                     EquipmentSlot.Legs or EquipmentSlot.Boots => 70,
                     _ => 90
                 });
-                if (slot != EquipmentSlot.Quiver) button.style.translate = new Translate(0, Length.Percent(-50));
+                button.style.translate = new Translate(0, Length.Percent(-50));
                 button.Set(null, 0, slot.ToString(), false, "Empty " + slot);
                 AttachTooltip(button); portrait.Add(button); equipmentSlots.Add(button);
             }
@@ -218,8 +213,12 @@ namespace HeroesOfDragonland.UI
         }
         public void SetInventorySlot(int index, ItemDefinition item, int amount, bool selected, string text)
             => inventorySlots[index].Set(item, amount, "Slot " + (index + 1), selected, text);
-        public void SetEquipmentSlot(EquipmentSlot slot, ItemDefinition item, bool selected, string text)
-            => equipmentSlots[(int)slot - 1].Set(item, item != null ? 1 : 0, slot.ToString(), selected, text);
+        public void SetEquipmentSlot(EquipmentSlot slot, ItemDefinition item, bool selected, string text, bool archery = false)
+        {
+            bool quiver = archery && slot == EquipmentSlot.OffHand;
+            string label = quiver ? "Right hand" : archery && slot == EquipmentSlot.MainHand ? "Left hand" : slot.ToString();
+            equipmentSlots[(int)slot - 1].Set(item, item != null ? 1 : 0, label, selected, text, quiver);
+        }
         public void SetDetails(string text, bool canEquip, bool canUnequip, bool consumable, ItemDefinition item = null, string comparisonText = null)
         {
             ForgeIcons.Item(detailIcon, item);
@@ -231,7 +230,7 @@ namespace HeroesOfDragonland.UI
             {
                 detailName.text = RelicText.Name(item);
                 detailName.style.color = RarityColor(item.Rarity);
-                detailType.text = L.Tr(item.Rarity.ToString()) + "   ·   " + L.Tr(item.Category.ToString());
+                detailType.text = L.Tr(item.Rarity.ToString()) + "   ·   " + InventoryItemText.Category(item);
                 detailText = InventoryItemText.Heading(item) + text;
             }
             details.text = item == null ? L.Tr(text) : text;
@@ -275,11 +274,11 @@ namespace HeroesOfDragonland.UI
                 IgnoreChildren(this);
             }
             private static void IgnoreChildren(VisualElement element) { foreach (var child in element.Children()) { child.pickingMode = PickingMode.Ignore; IgnoreChildren(child); } }
-            public void Set(ItemDefinition item, int amount, string emptyName, bool selected, string description)
+            public void Set(ItemDefinition item, int amount, string emptyName, bool selected, string description, bool quiver = false)
             {
                 HasItem = item != null; Description = description;
                 bool illustrated = ForgeIcons.Item(image, item);
-                if (IsGear && !HasItem) ForgeIcons.EmptySlot(image, slot);
+                if (IsGear && !HasItem) ForgeIcons.EmptySlot(image, slot, quiver);
                 image.style.opacity = HasItem ? 1f : .52f;
                 image.parent.style.display = HasItem || IsGear ? DisplayStyle.Flex : DisplayStyle.None;
                 if (IsGear) Description = L.Tr(emptyName) + "\n" + (HasItem ? description : L.Tr("Empty slot"));

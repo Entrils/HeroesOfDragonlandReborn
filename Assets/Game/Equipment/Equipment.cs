@@ -20,8 +20,7 @@ namespace HeroesOfDragonland.EquipmentSystem
         public event Action<EquipmentSlot, string, string> Changed;
         private Inventory Inventory => inventory != null ? inventory : inventory = GetComponent<Inventory>();
 
-        private static bool ValidSlot(EquipmentSlot slot) => slot >= EquipmentSlot.MainHand && slot <= EquipmentSlot.Quiver;
-        public string GetItemId(EquipmentSlot slot) => ValidSlot(slot) ? equippedIds[(int)slot - 1] : null;
+        public string GetItemId(EquipmentSlot slot) => EquipmentSlots.IsValid(slot) ? equippedIds[(int)slot - 1] : null;
         public ItemDefinition GetItem(EquipmentSlot slot)
             => Inventory.TryResolveItem(GetItemId(slot), out var item) ? item : null;
 
@@ -56,6 +55,28 @@ namespace HeroesOfDragonland.EquipmentSystem
                 ? EquipmentSlot.Ring2 : EquipmentSlot.Ring1;
         }
 
+        // MainHand and OffHand are gameplay roles. Archery mirrors the physical sockets.
+        private static string HandConflict(ItemDefinition main, ItemDefinition off, bool changingMain)
+        {
+            if (!off) return null;
+            if (off.IsQuiver)
+            {
+                if (main && main.IsBow) return null;
+                return changingMain ? "Remove the quiver first." : "Equip a bow first.";
+            }
+            if (!main) return null;
+            if (main.IsBow) return changingMain ? "Remove the shield first." : "A bow can only be paired with a quiver.";
+            if (main.TwoHanded) return changingMain ? "Remove the shield first." : "This weapon requires both hands.";
+            return null;
+        }
+
+        public string HandConflict(EquipmentSlot slot, ItemDefinition replacement) => slot switch
+        {
+            EquipmentSlot.MainHand => HandConflict(replacement, GetItem(EquipmentSlot.OffHand), true),
+            EquipmentSlot.OffHand => HandConflict(GetItem(EquipmentSlot.MainHand), replacement, false),
+            _ => null
+        };
+
         public bool TryEquip(int inventorySlot, EquipmentSlot slot, out string reason)
         {
             if (!CanChange(slot, out reason)) return false;
@@ -64,10 +85,8 @@ namespace HeroesOfDragonland.EquipmentSystem
             if (source.IsEmpty || !Inventory.TryResolveItem(source.ItemId, out var item)) { reason = "No valid item in that inventory slot."; return false; }
             if (!item.TryValidate(out reason)) return false;
             if (!item.Fits(slot)) { reason = "Item cannot be equipped in " + slot + "."; return false; }
-            if (item.TwoHanded && GetItemId(EquipmentSlot.OffHand) != null)
-            { reason = "Remove the shield first."; return false; }
-            if (slot == EquipmentSlot.OffHand && GetItem(EquipmentSlot.MainHand)?.TwoHanded == true)
-            { reason = "This weapon requires both hands."; return false; }
+            reason = HandConflict(slot, item);
+            if (reason != null) return false;
             if (!MeetsRequirements(item, out reason)) return false;
             return Transfer(inventorySlot, slot, item.Id, out reason);
         }
@@ -76,6 +95,8 @@ namespace HeroesOfDragonland.EquipmentSystem
         {
             if (!CanChange(slot, out reason)) return false;
             if (GetItemId(slot) == null) { reason = "Equipment slot is empty."; return false; }
+            reason = HandConflict(slot, null);
+            if (reason != null) return false;
             return Transfer(-1, slot, null, out reason);
         }
 
@@ -87,7 +108,7 @@ namespace HeroesOfDragonland.EquipmentSystem
             else if (GetComponent<IEquipmentChangePolicy>() is IEquipmentChangePolicy policy && !policy.CanChangeEquipment)
                 reason = "Equipment cannot change in the current character state.";
             else if (transferring) reason = "An equipment transfer is already in progress.";
-            else if (!ValidSlot(slot)) reason = "Invalid equipment slot.";
+            else if (!EquipmentSlots.IsValid(slot)) reason = "Invalid equipment slot.";
             return reason == null;
         }
 
@@ -145,8 +166,9 @@ namespace HeroesOfDragonland.EquipmentSystem
             for (int i = 0; i < ids.Length; i++)
                 if (ids[i] != null && (!Inventory.TryResolveItem(ids[i], out var item)
                     || !item.TryValidate(out _) || !item.Fits((EquipmentSlot)(i + 1)))) return false;
-            if (ids[0] != null && ids[1] != null && Inventory.TryResolveItem(ids[0], out var main) && main.TwoHanded)
-                return false;
+            Inventory.TryResolveItem(ids[0], out var main);
+            Inventory.TryResolveItem(ids[1], out var off);
+            if (HandConflict(main, off, true) != null) return false;
             var previous = (string[])equippedIds.Clone();
             Array.Copy(ids, equippedIds, ids.Length);
             Revision = revision;

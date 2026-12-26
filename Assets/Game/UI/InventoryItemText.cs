@@ -7,9 +7,12 @@ namespace HeroesOfDragonland.UI
 {
     public static class InventoryItemText
     {
+        internal static string Category(ItemDefinition item)
+            => item.IsQuiver ? L.Tr("Secondary weapon") : L.Tr(item.Category.ToString());
+
         internal static string Heading(ItemDefinition item, bool localized = true)
             => !localized ? item.DisplayName + System.Environment.NewLine + item.Rarity + " | " + item.Category + System.Environment.NewLine
-                : RelicText.Name(item) + System.Environment.NewLine + L.Tr(item.Rarity.ToString()) + " | " + L.Tr(item.Category.ToString()) + System.Environment.NewLine;
+                : RelicText.Name(item) + System.Environment.NewLine + L.Tr(item.Rarity.ToString()) + " | " + Category(item) + System.Environment.NewLine;
 
         public static string Describe(ItemDefinition item, int quantity, Equipment equipment, out bool requirementsMet, bool includeHeading = true, bool localized = false)
         {
@@ -26,7 +29,12 @@ namespace HeroesOfDragonland.UI
                 if (text.Length != 0) text.AppendLine();
             }
             text.AppendLine(Translate("Quantity") + ": " + quantity).AppendLine(Translate(item.Description));
-            if (item.EquipmentSlot != EquipmentSlot.None) text.AppendLine(Translate("Slot") + ": " + Translate(item.EquipmentSlot == EquipmentSlot.Ring1 ? "Ring" : item.EquipmentSlot.ToString()));
+            if (item.EquipmentSlot != EquipmentSlot.None)
+            {
+                string slot = item.IsBow ? "Left hand" : item.IsQuiver ? "Right hand" :
+                    item.EquipmentSlot == EquipmentSlot.Ring1 ? "Ring" : item.EquipmentSlot.ToString();
+                text.AppendLine(Translate("Slot") + ": " + Translate(slot));
+            }
             text.AppendLine(Translate("Weight") + ": " + item.Weight.ToString("0.##"));
             if (equipment != null) text.AppendLine(Translate("Equipped weight") + ": " + equipment.TotalWeight.ToString("0.##") + " (" + Translate(equipment.WeightClass.ToString()) + ")");
             if (item.Weapon != null)

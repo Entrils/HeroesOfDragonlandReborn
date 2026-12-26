@@ -81,16 +81,16 @@ namespace HeroesOfDragonland.Presentation
             if (PoseWeight <= 0 || visual == null || visual.Animator == null || !visual.Animator.isHuman
                 || equipment == null || equipment.EquippedWeapon == null || equipment.EquippedWeapon.Archetype != WeaponArchetype.Bow)
             { ResetGrip(); return; }
-            // Right hand presents the bow. Left hand draws toward the cheek, then follows through.
+            // The left arm holds the bow, the right draws the string to the cheek.
             var root = visual.transform;
             var aim = root.forward;
-            Point(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, aim + root.right * .2f, PoseWeight);
-            Point(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, aim, PoseWeight);
-            Point(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm,
-                Vector3.Lerp(aim + root.right * .35f, -root.right - aim * .2f, drawing ? draw : 1), PoseWeight);
-            Point(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
-                Vector3.Lerp(aim + root.right, root.right + root.up * .8f, drawing ? draw : release), PoseWeight);
-            var bow = visual.GetAttachment(CharacterSocket.RightHand);
+            Point(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, aim - root.right * .2f, PoseWeight);
+            Point(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, aim, PoseWeight);
+            Point(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm,
+                Vector3.Lerp(aim - root.right * .35f, root.right - aim * .2f, drawing ? draw : 1), PoseWeight);
+            Point(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand,
+                Vector3.Lerp(aim - root.right, -root.right + root.up * .8f, drawing ? draw : release), PoseWeight);
+            var bow = visual.GetAttachment(CharacterSocket.LeftHand);
             if (bow == null) { ResetGrip(); return; }
             if (posedBow != bow.transform)
             {
@@ -108,7 +108,7 @@ namespace HeroesOfDragonland.Presentation
         {
             if (posedBow != null)
             {
-                if (posedBow.parent == visual.GetSocket(CharacterSocket.RightHand)) posedBow.localRotation = restingGrip;
+                if (posedBow.parent == visual.GetSocket(CharacterSocket.LeftHand)) posedBow.localRotation = restingGrip;
                 SetString(posedBow, 0);
             }
             forgedBow = null;

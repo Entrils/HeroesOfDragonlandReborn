@@ -15,6 +15,8 @@ namespace HeroesOfDragonland.Items
         [SerializeField] private ItemCategory category;
         [SerializeField] private ItemRarity rarity;
         [SerializeField] private EquipmentSlot equipmentSlot;
+        [SerializeField] private bool isQuiver;
+        public bool IsQuiver => isQuiver;
         [SerializeField, Min(1)] private int maximumStackSize = 1;
         [SerializeField, Min(0)] private int value;
         [SerializeField] private EquipmentRequirement[] equipmentRequirements = Array.Empty<EquipmentRequirement>();
@@ -57,15 +59,15 @@ namespace HeroesOfDragonland.Items
         public bool IsBow => weapon != null && weapon.Archetype == WeaponArchetype.Bow;
         public ItemDefinition QuiverAt(int tier) => companionQuivers != null && tier >= 0 &&
             tier < companionQuivers.Length ? companionQuivers[tier] : null;
-        public string ArsenalAtlas => equipmentSlot == EquipmentSlot.Quiver ? "Dragonland/ArsenalQuivers" :
+        public string ArsenalAtlas => IsQuiver ? "Dragonland/ArsenalQuivers" :
             "Dragonland/Arsenal" + (equipmentSlot is EquipmentSlot.MainHand or EquipmentSlot.OffHand ? "Arms" : "Mail") + rarity;
         public int ArsenalOrder => arsenalTile / 7;
-        public int IconColumns => equipmentSlot == EquipmentSlot.Quiver ? 6 : 7;
-        public int IconCell => equipmentSlot == EquipmentSlot.Quiver ? ArsenalOrder * 6 + (int)rarity : arsenalTile;
+        public int IconColumns => IsQuiver ? 6 : 7;
+        public int IconCell => IsQuiver ? ArsenalOrder * 6 + (int)rarity : arsenalTile;
         public bool Fits(EquipmentSlot slot) => slot == equipmentSlot ||
             (equipmentSlot == EquipmentSlot.Ring1 && slot == EquipmentSlot.Ring2);
         public bool TwoHanded => weapon != null && weapon.Archetype is WeaponArchetype.Greatsword
-            or WeaponArchetype.Greataxe or WeaponArchetype.Bow or WeaponArchetype.Staff;
+            or WeaponArchetype.Greataxe or WeaponArchetype.Staff;
         public ItemCategory Category => category;
         public ItemRarity Rarity => rarity;
         public EquipmentSlot EquipmentSlot => equipmentSlot;
@@ -94,6 +96,9 @@ namespace HeroesOfDragonland.Items
             else if (!Enum.IsDefined(typeof(ItemCategory), category)) error = "Unknown category.";
             else if (!Enum.IsDefined(typeof(ItemRarity), rarity)) error = "Unknown rarity.";
             else if (!Enum.IsDefined(typeof(EquipmentSlot), equipmentSlot)) error = "Unknown equipment slot.";
+            else if (IsQuiver && (equipmentSlot != EquipmentSlot.OffHand || weapon != null))
+                error = "Quivers belong in the off hand.";
+            else if (IsBow && equipmentSlot != EquipmentSlot.MainHand) error = "Bows must be primary weapons.";
             else if (equipmentSlot != EquipmentSlot.None && category != ItemCategory.Weapon && category != ItemCategory.Armor)
                 error = "Only weapons and armor can have equipment slots.";
             else if (category == ItemCategory.Weapon && (weapon == null || !weapon.TryValidate(out _)))

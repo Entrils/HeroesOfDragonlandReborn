@@ -56,9 +56,9 @@ namespace HeroesOfDragonland.UI
             return atlas != null;
         }
 
-        internal static void EmptySlot(Image icon, EquipmentSlot slot)
+        internal static void EmptySlot(Image icon, EquipmentSlot slot, bool quiver = false)
         {
-            if (slot == EquipmentSlot.Quiver)
+            if (quiver)
             {
                 Arsenal(icon, "Dragonland/ArsenalQuivers", 0, 6);
                 return;

@@ -101,11 +101,6 @@ namespace HeroesOfDragonland.Presentation
                 {
                     case EquipmentSlot.Head:
                         bone = HumanBodyBones.Head; center = new(0, 1.685f, 0); break;
-                    case EquipmentSlot.Quiver:
-                        bone = HumanBodyBones.Chest;
-                        center = new(.165f, 1.292f, -.278f);
-                        rotation = Quaternion.Euler(0, 180, 22);
-                        break;
                     case EquipmentSlot.Chest:
                         bone = HumanBodyBones.Chest; center = new(0, 1.28f, 0); break;
                     case EquipmentSlot.Shoulders:
@@ -156,13 +151,19 @@ namespace HeroesOfDragonland.Presentation
         internal static void Grip(Transform part, ItemDefinition item)
         {
             part.localPosition = Vector3.zero;
-            if (item.EquipmentSlot == EquipmentSlot.OffHand)
+            if (item.IsQuiver)
+            {
+                // Strap against the outside of the drawing hand, leaving the fingers free.
+                part.localPosition = new Vector3(.06f, -.115f, -.025f);
+                part.localRotation = Quaternion.Euler(0, 180, -78);
+            }
+            else if (item.EquipmentSlot == EquipmentSlot.OffHand)
             {
                 part.localRotation = Quaternion.identity;
                 part.localPosition = Vector3.forward * .04f;
             }
             else part.localRotation = item.Weapon.Archetype == WeaponArchetype.Bow
-                ? Quaternion.Euler(0, 90, 0) : Quaternion.Euler(90, 0, 0);
+                ? Quaternion.Euler(0, -90, 0) : Quaternion.Euler(90, 0, 0);
         }
 
         private static void Socket(Transform parent, string name, float height)
@@ -183,14 +184,14 @@ namespace HeroesOfDragonland.Presentation
             if (!cinders) cinders = new Material(Resources.Load<Shader>("Arsenal/Cinders"))
                 { hideFlags = HideFlags.HideAndDontSave };
             int rank = (int)item.Rarity;
-            bool shield = item.EquipmentSlot == EquipmentSlot.OffHand;
+            bool shield = !item.IsQuiver && item.EquipmentSlot == EquipmentSlot.OffHand;
             bool bow = item.Weapon?.Archetype == WeaponArchetype.Bow;
             float length = item.Weapon?.Archetype switch
             {
                 WeaponArchetype.Greatsword or WeaponArchetype.Spear => 1.4f,
                 WeaponArchetype.Staff => 1.24f, _ => 1f
             };
-            if (item.IsArsenal && !shield && !bow)
+            if (item.IsArsenal && !shield && !bow && !item.IsQuiver)
             {
                 Socket(instance.transform, "Socket_Grip", 0);
                 Socket(instance.transform, "Socket_Tip", length);
@@ -201,7 +202,7 @@ namespace HeroesOfDragonland.Presentation
             var aura = new GameObject("Cinders " + item.Rarity);
             aura.SetActive(false);
             aura.transform.SetParent(instance.transform, false);
-            aura.transform.localPosition = shield ? Vector3.forward * .11f : bow ? Vector3.right * .08f : axis * (.61f * length);
+            aura.transform.localPosition = item.IsQuiver ? Vector3.up * .32f : shield ? Vector3.forward * .11f : bow ? Vector3.right * .08f : axis * (.61f * length);
             var ps = aura.AddComponent<ParticleSystem>();
             var main = ps.main;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -214,7 +215,7 @@ namespace HeroesOfDragonland.Presentation
             emission.rateOverTime = 3 + rank * rank * 2;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = shield ? new(.48f, .55f, .06f) : bow ? new(.15f, 1.54f, .04f)
+            shape.scale = item.IsQuiver ? new(.19f, .22f, .15f) : shield ? new(.48f, .55f, .06f) : bow ? new(.15f, 1.54f, .04f)
                 : axis * (.78f * length) + Vector3.one * .045f;
             shape.randomDirectionAmount = .86f;
             if (rank >= (int)ItemRarity.Mythic)
