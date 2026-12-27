@@ -1,4 +1,6 @@
-# 3v3 balance pass
+# 3v3 balance pass (historical Alpha baseline)
+
+For the current battlefield see [Map Balance](MapBalance.md) and [PvPvE Economy Balance](PvPvEEconomyBalance.md). The current profile schedules two high camps at 2:30 and the Stone Warden at 4:00. The timings, rewards and simulation results below describe the earlier build.
 
 This is a playtest baseline for a 20–30 minute match, not a validated match-duration guarantee. The scene remains an 88 × 88 metre primitive blockout.
 

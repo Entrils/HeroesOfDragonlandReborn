@@ -2,6 +2,8 @@
 
 Development bots use the ordinary server player motor and combat input. They acquire items from normal loot, respect equipment requirements, allocate earned progression, learn legal skill nodes, and activate abilities and consume potions through the same authority and resource checks as players.
 
+[M110](Milestone110.md) adds server-side coordination. Validated team pings reach bot allies. Automated calls ask one eligible teammate to assist at a fixed point. Each bot still needs personal sight of a target to attack. The results below describe the M88 build.
+
 ## Decisions
 
 - Low-level or lightly equipped bots scout nearby public camp sites and farm visible neutral enemies. A close, visible chest can take priority over farming. A chest near a visible opponent becomes a contest.

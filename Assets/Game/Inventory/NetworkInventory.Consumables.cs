@@ -10,8 +10,10 @@ namespace HeroesOfDragonland.Multiplayer
 {
     public sealed partial class NetworkInventory
     {
-        private readonly TickTimer[] potionCooldowns = new TickTimer[5];
-        private TickTimer globalPotionCooldown;
+        // NetworkInventory replicates only to the owner, including these HUD timers.
+        private const int EffectCount = (int)ConsumableEffect.Regeneration + 1;
+        [Networked, Capacity(EffectCount)] private NetworkArray<TickTimer> PotionCooldowns => default;
+        [Networked] private TickTimer GlobalPotionCooldown { get; set; }
         private TickTimer defensePotion, damagePotion;
         private float defenseAmount, damageAmount;
         private bool usingConsumable;
@@ -30,7 +32,8 @@ namespace HeroesOfDragonland.Multiplayer
         }
 
         internal float IncomingPotionMultiplier => PotionActive(defensePotion) ? 1f - defenseAmount : 1f;
-        internal float OutgoingPotionMultiplier => PotionActive(damagePotion) ? 1f + damageAmount : 1f;
+        internal float OutgoingPotionMultiplier => 1f + (PotionActive(damagePotion) ? damageAmount : 0f)
+            + (PotionActive(banner) ? .12f : 0f);
 
         private bool PotionActive(TickTimer timer)
             => Object != null && Object.IsValid && Runner.IsServer && HasStateAuthority
@@ -40,6 +43,7 @@ namespace HeroesOfDragonland.Multiplayer
         {
             defensePotion = TickTimer.None;
             damagePotion = TickTimer.None;
+            ClearTacticalEffects();
         }
 
         // Accepts a slot from the owner's current inventory snapshot. A successful use
@@ -107,8 +111,8 @@ namespace HeroesOfDragonland.Multiplayer
                 || !ValidInventoryIndex(index)) return false;
             if (!inventory.TryResolveItem(inventory.GetSlot(index).ItemId, out var item)
                 || item.Category != ItemCategory.Consumable || item.Consumable is not { IsValid: true } potion
-                || !globalPotionCooldown.ExpiredOrNotRunning(Runner)
-                || !potionCooldowns[(int)potion.Effect].ExpiredOrNotRunning(Runner)) return false;
+                || !GlobalPotionCooldown.ExpiredOrNotRunning(Runner)
+                || !PotionCooldowns[(int)potion.Effect].ExpiredOrNotRunning(Runner)) return false;
 
             bool canApply = potion.Effect switch
             {
@@ -117,7 +121,7 @@ namespace HeroesOfDragonland.Multiplayer
                 ConsumableEffect.Mana => stats.CurrentMana < stats.MaxMana,
                 ConsumableEffect.Defense => defensePotion.ExpiredOrNotRunning(Runner),
                 ConsumableEffect.Damage => damagePotion.ExpiredOrNotRunning(Runner),
-                _ => false
+                _ => CanUseTonic(potion.Effect)
             };
             if (!canApply) return false;
 
@@ -133,8 +137,8 @@ namespace HeroesOfDragonland.Multiplayer
 
         private void ApplyPotion(ConsumableDefinition potion)
         {
-            potionCooldowns[(int)potion.Effect] = PotionTimer(potion.Cooldown);
-            globalPotionCooldown = PotionTimer(inventory.Catalog.GlobalPotionCooldown);
+            PotionCooldowns.Set((int)potion.Effect, PotionTimer(potion.Cooldown));
+            GlobalPotionCooldown = PotionTimer(inventory.Catalog.GlobalPotionCooldown);
             float restoration = potion.Amount * (1f + stats.SkillBonus(SkillEffect.PotionEfficiency));
             switch (potion.Effect)
             {
@@ -152,6 +156,7 @@ namespace HeroesOfDragonland.Multiplayer
                     damageAmount = potion.Amount;
                     damagePotion = PotionTimer(potion.Duration);
                     break;
+                default: ApplyTonic(potion, restoration); break;
             }
         }
 

@@ -1,4 +1,5 @@
 using System;
+using HeroesOfDragonland.Abilities;
 using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.Stats;
 using UnityEngine;
@@ -54,6 +55,7 @@ namespace HeroesOfDragonland.Player
             Direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : transform.forward;
             elapsed = 0f;
             IsBusy = true;
+            GetComponent<AbilityCaster>()?.InterruptIf(CastInterruption.Dodge);
             DodgeStarted?.Invoke();
             return true;
         }

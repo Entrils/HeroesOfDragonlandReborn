@@ -378,3 +378,27 @@ MonoBehaviour:
     weight: 0.55
     minimumQuantity: 1
     maximumQuantity: 1
+  - item: {fileID: 11400000, guid: d77d4546dbfd5b5886f334489356e5a2, type: 2}
+    weight: 3.155000
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 8f79f6dfb6035ad3b5ef3092550a509f, type: 2}
+    weight: 3.155000
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 04733880a37b5778b7ed13d0ac862189, type: 2}
+    weight: 3.155000
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: de3b40769a17538c8ed250fb2f159582, type: 2}
+    weight: 3.155000
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 846f5b1fbc0e5d0685e479a97fa27b1f, type: 2}
+    weight: 3.810000
+    minimumQuantity: 1
+    maximumQuantity: 1
+  - item: {fileID: 11400000, guid: 50fb026e8d965caea0bb1e7f685f1abb, type: 2}
+    weight: 3.810000
+    minimumQuantity: 1
+    maximumQuantity: 1

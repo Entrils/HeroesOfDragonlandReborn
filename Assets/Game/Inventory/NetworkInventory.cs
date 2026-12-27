@@ -48,8 +48,9 @@ namespace HeroesOfDragonland.Multiplayer
             if (inventory.SlotCount > Capacity) throw new InvalidOperationException("Network inventory exceeds 32 slots.");
             if (HasStateAuthority)
             {
-                Array.Clear(potionCooldowns, 0, potionCooldowns.Length);
-                globalPotionCooldown = TickTimer.None;
+                for (int i = 0; i < EffectCount; i++) PotionCooldowns.Set(i, TickTimer.None);
+                GlobalPotionCooldown = TacticalCooldown = TickTimer.None;
+                stats.HealthChanged += CheckBandage;
                 ClearPotionBuffs();
                 stats.Died += ClearPotionBuffs;
                 // Filter this entire behaviour, including quantities and revision, before publishing.
@@ -116,6 +117,7 @@ namespace HeroesOfDragonland.Multiplayer
             quickSlots = null;
             inventory.Changed -= Publish;
             stats.Died -= ClearPotionBuffs;
+            stats.HealthChanged -= CheckBandage;
         }
     }
 }

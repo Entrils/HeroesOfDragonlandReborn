@@ -2,6 +2,7 @@ using Fusion;
 using HeroesOfDragonland.AI;
 using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.Stats;
+using HeroesOfDragonland.Items;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -112,6 +113,7 @@ namespace HeroesOfDragonland.Multiplayer
                 attack.Cancel();
                 AttackBusy = false;
                 ProjectileInFlight = false;
+                RushOffset = Vector3.zero;
                 TargetId = default;
                 return;
             }
@@ -120,9 +122,30 @@ namespace HeroesOfDragonland.Multiplayer
             if (!attack.IsBusy && !(Definition.IsRanged && brain.AggroTarget != null) && agent.velocity.sqrMagnitude > 0.0001f)
                 GetComponent<EnemyNavigation>().Face(transform.position + agent.velocity, Runner.DeltaTime);
         }
+        private TickTimer frost, flash;
+
+        internal void ApplyBombControl(DeployableDefinition bomb)
+        {
+            if (!CanSimulateEnemy || stats.IsDead || !brain.enabled || Definition.Boss != null) return;
+            foreach (var immunity in GetComponents<IInvulnerabilityProvider>())
+                if (immunity.IsInvulnerable) return;
+            if (bomb.Kind == TacticalKind.FrostBomb)
+            {
+                frost = TickTimer.CreateFromSeconds(Runner, bomb.MovementSeconds);
+                GetComponent<EnemyNavigation>().SetSpeedScale(bomb.MovementMultiplier);
+            }
+            if (bomb.Kind == TacticalKind.FlashBomb)
+            {
+                flash = TickTimer.CreateFromSeconds(Runner, 2);
+                GetComponent<EnemyPerception>().Blinded = true;
+            }
+        }
+
         public void AfterTick()
         {
             if (!CanSimulateEnemy || stats.IsDead || !brain.enabled) return;
+            if (frost.Expired(Runner)) { frost = TickTimer.None; GetComponent<EnemyNavigation>().SetSpeedScale(1); }
+            if (flash.Expired(Runner)) { flash = TickTimer.None; GetComponent<EnemyPerception>().Blinded = false; }
             // Server navigation pose was committed in FixedUpdateNetwork. Only the
             // server chooses targets and advances combat after player movement ticks.
             Physics.SyncTransforms();
@@ -177,6 +200,8 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (Definition.Boss != null) BossPhase = HeroesOfDragonland.AI.BossPhase.Defeated;
             State = EnemyState.Dead; TargetId = default; AttackBusy = false;
+            RushOffset = Vector3.zero;
+            ProjectileInFlight = false;
             attack.Cancel();
             agent.enabled = false;
             foreach (var collider in colliders) if (collider != null) collider.enabled = false;
@@ -195,6 +220,8 @@ namespace HeroesOfDragonland.Multiplayer
         public bool AllowsDamage(GameObject source)
         {
             if (!CanSimulateEnemy || stats.IsDead || source == null) return false;
+            if (source.TryGetComponent<NetworkDeployable>(out var bomb))
+                return bomb.Definition.Kind == TacticalKind.FireBomb && bomb.AllowsTrapDamage(Runner, gameObject);
             var magic = source.GetComponent<HeroesOfDragonland.Abilities.NetworkAbilities>();
             if (magic != null && magic.AllowsProjectileDamage(Runner)) return HeroesOfDragonland.Teams.TeamIdentity.CanDamage(source, gameObject);
             var player = source.GetComponent<NetworkPlayerCombat>();

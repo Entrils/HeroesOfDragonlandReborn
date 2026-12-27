@@ -56,7 +56,7 @@ namespace HeroesOfDragonland.UI
 
         internal void SkillBlocked(string reason) => ShowNotice(L.Tr(reason), Notice.Hint, 1.4f);
         private void OnLockFailed() => ShowNotice("No target in view", Notice.Hint, 2.5f);
-        private void OnInteraction(bool accepted, string message) => ShowNotice(message, accepted ? Notice.Progress : Notice.Warning, 4);
+        private void OnInteraction(bool accepted, string message) => ShowNotice(L.Tr(message), accepted ? Notice.Progress : Notice.Warning, 4);
 
         private void ShowNotice(string message, Notice importance, float duration)
         {

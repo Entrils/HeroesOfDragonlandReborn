@@ -13,8 +13,7 @@ namespace HeroesOfDragonland.UI.Minimap
             if (!isActiveAndEnabled) { scope = null; audience = MapTeam.None; }
             Scope = scope; cache.Bind(scope, audience);
         }
-        // No producer is installed in M62. A future targeted, server-authorized gameplay
-        // adapter must validate recipient/match/round and translate its lifetime to local time.
+        // Scout totems deliver short-lived, recipient-scoped snapshots via NetworkInventory.
         public bool ReceiveAuthorizedSnapshot(EnemyRevealSnapshot snapshot) => isActiveAndEnabled && cache.Accept(snapshot, Time.unscaledTimeAsDouble);
         public void Revoke(string token) => cache.Revoke(token);
         public void Append(List<MapMarker> markers) { if (isActiveAndEnabled) cache.Append(markers, Time.unscaledTimeAsDouble); }

@@ -74,6 +74,7 @@ namespace HeroesOfDragonland.Combat
         internal void TickRelics(float seconds) => relics?.Tick(this, seconds);
         internal void Bleed(GameObject source, float damage) => (relics ??= new RelicEffects()).Bleed(source, damage);
         internal void ResetRelics() => relics = null;
+        internal void CleanseWounds() => relics?.Cleanse();
 
         internal float Secondary(float amount, GameObject source, string action, ImpactWeapon kind)
         {
@@ -148,7 +149,10 @@ namespace HeroesOfDragonland.Combat
                 && FinishingBlow.Vulnerable(stats);
             bool direct = !secondary && !blocked && contact.HasValue;
             var flags = direct ? FinishingBlow.Surface(gameObject) : ContactFlags.None;
-            float applied = stats.ApplyDamage(amount, source, action, contact?.Weapon ?? ImpactWeapon.Unarmed, execute);
+            // Validate the actual area source above. Credit its owner without adding weapon procs.
+            var credited = source && source.TryGetComponent<NetworkDeployable>(out var trap)
+                && trap.DamageOwner is { } owner ? owner : source;
+            float applied = stats.ApplyDamage(amount, credited, action, contact?.Weapon ?? ImpactWeapon.Unarmed, execute);
             if (direct && applied > 0)
             {
                 if (stats.IsDead)
@@ -175,7 +179,7 @@ namespace HeroesOfDragonland.Combat
                 state.OnHit(this, stats, source, contact, applied, blocked, guardBroken);
                 if (stats.IsDead) ResetRelics();
             }
-            if (applied > 0f) DamageTaken?.Invoke(applied, source);
+            if (applied > 0f) DamageTaken?.Invoke(applied, credited);
             confirmed = blocked || applied > 0;
             if (blocked) PresentImpact(guardBroken ? DamageImpactCue.GuardBreak : DamageImpactCue.Blocked, source, contact);
             else if (applied > 0)

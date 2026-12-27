@@ -101,6 +101,9 @@ namespace HeroesOfDragonland.Multiplayer
         public float DeployableMovementMultiplier => !TrapRoot.ExpiredOrNotRunning(Runner) ? 0
             : !TrapSlow.ExpiredOrNotRunning(Runner) ? TrapSlowMultiplier : 1;
 
+        internal bool Slowed => !TrapSlow.ExpiredOrNotRunning(Runner);
+        internal void ClearSlow() => TrapSlow = TickTimer.None;
+
         internal void ApplyDeployableMovement(float multiplier, float seconds)
         {
             if (!IsAdmitted() || stats.IsDead || !NetworkMatch.AllowsGameplay(Runner)) return;
@@ -159,7 +162,8 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 Vector3 aim = input.BowAim;
                 if (input.LockedOn && input.BowTarget != default && Runner.TryFindObject(input.BowTarget, out var locked)
-                    && locked.GetComponentInChildren<Targetable>() is { IsValid: true } targetable)
+                    && locked.GetComponentInChildren<Targetable>() is { IsValid: true } targetable
+                    && !NetworkDeployable.BlocksSight(transform, targetable.AimPosition))
                 {
                     var assisted = (targetable.AimPosition - BowShot.Origin(transform)).normalized;
                     if (Vector3.Dot(assisted, facing) > .5f) aim = assisted;
@@ -175,7 +179,8 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 melee.DiscardBufferedAttack();
                 Targetable target = null;
-                if (input.LockedOn && input.BowTarget != default && Runner.TryFindObject(input.BowTarget, out var candidate))
+                if (input.LockedOn && input.BowTarget != default && Runner.TryFindObject(input.BowTarget, out var candidate)
+                    && !NetworkDeployable.BlocksSight(transform, candidate.transform.position))
                     target = candidate.GetComponentInChildren<Targetable>();
                 if (!sampled) return; // A missing tick may preserve a draw, but never retarget or release it.
                 Vector3 aim = input.BowAim;

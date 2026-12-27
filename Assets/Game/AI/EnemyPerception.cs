@@ -5,6 +5,7 @@ namespace HeroesOfDragonland.AI
     [DisallowMultipleComponent]
     public sealed class EnemyPerception : MonoBehaviour
     {
+        internal bool Blinded { get; set; }
         public bool CanTarget(EnemyThreatTarget target)
         {
             if (!EnemyAuthority.CanSimulate(this) || target == null || !target.IsAlive || target.transform == transform
@@ -25,6 +26,7 @@ namespace HeroesOfDragonland.AI
 
         internal bool HasSightFrom(Vector3 position, EnemyThreatTarget target)
         {
+            if (Blinded || Multiplayer.NetworkDeployable.BlocksSight(transform, target.AimPosition)) return false;
             Vector3 origin = position + Vector3.up;
             Vector3 ray = target.AimPosition - origin;
             foreach (var hit in Physics.RaycastAll(origin, ray.normalized, ray.magnitude,

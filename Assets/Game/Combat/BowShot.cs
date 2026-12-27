@@ -71,7 +71,8 @@ namespace HeroesOfDragonland.Combat
             weapon = equipped;
             item = gear.GetItem(EquipmentSlot.MainHand);
             Profile = weapon.Bow;
-            float attackSpeed = weapon.AttackSpeed * (1f + stats.SkillBonus(SkillEffect.AttackSpeed));
+            float attackSpeed = weapon.AttackSpeed * (1f + stats.SkillBonus(SkillEffect.AttackSpeed)
+                + (owner.GetComponent<Multiplayer.NetworkInventory>()?.FuryBonus ?? 0f));
             DrawDuration = Mathf.Max(.05f, Profile.DrawSeconds / attackSpeed);
             ReleaseDuration = Mathf.Max(.05f, Profile.ReleaseSeconds / attackSpeed);
             remaining = DrawDuration;
@@ -150,7 +151,8 @@ namespace HeroesOfDragonland.Combat
 
         private Vector3 AssistedDirection(Vector3 origin)
         {
-            if (assistedTarget == null || !assistedTarget.IsValid || Profile.AssistanceDegrees <= 0) return aim;
+            if (assistedTarget == null || !assistedTarget.IsValid || Profile.AssistanceDegrees <= 0
+                || Multiplayer.NetworkDeployable.BlocksSight(owner.transform, assistedTarget.AimPosition)) return aim;
             var receiver = assistedTarget.GetComponentInParent<DamageReceiver>();
             if (receiver == null || receiver.gameObject == owner || !receiver.IsAlive
                 || !TeamIdentity.CanDamage(owner, receiver.gameObject)) return aim;

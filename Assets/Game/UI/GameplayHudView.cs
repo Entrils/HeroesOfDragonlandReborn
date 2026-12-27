@@ -20,6 +20,7 @@ namespace HeroesOfDragonland.UI
         private Label identity, phase, objective, matchNotice, respawn, result, targetName, pacing;
         private Label recapHeadline, recapRecent, recapAssists;
         private HudLoadout loadout;
+        private VisualElement flashVeil;
         private SkillHotbar hotbar;
         private LootRibbon loot;
         public void ShowLoot(HeroesOfDragonland.Items.ItemDefinition item) => loot?.Push(item);
@@ -89,6 +90,11 @@ namespace HeroesOfDragonland.UI
             staminaWarning = Label(personal, "");
             loadout = new HudLoadout();
             root.Add(loadout);
+            flashVeil = new VisualElement { pickingMode = PickingMode.Ignore };
+            flashVeil.style.backgroundColor = new Color(.73f, .74f, .7f);
+            flashVeil.StretchToParentSize();
+            flashVeil.style.display = DisplayStyle.None;
+            root.Insert(0, flashVeil);
             hotbar = new SkillHotbar();
             root.Add(hotbar);
             hotbar.RegisterCallback<GeometryChangedEvent>(_ => PositionLowerHud());
@@ -310,6 +316,14 @@ namespace HeroesOfDragonland.UI
         {
             loadout?.SetQuick(definition, $"{index + 1}/{slotCount}   {L.Tr(itemName)}  ×{quantity}\n[{PlayerBindings.Hint(PlayerControl.UseSlot)}]",
                 slotCount > 0 && quantity > 0);
+        }
+
+        internal void SetTacticalState(float seconds, float blind)
+        {
+            loadout?.SetCooldown(seconds);
+            if (flashVeil == null) return;
+            flashVeil.style.display = blind > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            flashVeil.style.opacity = Mathf.SmoothStep(0, .98f, Mathf.Min(1, blind * 1.8f));
         }
 
         internal void SetActiveSkills(HeroesOfDragonland.Skills.SessionSkills value)

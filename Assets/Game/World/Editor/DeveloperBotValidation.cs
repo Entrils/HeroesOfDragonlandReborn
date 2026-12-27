@@ -41,7 +41,9 @@ namespace HeroesOfDragonland.World.Editor
                 report.AppendLine(player.name + " pos=" + player.transform.position + " hp=" + actor.GetComponent<CharacterStats>().CurrentHealth
                     + " attack=" + actor.GetComponent<NetworkPlayerCombat>().AttackSequence + " dodge=" + actor.GetComponent<NetworkPlayerDodge>().DodgeSequence
                     + " level=" + brain?.Level + " quality=" + brain?.EquipmentQuality + " potions=" + brain?.ConsumablesUsed
-                    + " abilities=" + brain?.AbilitiesUsed + " goal=" + brain?.Goal + " distance=" + brain?.DistanceTravelled + " chests=" + brain?.ChestOpens + " chestResult=" + brain?.LastChestResult);
+                    + " abilities=" + brain?.AbilitiesUsed + " goal=" + brain?.Goal + " call=" + brain?.TeamCall
+                    + " commandSource=" + brain?.CommandSource + " distance=" + brain?.DistanceTravelled
+                    + " chests=" + brain?.ChestOpens + " chestResult=" + brain?.LastChestResult);
             }
             return report.ToString();
         }
@@ -90,7 +92,7 @@ namespace HeroesOfDragonland.World.Editor
                     "Unscripted movement from three bots");
                 Debug.Log("[BotValidation] PASS unscripted opening travel.");
                 StartScenarios();
-                await Wait(() => !ScenarioResult.StartsWith("RUNNING"), "Advanced scenarios complete", 60);
+                await Wait(() => !ScenarioResult.StartsWith("RUNNING"), "Advanced scenarios complete", 75);
             }
             catch (Exception error) { ScenarioResult = "FAILED: " + error.Message; Debug.LogException(error); }
             finally { if (bootstrap != null) await bootstrap.Disconnect(); if (service != null) service.SetBotCount(previousCount); }
@@ -181,6 +183,30 @@ namespace HeroesOfDragonland.World.Editor
             try
             {
                 var old = service.Avatars.ToArray();
+                var sender = human.GetComponent<NetworkTestPlayer>();
+                var bots = old.Select(actor => actor.GetComponent<NetworkTestPlayer>()).ToArray();
+                var allies = bots.Where(member => member.Team == sender.Team).ToArray();
+                Check(allies.Length == 2, "Two allies for the command fixture");
+                Place(human, new Vector3(0, 1, 34));
+                for (int i = 0; i < allies.Length; ++i)
+                {
+                    allies[i].GetComponent<CharacterStats>().ResetToFull();
+                    Place(allies[i].Object, human.transform.position + Vector3.right * (i == 0 ? -3 : 3));
+                }
+                Check(Physics.Raycast(human.transform.position, Vector3.down, out var floor, 3,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore), "Ground under commander");
+                var request = typeof(NetworkTestPlayer).GetMethod("RequestTeamPing", BindingFlags.Instance | BindingFlags.NonPublic);
+                var retreat = Enum.Parse(request.GetParameters()[0].ParameterType, "Retreat");
+                Check((bool)request.Invoke(sender, new object[] { retreat, floor.point, default(NetworkId) }), "Request normal retreat ping");
+                float commandDeadline = Time.realtimeSinceStartup + 2;
+                while (Time.realtimeSinceStartup < commandDeadline && allies.Any(member =>
+                    member.BotBrain.CommandSource != sender.ParticipantNumber || member.BotBrain.Goal != DeveloperBotGoal.Retreat))
+                    yield return null;
+                Check(allies.All(member => member.BotBrain.CommandSource == sender.ParticipantNumber &&
+                    member.BotBrain.Goal == DeveloperBotGoal.Retreat), "Both allied bots retreat after an accepted ping");
+                Check(bots.Where(member => member.Team != sender.Team).All(member => member.BotBrain.CommandSource == 0),
+                    "Command stays on the issuing team");
+                ScenarioResult = "RUNNING: allied retreat and opponent isolation passed";
                 Check(service.SetBotCount(0) && !service.Avatars.Any() && bootstrap.Avatars.Count() == 1, "Remove all five bots");
                 foreach (var actor in old) Check(!NetworkParticipant.IsAdmitted(actor), "Removed bots lose admission");
                 Check(service.SetBotCount(1), "Spawn one bot"); yield return new WaitForSeconds(1);
@@ -264,12 +290,27 @@ namespace HeroesOfDragonland.World.Editor
                 Check(guardStats.CurrentHealth < health, "Bot attacks enemy guard, goal=" + bot.BotBrain.Goal
                     + " position=" + bot.transform.position + " guard=" + guard.transform.position);
                 ScenarioResult = "RUNNING: camp, chest, PvP and guard passed";
-                // Clear the guard as scenario arrangement; King damage still comes from bot attacks.
+                // Clear the guard as scenario arrangement. The bot must breach before it can hurt the King.
                 foreach (var defender in UnityEngine.Object.FindObjectsByType<NetworkFortressGuard>())
                     if (defender.IsEnemy(bot) && defender.GetComponent<NetworkEnemy>().Runner == runner)
                         defender.GetComponent<CharacterStats>().ApplyDamage(100000);
                 var king = UnityEngine.Object.FindObjectsByType<NetworkKingObjective>()
-                    .First(k => k.Team != bot.Team && k.Object.IsValid);
+                    .First(k => k.Team != bot.Team && k.Object.IsValid && k.Runner == runner);
+                var gate = UnityEngine.Object.FindObjectsByType<NetworkFortressGate>()
+                    .Single(g => g.Object.IsValid && g.Runner == runner && g.Team == king.Team && g.MatchId == king.MatchId);
+                var gateHealth = gate.GetComponent<CharacterStats>();
+                Check(!gate.IsOpen && gate.CanMutateGate, "Closed objective belongs to the active match");
+                gateHealth.ApplyDamage(gateHealth.CurrentHealth - 1);
+                var outward = Vector3.ProjectOnPlane(gate.transform.position - king.transform.position, Vector3.up).normalized;
+                botObject.GetComponent<CharacterStats>().ResetToFull();
+                botObject.GetComponent<NetworkTransform>().Teleport(gate.transform.position + Vector3.up + outward * 4,
+                    Quaternion.LookRotation(-outward));
+                Physics.SyncTransforms();
+                Reconsider(bot);
+                float breachDeadline = Time.realtimeSinceStartup + 8;
+                while (!gate.IsOpen && Time.realtimeSinceStartup < breachDeadline) yield return null;
+                Check(gate.IsOpen && gate.DestructionCount == 1, "Bot approaches and breaches the gate, goal=" + bot.BotBrain.Goal
+                    + " position=" + bot.transform.position + " path=" + bot.BotBrain.HasNavigationPath);
                 botObject.GetComponent<CharacterStats>().ResetToFull();
                 Place(botObject, king.transform.position + Vector3.up + Vector3.back * 1.8f); Reconsider(bot);
                 health = king.Stats.CurrentHealth;
@@ -282,7 +323,7 @@ namespace HeroesOfDragonland.World.Editor
                     && !botObject.GetComponent<CharacterStats>().IsDead, "Bot uses normal respawn");
                 Check(service.SetBotCount(5), "Refill to five bots"); yield return new WaitForSeconds(2);
                 AssertRoster();
-                ScenarioResult = "PASS: 0/1/5 counts, camp combat, chest, blocked sight, retreat, potion use, PvP, ability use, guard and King damage, and respawn.";
+                ScenarioResult = "PASS: allied command, opponent isolation, 0/1/5 counts, camp combat, chest, blocked sight, retreat, potion use, PvP, ability use, guard, gate breach, King damage, and respawn.";
                 Debug.Log("[BotValidation] " + ScenarioResult);
             }
             finally

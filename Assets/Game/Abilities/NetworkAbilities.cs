@@ -23,16 +23,16 @@ namespace HeroesOfDragonland.Abilities
         }
         public bool AllowsProjectileDamage(NetworkRunner runner) => Runner == runner && Runner.IsServer && HasStateAuthority
             && NetworkParticipant.IsAdmitted(Object) && NetworkMatch.AllowsGameplay(Runner) && caster.HasAuthority && caster.IsResolvingProjectile;
-        private void Broadcast(AbilityDefinition definition, AbilityCue cue, Vector3 position, Vector3 direction)
+        private void Broadcast(AbilityDefinition definition, AbilityCue cue, Vector3 position, Vector3 direction, uint projectileId)
         {
             for (int i = 0; i < skills.NodeCount; i++)
-                if (skills.GetDefinition(i)?.Ability == definition) { RPC_Cue(i, cue, position, direction); return; }
+                if (skills.GetDefinition(i)?.Ability == definition) { RPC_Cue(i, cue, position, direction, projectileId); return; }
         }
         [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
-        private void RPC_Cue(int index, AbilityCue cue, Vector3 position, Vector3 direction)
+        private void RPC_Cue(int index, AbilityCue cue, Vector3 position, Vector3 direction, uint projectileId)
         {
             // Server already delivered its local event. Replicas receive presentation only.
-            if (!HasStateAuthority && skills.GetDefinition(index)?.Ability is { } definition) caster.Cue(definition, cue, position, direction);
+            if (!HasStateAuthority && skills.GetDefinition(index)?.Ability is { } definition) caster.Cue(definition, cue, position, direction, projectileId);
         }
         public override void Render() { if (!HasStateAuthority) caster.ApplySnapshot(CastRemaining, ShieldRemaining, ShieldCapacity); }
         public override void Despawned(NetworkRunner runner, bool hasState) { caster.Presentation -= Broadcast; caster.Clear(); }

@@ -70,6 +70,7 @@ namespace HeroesOfDragonland.UI
             if (actor != null && Time.unscaledTime >= refreshSkillsAt)
             {
                 view.SetActiveSkills(sessionSkills);
+                view.SetTacticalState(deployables?.RemainingFor(SelectedQuickItem.Item) ?? 0, deployables?.BlindSeconds ?? 0);
                 refreshSkillsAt = Time.unscaledTime + .1f;
             }
             var fortress = bootstrap != null ? bootstrap.GetComponent<NetworkFortressSpawner>() : null;
@@ -110,6 +111,7 @@ namespace HeroesOfDragonland.UI
             sessionSkills = actor != null ? actor.GetComponent<HeroesOfDragonland.Skills.SessionSkills>() : null;
             view.SetActiveSkills(sessionSkills);
             BindQuickItems(actor != null ? actor.GetComponent<NetworkInventory>()?.QuickSlots : null);
+            view.SetTacticalState(0, 0);
             localTeam = actor != null ? actor.GetComponent<NetworkTestPlayer>().Team : TeamId.Unassigned;
             view.SetLocal(actor != null);
             if (actor == null) return;

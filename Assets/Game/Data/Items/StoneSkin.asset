@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: StoneSkin
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: d77d4546dbfd5b5886f334489356e5a2
+  displayName: Stone Skin
+  description: Reduce poise damage and stun duration by 50% for 8 s.
+  icon: {fileID: 0}
+  category: 2
+  rarity: 2
+  equipmentSlot: 0
+  maximumStackSize: 5
+  value: 80
+  equipmentRequirements: []
+  statModifiers: []
+  weight: 0
+  weapon: {fileID: 0}
+  consumable: {fileID: 11400000, guid: b6c7db02ea815d2e81d238d0cc414fe9, type: 2}

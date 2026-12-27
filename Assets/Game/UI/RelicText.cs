@@ -69,7 +69,7 @@ namespace HeroesOfDragonland.UI
                 else text.AppendLine(order switch
                 {
                     ArmorOrder.Vigil => L.Tr("A successful block restores 4 HP."),
-                    ArmorOrder.Rime => L.Tr("Direct hits restore 5 stamina."),
+                    ArmorOrder.Rime => L.Tr("Direct hits restore 5 stamina. Once per weapon art."),
                     _ => L.Tr("Direct hits heal for 6% of damage.")
                 });
             }

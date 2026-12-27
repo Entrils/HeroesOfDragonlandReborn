@@ -15,7 +15,7 @@
 
 TrainingGrounds has a local VfxPool and the trainee uses ActorVfxPresentation. TutorialPresentationSetup restores those references when regenerating the scene. The battlefield still resolves the pool through the Fusion runner. Both paths use the existing 17 prefab types.
 
-The server publishes one CombatStatus bit mask through NetworkCharacterStats. It describes ongoing effects for observers, including late joiners. Use matching player builds on all peers. Damage, costs, hit tests and timing stay with the existing gameplay systems. Impact cues lack a projectile identifier, so a hit retires the nearest matching visual from the same caster.
+The server publishes one CombatStatus bit mask through NetworkCharacterStats. It describes ongoing effects for observers, including late joiners. Use matching player builds on all peers. Damage, costs, hit tests and timing stay with the existing gameplay systems. [M109](Milestone109.md) replaces the original nearest-flight lookup with a server-issued projectile ID.
 
 ElementalFx shares the main camera's ImpactBursts mesh and shader. It accepts 48 continuous submissions each frame and keeps 24 bursts in a circular buffer. New geometry is capped at 768 quads per frame. Submissions beyond 55 m and batch-mode rendering are skipped. These limits apply to the added details. Existing ground warnings and the prefab pool have independent lifetimes. WeaponArtTrails emits at most 120 new particles per frame across actors, with per-actor capacities of 64 sparks and 72 shafts.
 

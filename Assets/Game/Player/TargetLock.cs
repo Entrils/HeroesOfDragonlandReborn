@@ -91,6 +91,7 @@ namespace HeroesOfDragonland.Player
         }
 
         private bool InRange(Targetable value) => value != null && value.IsValid
+            && !Multiplayer.NetworkDeployable.BlocksSight(transform, value.AimPosition)
             && HeroesOfDragonland.Teams.TeamIdentity.CanDamage(gameObject, value.gameObject)
             && value.Owner != transform && !value.Owner.IsChildOf(transform)
             && ((value.AimPosition - transform.position).sqrMagnitude <= maximumDistance * maximumDistance

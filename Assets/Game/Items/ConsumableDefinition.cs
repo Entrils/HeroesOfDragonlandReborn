@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace HeroesOfDragonland.Items
 {
-    public enum ConsumableEffect { Health, Stamina, Mana, Defense, Damage }
+    public enum ConsumableEffect { Health, Stamina, Mana, Defense, Damage, Bandage, Cleanse, Haste, Fury, StoneSkin, Regeneration }
 
     [CreateAssetMenu(menuName = "Heroes of Dragonland/Consumable Definition")]
     public sealed class ConsumableDefinition : ScriptableObject
@@ -17,10 +17,12 @@ namespace HeroesOfDragonland.Items
         public float Amount => amount;
         public float Duration => duration;
         public float Cooldown => cooldown;
-        public bool IsBuff => effect == ConsumableEffect.Defense || effect == ConsumableEffect.Damage;
+        public bool IsBuff => effect is ConsumableEffect.Defense or ConsumableEffect.Damage or ConsumableEffect.Haste
+            or ConsumableEffect.Fury or ConsumableEffect.StoneSkin;
+        private bool Timed => IsBuff || effect is ConsumableEffect.Bandage or ConsumableEffect.Regeneration;
         public bool IsValid => System.Enum.IsDefined(typeof(ConsumableEffect), effect)
             && float.IsFinite(amount) && amount > 0 && amount <= (IsBuff ? 1 : 100000)
-            && duration >= 0 && duration <= 300 && (IsBuff ? duration > 0 : duration == 0)
+            && duration >= 0 && duration <= 300 && (Timed ? duration > 0 : duration == 0)
             && cooldown >= 0 && cooldown <= 300;
     }
 }

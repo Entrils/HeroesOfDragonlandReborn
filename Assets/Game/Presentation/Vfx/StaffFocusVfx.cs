@@ -84,7 +84,7 @@ namespace HeroesOfDragonland.Presentation
             flashUntil = 0f;
         }
 
-        private void OnAbility(AbilityDefinition ability, AbilityCue cue, Vector3 position, Vector3 direction)
+        private void OnAbility(AbilityDefinition ability, AbilityCue cue, Vector3 position, Vector3 direction, uint projectileId)
         {
             if (weapon.parent != hand) return;
             switch (cue)

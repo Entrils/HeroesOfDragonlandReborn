@@ -10,6 +10,8 @@ namespace HeroesOfDragonland.UI
         private readonly VisualElement quick = new();
         private readonly Image item = ForgeIcons.Create(45);
         private readonly Label caption = new() { name = "QuickItem" };
+        private string readyText;
+        private int cooldown;
         private bool hasItem, local;
 
         internal HudLoadout()
@@ -41,8 +43,19 @@ namespace HeroesOfDragonland.UI
         {
             hasItem = visible;
             ForgeIcons.Item(item, definition);
-            caption.text = text;
+            readyText = caption.text = text;
+            cooldown = 0;
+            item.style.opacity = 1;
             RefreshVisibility();
+        }
+
+        internal void SetCooldown(float seconds)
+        {
+            int remaining = Mathf.CeilToInt(seconds);
+            if (cooldown == remaining) return;
+            cooldown = remaining;
+            item.style.opacity = remaining > 0 ? .45f : 1;
+            caption.text = remaining > 0 ? readyText + "  ·  " + remaining : readyText;
         }
 
         private void RefreshVisibility()

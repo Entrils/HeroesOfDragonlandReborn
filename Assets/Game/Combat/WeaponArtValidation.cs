@@ -76,6 +76,8 @@ namespace HeroesOfDragonland.Combat
                 var stats = actor.GetComponent<CharacterStats>();
                 var target = Child("enemy", TeamId.TeamB, 0, 1.55f);
                 var ally = Child("ally", TeamId.TeamA, .52f, 1.55f);
+                var second = expected == WeaponArt.BladeDance ? Child("second enemy", TeamId.TeamB, -1, 1.4f) : null;
+                if (second) second.AddComponent<BoxCollider>().center = Vector3.up;
                 foreach (var go in new[] { target, ally })
                 {
                     for (int i = 0; i < 2; ++i)
@@ -86,11 +88,17 @@ namespace HeroesOfDragonland.Combat
                     }
                 }
                 root.SetActive(true);
-                void Equip(string name)
+                void EquipItem(ItemDefinition item)
                 {
-                    var item = catalog.Items.Single(x => x.name == "Vigil" + name + "Common");
-                    Check(inventory.TryAdd(item), name);
-                    Check(gear.TryEquip(0, item.EquipmentSlot, out var error), name + " " + error);
+                    Check(inventory.TryAdd(item), item.name);
+                    Check(gear.TryEquip(0, item.EquipmentSlot, out var error), item.name + " " + error);
+                }
+                void Equip(string name) => EquipItem(catalog.Items.Single(x => x.name == "Vigil" + name + "Common"));
+                if (second)
+                {
+                    foreach (var piece in catalog.Items.Where(x => x.Rarity == ItemRarity.Common && RelicRules.Order(x) == ArmorOrder.Rime))
+                        EquipItem(piece);
+                    Check(gear.SetCount(ArmorOrder.Rime) == 6, "full White Ash set");
                 }
                 bool shield = expected == WeaponArt.Bastion;
                 if (shield) Equip("Sword");
@@ -135,6 +143,19 @@ namespace HeroesOfDragonland.Combat
                     Check((receiver.ActiveStatus & CombatStatus.Bleeding) == 0, "bleed visual expires");
                 }
                 arts.Tick(20);
+                if (second)
+                {
+                    var other = second.GetComponent<CharacterStats>();
+                    Check(other.CurrentHealth < other.MaxHealth, "hit second enemy");
+                    Check(Mathf.Approximately(Pool(), before - rule.Cost + 5), "one refund across targets and pulses");
+                    target.GetComponent<CharacterStats>().ResetToFull();
+                    other.ResetToFull();
+                    before = Pool();
+                    Check(Cast(), "repeat after cooldown");
+                    arts.Tick(rule.Duration + .01f);
+                    Check(Mathf.Approximately(Pool(), before - rule.Cost + 5), "refund resets for next cast");
+                    arts.Tick(20);
+                }
                 if (rule.Mana) stats.TrySpendMana(Pool());
                 else stats.TrySpendStamina(Pool());
                 Check(!Cast() && arts.Remaining(shield) == 0, weapon + " insufficient resource");

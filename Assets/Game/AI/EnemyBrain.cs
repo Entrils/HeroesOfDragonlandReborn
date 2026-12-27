@@ -20,6 +20,7 @@ namespace HeroesOfDragonland.AI
         [SerializeField] private bool hasAuthority = true;
         private CharacterStats stats;
         private DamageReceiver receiver;
+        private CombatDefense defense;
         private EnemyNavigation navigation;
         private EnemyPerception perception;
         private EnemyMeleeAttack attack;
@@ -57,6 +58,7 @@ namespace HeroesOfDragonland.AI
             initialized = true;
             stats = GetComponent<CharacterStats>();
             receiver = GetComponent<DamageReceiver>();
+            defense = GetComponent<CombatDefense>();
             navigation = GetComponent<EnemyNavigation>();
             perception = GetComponent<EnemyPerception>();
             attack = GetComponent<EnemyMeleeAttack>();
@@ -73,6 +75,7 @@ namespace HeroesOfDragonland.AI
             stats.Died += Die;
             receiver.DamageTaken += OnDamaged;
             receiver.ContactResolved += OnContact;
+            if (defense != null) defense.Interrupted += OnInterrupted;
             if (stats.IsDead) Die();
         }
         private void OnDisable()
@@ -80,6 +83,7 @@ namespace HeroesOfDragonland.AI
             stats.Died -= Die;
             receiver.DamageTaken -= OnDamaged;
             receiver.ContactResolved -= OnContact;
+            if (defense != null) defense.Interrupted -= OnInterrupted;
             tactics?.Reset();
             navigation.Stop();
             attack.Cancel();
@@ -103,7 +107,7 @@ namespace HeroesOfDragonland.AI
             if (!isActiveAndEnabled || !HasAuthority || definition == null || deltaTime <= 0
                 || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || State == EnemyState.Dead) return;
             if (stats.IsDead) { Die(); return; }
-            if (GetComponent<CombatDefense>() is { IsStaggered: true }) { tactics.Reset(); navigation.Stop(); attack.Cancel(); return; }
+            if (defense != null && defense.IsStaggered) return;
             tactics.Tick(deltaTime);
             stateTime += deltaTime;
             navigationTimer -= deltaTime;
@@ -134,7 +138,9 @@ namespace HeroesOfDragonland.AI
                 }
                 bool phasePaused = boss != null && boss.Tick(deltaTime);
                 attack.Tick(deltaTime);
-                if (phasePaused) return;
+                // Parry and lethal reflection can invalidate the decision during hit resolution.
+                if (phasePaused || stats.IsDead || AggroTarget == null || !AggroTarget.IsAlive ||
+                    (defense != null && defense.IsStaggered)) return;
                 if (State == EnemyState.Alert && stateTime < definition.AlertDuration) return;
                 if (attack.IsBusy) return;
                 if (tactics.TryAct(AggroTarget, visible, deltaTime))
@@ -181,6 +187,13 @@ namespace HeroesOfDragonland.AI
             }
             else if (State == EnemyState.Patrol && (navigation.HasArrived || stateTime > 10)) { navigation.Stop(); SetState(EnemyState.Idle); }
         }
+        private void OnInterrupted(DefenseInterrupt reason)
+        {
+            // CombatDefense already stopped movement and the attack. Drop the pending rush or combo too.
+            tactics?.Reset();
+            navigationTimer = 0;
+        }
+
         private void OnContact(DamageImpactCue cue, GameObject source, DamageImpact impact)
         {
             if (cue == DamageImpactCue.Blocked && HasAuthority && AggroTarget != null && source == AggroTarget.gameObject)

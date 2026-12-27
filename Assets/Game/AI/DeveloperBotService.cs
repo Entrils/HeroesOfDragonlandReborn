@@ -132,6 +132,38 @@ namespace HeroesOfDragonland.Multiplayer
             var player = actor.GetComponent<NetworkTestPlayer>();
             return player != null && player.IsBot && slots.Exists(slot => slot.Avatar == actor);
         }
+
+        // A bot asks one teammate for help. Player commands reach every eligible ally except for loot.
+        internal bool Share(NetworkTestPlayer sender, TeamPing ping)
+        {
+            if (!isActiveAndEnabled || !bootstrap.Running || sender.Runner != bootstrap.Runner ||
+                !NetworkParticipant.IsAdmitted(sender.Object) || sender.Team != ping.Team ||
+                sender.ParticipantNumber != ping.Source) return false;
+            var match = NetworkMatchPacing.MatchFor(sender.Runner);
+            if (match == null || !match.CanPlay || ping.Round != match.RoundNumber || ping.Expires <= sender.Runner.Tick.Raw) return false;
+            bool human = !sender.IsBot;
+            bool delivered = false;
+            NetworkTestPlayer closest = null;
+            float best = float.PositiveInfinity;
+            foreach (var slot in slots)
+            {
+                if (slot.Team != ping.Team || slot.Avatar == sender.Object || !NetworkParticipant.IsAdmitted(slot.Avatar)) continue;
+                var ally = slot.Avatar.GetComponent<NetworkTestPlayer>();
+                if (ally.BotBrain == null || !ally.BotBrain.CanRespond(ping, human, out var distance)) continue;
+                if (human && ping.Kind != TeamPingKind.Loot)
+                {
+                    ally.BotBrain.Receive(ping, true);
+                    delivered = true;
+                }
+                else if (BotTeamRules.PreferResponder(distance, ally.SpawnLane, best, closest != null ? closest.SpawnLane : int.MaxValue))
+                {
+                    closest = ally;
+                    best = distance;
+                }
+            }
+            if (closest != null) closest.BotBrain.Receive(ping, human);
+            return delivered || closest != null;
+        }
         private void Despawn(Slot slot)
         {
             var actor = slot.Avatar; slot.Avatar = null;

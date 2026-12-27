@@ -26,11 +26,11 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 threat = null;
                 foreach (var enemy in enemies)
-                    if (Threat(enemy.Object, out sequence, out impact, out parryable))
+                    if (enemy != null && Threat(enemy.Object, out sequence, out impact, out parryable))
                     { threat = enemy.Object; break; }
                 if (threat == null)
                     foreach (var enemy in visibleCreatures)
-                        if (Threat(enemy.Object, out sequence, out impact, out parryable))
+                        if (enemy != null && Threat(enemy.Object, out sequence, out impact, out parryable))
                         { threat = enemy.Object; break; }
             }
             if (threat == null) return false;
@@ -137,10 +137,17 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (inventory == null) return;
             if (Health < .55f && inventory.TryUseBotConsumable(ConsumableEffect.Health)
+                || inventory.TryUseBotConsumable(ConsumableEffect.Cleanse)
+                || !fighting && Health < .75f && inventory.TryUseBotConsumable(ConsumableEffect.Bandage)
+                || Health < .6f && inventory.TryUseBotConsumable(ConsumableEffect.Regeneration)
                 || fighting && Stamina < .29f && inventory.TryUseBotConsumable(ConsumableEffect.Stamina)
                 || Mana < .32f && inventory.TryUseBotConsumable(ConsumableEffect.Mana)
                 || fighting && Health < .67f && inventory.TryUseBotConsumable(ConsumableEffect.Defense)
-                || fighting && inventory.TryUseBotConsumable(ConsumableEffect.Damage))
+                || fighting && Health < .67f && inventory.TryUseBotConsumable(ConsumableEffect.StoneSkin)
+                || fighting && inventory.TryBotTactic(target, Health < .45f)
+                || fighting && inventory.TryUseBotConsumable(ConsumableEffect.Damage)
+                || fighting && inventory.TryUseBotConsumable(ConsumableEffect.Fury)
+                || fighting && inventory.TryUseBotConsumable(ConsumableEffect.Haste))
                 ConsumablesUsed++;
         }
 
@@ -165,7 +172,8 @@ namespace HeroesOfDragonland.Multiplayer
                             && Vector3.Dot(player.transform.forward, facing) > .96f,
                         AbilityEffect.Shield => fighting && distance < 7 && Health < .85f,
                         AbilityEffect.Heal => Health < .67f || allies.Exists(ally =>
-                            Distance(ally.transform.position) < skill.Ability.Range && senses.CanSee(ally.transform, Tuning)
+                            ally != null && SameWorld(ally.Object) && !ally.IsSuspended
+                            && Distance(ally.transform.position) < skill.Ability.Range && senses.CanSee(ally.transform, Tuning)
                             && ally.GetComponent<CharacterStats>() is { } vital && Fraction(vital.CurrentHealth, vital.MaxHealth) < .55f),
                         _ => false
                     },

@@ -12,7 +12,9 @@ New bindings default to **6** for the equipped weapon and **7** for a shield. Le
 | Bow | Arrow Rain | 30 stamina | 12 s | Four volleys in a 3.3 m radius |
 | Staff | Abyssal Rift | 35 mana | 14 s | Six pulses pull targets toward the center |
 
-Legendary adds 15% damage and 8% radius and reduces cooldown by 0.5 s. Arcane doubles those bonuses. Bosses resist the special stun and pull. A parry interrupts the melee sequence. Ranged casts sample the center of the camera or the locked target at activation, then stay at the chosen location.
+Legendary adds 5% damage and 8% radius and reduces cooldown by 0.5 s. Arcane doubles those bonuses. The six-piece White Ash set restores 5 stamina on the first unblocked hit that deals damage per cast, regardless of pulse or target count. See [M111](Milestone111.md) for the damage comparison.
+
+Bosses resist the special stun and pull. A parry interrupts the melee sequence. Ranged casts sample the center of the camera or the locked target at activation, then stay at the chosen location.
 
 ![Weapon art icons](../Assets/Art/UI/Resources/Dragonland/WeaponArts.png)
 

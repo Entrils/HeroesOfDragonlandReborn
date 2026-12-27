@@ -31,6 +31,21 @@ namespace HeroesOfDragonland.Abilities
         private MultiplayerBootstrap bootstrap;
         private readonly HashSet<NetworkObject> seeded = new();
         private readonly HashSet<int> requested = new();
+        private readonly Dictionary<AbilityCaster, ShotObserver> observers = new();
+        private sealed class ShotObserver
+        {
+            private readonly HashSet<uint> launches = new();
+            private readonly HashSet<uint> impacts = new();
+            public bool Invalid { get; private set; }
+            public int Hits => impacts.Count;
+            public void Observe(AbilityDefinition definition, AbilityCue cue, Vector3 position, Vector3 direction, uint id)
+            {
+                if (definition.Effect != AbilityEffect.FireProjectile) return;
+                if (cue == AbilityCue.Released) Invalid |= id == 0 || !launches.Add(id);
+                if (cue is AbilityCue.Impact or AbilityCue.ConfirmedImpact)
+                    Invalid |= !launches.Contains(id) || !impacts.Add(id);
+            }
+        }
         private float began = -1, nextReport, lowestA = float.PositiveInfinity;
         private bool shield, absorbed, damageA, healed, damageB, cast, denied, complete;
         private void Awake() => bootstrap = GetComponent<MultiplayerBootstrap>();
@@ -76,8 +91,17 @@ namespace HeroesOfDragonland.Abilities
                 if (step >= 0 && mine && !requested.Contains(step) && network.CanRequest && skills.IsLearned(index))
                 { Check(network.RequestActivate(index), "owning player request"); requested.Add(step); }
             }
+            int matchedShots = 0;
             foreach (var human in humans)
             {
+                var caster = human.GetComponent<AbilityCaster>();
+                if (!observers.TryGetValue(caster, out var observer))
+                {
+                    observers.Add(caster, observer = new ShotObserver());
+                    caster.Presentation += observer.Observe;
+                }
+                Check(!observer.Invalid, "duplicate or unmatched fire projectile cue");
+                matchedShots += observer.Hits;
                 var stats = human.GetComponent<CharacterStats>(); var magic = human.GetComponent<NetworkAbilities>();
                 if (magic.CastRemaining > 0) cast = true;
                 if (human.Team == TeamId.TeamB)
@@ -94,18 +118,18 @@ namespace HeroesOfDragonland.Abilities
                 }
                 if (!runner.IsServer && !denied)
                 {
-                    var skills = human.GetComponent<SessionSkills>(); var caster = human.GetComponent<AbilityCaster>();
+                    var skills = human.GetComponent<SessionSkills>();
                     float hp = stats.CurrentHealth, mana = stats.CurrentMana;
                     Check(!skills.TryActivate(3, skills.SessionId, out _) && !caster.TryStart(skills.GetDefinition(3).Ability, null, out _), "replica casting rejected");
                     Check(stats.ApplyDamage(1000) == 0 && stats.Heal(1000) == 0 && !stats.TrySpendMana(1), "replica effects rejected");
                     Check(stats.CurrentHealth == hp && stats.CurrentMana == mana, "replica resources unchanged"); denied = true;
                 }
             }
-            if (age > 17 && shield && absorbed && damageA && healed && damageB && cast && (runner.IsServer || denied))
+            if (age > 17 && matchedShots == 3 && shield && absorbed && damageA && healed && damageB && cast && (runner.IsServer || denied))
             {
-                complete = true; Debug.Log("[MagicNetwork] PASS owning RPC casts, replicated cast/shield, fire PvP absorption/overflow, healing and replica effect rejection; server=" + runner.IsServer);
+                complete = true; Debug.Log("[MagicNetwork] PASS owning RPC casts, 3 matched fire shots, replicated cast/shield, PvP absorption/overflow, healing and replica effect rejection; server=" + runner.IsServer);
             }
-            if (age > 26) { complete = true; Check(false, "timeout waiting for replicated magic effects"); }
+            if (age > 26) { complete = true; Check(false, "timeout waiting for replicated magic effects, matched shots=" + matchedShots); }
             if (Time.realtimeSinceStartup > nextReport)
             {
                 nextReport = Time.realtimeSinceStartup + 4;
@@ -114,6 +138,9 @@ namespace HeroesOfDragonland.Abilities
         }
         private void OnDisable()
         {
+            foreach (var pair in observers)
+                if (pair.Key != null) pair.Key.Presentation -= pair.Value.Observe;
+            observers.Clear();
             if (bootstrap == null) return;
             bootstrap.TestInput = bootstrap.TestFacing = null;
             bootstrap.TestAttack = bootstrap.TestHeavyAttack = bootstrap.TestParry = bootstrap.TestBlock = bootstrap.TestDodge = null;

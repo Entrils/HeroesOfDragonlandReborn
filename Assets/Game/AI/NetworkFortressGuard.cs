@@ -17,6 +17,9 @@ namespace HeroesOfDragonland.Multiplayer
         public bool AllowsTarget(EnemyThreatTarget target)
             => isActiveAndEnabled && target != null && IsEnemy(target.GetComponent<NetworkTestPlayer>());
         public bool AllowsDamage(GameObject source)
-            => isActiveAndEnabled && source != null && IsEnemy(source.GetComponent<NetworkTestPlayer>());
+        {
+            if (source && source.TryGetComponent<NetworkDeployable>(out var bomb)) source = bomb.DamageOwner;
+            return isActiveAndEnabled && source != null && IsEnemy(source.GetComponent<NetworkTestPlayer>());
+        }
     }
 }

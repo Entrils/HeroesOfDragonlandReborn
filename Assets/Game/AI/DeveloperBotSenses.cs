@@ -14,7 +14,7 @@ namespace HeroesOfDragonland.Multiplayer
 
         internal bool CanSee(Transform root, DeveloperBotTuning tuning)
         {
-            if (root == null) return false;
+            if (root == null || NetworkDeployable.BlocksSight(player.transform, root.position)) return false;
             Vector3 origin = player.transform.position + Vector3.up * .55f;
             var collider = root.GetComponent<Collider>();
             Vector3 center = collider != null && collider.enabled ? collider.bounds.center : root.position + Vector3.up * .5f;

@@ -7,6 +7,8 @@ namespace HeroesOfDragonland.Items
     public sealed class DeployableDefinition : ScriptableObject
     {
         [SerializeField] private NetworkDeployable prefab;
+        [SerializeField] private TacticalKind kind;
+        public TacticalKind Kind => kind;
         [SerializeField, Min(.1f)] private float placementRange = 5;
         [SerializeField, Min(.1f)] private float minimumSpacing = 2;
         [SerializeField, Min(.05f)] private float footprintRadius = .45f;
@@ -33,12 +35,14 @@ namespace HeroesOfDragonland.Items
         public float MovementSeconds => movementSeconds;
         public float MovementMultiplier => movementMultiplier;
         public bool FriendlyFire => friendlyFire;
-        public bool IsValid => prefab != null && prefab.Definition == this
+        public bool IsValid => prefab != null && (kind == TacticalKind.Trap ? prefab.Definition == this :
+                System.Enum.IsDefined(typeof(TacticalKind), kind) && prefab.Definition && prefab.Definition.Kind == TacticalKind.Trap
+                    && name == kind.ToString())
             && Valid(placementRange, .1f) && Valid(minimumSpacing, .1f) && Valid(footprintRadius, .05f)
             && Valid(clearanceHeight, .05f) && Valid(triggerRadius, .05f) && Valid(effectRadius, triggerRadius)
             && Valid(armingSeconds, 0) && Valid(lifetime, 1) && lifetime > armingSeconds
             && Valid(damage, 0) && Valid(movementSeconds, 0) && Valid(movementMultiplier, 0) && movementMultiplier <= 1
-            && (damage > 0 || (movementSeconds > 0 && movementMultiplier < 1));
+            && (kind != TacticalKind.Trap || damage > 0 || (movementSeconds > 0 && movementMultiplier < 1));
 
         private static bool Valid(float value, float minimum) => float.IsFinite(value) && value >= minimum;
     }

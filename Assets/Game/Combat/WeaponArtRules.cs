@@ -33,7 +33,8 @@ namespace HeroesOfDragonland.Combat
             Interval = interval;
             Duration = first + interval * (pulses - 1) + recovery;
             Radius = radius * (1 + .08f * rank);
-            Damage = damage * (1 + .15f * rank);
+            // Weapon damage already scales with rarity, as does the bow's quiver.
+            Damage = damage * (1 + .05f * rank);
         }
 
         internal static WeaponArtRules For(WeaponArt art, ItemRarity rarity)

@@ -56,7 +56,7 @@ namespace HeroesOfDragonland.Abilities.Editor
                 Check(skills.TryLearn(4, skills.SessionId, out _) && skills.TryLearn(5, skills.SessionId, out _), "healing and shield learned");
                 var fire = skills.GetDefinition(3).Ability; var heal = skills.GetDefinition(4).Ability; var shield = skills.GetDefinition(5).Ability;
                 int starts = 0, releases = 0, interrupts = 0, impacts = 0;
-                caster.Presentation += (d, cue, p, dir) => { if (cue == AbilityCue.CastStarted) starts++; if (cue == AbilityCue.Released) releases++; if (cue == AbilityCue.Interrupted) interrupts++; if (cue == AbilityCue.Impact) impacts++; };
+                caster.Presentation += (d, cue, p, dir, id) => { if (cue == AbilityCue.CastStarted) starts++; if (cue == AbilityCue.Released) releases++; if (cue == AbilityCue.Interrupted) interrupts++; if (cue == AbilityCue.Impact) impacts++; };
                 Physics.SyncTransforms(); float mana = stats.CurrentMana;
                 Check(!skills.TryActivate(3, "stale-session", out _), "stale session rejected");
                 Check(skills.TryActivate(3, skills.SessionId, out _), "fire accepted");
@@ -77,6 +77,13 @@ namespace HeroesOfDragonland.Abilities.Editor
                 Check(skills.CooldownRemaining(3) > 0, "interruption consumes cooldown"); actor.transform.position -= Vector3.right;
                 reset(); Check(skills.TryActivate(3, skills.SessionId, out _), "damage interruption fixture"); stats.ApplyDamage(1);
                 Check(!caster.IsCasting && interrupts == 2, "damage immediately interrupts");
+                reset(); Check(skills.TryActivate(3, skills.SessionId, out _), "stagger interruption fixture");
+                var defense = actor.GetComponent<CombatDefense>();
+                defense.ApplyPoiseDamage(10000);
+                Check(defense.IsStaggered && !caster.IsCasting && interrupts == 3, "stagger interrupts before next cast tick");
+                defense.Tick(5);
+                caster.Tick(fire.CastTime + 1);
+                Check(releases == 1 && interrupts == 3, "expired stagger cannot release or double-interrupt the spell");
                 reset(); Check(skills.TryActivate(5, skills.SessionId, out _), "shield accepted"); caster.Tick(shield.CastTime);
                 Near(caster.ShieldCapacity, shield.Magnitude, "shield capacity"); Near(stats.ApplyDamage(10), 0, "shield absorbs damage");
                 Near(caster.ShieldCapacity, shield.Magnitude - 10, "shield capacity depleted");
@@ -132,7 +139,45 @@ namespace HeroesOfDragonland.Abilities.Editor
                 caster.Tick(1);
                 Near(target.CurrentHealth, target.MaxHealth - fire.Magnitude, "fire damage remains unchanged");
                 Check(contacts == 1, "fire emits one confirmed directional magic contact");
-                Debug.Log("[MagicValidation] PASS confirmed fire projectile feedback.");
+                // Bypass the skill cooldown to force two simultaneous flights of the same spell.
+                var releases = new List<uint>();
+                var impacts = new List<uint>();
+                caster.Presentation += (definition, cue, point, direction, id) =>
+                {
+                    if (cue == AbilityCue.Released) releases.Add(id);
+                    if (cue is AbilityCue.Impact or AbilityCue.ConfirmedImpact) impacts.Add(id);
+                };
+                var owner = actor.GetComponent<CharacterStats>();
+                owner.ResetToFull();
+                target.ResetToFull();
+                enemy.transform.position = actor.transform.position + Vector3.forward * 14;
+                Physics.SyncTransforms();
+                void Launch()
+                {
+                    Check(caster.TryStart(fire, null, out var error), "overlapping fire " + error);
+                    caster.Tick(fire.CastTime);
+                }
+                Launch();
+                Launch();
+                Check(releases.Count == 2 && releases[0] != 0 && releases[1] != 0 && releases[0] != releases[1]
+                    && impacts.Count == 0, "two distinct flights are active");
+                caster.Tick(1);
+                Check(impacts.Count == 2 && impacts[0] == releases[1] && impacts[1] == releases[0],
+                    "same-tick impacts identify the correct flights in reverse processing order");
+
+                // Model the synchronous death callback from a lethal Mirror reflection.
+                owner.ResetToFull();
+                target.ResetToFull();
+                enemy.GetComponent<DamageReceiver>().DamageTaken += (amount, source) => owner.ApplyDamage(10000);
+                Launch();
+                Launch();
+                caster.Tick(1);
+                Check(owner.IsDead && !caster.IsResolvingProjectile && impacts.Count == 3 && impacts[2] == releases[3],
+                    "death inside hit resolution cancels the other flight");
+                owner.ResetToFull();
+                caster.Tick(2);
+                Near(target.CurrentHealth, target.MaxHealth - fire.Magnitude, "no stale hit after respawn");
+                Debug.Log("[MagicValidation] PASS fire feedback, overlapping launches and lethal reflection cleanup.");
             }
             finally { UnityEngine.Object.Destroy(actor); UnityEngine.Object.Destroy(enemy); }
         }

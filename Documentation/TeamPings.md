@@ -6,6 +6,8 @@ Allies see a label anchored to the world position and a symbol on the tactical m
 
 The player prefab exposes lifetime, cooldown, and active-ping cap. The defaults are 6 seconds, 1 second between requests, and 3 active pings per player. The server checks the owning connection, admission, living state, current round, valid map bounds, 42-metre reach, and line of sight. Target IDs must resolve to an eligible object. Untargeted pings must resolve to a real visible surface. The server sends one targeted event per admitted ally and does not replicate persistent ping objects.
 
+In the Editor and Development Build, [M110](Milestone110.md) also passes accepted pings to allied bots. **T** requests a rally or marks a target, **Y** asks for cover near the danger point, and **U** tells bots within 18 metres of the mark to fall back. The normal decision interval applies. Automated bot calls stay on the server and do not add HUD markers.
+
 ## Verification
 
 Run `./Tests/Standalone/RunPlaytestFeature.ps1 -Feature TeamPing -Executable Builds/M63/Dragonland.exe` for a host, allied client, and opposing client. The fixture checks delivery in both allied directions, sender identity, opponent isolation, cooldown, active cap, malformed coordinates, and expiration.

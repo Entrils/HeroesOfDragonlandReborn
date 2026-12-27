@@ -104,7 +104,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (networkStats != null && networkStats.Dead) { pullRemaining = default; return; }
             bool dodging = dodge != null && dodge.Busy;
             Vector3 offset = dodging ? dodge.StepDisplacement()
-                : direction * (movementSpeed * combat.MovementMultiplier * Runner.DeltaTime);
+                : direction * (movementSpeed * combat.MovementMultiplier * (GetComponent<NetworkInventory>()?.RunMultiplier ?? 1f) * Runner.DeltaTime);
             if (dodging) pullRemaining = default;
             else
             {

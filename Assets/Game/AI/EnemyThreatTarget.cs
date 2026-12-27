@@ -15,6 +15,6 @@ namespace HeroesOfDragonland.AI
         public Vector3 NavigationPosition => transform.position + navigationOffset;
         public DamageReceiver Receiver => GetComponent<DamageReceiver>();
         public bool IsAlive => isActiveAndEnabled && Receiver.IsAlive;
-        public Vector3 AimPosition => transform.position + Vector3.up;
+        public Vector3 AimPosition => NavigationPosition + Vector3.up;
     }
 }

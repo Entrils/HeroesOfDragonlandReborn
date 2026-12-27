@@ -15,7 +15,7 @@ namespace HeroesOfDragonland.Multiplayer
     public enum DeveloperBotGoal
     {
         Roam, EnemyPlayer, NeutralCamp, Chest, FortressGuard, King, FortressGate, NeutralBoss,
-        Retreat, AssistAlly, ContestChest, DefendFortress, PushFortress, ScoutCamp, Search
+        Retreat, AssistAlly, ContestChest, DefendFortress, PushFortress, ScoutCamp, Search, Rally
     }
 
     public sealed partial class DeveloperBotBrain
@@ -79,9 +79,17 @@ namespace HeroesOfDragonland.Multiplayer
         {
             using var marker = TickMarker.Auto();
             WantsTravel = false;
-            if (!NetworkParticipant.IsAdmitted(player.Object) || !NetworkMatch.AllowsGameplay(player.Runner)) return default;
+            if (!NetworkParticipant.IsAdmitted(player.Object) || !NetworkMatch.AllowsGameplay(player.Runner))
+            {
+                order = default;
+                navigation.Stop();
+                return default;
+            }
             if (stats.IsDead)
             {
+                order = default;
+                nextReport = 0;
+                navigation.Stop();
                 target = null; seenTarget = default; goalUntil = 0; think = 0;
                 previousPosition = player.transform.position;
                 return default;
@@ -102,7 +110,7 @@ namespace HeroesOfDragonland.Multiplayer
                 think = Mathf.Max(.1f, Tuning.decisionInterval);
                 inspectAt = age;
             }
-            if (age >= inspectAt)
+            if (age >= inspectAt || targetVisible && !SameWorld(target))
             {
                 inspectAt = age + .10f;
                 targetVisible = Visible(target);
@@ -112,16 +120,14 @@ namespace HeroesOfDragonland.Multiplayer
 
             bool chestGoal = Goal is DeveloperBotGoal.Chest or DeveloperBotGoal.ContestChest;
             bool targetAttackable = targetVisible && !chestGoal && VisibleLiving(target);
-            var gate = targetVisible && Goal == DeveloperBotGoal.FortressGate ? target.GetComponent<Collider>() : null;
-            Vector3 approach = gate != null ? gate.ClosestPoint(player.transform.position) : destination;
+            var gate = targetAttackable && Goal == DeveloperBotGoal.FortressGate ? target.GetComponent<Collider>() : null;
+            Vector3 approach = gate != null ? GateApproach(gate) : destination;
             Vector3 offset = Planar(approach - player.transform.position);
             float distance = offset.magnitude;
             Vector3 facing = distance > .05f ? offset / distance : player.transform.forward;
             bool usingBow = equipment?.EquippedWeapon?.Archetype == WeaponArchetype.Bow;
-            float stop = chestGoal ? 1.35f : gate != null ? .85f : !targetAttackable ? 1.25f : AttackDistance(usingBow);
-            Vector3 move = distance > stop ? navigation.Steer(player, approach, deltaTime) : Vector3.zero;
-            WantsTravel = distance > stop + .4f;
-            if (move.sqrMagnitude > .01f && !targetAttackable) facing = move;
+            float stop = chestGoal ? 1.35f : gate != null && !usingBow ? .85f : !targetAttackable ? 1.25f : AttackDistance(usingBow);
+            Vector3 move = Vector3.zero;
 
             bool defending = TryDefend(targetAttackable ? target : null, ref facing, ref move, out bool block, out bool dodge);
             if (age >= nextItem && !defending)
@@ -130,12 +136,16 @@ namespace HeroesOfDragonland.Multiplayer
                 TryConsumable(targetAttackable);
             }
             bool activated = !defending && TryAbility(targetAttackable, distance, facing);
-            if (defending || activated || caster != null && caster.IsCasting)
+            bool holding = defending || activated || caster != null && caster.IsCasting;
+            if (!holding && distance > stop && (roll == null || !roll.Busy)
+                && combat.MovementMultiplier > 0 && combat.DeployableMovementMultiplier > 0)
             {
-                WantsTravel = false;
-                if (!dodge) move = Vector3.zero;
+                move = navigation.Steer(player, approach, deltaTime);
+                WantsTravel = distance > stop + .4f;
+                if (move.sqrMagnitude > .01f && !targetAttackable) facing = move;
             }
-            else if (targetAttackable && distance <= stop + .18f && age >= nextAttackPress && Stamina > .12f && !combat.ActionsBlocked)
+            else navigation.Stop();
+            if (!holding && targetAttackable && distance <= stop + .18f && age >= nextAttackPress && Stamina > .12f && !combat.ActionsBlocked)
             {
                 nextAttackPress = age + Mathf.Max(.12f, Tuning.attackInterval);
                 if (!usingBow && Stamina > .53f && Chance(Tuning.heavyChance + (gate != null ? .12f : 0)))

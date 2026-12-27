@@ -154,6 +154,19 @@ namespace HeroesOfDragonland.Art.Editor
                 Check(cadence > 1 && cadence <= 1.6f && visual.Animator.GetLayerWeight(1) == 1
                     && visual.Animator.GetLayerWeight(2) == 0, "block while strafing after dodge");
                 yield return Settle(visual, attack);
+                contact.Invoke(visual, new object[] { Vector3.forward, 0f, .08f });
+                Check(visual.Animator.GetFloat("ActionSpeed") == 0, "second impact pauses the attack");
+                int beforeStagger = stops;
+                visual.Apply(new CharacterVisualState { Attacking = true, Staggered = true, ActionSequence = attack.ActionSequence,
+                    ActionDuration = .45f }, .04f);
+                Check(visual.Action == CharacterAction.Stagger && visual.Animator.GetFloat("ActionSpeed") > 0
+                    && stops == beforeStagger + 1, "stagger cancels the hold and weapon trail even without a sequence change");
+                yield return Settle(visual, attack);
+                contact.Invoke(visual, new object[] { Vector3.forward, 0f, .08f });
+                Check(visual.Animator.GetFloat("ActionSpeed") == 0, "third impact pauses the attack");
+                visual.Apply(new CharacterVisualState { Dead = true, Attacking = true, ActionSequence = attack.ActionSequence }, .04f);
+                Check(visual.Action == CharacterAction.Death && visual.Animator.GetFloat("ActionSpeed") > 0,
+                    "death releases the pose immediately");
                 yield return Settle(visual, new CharacterVisualState { Dead = true, Attacking = true, Dodging = true, Staggered = true });
                 Check(visual.Action == CharacterAction.Death && stops > 0, "death interrupts actions and clears trail");
                 visual.EmitCue(CharacterAnimationCue.Impact); Check(impacts == 1, "dead rejects stale impact event");

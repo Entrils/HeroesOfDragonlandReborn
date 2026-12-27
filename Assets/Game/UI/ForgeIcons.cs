@@ -48,18 +48,22 @@ namespace HeroesOfDragonland.UI
             }
             if (item != null && item.IsArsenal)
                 return Arsenal(icon, item.ArsenalAtlas, item.IconCell, item.IconColumns);
+            if (item && item.Consumable && item.Consumable.Effect >= ConsumableEffect.Bandage)
+                return Arsenal(icon, "Dragonland/TacticalItems", (int)item.Consumable.Effect - (int)ConsumableEffect.Bandage, 7, 2);
+            if (item && item.Deployable && item.Deployable.Kind != TacticalKind.Trap)
+                return Arsenal(icon, "Dragonland/TacticalItems", 5 + (int)item.Deployable.Kind, 7, 2);
             if (item != null && !items) items = Resources.Load<Texture2D>("Dragonland/ForgeItems");
             return Tile(icon, items, item == null ? -1 : ItemTile(item.Id));
         }
 
         private static readonly System.Collections.Generic.Dictionary<string, Texture2D> atlases = new();
-        private static bool Arsenal(Image icon, string path, int tile, int columns = 7)
+        private static bool Arsenal(Image icon, string path, int tile, int columns = 7, int rows = 3)
         {
             if (!atlases.TryGetValue(path, out var atlas) || !atlas)
                 atlases[path] = atlas = Resources.Load<Texture2D>(path);
             icon.sprite = null;
             icon.image = atlas;
-            icon.uv = new Rect((tile % columns) / (float)columns, (2 - tile / columns) / 3f, 1f / columns, 1f / 3);
+            icon.uv = new Rect((tile % columns) / (float)columns, (rows - 1 - tile / columns) / (float)rows, 1f / columns, 1f / rows);
             icon.style.display = atlas ? DisplayStyle.Flex : DisplayStyle.None;
             return atlas != null;
         }

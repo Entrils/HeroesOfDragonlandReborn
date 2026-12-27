@@ -33,6 +33,11 @@ namespace HeroesOfDragonland.AI.Editor
                 targetObject.AddComponent<CharacterStats>(); targetObject.AddComponent<EnemyThreatTarget>();
                 var collider = targetObject.AddComponent<CapsuleCollider>(); collider.center = Vector3.up; collider.height = 2;
                 var target = targetObject.GetComponent<EnemyThreatTarget>(); var health = targetObject.GetComponent<CharacterStats>();
+                var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Data/Battlefield/BattlefieldPlayer.prefab");
+                var playerTarget = player.GetComponent<EnemyThreatTarget>();
+                Check(playerTarget != null && playerTarget.AimPosition == player.transform.TransformPoint(player.GetComponent<CapsuleCollider>().center),
+                    "center-rooted player and feet-rooted target both aim at torso height");
+                Check(target.AimPosition == target.transform.TransformPoint(collider.center), "local torso height");
                 var wolf = Spawn(Load("Assets/Game/Data/Enemies/Wolf.asset"), origin, objects);
                 var bear = Spawn(Load("Assets/Game/Data/Enemies/Bear.asset"), origin + Vector3.right * 5, objects);
                 var knight = Spawn(Load("Assets/Game/Data/MultiplayerPve/Knight.asset"), origin + Vector3.left * 5, objects);
@@ -163,6 +168,7 @@ namespace HeroesOfDragonland.AI.Editor
             Engage(interrupted);
             Check(interrupted.RushOffset != Vector3.zero, "second bear commits a rush");
             interrupted.GetComponent<CombatDefense>().ApplyPoiseDamage(1000);
+            Check(interrupted.RushOffset == Vector3.zero, "stagger clears the charge before the next simulation tick");
             interrupted.Tick(.1f);
             Check(interrupted.RushOffset == Vector3.zero && !interrupted.GetComponent<NavMeshAgent>().hasPath,
                 "stagger cancels the telegraph and movement");
@@ -197,6 +203,21 @@ namespace HeroesOfDragonland.AI.Editor
             Physics.SyncTransforms();
             mage.Tick(.5f);
             Check(mage.GetComponent<EnemyMeleeAttack>().IsBusy, "mage casts after clearing cover");
+            obstacle.SetActive(false);
+            var mageHealth = mage.GetComponent<CharacterStats>();
+            void Reflect(float amount, GameObject source)
+            {
+                if (source == mage.gameObject) mageHealth.ApplyDamage(10000);
+            }
+            target.Receiver.DamageTaken += Reflect;
+            try
+            {
+                Physics.SyncTransforms();
+                mage.Tick(mage.Definition.AttackWindup + mage.Definition.AttackRange / mage.Definition.ProjectileSpeed);
+                Check(mageHealth.IsDead && mage.State == EnemyState.Dead && mage.AggroTarget == null,
+                    "lethal reflection ends the decision during projectile resolution");
+            }
+            finally { target.Receiver.DamageTaken -= Reflect; }
         }
 
         private static EnemyBrain Spawn(EnemyDefinition definition, Vector3 position, List<GameObject> objects)

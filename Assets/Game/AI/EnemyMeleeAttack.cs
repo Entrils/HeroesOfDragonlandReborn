@@ -62,7 +62,11 @@ namespace HeroesOfDragonland.AI
             origin = transform.position;
             facing = value.NavigationPosition - origin; facing.y = 0;
             facing = facing.sqrMagnitude < .001f ? transform.forward : facing.normalized;
-            if (definition.IsRanged) facing = (value.AimPosition - (origin + Vector3.up)).normalized;
+            if (definition.IsRanged)
+            {
+                var aim = value.AimPosition - (origin + Vector3.up);
+                if (aim.sqrMagnitude > .0001f) facing = aim.normalized;
+            }
             committedSet = AvailableSet;
             AttackIndex = UsesAttackSet ? nextAttack++ % ActiveSet.Count : 0;
             elapsed = 0;

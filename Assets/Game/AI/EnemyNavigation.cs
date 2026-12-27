@@ -7,6 +7,13 @@ namespace HeroesOfDragonland.AI
     public sealed class EnemyNavigation : MonoBehaviour
     {
         private NavMeshAgent agent;
+        private float speedScale = 1;
+        internal void SetSpeedScale(float value)
+        {
+            if (value <= 0) return;
+            if (IsReady) Agent.speed *= value / speedScale;
+            speedScale = value;
+        }
         private NavMeshPath path;
         private Vector3[] corners;
         private NavMeshAgent Agent => agent != null ? agent : agent = GetComponent<NavMeshAgent>();
@@ -30,7 +37,7 @@ namespace HeroesOfDragonland.AI
                 for (int i = 0; i < count; i++)
                     if ((corners[i] - home).sqrMagnitude > leash * leash) return false;
             }
-            Agent.speed = speed;
+            Agent.speed = speed * speedScale;
             Agent.stoppingDistance = stoppingDistance;
             Agent.isStopped = false;
             return Agent.SetPath(path);

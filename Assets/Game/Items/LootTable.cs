@@ -69,15 +69,14 @@ namespace HeroesOfDragonland.Items
 
         // The pair is one draw against the camp cap. Roll its second quality independently,
         // using the same camp tiers and match progression as the main roll.
-        private ItemDefinition RollQuiver(ItemDefinition bow, System.Random random, float upgrade)
+        private ItemDefinition RollQuiver(ItemDefinition bow, System.Random random, LootRarityWeights weights)
         {
-            double Weight(int tier) => (double)rarityWeights[tier] * (tier == 0 ? 1 : upgrade);
             double sum = 0;
-            for (int tier = 0; tier < rarityWeights.Length; tier++) sum += Weight(tier);
+            for (int tier = 0; tier < rarityWeights.Length; tier++) sum += weights[tier];
             double pick = random.NextDouble() * sum;
             for (int tier = 0; tier < rarityWeights.Length; tier++)
             {
-                pick -= Weight(tier);
+                pick -= weights[tier];
                 if (pick < 0) return bow.QuiverAt(tier);
             }
             return bow.QuiverAt((int)bow.Rarity);
@@ -98,8 +97,8 @@ namespace HeroesOfDragonland.Items
             int cap = dropCap > 0 ? Math.Min(maximumDrops, dropCap) : maximumDrops;
             int count = random.Next(Math.Min(minimumDrops, cap), cap + 1);
             var rolled = new List<InventorySlot>(count);
-            double Weight(Entry entry) => (double)entry.Weight * rarityWeights[(int)entry.Item.Rarity]
-                * (entry.Item.Rarity == ItemRarity.Common ? 1 : upgradedWeight);
+            var weights = new LootRarityWeights(rarityWeights, upgradedWeight);
+            double Weight(Entry entry) => entry.Weight * weights[(int)entry.Item.Rarity];
             double total = 0;
             foreach (var entry in entries) total += Weight(entry);
             for (int i = 0; i < count; i++)
@@ -113,7 +112,7 @@ namespace HeroesOfDragonland.Items
                     if (selection >= 0) continue;
                     rolled.Add(new InventorySlot(RelicRules.DropId(entry.Item, random), random.Next(entry.Minimum, entry.Maximum + 1)));
                     if (entry.Item.IsBow)
-                        rolled.Add(new InventorySlot(RelicRules.DropId(RollQuiver(entry.Item, random, upgradedWeight), random), 1));
+                        rolled.Add(new InventorySlot(RelicRules.DropId(RollQuiver(entry.Item, random, weights), random), 1));
                     break;
                 }
             }

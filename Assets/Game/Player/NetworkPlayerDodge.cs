@@ -1,4 +1,5 @@
 using Fusion;
+using HeroesOfDragonland.Abilities;
 using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.Player;
 using HeroesOfDragonland.Stats;
@@ -63,6 +64,7 @@ namespace HeroesOfDragonland.Multiplayer
             StartTick = Runner.Tick.Raw;
             DodgeSequence++;
             Busy = true;
+            GetComponent<AbilityCaster>()?.InterruptIf(CastInterruption.Dodge);
         }
 
         internal void ResetConnectionInput() => presses.Reset();

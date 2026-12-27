@@ -50,6 +50,11 @@ namespace HeroesOfDragonland.World.Editor
             }
             Check(config.TryGetCamp(CampDifficulty.Tier2, out var flank)
                 && flank.Experience(MatchBalanceConfig.Phase.Mid) == 49 && flank.Experience(true) == 63, "flank alternative value");
+            var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>("Assets/Game/Data/Items/TestItemCatalog.asset");
+            CheckLoot(config, catalog, "Low", CampDifficulty.Tier1, ItemRarity.Common);
+            CheckLoot(config, catalog, "Medium", CampDifficulty.Tier2, ItemRarity.Uncommon);
+            CheckLoot(config, catalog, "High", CampDifficulty.Tier3, ItemRarity.Rare);
+            Check(config.LootWeight(240, CampDifficulty.Contested) == 1, "Warden ignores phase penalty");
             Check(config.TryGetCamp(CampDifficulty.Contested, out var boss) && boss.FirstSpawnSeconds == config.MidMatchStartsAtSeconds
                 && boss.Experience(false) == 144 && boss.Experience(true) == 144 && boss.LootDropCap == 3, "bounded Warden payout");
             var wardenLoot = AssetDatabase.LoadAssetAtPath<LootTable>("Assets/Game/Data/Battlefield/WardenReliquaryLoot.asset");
@@ -86,6 +91,42 @@ namespace HeroesOfDragonland.World.Editor
             Check(playerPrefab.GetComponent<NetworkPlayerExperienceRewards>() != null, "player rewards wiring");
             Check(UnityEngine.Object.FindAnyObjectByType<MatchPacingPresenter>() != null, "public HUD wiring");
             Debug.Log("[MatchPacingValidation] PASS " + checks + " config, respawn, XP, comeback, late opportunities, authority and saved reference assertions.");
+        }
+
+        // Sweep the main draw evenly. A fixed second draw crosses the quiver threshold
+        // between early and late in each of the three camp tables.
+        private sealed class LootSample : System.Random
+        {
+            private double pick;
+            internal LootSample(int index) : base(index) => pick = (index + .5) / 128;
+            public override double NextDouble()
+            {
+                double result = pick;
+                pick = .72;
+                return result;
+            }
+        }
+
+        private static void CheckLoot(MatchBalanceConfig config, ItemCatalog catalog, string name, CampDifficulty tier, ItemRarity baseline)
+        {
+            var table = AssetDatabase.LoadAssetAtPath<LootTable>("Assets/Game/Data/Battlefield/" + name + "Loot.asset");
+            int previous = 0;
+            foreach (int time in new[] { 0, 240, 600 })
+            {
+                int upgrades = 0, pairs = 0;
+                for (int i = 0; i < 128; i++)
+                {
+                    Check(table.TryRoll(new LootSample(i), out var drops, out var error, config.LootWeight(time, tier), 1), name + " " + error);
+                    Check(catalog.TryGet(drops[0].ItemId, out var item) && item.Rarity >= baseline, name + " base tier");
+                    if (item.Rarity > baseline) upgrades++;
+                    if (!item.IsBow) continue;
+                    pairs++;
+                    Check(drops.Length == 2 && catalog.TryGet(drops[1].ItemId, out var quiver) && quiver.IsQuiver
+                        && (time == 240 || (quiver.Rarity > baseline) == (time == 600)), name + " quiver phase");
+                }
+                Check(pairs > 0 && upgrades > previous && upgrades < 128, name + " upgrades at " + time);
+                previous = upgrades;
+            }
         }
     }
 }

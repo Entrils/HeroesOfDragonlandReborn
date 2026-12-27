@@ -13,7 +13,7 @@ namespace HeroesOfDragonland.Abilities
         private AbilityCaster caster;
         private GameObject castingVfx;
         private readonly List<GameObject> visuals = new();
-        private readonly List<GameObject> fireVisuals = new();
+        private readonly Dictionary<uint, GameObject> fireVisuals = new();
         private GameObject shieldVisual;
         private Material lineMaterial;
         private void Awake() { caster = GetComponent<AbilityCaster>(); if (animator == null) animator = GetComponentInChildren<Animator>(); }
@@ -24,7 +24,7 @@ namespace HeroesOfDragonland.Abilities
             foreach (var visual in visuals) if (visual != null) Destroy(visual);
             visuals.Clear();
             StopAllCoroutines();
-            foreach (var fire in fireVisuals) if (fire != null) Destroy(fire);
+            foreach (var fire in fireVisuals.Values) if (fire != null) Destroy(fire);
             fireVisuals.Clear();
             if (shieldVisual != null) Destroy(shieldVisual);
             if (lineMaterial != null) Destroy(lineMaterial);
@@ -53,17 +53,19 @@ namespace HeroesOfDragonland.Abilities
             line.sharedMaterial = lineMaterial; line.startColor = line.endColor = color;
             line.startWidth = line.endWidth = width; line.positionCount = count; return go;
         }
-        private IEnumerator FireVisual(AbilityDefinition definition, Vector3 position, Vector3 direction)
+        private IEnumerator FireVisual(AbilityDefinition definition, Vector3 position, Vector3 direction, uint projectileId)
         {
             var go = Line("Fire projectile", new Color(1, .25f, .02f), definition.ProjectileRadius * 2, 2);
-            fireVisuals.Add(go); float traveled = 0;
+            fireVisuals.Add(projectileId, go); float traveled = 0;
+            var line = go.GetComponent<LineRenderer>();
             while (go != null && traveled < definition.Range)
             {
-                var line = go.GetComponent<LineRenderer>(); Vector3 head = position + direction * traveled;
+                Vector3 head = position + direction * traveled;
                 line.SetPosition(0, head); line.SetPosition(1, head - direction * .45f);
                 traveled += definition.ProjectileSpeed * Time.deltaTime; yield return null;
             }
-            if (go != null) Destroy(go); fireVisuals.Remove(go);
+            if (go != null) Destroy(go);
+            fireVisuals.Remove(projectileId);
         }
         private void StopCasting() { if (castingVfx != null) Destroy(castingVfx); castingVfx = null; }
         private GameObject Spawn(GameObject prefab, Vector3 position, Vector3 direction, float life)
@@ -72,7 +74,7 @@ namespace HeroesOfDragonland.Abilities
             var instance = Instantiate(prefab, position, Quaternion.LookRotation(direction.sqrMagnitude > .001f ? direction : Vector3.forward));
             visuals.RemoveAll(v => v == null); visuals.Add(instance); Destroy(instance, life); return instance;
         }
-        private void OnCue(AbilityDefinition definition, AbilityCue cue, Vector3 position, Vector3 direction)
+        private void OnCue(AbilityDefinition definition, AbilityCue cue, Vector3 position, Vector3 direction, uint projectileId)
         {
             if (externalVfx)
             {
@@ -96,13 +98,14 @@ namespace HeroesOfDragonland.Abilities
             else if (cue == AbilityCue.Released)
             {
                 StopCasting(); Spawn(definition.ReleaseVfx, position, direction, 2);
-                if (definition.Effect == AbilityEffect.FireProjectile && !Application.isBatchMode) StartCoroutine(FireVisual(definition, position, direction));
+                if (definition.Effect == AbilityEffect.FireProjectile && !Application.isBatchMode)
+                    StartCoroutine(FireVisual(definition, position, direction, projectileId));
             }
             else if (cue == AbilityCue.Interrupted) StopCasting();
             else if (cue is AbilityCue.Impact or AbilityCue.ConfirmedImpact)
             {
-                if (definition.Effect == AbilityEffect.FireProjectile)
-                { foreach (var fire in fireVisuals) if (fire != null) Destroy(fire); fireVisuals.Clear(); }
+                if (definition.Effect == AbilityEffect.FireProjectile && fireVisuals.TryGetValue(projectileId, out var fire) && fire != null)
+                    Destroy(fire);
                 if (cue == AbilityCue.Impact) Spawn(definition.ImpactVfx, position, direction, 2);
             }
         }

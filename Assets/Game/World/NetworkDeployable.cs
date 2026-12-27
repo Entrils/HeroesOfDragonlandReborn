@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace HeroesOfDragonland.Multiplayer
 {
     [DisallowMultipleComponent, RequireComponent(typeof(NetworkObject), typeof(TeamIdentity))]
-    public sealed class NetworkDeployable : NetworkBehaviour
+    public sealed partial class NetworkDeployable : NetworkBehaviour, IDamagePolicy
     {
         [SerializeField] private DeployableDefinition definition;
         [SerializeField] private Renderer teamMarker;
@@ -20,26 +20,32 @@ namespace HeroesOfDragonland.Multiplayer
         [Networked] private TickTimer Expiry { get; set; }
         private bool active;
         private bool resolving;
-        public DeployableDefinition Definition => definition;
+        public DeployableDefinition Definition => tacticalDefinition ? tacticalDefinition : definition;
 
-        internal void Initialize(NetworkId owner, TeamId team, Vector3 point)
+        internal void Initialize(NetworkId owner, TeamId team, Vector3 point, TacticalKind kind = TacticalKind.Trap,
+            Vector3 origin = default)
         {
             OwnerId = owner;
             Team = team;
             WorldPosition = point;
+            Kind = kind;
+            Origin = origin;
+            ResolveDefinition();
         }
 
         internal void Arm()
         {
             active = true;
-            ArmTimer = TickTimer.CreateFromSeconds(Runner, definition.ArmingSeconds);
-            Expiry = TickTimer.CreateFromSeconds(Runner, definition.Lifetime);
+            ArmTimer = TickTimer.CreateFromSeconds(Runner, Definition.ArmingSeconds);
+            Expiry = TickTimer.CreateFromSeconds(Runner, Definition.Lifetime);
         }
 
         public override void Spawned()
         {
+            ResolveDefinition();
             transform.position = WorldPosition;
-            GetComponent<TeamIdentity>().TryConfigure(Team, CombatantKind.NPC, definition.FriendlyFire);
+            GetComponent<TeamIdentity>().TryConfigure(Team, CombatantKind.NPC, Definition.FriendlyFire);
+            if (Kind != TacticalKind.Trap) SetupTactical();
             if (teamMarker == null) return;
             var properties = new MaterialPropertyBlock();
             properties.SetColor("_BaseColor", Team == TeamId.TeamA ? new Color(.12f,.48f,1) : new Color(.9f,.16f,.1f));
@@ -51,6 +57,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (!HasStateAuthority || !Runner.IsServer || !active || !NetworkMatch.AllowsGameplay(Runner)) return;
             if (Expiry.Expired(Runner)) { Runner.Despawn(Object); return; }
             if (!ArmTimer.ExpiredOrNotRunning(Runner)) return;
+            if (Kind != TacticalKind.Trap) { TickTactical(); return; }
             var bootstrap = Runner.GetComponentInParent<MultiplayerBootstrap>();
             if (bootstrap == null) return;
             foreach (var candidate in bootstrap.Avatars)
@@ -69,11 +76,12 @@ namespace HeroesOfDragonland.Multiplayer
             }
         }
 
-        private bool Eligible(NetworkObject target, float radius)
+        private bool Eligible(NetworkObject target, float radius, bool ally = false)
         {
             if (!NetworkParticipant.IsAdmitted(target) || target.Runner != Runner
                 || !target.TryGetComponent<NetworkCharacterStats>(out var stats) || stats.Dead
-                || !TeamIdentity.CanDamage(gameObject, target.gameObject)) return false;
+                || !(ally ? target.GetComponent<NetworkTestPlayer>()?.Team == Team
+                    : TeamIdentity.CanDamage(gameObject, target.gameObject))) return false;
             var offset = target.transform.position - WorldPosition;
             if (Mathf.Abs(offset.y) > 2 || offset.x * offset.x + offset.z * offset.z > radius * radius) return false;
             var start = WorldPosition + Vector3.up * .12f;
@@ -84,9 +92,10 @@ namespace HeroesOfDragonland.Multiplayer
         {
             foreach (var immunity in target.GetComponents<IInvulnerabilityProvider>())
                 if (immunity.IsInvulnerable) return;
-            if (definition.Damage > 0) target.GetComponent<DamageReceiver>()?.TakeDamage(definition.Damage, gameObject, definition.name);
-            if (definition.MovementSeconds > 0)
-                target.GetComponent<NetworkPlayerCombat>()?.ApplyDeployableMovement(definition.MovementMultiplier, definition.MovementSeconds);
+            if (Definition.Damage > 0) target.GetComponent<DamageReceiver>()?.TakeDamage(Definition.Damage, gameObject, Definition.name);
+            if (Definition.MovementSeconds > 0)
+                target.GetComponent<NetworkPlayerCombat>()?.ApplyDeployableMovement(Definition.MovementMultiplier, Definition.MovementSeconds);
+            if (Kind == TacticalKind.FlashBomb) target.GetComponent<NetworkInventory>()?.Flash(2);
         }
 
         internal bool AllowsTrapDamage(NetworkRunner runner, GameObject victim) => resolving && Object != null && Object.IsValid
@@ -96,8 +105,8 @@ namespace HeroesOfDragonland.Multiplayer
         [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
         private void RPC_Triggered(Vector3 point)
         {
-            VfxAudience.Pool(Runner)?.Play(definition.Damage > 0 ? VfxKind.MeleeHit : VfxKind.MagicShield, point,
-                VfxAudience.Relation(Runner, Team, true, definition.FriendlyFire));
+            VfxAudience.Pool(Runner)?.Play(Definition.Damage > 0 ? VfxKind.MeleeHit : VfxKind.MagicShield, point,
+                VfxAudience.Relation(Runner, Team, true, Definition.FriendlyFire));
         }
     }
 }

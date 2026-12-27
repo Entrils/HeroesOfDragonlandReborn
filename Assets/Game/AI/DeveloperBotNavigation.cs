@@ -9,6 +9,7 @@ namespace HeroesOfDragonland.Multiplayer
     {
         private static readonly float[] DetourAngles = { 55, -55, 90, -90, 125, -125, 165, -165 };
         private readonly NavMeshPath path = new NavMeshPath();
+        private RaycastHit[] hits = new RaycastHit[12];
         private Vector3[] corners = System.Array.Empty<Vector3>();
         private float refresh;
         private int corner;
@@ -19,11 +20,20 @@ namespace HeroesOfDragonland.Multiplayer
         private bool hasPath;
         private int areaMask;
         public bool HasPath => hasPath;
+        public void Stop()
+        {
+            hasPath = false;
+            refresh = stalledFor = detourRemaining = 0;
+            recoveryAttempt = 0;
+        }
+
         public Vector3 Steer(NetworkTestPlayer player, Vector3 goal, float deltaTime)
         {
             Vector3 position = player.transform.position - Vector3.up;
             areaMask = FortressPassage.NavigationMask(player.Team);
             goal.y = position.y;
+            // A new destination must not inherit a previous obstacle's timer or detour.
+            if ((lastGoal - goal).sqrMagnitude > 9) Stop();
             if ((position - progressAnchor).sqrMagnitude >= .36f)
             {
                 progressAnchor = position;
@@ -31,18 +41,16 @@ namespace HeroesOfDragonland.Multiplayer
             }
             stalledFor += deltaTime;
             refresh -= deltaTime;
-            bool goalChanged = (lastGoal - goal).sqrMagnitude > 9;
-            if (goalChanged) detourRemaining = 0;
             if (detourRemaining > 0)
             {
                 detourRemaining -= deltaTime;
                 var offset = Planar(detour - position);
-                if (offset.sqrMagnitude > .16f && Clear(player, offset))
+                if (detourRemaining > 0 && offset.sqrMagnitude > .16f && CanStep(player, position, offset))
                     return offset.normalized;
                 detourRemaining = 0;
                 refresh = 0;
             }
-            if (refresh <= 0 || goalChanged)
+            if (refresh <= 0)
             {
                 refresh = 1.25f; lastGoal = goal; corner = 1;
                 hasPath = NavMesh.SamplePosition(position, out var start, 2, areaMask)
@@ -96,14 +104,20 @@ namespace HeroesOfDragonland.Multiplayer
                 && !NavMesh.Raycast(feet, probe.position, out _, areaMask)
                 && Clear(player, direction);
         }
-        private static bool Clear(NetworkTestPlayer player, Vector3 direction, float distance = .2f)
+        private bool Clear(NetworkTestPlayer player, Vector3 direction, float distance = .2f)
         {
             var root = player.transform;
-            foreach (var hit in Physics.CapsuleCastAll(root.position + Vector3.up * .5f, root.position - Vector3.up * .5f,
-                .48f, direction.normalized, distance, ~0, QueryTriggerInteraction.Ignore))
+            int count;
+            while ((count = Physics.CapsuleCastNonAlloc(root.position + Vector3.up * .5f, root.position - Vector3.up * .5f,
+                .48f, direction.normalized, hits, distance, ~0, QueryTriggerInteraction.Ignore)) == hits.Length)
+                System.Array.Resize(ref hits, hits.Length * 2);
+            for (int i = 0; i < count; i++)
+            {
+                var hit = hits[i];
                 if (hit.transform != root && !hit.transform.IsChildOf(root) && hit.normal.y < .7f
                     && !NetworkTestPlayer.OverlapsSpawnedChest(hit, root.position)
                     && !(hit.collider.TryGetComponent<FortressPassage>(out var passage) && passage.Admits(player.Team))) return false;
+            }
             return true;
         }
         private static Vector3 Planar(Vector3 value) { value.y = 0; return value; }

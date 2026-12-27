@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)] [ValidateSet('Defense','Magic','Boss','Ranged','Fortress','TeamPing','Bow','Traps','Pacing','Latency')] [string]$Feature,
+    [Parameter(Mandatory)] [ValidateSet('Defense','Magic','Boss','Ranged','Fortress','TeamPing','Bow','Traps','Tactics','Pacing','Latency')] [string]$Feature,
     [string]$Executable = 'Builds/PlaytestAlpha/Dragonland.exe',
     [ValidateSet('30','80','150','jitter','burst')] [string]$Latency
 )
@@ -13,6 +13,7 @@ $profiles = @{
     TeamPing = @('-hodrPingCheck', 'TeamPing')
     Bow = @('-hodrBowCheck', 'BowNetwork')
     Traps = @('-hodrTrapsCheck', 'TrapsNetwork')
+    Tactics = @('-hodrTacticsCheck', 'TacticsNetwork')
     Latency = @('-hodrLatencyCheck', 'LatencyNetwork')
     Pacing = @('-hodrPacingCheck', 'PacingNetwork')
 }

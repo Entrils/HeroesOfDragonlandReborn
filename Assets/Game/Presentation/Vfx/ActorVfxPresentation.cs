@@ -26,10 +26,11 @@ namespace HeroesOfDragonland.Presentation.Vfx
         private readonly VfxSequence attacks = new(), levels = new();
         private bool seededDeath, dead;
         private int round = -1;
-        private string session;
+        private NetworkString<_32> session;
         private VfxLease shield, mana;
         private struct Flight
         {
+            internal uint Id;
             internal AbilityDefinition Definition;
             internal VfxLease Lease;
             internal Vector3 Origin, Direction;
@@ -52,7 +53,7 @@ namespace HeroesOfDragonland.Presentation.Vfx
         private void OnEnable() { if (caster != null) caster.Presentation += Ability; Reset(); }
         private void Reset()
         {
-            attacks.Reset(); levels.Reset(); seededDeath = false; round = -1; session = null;
+            attacks.Reset(); levels.Reset(); seededDeath = false; round = -1; session = default;
             StopPersistent();
         }
         private void StopPersistent()
@@ -116,8 +117,8 @@ namespace HeroesOfDragonland.Presentation.Vfx
             }
             if (progression != null && progression.Revision > 0 && progression.Level > 0)
             {
-                string current = progression.SessionId.ToString();
-                if (session != current) { session = current; levels.Reset(); }
+                var current = progression.SessionId;
+                if (!session.Equals(current)) { session = current; levels.Reset(); }
                 if (levels.Observe(progression.Level)) Pool?.Play(VfxKind.LevelUp, Point, Relation());
             }
             PresentEffects(stats.Status);
@@ -170,15 +171,27 @@ namespace HeroesOfDragonland.Presentation.Vfx
                 ImpactBursts.ElementsAt(point)?.Frame(Motif.Projectile, point, flight.Travel / Mathf.Max(.1f, 4 * radius), flight.Direction, radius);
             }
         }
-        private void Ability(AbilityDefinition definition, AbilityCue cue, Vector3 position, Vector3 direction)
+        private void StopFlight(uint projectileId)
         {
-            if (definition == null || Pool == null || (player != null && player.IsSuspended)) return;
+            for (int i = 0; i < flights.Count; i++)
+            {
+                if (flights[i].Id != projectileId) continue;
+                flights[i].Lease.Stop();
+                flights.RemoveAt(i);
+                return;
+            }
+        }
+
+        private void Ability(AbilityDefinition definition, AbilityCue cue, Vector3 position, Vector3 direction, uint projectileId)
+        {
+            var pool = Pool;
+            if (definition == null || pool == null || (player != null && player.IsSuspended)) return;
             if (cue == AbilityCue.CastStarted)
             {
                 casting = definition;
-                if (definition.CastTime <= 0) Pool.Play(VfxKind.ManaCast, Point, Relation(), lifetime: .12f);
+                if (definition.CastTime <= 0) pool.Play(VfxKind.ManaCast, Point, Relation(), lifetime: .12f);
                 else if (!mana.IsAlive)
-                    mana = Pool.Play(VfxKind.ManaCast, Point, Relation(), follow: visual != null ? visual.GetSocket(CharacterSocket.RightHand) : transform,
+                    mana = pool.Play(VfxKind.ManaCast, Point, Relation(), follow: visual != null ? visual.GetSocket(CharacterSocket.RightHand) : transform,
                         lifetime: definition.CastTime + .1f, scale: .65f);
                 return;
             }
@@ -195,24 +208,17 @@ namespace HeroesOfDragonland.Presentation.Vfx
                 mana.Stop();
                 if (definition.Effect == AbilityEffect.FireProjectile)
                 {
-                    var lease = Pool.Play(VfxKind.FireProjectile, position, Relation(true), direction: direction, lifetime: definition.Range / definition.ProjectileSpeed + .2f);
+                    var lease = pool.Play(VfxKind.FireProjectile, position, Relation(true), direction: direction, lifetime: definition.Range / definition.ProjectileSpeed + .2f);
                     lease.Radius(definition.ProjectileRadius);
-                    if (lease.IsAlive) flights.Add(new Flight { Definition = definition, Lease = lease, Origin = position, Direction = direction.normalized });
+                    if (lease.IsAlive) flights.Add(new Flight { Id = projectileId, Definition = definition, Lease = lease, Origin = position, Direction = direction.normalized });
                 }
             }
             if (cue is not (AbilityCue.Impact or AbilityCue.ConfirmedImpact)) return;
-            if (definition.Effect == AbilityEffect.Heal) Pool.Play(VfxKind.Healing, position, Relation());
+            if (definition.Effect == AbilityEffect.Heal) pool.Play(VfxKind.Healing, position, Relation());
             else if (definition.Effect == AbilityEffect.FireProjectile)
             {
-                // Existing cues carry no projectile ID. Retire the nearest matching visual only.
-                int nearest = -1; float distance = float.PositiveInfinity;
-                for (int i = 0; i < flights.Count; i++)
-                {
-                    if (flights[i].Definition != definition) continue;
-                    float delta = (flights[i].Origin + flights[i].Direction * flights[i].Travel - position).sqrMagnitude;
-                    if (delta < distance) { distance = delta; nearest = i; }
-                }
-                if (nearest >= 0) { flights[nearest].Lease.Stop(); flights.RemoveAt(nearest); }
+                // A dropped or expired visual must not stop another shot from this caster.
+                StopFlight(projectileId);
                 ImpactBursts.ElementsAt(position)?.Burst(Motif.Explosion, position, .43f);
             }
         }

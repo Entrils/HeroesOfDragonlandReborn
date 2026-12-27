@@ -47,6 +47,7 @@ namespace HeroesOfDragonland.Combat
         private int ticks;
         internal bool Burning => ticks > 0;
         internal bool Bleeding => bleedTicks > 0;
+        internal void Cleanse() { ticks = bleedTicks = 0; igniter = bleeder = null; }
         private float untilTick, burnDamage;
 
         internal void Tick(DamageReceiver victim, float seconds)
@@ -97,7 +98,9 @@ namespace HeroesOfDragonland.Combat
 
             if (blocked || applied <= 0 || !hit.HasValue || !source.TryGetComponent<Equipment>(out var gear)
                 || !source.TryGetComponent<CharacterStats>(out var owner) || owner.IsDead || !owner.CanMutate) return;
-            if (gear.SetCount(ArmorOrder.Rime) == 6) owner.RestoreStamina(5);
+            if (gear.SetCount(ArmorOrder.Rime) == 6 &&
+                (!source.TryGetComponent<WeaponArts>(out var arts) || arts.TryClaimRimeRecovery()))
+                owner.RestoreStamina(5);
             if (gear.SetCount(ArmorOrder.Briar) == 6) owner.Heal(applied * .06f);
 
             var item = hit.Value.Relic;

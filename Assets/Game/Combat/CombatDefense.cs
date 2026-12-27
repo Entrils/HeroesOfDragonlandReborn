@@ -1,4 +1,5 @@
 using UnityEngine;
+using HeroesOfDragonland.Abilities;
 using HeroesOfDragonland.Skills;
 using HeroesOfDragonland.Stats;
 using System;
@@ -87,11 +88,13 @@ namespace HeroesOfDragonland.Combat
         public void ApplyPoiseDamage(float power)
         {
             if (!isActiveAndEnabled || !stats.CanMutate || stats.IsDead || immunity > 0) return;
+            power *= GetComponent<Multiplayer.NetworkInventory>()?.PoiseMultiplier ?? 1f;
             if (poise != null && poise.ApplyDamage(power)) Interrupt(StaggerDuration, DefenseInterrupt.PoiseBreak);
         }
         internal void Stun(float duration)
         {
-            if (isActiveAndEnabled && stats.CanMutate && !stats.IsDead) Interrupt(duration, DefenseInterrupt.Stunned);
+            if (isActiveAndEnabled && stats.CanMutate && !stats.IsDead)
+                Interrupt(duration * (GetComponent<Multiplayer.NetworkInventory>()?.PoiseMultiplier ?? 1f), DefenseInterrupt.Stunned);
         }
 
         internal bool Freeze(float duration)
@@ -121,6 +124,7 @@ namespace HeroesOfDragonland.Combat
         }
         private void CancelCommittedActions()
         {
+            GetComponent<AbilityCaster>()?.InterruptIf(CastInterruption.Defense);
             GetComponent<MeleeAttack>()?.Cancel();
             GetComponent<WeaponArts>()?.Cancel();
             GetComponent<HeroesOfDragonland.AI.EnemyMeleeAttack>()?.Cancel();

@@ -19,6 +19,7 @@ namespace HeroesOfDragonland.Combat
         private readonly HashSet<DamageReceiver> hit = new();
         private ItemDefinition item;
         private int pulse;
+        private bool rimeRecovered;
         private float damage, mainCooldown, shieldCooldown;
         internal WeaponArtRules Rules { get; private set; }
         internal Vector3 Center { get; private set; }
@@ -110,6 +111,7 @@ namespace HeroesOfDragonland.Combat
             Rules = rules;
             Elapsed = 0;
             pulse = 0;
+            rimeRecovered = false;
             float power = shield ? 12 + gear.PhysicalDefense * .35f :
                 gear.GetModifiedStat(ItemStat.AttackDamage, source.Weapon.BaseDamage);
             if (rules.Art == WeaponArt.ArrowRain) power += gear.GetModifiedStat(ItemStat.ArrowDamage, 0);
@@ -135,6 +137,15 @@ namespace HeroesOfDragonland.Combat
                 area.Resolve(this, ++pulse, hit);
             }
             if (Busy && Elapsed >= Rules.Duration) Cancel();
+        }
+
+        // Called only for direct, unblocked damage. All victims and pulses share one refund.
+        internal bool TryClaimRimeRecovery()
+        {
+            if (!Resolving) return true;
+            if (rimeRecovered) return false;
+            rimeRecovered = true;
+            return true;
         }
 
         internal void Strike(DamageReceiver victim, Vector3 point)

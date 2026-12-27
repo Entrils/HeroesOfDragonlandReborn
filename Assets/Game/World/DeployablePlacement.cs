@@ -33,34 +33,40 @@ namespace HeroesOfDragonland.Multiplayer
             if (offset.sqrMagnitude > definition.PlacementRange * definition.PlacementRange ||
                 offset.x * offset.x + offset.z * offset.z < 1)
                 return false;
-            if (physics.LinecastToActor(owner.transform.position, point + Vector3.up * .16f, owner.transform)) return false;
+            bool thrown = TacticalRules.Thrown(definition.Kind);
+            if (physics.LinecastToActor(owner.transform.position + (thrown ? Vector3.up : Vector3.zero),
+                    point + Vector3.up * .16f, owner.transform, ignorePlayers: thrown)) return false;
             float radius = definition.FootprintRadius;
             var clearance = new Collider[1];
-            if (physics.OverlapBox(point + Vector3.up * (definition.ClearanceHeight * .5f + .06f),
+            if (!thrown && physics.OverlapBox(point + Vector3.up * (definition.ClearanceHeight * .5f + .06f),
                     new Vector3(radius, definition.ClearanceHeight * .5f, radius), clearance,
                     Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) != 0)
                 return false;
-            foreach (var direction in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
+            if (!thrown)
             {
-                if (!physics.Raycast(point + direction * radius + Vector3.up * .32f, Vector3.down,
-                        out var edge, .62f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                    || edge.normal.y < .8f || edge.collider.GetComponentInParent<NetworkObject>() != null) return false;
+                foreach (var direction in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
+                {
+                    if (!physics.Raycast(point + direction * radius + Vector3.up * .32f, Vector3.down,
+                            out var edge, .62f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                        || edge.normal.y < .8f || edge.collider.GetComponentInParent<NetworkObject>() != null) return false;
+                }
             }
             var spawns = runner.GetComponentInParent<TeamSpawnService>();
-            if (spawns != null && !spawns.AllowsSpawn(TeamId.Unassigned, point, radius))
-            { reason = "Traps cannot be placed in protected spawn areas."; return false; }
+            if (spawns != null && !spawns.AllowsSpawn(TeamId.Unassigned, point, thrown ? definition.EffectRadius : radius))
+            { reason = "Protected spawn area."; return false; }
 
             int owned = 0;
             foreach (var trap in UnityEngine.Object.FindObjectsByType<NetworkDeployable>())
             {
                 if (trap.Object == null || !trap.Object.IsValid || trap.Runner != runner) continue;
                 if (trap.OwnerId == owner.Id) owned++;
+                if (thrown || TacticalRules.Thrown(trap.Definition.Kind)) continue;
                 float spacing = Mathf.Max(definition.MinimumSpacing, trap.Definition.MinimumSpacing);
                 var delta = point - trap.WorldPosition;
                 if (delta.x * delta.x + delta.z * delta.z < spacing * spacing)
-                { reason = "Place the trap farther from existing traps."; return false; }
+                { reason = "Place farther from other objects."; return false; }
             }
-            if (owned >= ActiveLimit) { reason = "You already have three active traps."; return false; }
+            if (owned >= ActiveLimit) { reason = "Three items are already active."; return false; }
             reason = null;
             return true;
         }

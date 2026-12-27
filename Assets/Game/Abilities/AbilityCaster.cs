@@ -18,12 +18,14 @@ namespace HeroesOfDragonland.Abilities
     {
         private sealed class Projectile
         {
+            public uint Id;
             public AbilityDefinition Definition;
             public ItemDefinition Focus;
             public Vector3 Position, Direction;
             public float Remaining;
         }
         private readonly List<Projectile> projectiles = new();
+        private uint lastProjectileId;
         private CharacterStats stats;
         private SessionSkills skills;
         private AbilityDefinition casting, shieldDefinition;
@@ -36,7 +38,8 @@ namespace HeroesOfDragonland.Abilities
         public float ShieldRemaining { get; private set; }
         public float ShieldCapacity { get; private set; }
         public bool IsResolvingProjectile { get; private set; }
-        public event Action<AbilityDefinition, AbilityCue, Vector3, Vector3> Presentation;
+        // The last argument identifies a flight within this caster. Zero means no projectile.
+        public event Action<AbilityDefinition, AbilityCue, Vector3, Vector3, uint> Presentation;
         public bool HasAuthority => isActiveAndEnabled && skills != null && skills.HasAuthority && stats.CanMutate;
         private void Awake() { stats = GetComponent<CharacterStats>(); skills = GetComponent<SessionSkills>(); }
         private void OnEnable() { stats.HealthChanged += HealthChanged; stats.Died += OnDeath; lastHealth = stats.CurrentHealth; }
@@ -44,7 +47,7 @@ namespace HeroesOfDragonland.Abilities
         private void OnDeath() => Clear();
         private void HealthChanged(float health, float maximum)
         {
-            if (health < lastHealth && casting != null && Has(CastInterruption.Damage)) Interrupt();
+            if (health < lastHealth) InterruptIf(CastInterruption.Damage);
             lastHealth = health;
         }
         private bool Has(CastInterruption flag) => (casting.Interruptions & flag) != 0;
@@ -125,7 +128,7 @@ namespace HeroesOfDragonland.Abilities
                 if (ShieldRemaining == 0) EndShield();
             }
             // Existing projectiles advance before releases, so a new projectile starts at its launch point.
-            for (int i = projectiles.Count - 1; i >= 0; i--) if (Step(projectiles[i], deltaTime)) projectiles.RemoveAt(i);
+            AdvanceProjectiles(deltaTime);
             if (casting == null) return;
             bool interrupted = Has(CastInterruption.Movement) && (transform.position - castOrigin).sqrMagnitude > .01f
                 || Has(CastInterruption.Defense) && GetComponent<CombatDefense>()?.ActionsBlocked == true
@@ -134,16 +137,35 @@ namespace HeroesOfDragonland.Abilities
             CastRemaining = Mathf.Max(0, CastRemaining - deltaTime);
             if (CastRemaining == 0) Release();
         }
+        private void AdvanceProjectiles(float deltaTime)
+        {
+            for (int i = projectiles.Count - 1; i >= 0; i--)
+            {
+                var projectile = projectiles[i];
+                if (!Step(projectile, deltaTime)) continue;
+                // Mirror damage can kill the caster and synchronously clear every flight.
+                if (i >= projectiles.Count || projectiles[i] != projectile) return;
+                projectiles.RemoveAt(i);
+            }
+        }
+
+        private uint NextProjectileId()
+        {
+            lastProjectileId = lastProjectileId == uint.MaxValue ? 1u : lastProjectileId + 1u;
+            return lastProjectileId;
+        }
+
         private void Release()
         {
             var definition = casting; var target = castTarget; casting = null; CastRemaining = 0;
             NetworkMatch.TrackFrequency(this, TelemetryFrequency.AbilityReleased, definition.name);
             Vector3 origin = transform.position + Vector3.up;
-            Cue(definition, AbilityCue.Released, origin, castDirection);
+            uint projectileId = definition.Effect == AbilityEffect.FireProjectile ? NextProjectileId() : 0;
+            Cue(definition, AbilityCue.Released, origin, castDirection, projectileId);
             switch (definition.Effect)
             {
                 case AbilityEffect.FireProjectile:
-                    projectiles.Add(new Projectile { Definition = definition,
+                    projectiles.Add(new Projectile { Id = projectileId, Definition = definition,
                         Focus = GetComponent<Equipment>()?.GetItem(EquipmentSlot.MainHand), Position = origin, Direction = castDirection, Remaining = definition.Range }); break;
                 case AbilityEffect.Heal:
                     float restored = target.Heal(definition.Magnitude);
@@ -175,7 +197,7 @@ namespace HeroesOfDragonland.Abilities
                 }
                 bool networkContact = confirmed && receiver.GetComponent<HeroesOfDragonland.Presentation.Vfx.NetworkImpactVfx>() != null;
                 Cue(projectile.Definition, networkContact ? AbilityCue.ConfirmedImpact : AbilityCue.Impact,
-                    projectile.Position + projectile.Direction * hit.distance, projectile.Direction);
+                    projectile.Position + projectile.Direction * hit.distance, projectile.Direction, projectile.Id);
                 return true;
             }
             projectile.Position += projectile.Direction * step; projectile.Remaining -= step;
@@ -193,6 +215,10 @@ namespace HeroesOfDragonland.Abilities
             var definition = shieldDefinition; ShieldCapacity = ShieldRemaining = 0; shieldDefinition = null;
             if (definition != null) Cue(definition, AbilityCue.ShieldEnded, transform.position, Vector3.up);
         }
+        internal void InterruptIf(CastInterruption reason)
+        {
+            if (casting != null && Has(reason)) Interrupt();
+        }
         public void Interrupt()
         {
             if (casting == null) return;
@@ -202,11 +228,11 @@ namespace HeroesOfDragonland.Abilities
         internal void Clear() { Interrupt(); EndShield(); projectiles.Clear(); }
         internal void ApplySnapshot(float cast, float shield, float capacity)
         { if (!HasAuthority) { CastRemaining = cast; ShieldRemaining = shield; ShieldCapacity = capacity; } }
-        internal void Cue(AbilityDefinition definition, AbilityCue cue, Vector3 position, Vector3 direction)
+        internal void Cue(AbilityDefinition definition, AbilityCue cue, Vector3 position, Vector3 direction, uint projectileId = 0)
         {
             if (Presentation == null) return;
-            foreach (Action<AbilityDefinition, AbilityCue, Vector3, Vector3> listener in Presentation.GetInvocationList())
-                try { listener(definition, cue, position, direction); } catch (Exception e) { Debug.LogException(e, this); }
+            foreach (Action<AbilityDefinition, AbilityCue, Vector3, Vector3, uint> listener in Presentation.GetInvocationList())
+                try { listener(definition, cue, position, direction, projectileId); } catch (Exception e) { Debug.LogException(e, this); }
         }
     }
 }
