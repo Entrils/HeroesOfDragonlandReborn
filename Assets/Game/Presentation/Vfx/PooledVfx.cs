@@ -31,6 +31,8 @@ namespace HeroesOfDragonland.Presentation.Vfx
         internal void Begin(VfxPool pool, VfxTicket value, VfxKind kind, VfxRelation relation, float lifetime, Transform target)
         {
             owner = pool; ticket = value; Kind = kind; remaining = lifetime; follow = target; following = target != null;
+            if (kind == VfxKind.Healing) ImpactBursts.ElementsAt(transform.position)?.Burst(Motif.Heal, transform.position, lifetime);
+            if (kind == VfxKind.BossDeath) ImpactBursts.ElementsAt(transform.position)?.Burst(Motif.Collapse, transform.position, lifetime);
             if (faceCamera && Camera.main != null) transform.rotation = Camera.main.transform.rotation;
             foreach (var line in friendly) if (line != null) line.enabled = relation == VfxRelation.Friendly;
             foreach (var line in hostile) if (line != null) line.enabled = relation == VfxRelation.Hostile;
@@ -52,6 +54,8 @@ namespace HeroesOfDragonland.Presentation.Vfx
             if (owner == null) return;
             if (following && (follow == null || !follow.gameObject.activeInHierarchy)) { owner.Release(ticket); return; }
             if (following) transform.position = follow.position;
+            if (Kind == VfxKind.MagicShield)
+                ImpactBursts.ElementsAt(transform.position)?.Frame(Motif.Ward, transform.position);
             if (faceCamera && Camera.main != null) transform.rotation = Camera.main.transform.rotation;
             remaining -= Time.deltaTime;
             if (remaining <= 0) owner.Release(ticket);

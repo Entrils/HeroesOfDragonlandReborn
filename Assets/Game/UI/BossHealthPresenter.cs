@@ -29,10 +29,12 @@ namespace HeroesOfDragonland.UI
                 }
             if (selected == null) { view.SetBoss(false); return; }
             var stats = selected.GetComponent<NetworkCharacterStats>();
-            string status = selected.BossPhase == BossPhase.Transition ? "Shockwave incoming"
+            string status = selected.BossPhase == BossPhase.Transition ? "Enraging"
                 : selected.BossPhase == BossPhase.PhaseTwo ? "Enraged" : "";
             if (selected.State == EnemyState.Return) status = "RESETTING";
             string move = selected.AttackBusy && selected.PresentedAttackSet != null ? selected.PresentedAttackSet.Get(selected.AttackIndex).DisplayName : "";
+            if (selected.BossPhase == BossPhase.Transition && selected.Definition.Boss.PhaseTwoAttacks is { Count: > 0 } next)
+                move = next.Get(0).DisplayName;
             view.SetBoss(true, selected.Definition.Boss.DisplayName, status, stats.Health, stats.MaxHealth, move,
                 hud.IsLockedTarget(selected.GetComponent<HeroesOfDragonland.Stats.CharacterStats>()));
         }

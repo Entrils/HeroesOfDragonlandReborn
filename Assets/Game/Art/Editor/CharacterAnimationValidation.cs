@@ -32,6 +32,12 @@ namespace HeroesOfDragonland.Art.Editor
             var scoutLibrary = AssetDatabase.LoadAssetAtPath<CharacterAnimationLibrary>(scoutFolder + "BorderScout60AnimationLibrary.asset");
             var scoutController = AssetDatabase.LoadAssetAtPath<AnimatorController>(scoutFolder + "AC_BorderScout60.controller");
             Check(scoutLibrary && scoutController && scoutController.layers.Length == 3, "Border Scout 60 assets");
+            foreach (var rig in new[] { controller, scoutController })
+            {
+                Check(rig.parameters.Any(p => p.name == "StrideRate" && p.defaultFloat == 1), rig.name + " stride default");
+                foreach (var node in rig.layers[0].stateMachine.states)
+                    Check(node.state.speedParameterActive && node.state.speedParameter == "StrideRate", node.state.name + " cadence");
+            }
             foreach (var layer in scoutController.layers) ValidateMachine(layer.stateMachine);
             foreach (CharacterMotion motion in Enum.GetValues(typeof(CharacterMotion)))
             {
@@ -135,6 +141,19 @@ namespace HeroesOfDragonland.Art.Editor
                 int impacts = 0, stops = 0;
                 visual.PresentationCue += cue => { if (cue == CharacterAnimationCue.Impact) impacts++; if (cue == CharacterAnimationCue.WeaponTrailOff) stops++; };
                 visual.EmitCue(CharacterAnimationCue.Impact); Check(impacts == 1, "active attack presentation cue");
+                var contact = typeof(CharacterVisual).GetMethod("PresentContact",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                contact.Invoke(visual, new object[] { Vector3.forward, 0f, .08f });
+                Check(visual.Animator.speed == 1 && visual.Animator.GetFloat("ActionSpeed") == 0, "only combat pose pauses");
+                visual.Apply(new CharacterVisualState { Dodging = true, ActionDuration = .4f }, .04f);
+                Check(visual.Animator.GetFloat("ActionSpeed") > 0 && visual.Animator.GetLayerWeight(2) == 1,
+                    "dodge interrupts hit stop immediately");
+                yield return Settle(visual, new CharacterVisualState { Blocking = true, LockedOn = true,
+                    LocalVelocity = new Vector2(4, 0), Speed = 4 }, .25f);
+                float cadence = visual.Animator.GetFloat("StrideRate");
+                Check(cadence > 1 && cadence <= 1.6f && visual.Animator.GetLayerWeight(1) == 1
+                    && visual.Animator.GetLayerWeight(2) == 0, "block while strafing after dodge");
+                yield return Settle(visual, attack);
                 yield return Settle(visual, new CharacterVisualState { Dead = true, Attacking = true, Dodging = true, Staggered = true });
                 Check(visual.Action == CharacterAction.Death && stops > 0, "death interrupts actions and clears trail");
                 visual.EmitCue(CharacterAnimationCue.Impact); Check(impacts == 1, "dead rejects stale impact event");

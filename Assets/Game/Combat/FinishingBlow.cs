@@ -10,7 +10,7 @@ using UnityEngine;
 namespace HeroesOfDragonland.Combat
 {
     [Flags]
-    public enum ContactFlags { None = 0, Flesh = 1, Metal = 2, Fatal = 4, Execution = 8 }
+    public enum ContactFlags { None = 0, Flesh = 1, Metal = 2, Fatal = 4, Execution = 8, Greataxe = 16 }
 
     public static class FinishingBlow
     {

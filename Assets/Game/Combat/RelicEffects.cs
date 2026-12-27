@@ -45,6 +45,8 @@ namespace HeroesOfDragonland.Combat
 
         private GameObject igniter;
         private int ticks;
+        internal bool Burning => ticks > 0;
+        internal bool Bleeding => bleedTicks > 0;
         private float untilTick, burnDamage;
 
         internal void Tick(DamageReceiver victim, float seconds)

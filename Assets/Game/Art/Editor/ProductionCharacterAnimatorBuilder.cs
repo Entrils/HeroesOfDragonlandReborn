@@ -26,6 +26,9 @@ namespace HeroesOfDragonland.Art.Editor
             var freeTree=Tree(controller,"Free movement",BlendTreeType.Simple1D,"Speed");
             freeTree.AddChild(Clip(clips,"Idle"),0);freeTree.AddChild(Clip(clips,"Walk"),1.8f);freeTree.AddChild(Clip(clips,"Run"),5);free.motion=freeTree;
             var locked=State(root,"LockOnLocomotion",null);
+            controller.AddParameter(new AnimatorControllerParameter { name = "StrideRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1 });
+            free.speedParameter = locked.speedParameter = "StrideRate";
+            free.speedParameterActive = locked.speedParameterActive = true;
             var lockTree=Tree(controller,"Lock-on movement",BlendTreeType.FreeformDirectional2D,"MoveX");lockTree.blendParameterY="MoveZ";
             lockTree.AddChild(Clip(clips,"Idle"),Vector2.zero);lockTree.AddChild(Clip(clips,"Walk"),new Vector2(0,1.8f));lockTree.AddChild(Clip(clips,"Run"),new Vector2(0,5));
             lockTree.AddChild(Clip(clips,"Backward"),new Vector2(0,-2));lockTree.AddChild(Clip(clips,"StrafeLeft"),new Vector2(-2,0));lockTree.AddChild(Clip(clips,"StrafeRight"),new Vector2(2,0));locked.motion=lockTree;

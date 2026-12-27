@@ -21,6 +21,7 @@ namespace HeroesOfDragonland.Presentation
             [Range(0, .08f)] public float recoil = .035f;
             [Range(0, 1)] public float rumble = .22f;
             [Range(.05f, .22f)] public float trail = .12f;
+            [Range(.025f, .16f)] public float trailWidth = .085f;
             [Range(.15f, .55f)] public float contactPose = .4f;
             [Range(.56f, .9f)] public float followThroughPose = .7f;
             public Color trailColor = new Color(1, .83f, .53f, .75f);
@@ -36,6 +37,16 @@ namespace HeroesOfDragonland.Presentation
 
         [SerializeField] private Profile sword = new(.035f, .008f, .032f, .22f, 1.04f, .9f);
         [SerializeField] private Profile greatsword = new(.065f, .017f, .063f, .48f, .79f, 1.38f, trail: .19f);
+        [SerializeField] private Profile greataxe = new(.072f, .019f, .072f, .52f, .74f, 1.42f, trail: .16f)
+        {
+            contactPose = .48f, followThroughPose = .78f, trailWidth = .125f,
+            trailColor = new Color(1, .49f, .19f, .82f)
+        };
+        [SerializeField] private Profile staff = new(.041f, .007f, .04f, .23f, .93f, .82f, trail: .105f)
+        {
+            contactPose = .39f, followThroughPose = .68f, trailWidth = .065f,
+            trailColor = new Color(.52f, .76f, 1, .69f)
+        };
         [SerializeField] private Profile spear = new(.032f, .006f, .045f, .24f, 1.15f, .85f, trail: .09f);
         [SerializeField] private Profile bow = new(0, .003f, .023f, .12f, 1.24f, .65f);
         [SerializeField] private Profile magic = new(0, .009f, .048f, .3f, .89f, 1.25f, VfxKind.ManaCast);
@@ -50,14 +61,15 @@ namespace HeroesOfDragonland.Presentation
         public static CombatFeedbackProfiles Current => current != null ? current
             : current = Resources.Load<CombatFeedbackProfiles>("Dragonland/CombatFeedbackProfiles");
 
-        public Profile Resolve(DamageImpactCue cue, ImpactWeapon weapon) => cue switch
+        public Profile Resolve(DamageImpactCue cue, ImpactWeapon weapon, ContactFlags flags = ContactFlags.None) => cue switch
         {
             DamageImpactCue.Blocked => block,
             DamageImpactCue.Parried => parry,
             DamageImpactCue.GuardBreak => guardBreak,
             _ => weapon switch
             {
-                ImpactWeapon.Greatsword => greatsword,
+                ImpactWeapon.Greatsword => (flags & ContactFlags.Greataxe) != 0 ? greataxe : greatsword,
+                ImpactWeapon.Staff => staff,
                 ImpactWeapon.Spear => spear,
                 ImpactWeapon.Bow => bow,
                 ImpactWeapon.Magic => magic,

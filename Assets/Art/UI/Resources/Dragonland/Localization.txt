@@ -64,6 +64,7 @@ Breach the fortress	Прорвитесь в крепость	Durchbrich die Fest
 Bursts for damage in an area.	Взрывается и наносит урон по площади.	Explodiert und verursacht Flächenschaden.	Explose et inflige des dégâts de zone.	爆炸造成范围伤害。	Esplode infliggendo danni ad area.	폭발하여 범위 피해를 줍니다.
 CLEAVE - step aside	Рассечение — уйдите в сторону	Spalthieb – ausweichen	Fendoir – écartez-vous	劈砍 — 侧闪	Fendente – spostati di lato	가르기 — 옆으로
 CRUSHING BLOW - dodge the cone	Сокрушение — выйдите из сектора	Zermalmen – Kegel verlassen	Coup écrasant – sortez du cône	重击 — 避开扇形区域	Colpo devastante – esci dal cono	강타 — 부채꼴 밖으로
+Camera shake	Тряска камеры	Kamerawackeln	Tremblement de caméra	镜头震动	Vibrazione della telecamera	카메라 흔들림
 Camps cleared	Зачищено лагерей	Geräumte Lager	Camps nettoyés	清理营地	Accampamenti liberati	야영지 소탕
 Cancel	Отмена	Abbrechen	Annuler	取消	Annulla	취소
 Cancel connection / Leave	Отменить подключение / выйти	Verbindung abbrechen / verlassen	Annuler la connexion / quitter	取消连接／离开	Annulla connessione / Esci	연결 취소 / 나가기
@@ -128,6 +129,7 @@ Emberbrand · Burn for {0} damage per second for 3 s.	Клеймо пламен�
 Empty slot	Пустая ячейка	Leerer Platz	Emplacement vide	空栏位	Spazio vuoto	빈 칸
 Enchantment	Чары	Verzauberung	Enchantement	附魔	Incantamento	마법 부여
 Enraged	В ярости	Erzürnt	Enragé	狂怒	In preda all’ira	격노
+Enraging	Впадает в ярость	Wird wütend	Entre en rage	即将狂怒	Sta per infuriarsi	격노 준비 중
 Enter a custom lobby name of 1-48 characters.	Введите название лобби от 1 до 48 символов.	Gib einen Lobbynamen mit 1–48 Zeichen ein.	Saisissez un nom de salon de 1 à 48 caractères.	请输入 1 至 48 个字符的大厅名称。	Inserisci un nome della lobby da 1 a 48 caratteri.	로비 이름을 1~48자로 입력하세요.
 Enter the 10-character room code from the host.	Введите 10-значный код комнаты от организатора.	Gib den zehnstelligen Raumcode des Hosts ein.	Saisissez le code à 10 caractères fourni par l’hôte.	请输入房主提供的 10 位房间码。	Inserisci il codice di 10 caratteri fornito dall’host.	호스트가 준 10자리 방 코드를 입력하세요.
 Epic	Эпическое	Episch	Épique	史诗	Epico	영웅

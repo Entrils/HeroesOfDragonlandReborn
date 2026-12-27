@@ -22,6 +22,7 @@ namespace HeroesOfDragonland.Player
         private float elapsed;
         public bool IsBusy { get; private set; }
         public bool IsRolling => IsBusy && elapsed < RollDuration;
+        public float ActiveDuration => IsRolling ? RollDuration : 0;
         public Vector3 Direction { get; private set; }
         public float Progress => definition != null ? Mathf.Clamp01(elapsed / RollDuration) : 0f;
         public bool IsInvulnerable => isActiveAndEnabled && IsRolling && !stats.IsDead

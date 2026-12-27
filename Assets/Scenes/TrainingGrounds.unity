@@ -2941,6 +2941,7 @@ GameObject:
   - component: {fileID: 1434213952}
   - component: {fileID: 1434213951}
   - component: {fileID: 1434213950}
+  - component: {fileID: 1434213953}
   m_Layer: 0
   m_Name: Trainee
   m_TagString: Untagged
@@ -3144,7 +3145,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Abilities.AbilityPresentation
   animator: {fileID: 0}
-  externalVfx: 0
+  externalVfx: 1
 --- !u!114 &1434213941
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3335,6 +3336,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.LocalCharacterVisual
   visual: {fileID: 647010814}
+--- !u!114 &1434213953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1434213927}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8a1146d52c2b71469780dea6a94deff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.Vfx.ActorVfxPresentation
+  localPool: {fileID: 1981099669}
 --- !u!1 &1468844545
 GameObject:
   m_ObjectHideFlags: 0
@@ -4422,6 +4436,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1942295946}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1981099668
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1981099670}
+  - component: {fileID: 1981099669}
+  m_Layer: 0
+  m_Name: Training VFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1981099669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1981099668}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8973260c532c42345a3a739a992bafff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Presentation.Vfx.VfxPool
+  catalog: {fileID: 11400000, guid: 36a98fe0235807d4799eb6e0ec7923b4, type: 2}
+  capacity: 32
+  renderInBatchMode: 0
+--- !u!4 &1981099670
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1981099668}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2015507578
 GameObject:
   m_ObjectHideFlags: 0
@@ -4916,3 +4977,4 @@ SceneRoots:
   - {fileID: 1879727602}
   - {fileID: 395066926}
   - {fileID: 1571738038}
+  - {fileID: 1981099670}

@@ -37,6 +37,8 @@ namespace HeroesOfDragonland.Profiles
         public float MouseSensitivity = 1;
         public bool Fullscreen, VSync, ReducedResolution;
         public bool HideBlood;
+        // Missing in older saves, so zero means the original full-strength feedback.
+        public float CameraShakeReduction;
         public float Volume(int index) => index == 0 ? MasterVolume : index == 1 ? MusicVolume : EffectsVolume;
         internal void SetVolume(int index, float value)
         {

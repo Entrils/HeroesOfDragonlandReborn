@@ -1,4 +1,5 @@
 using Fusion;
+using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.Stats;
 using UnityEngine;
 
@@ -10,13 +11,21 @@ namespace HeroesOfDragonland.Multiplayer
         [Networked] public float Health { get; private set; }
         [Networked] public float MaxHealth { get; private set; }
         [Networked] public NetworkBool Dead { get; private set; }
+        [Networked] public CombatStatus Status { get; private set; }
+        private DamageReceiver receiver;
+        private NetworkInventory inventory;
         private CharacterStats stats;
         private bool initializing;
         private bool IsServerOwner => Object != null && Object.IsValid && Runner.IsServer && HasStateAuthority;
         public bool CanMutateStats => IsServerOwner && (initializing || (NetworkMatch.AllowsGameplay(Runner)
             && (GetComponent<NetworkTestPlayer>() == null || NetworkParticipant.IsAdmitted(Object))));
 
-        private void Awake() => stats = GetComponent<CharacterStats>();
+        private void Awake()
+        {
+            stats = GetComponent<CharacterStats>();
+            receiver = GetComponent<DamageReceiver>();
+            inventory = GetComponent<NetworkInventory>();
+        }
         public override void Spawned()
         {
             if (HasStateAuthority)
@@ -40,13 +49,23 @@ namespace HeroesOfDragonland.Multiplayer
         }
         public void BeforeTick()
         {
-            if (CanMutateStats) stats.TickRegeneration(Runner.DeltaTime);
+            if (!CanMutateStats) return;
+            stats.TickRegeneration(Runner.DeltaTime);
+            // A snapshot survives late joins and dropped cosmetic RPCs.
+            var status = receiver != null ? receiver.ActiveStatus : CombatStatus.None;
+            if (inventory != null)
+            {
+                if (inventory.IncomingPotionMultiplier < 1) status |= CombatStatus.Fortified;
+                if (inventory.OutgoingPotionMultiplier > 1) status |= CombatStatus.Empowered;
+            }
+            Status = status;
         }
         private void PublishHealth(float current, float maximum)
         {
             // The lethal health snapshot must still publish after its death event ends the match.
             if (!IsServerOwner) return;
             Health = current; MaxHealth = maximum; Dead = stats.IsDead;
+            if (stats.IsDead) Status = CombatStatus.None;
         }
         private void ApplySnapshot()
         {

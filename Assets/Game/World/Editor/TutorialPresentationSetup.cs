@@ -3,6 +3,7 @@ using System.Linq;
 using HeroesOfDragonland.AI;
 using HeroesOfDragonland.Player;
 using HeroesOfDragonland.Presentation;
+using HeroesOfDragonland.Presentation.Vfx;
 using HeroesOfDragonland.World.Camps;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -62,6 +63,7 @@ namespace HeroesOfDragonland.World.Editor
             Set(equipment, "hairRenderer", hair == null ? null : visual.GetComponentsInChildren<Renderer>(true)
                 .FirstOrDefault(candidate => candidate.name == hair.name));
             Set(GetOrAdd<LocalCharacterVisual>(player), "visual", visual);
+            ConfigureTrainingEffects(player);
             if (old != null && old != visual)
                 Undo.DestroyObjectImmediate(PrefabUtility.GetNearestPrefabInstanceRoot(old.gameObject) ?? old.gameObject);
         }
@@ -145,6 +147,25 @@ namespace HeroesOfDragonland.World.Editor
 
         private static GameObject Save(GameObject instance, string path) =>
             PrefabUtility.SaveAsPrefabAsset(instance, path) ?? throw new InvalidOperationException("Cannot save " + path);
+
+        internal static void ConfigureTrainingEffects(GameObject player)
+        {
+            var ability = player.GetComponent<HeroesOfDragonland.Abilities.AbilityPresentation>();
+            if (!ability) return;
+            var pool = player.scene.GetRootGameObjects().Select(root => root.GetComponent<VfxPool>()).FirstOrDefault(p => p);
+            if (!pool)
+            {
+                var root = new GameObject("Training VFX");
+                Undo.RegisterCreatedObjectUndo(root, "Add training effects");
+                SceneManager.MoveGameObjectToScene(root, player.scene);
+                pool = GetOrAdd<VfxPool>(root);
+            }
+            Set(pool, "catalog", Load<VfxCatalog>(HeroesOfDragonland.Art.Editor.GameplayVfxSetup.CatalogPath));
+            Set(GetOrAdd<ActorVfxPresentation>(player), "localPool", pool);
+            var data = new SerializedObject(ability);
+            data.FindProperty("externalVfx").boolValue = true;
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         private static T GetOrAdd<T>(GameObject owner) where T : Component =>
             owner.TryGetComponent<T>(out var existing) ? existing : Undo.AddComponent<T>(owner);

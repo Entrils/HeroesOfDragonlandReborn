@@ -31,6 +31,7 @@ namespace HeroesOfDragonland.AI
         private bool alerting;
         private NetworkEnemy network;
         private Combat.CombatDefense defense;
+        private Combat.DamageReceiver receiver;
         private CharacterStats stats;
         private SkinnedMeshRenderer bow;
         private int bowDraw = -1;
@@ -51,6 +52,8 @@ namespace HeroesOfDragonland.AI
         private float castPoseRemaining;
         private bool wasInFlight;
         private bool wasWindingUp;
+        private bool wasPreparingRush;
+        private float rushStart;
         private Vector3 previousPosition;
         private Vector3 restPosition;
         private Quaternion restRotation;
@@ -82,24 +85,30 @@ namespace HeroesOfDragonland.AI
         private bool canRecoil;
         private Vector3 recoil, appliedRecoil;
         private double recoilUntil, freezeUntil, nextFreeze;
+        private const float RecoilDuration = .19f;
 
-        internal void PresentContact(Vector3 direction, float distance, float pause)
+        internal void PresentContact(Vector3 direction, float distance, float pause, bool blocked)
         {
             if (!isActiveAndEnabled || !canRecoil || presentedDeath) return;
-            hitStart = Time.time;
             double now = Time.unscaledTimeAsDouble;
-            recoil = animator.transform.parent.InverseTransformDirection(direction.normalized) * Mathf.Min(distance, .08f);
-            recoilUntil = now + .14;
-            if (pause <= 0 || now < nextFreeze) return;
-            freezeUntil = now + Mathf.Min(pause, .085f);
-            nextFreeze = now + .13;
+            var definition = brain?.Definition;
+            float response = definition?.Boss != null ? .36f : definition?.Archetype == EnemyArchetype.Bear ? .58f : 1;
+            recoil = animator.transform.parent.InverseTransformDirection(direction.normalized) * (Mathf.Min(distance, .08f) * response);
+            recoilUntil = now + RecoilDuration;
+            if (pause > 0 && now >= nextFreeze)
+            {
+                freezeUntil = now + Mathf.Min(pause, .085f) * response;
+                nextFreeze = now + .13;
+            }
+            if (!blocked) hitStart = Time.time + Mathf.Max(0, (float)(freezeUntil - now)) * Time.timeScale;
         }
 
         private void ApplyRecoil()
         {
             if (!canRecoil) return;
-            float weight = Mathf.Clamp01((float)(recoilUntil - Time.unscaledTimeAsDouble) / .14f);
-            appliedRecoil = recoil * (weight * weight);
+            float t = 1 - Mathf.Clamp01((float)(recoilUntil - Time.unscaledTimeAsDouble) / RecoilDuration);
+            float weight = t < .18f ? Mathf.SmoothStep(0, 1, t / .18f) : Mathf.SmoothStep(1, 0, (t - .18f) / .82f);
+            appliedRecoil = recoil * weight;
             animator.transform.localPosition += appliedRecoil;
         }
 
@@ -109,6 +118,7 @@ namespace HeroesOfDragonland.AI
             brain = GetComponent<EnemyBrain>();
             network = GetComponent<NetworkEnemy>();
             defense = GetComponent<Combat.CombatDefense>();
+            receiver = GetComponent<Combat.DamageReceiver>();
             stats = GetComponent<CharacterStats>();
             if (animator == null)
             {
@@ -156,6 +166,7 @@ namespace HeroesOfDragonland.AI
             hitStart = float.NegativeInfinity;
             alerting = false;
             wasWindingUp = false;
+            wasPreparingRush = false;
             wasInFlight = false;
             recoveryTime = -1;
             castPoseRemaining = 0;
@@ -170,6 +181,7 @@ namespace HeroesOfDragonland.AI
                 if (!presentedDeath)
                 {
                     presentedDeath = true;
+                    recoilUntil = freezeUntil = nextFreeze = 0;
                     deathStart = Time.time;
                     hitStart = float.NegativeInfinity;
                     if (currentClip == null) Sample(idle, 0);
@@ -194,8 +206,21 @@ namespace HeroesOfDragonland.AI
                 recoveryTime = -1;
                 castPoseRemaining = 0;
             }
-            if (Time.unscaledTimeAsDouble < freezeUntil) { ApplyRecoil(); return; }
+            if (Time.unscaledTimeAsDouble < freezeUntil)
+            {
+                previousPosition = transform.position;
+                ApplyRecoil();
+                return;
+            }
             bool replicated = network != null && network.Object != null && network.Object.IsValid;
+            if (!replicated && receiver != null && receiver.ActiveStatus != Combat.CombatStatus.None)
+            {
+                var point = transform.position + Vector3.up * .8f;
+                Presentation.Vfx.ImpactBursts.ElementsAt(point)?.Status(receiver.ActiveStatus, point);
+            }
+            bool preparingRush = replicated ? network.RushOffset != Vector3.zero : brain != null && brain.RushOffset != Vector3.zero;
+            if (preparingRush && !wasPreparingRush) rushStart = Time.time;
+            wasPreparingRush = preparingRush;
             bool inFlight = replicated ? network.ProjectileInFlight : attack != null && attack.ProjectileInFlight;
             float age = 0;
             bool windingUp = false;
@@ -228,7 +253,12 @@ namespace HeroesOfDragonland.AI
             alerting = state == EnemyState.Alert;
             previousPosition = transform.position;
             float progress = windingUp ? Mathf.Clamp01(age / windup) : 0;
-            if (windingUp)
+            if (preparingRush && alert != null)
+            {
+                recoveryTime = -1;
+                Sample(alert, alert.length * Mathf.Clamp01((Time.time - rushStart) / EnemyCombatTactics.RushWarning));
+            }
+            else if (windingUp)
             {
                 castPoseRemaining = 0;
                 hitStart = float.NegativeInfinity;
@@ -238,7 +268,7 @@ namespace HeroesOfDragonland.AI
                 contact = attackClip == null ? 0 : attackClip.length * (timing.Length == 0 ? 1 : timing[index % timing.Length]);
                 if (faceAttackDirection && attack != null)
                 {
-                    Vector3 forward = attack.AttackForward;
+                    Vector3 forward = replicated ? network.AttackForward : attack.AttackForward;
                     forward.y = 0;
                     if (forward.sqrMagnitude > .001f) animator.transform.rotation = Quaternion.LookRotation(forward);
                 }
@@ -268,7 +298,7 @@ namespace HeroesOfDragonland.AI
                 {
                     bool blocking = replicated ? network.Blocking : defense != null && defense.IsBlocking;
                     if (blocking && block != null) Sample(block, Time.time % block.length);
-                    else if (hit != null && Time.time - hitStart < hit.length) Sample(hit, Time.time - hitStart);
+                    else if (hit != null && Time.time - hitStart < hit.length) Sample(hit, Mathf.Max(0, Time.time - hitStart));
                     else if (alerting && alert != null) Sample(alert, Mathf.Min(Time.time - alertStart, alert.length));
                     else if (distance > .001f && move != null)
                     {

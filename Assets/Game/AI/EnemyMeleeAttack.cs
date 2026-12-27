@@ -47,7 +47,9 @@ namespace HeroesOfDragonland.AI
         public void Configure(EnemyDefinition value) { definition = value; committedSet = null; }
         public void ResetPattern() { if (!IsBusy) { nextAttack = 0; cooldown = 0; } }
 
-        public bool TryStart(EnemyThreatTarget value)
+        public bool TryStart(EnemyThreatTarget value) => TryStart(value, KnightStrike.Single);
+
+        internal bool TryStart(EnemyThreatTarget value, KnightStrike strike)
         {
             if (!EnemyAuthority.CanSimulate(this) || !GetComponent<CharacterStats>().CanMutate
                 || !isActiveAndEnabled || definition == null || IsBusy || cooldown > 0
@@ -65,6 +67,14 @@ namespace HeroesOfDragonland.AI
             AttackIndex = UsesAttackSet ? nextAttack++ % ActiveSet.Count : 0;
             elapsed = 0;
             cooldown = UsesAttackSet ? Windup + ActiveSet.Get(AttackIndex).Recovery : definition.AttackCooldown;
+            if (!UsesAttackSet && definition.Archetype == EnemyArchetype.Knight)
+            {
+                AttackIndex = strike is KnightStrike.Thrust or KnightStrike.Counter ? 1 : 0;
+                // Bring the thrust forward, then repay the same time in recovery.
+                float advance = Mathf.Min(cooldown * .45f, cooldown - Windup - .05f);
+                if (strike == KnightStrike.Cleave) cooldown -= advance;
+                if (strike == KnightStrike.Thrust) cooldown += advance;
+            }
             IsBusy = true;
             AttackStarted?.Invoke();
             return true;

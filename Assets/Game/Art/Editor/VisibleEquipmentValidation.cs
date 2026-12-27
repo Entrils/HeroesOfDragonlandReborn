@@ -208,7 +208,9 @@ namespace HeroesOfDragonland.Art.Editor
 
             health.ResetToFull();
             Strike("Sword", ImpactWeapon.Sword);
+            Check((target.GetComponent<DamageReceiver>().ActiveStatus & CombatStatus.Burning) != 0, "burn visual starts");
             health.TickRegeneration(4);
+            Check(target.GetComponent<DamageReceiver>().ActiveStatus == CombatStatus.None, "burn visual expires");
             Check(Mathf.Approximately(health.CurrentHealth, health.MaxHealth - 19), "Three burn ticks");
             health.ResetToFull();
             Strike("Sword", ImpactWeapon.Sword);
@@ -223,6 +225,7 @@ namespace HeroesOfDragonland.Art.Editor
             Check(!defense.IsStaggered, "Expired buildup counted");
             Strike("Spear", ImpactWeapon.Spear);
             Check(defense.IsStaggered && defense.LastInterrupt == DefenseInterrupt.Frozen, "Freeze");
+            Check(target.GetComponent<DamageReceiver>().ActiveStatus == CombatStatus.Frozen, "frost replaces generic stun");
             health.TickRegeneration(3);
             health.ResetToFull();
             for (int i = 0; i < 3; i++) Strike("Greataxe", ImpactWeapon.Greatsword);

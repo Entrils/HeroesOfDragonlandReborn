@@ -41,6 +41,7 @@ namespace HeroesOfDragonland.Presentation
         private int equipped = -1;
         private bool sawDraw;
         private bool sawBlock;
+        private bool sawSpellWarning;
         private bool passed;
         private bool lateObserver;
         private NetworkRunner originalRunner;
@@ -124,24 +125,33 @@ namespace HeroesOfDragonland.Presentation
             foreach (var human in humans) CheckWeapon(human);
 
             bool equipmentPassed = ownerModels.Count == items.Length && replicaModels.Count == items.Length;
-            bool rangedPassed = released.Count == 2 && travelled.Count == 2 && stopped.Count == 2 && sawDraw && sawBlock;
+            bool rangedPassed = released.Count == 2 && travelled.Count == 2 && stopped.Count == 2 && sawDraw && sawBlock && sawSpellWarning;
             if (!passed && equipmentPassed && (compareSwords || rangedPassed))
             {
                 passed = true;
                 string scope = compareSwords ? "separate IronSword and Dragonblade models" :
-                    "both ranged models wind up, fly and stop, knight blocks, three standard weapon models";
+                    "both ranged models wind up, fly and stop, mage aim warning, knight blocks, three standard weapon models";
                 Debug.Log("[ModelPack] PASS " + scope + "; owner and observer weapon mounts; server=" + runner.IsServer);
             }
             if (age > 45 && !passed)
             {
                 passed = true;
-                Debug.LogError($"[ModelPack] FAIL owner={ownerModels.Count} replica={replicaModels.Count} release={released.Count} travel={travelled.Count} stop={stopped.Count} bow={sawDraw} block={sawBlock}");
+                Debug.LogError($"[ModelPack] FAIL owner={ownerModels.Count} replica={replicaModels.Count} release={released.Count} travel={travelled.Count} stop={stopped.Count} bow={sawDraw} block={sawBlock} warning={sawSpellWarning}");
             }
         }
 
         private void CheckProjectile(NetworkEnemy enemy)
         {
             var kind = enemy.Definition.Archetype;
+            if (kind == EnemyArchetype.Mage && enemy.GetComponent<NetworkEnemyPresentation>().AttackVisible)
+            {
+                var line = enemy.transform.Find("Enemy attack warning")?.GetComponent<LineRenderer>();
+                Require(line && line.enabled && line.positionCount == 2, "mage warning during windup");
+                var aim = line.GetPosition(1) - line.GetPosition(0);
+                Require(aim.magnitude <= enemy.Definition.AttackRange + .01f &&
+                    (aim.sqrMagnitude < .001f || Vector3.Dot(aim.normalized, enemy.AttackForward) > .999f), "committed spell direction");
+                sawSpellWarning |= aim.sqrMagnitude > .01f;
+            }
             var prefab = kind == EnemyArchetype.Archer ? "PV_NeutralArrow(Clone)" : "PV_AmethystBolt(Clone)";
             var projectile = enemy.transform.Find(prefab);
             Require(projectile != null, prefab + " presentation missing");

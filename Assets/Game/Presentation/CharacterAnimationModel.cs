@@ -11,6 +11,24 @@ namespace HeroesOfDragonland.Presentation
     {
         public const int CombatLayer = 1;
         public const int ActionLayer = 2;
+        // Above the blend tree's last sample, match foot cadence to actual travel.
+        public static float StrideRate(CharacterVisualState state)
+        {
+            if (state.Dead || state.Airborne || state.Dodging || state.Speed < .15f) return 1;
+            float forward = state.LockedOn ? Mathf.Clamp01(state.LocalVelocity.normalized.y) : 1;
+            float limit = Mathf.Lerp(2, 5, forward * forward);
+            return Mathf.Clamp(state.Speed / limit, 1, 1.6f);
+        }
+
+        public static float BlendTime(CharacterAction action) => action switch
+        {
+            CharacterAction.Dodge or CharacterAction.Stagger or CharacterAction.HitReaction => .035f,
+            CharacterAction.Block => .055f,
+            CharacterAction.HeavyAttack => .085f,
+            CharacterAction.None => .11f,
+            _ => .065f
+        };
+
         public static int Layer(CharacterAction action)=>action==CharacterAction.LightAttack||action==CharacterAction.HeavyAttack||action==CharacterAction.Block||action==CharacterAction.HitReaction?CombatLayer:ActionLayer;
         public static CharacterAction Action(CharacterVisualState state)
         {

@@ -66,6 +66,7 @@ namespace HeroesOfDragonland.Profiles
             Data.DisplayName = CleanName(Data.DisplayName);
             var settings = Data.Settings;
             settings.MouseSensitivity = Clamp(settings.MouseSensitivity, .25f, 3, 1);
+            settings.CameraShakeReduction = Clamp(settings.CameraShakeReduction, 0, 1, 0);
             for (int i = 0; i < 3; i++) settings.SetVolume(i, Clamp(settings.Volume(i), 0, 1, .8f));
             if (Account.ApplyUnlocks(CosmeticItems)) Save();
         }

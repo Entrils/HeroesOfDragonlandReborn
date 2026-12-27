@@ -25,6 +25,7 @@ namespace HeroesOfDragonland.Multiplayer
         [Networked] public int AttackIndex { get; private set; }
         [Networked] public Vector3 AttackOrigin { get; private set; }
         [Networked] public Vector3 AttackForward { get; private set; }
+        [Networked] public Vector3 RushOffset { get; private set; }
         [Networked] public BossPhase BossPhase { get; private set; }
         [Networked] public BossPhase AttackPhase { get; private set; }
         [Networked] public float BossTransitionRemaining { get; private set; }
@@ -116,7 +117,7 @@ namespace HeroesOfDragonland.Multiplayer
             }
             if (!CanSimulateEnemy || stats.IsDead || !brain.enabled || !agent.enabled || !agent.isOnNavMesh) return;
             transform.position = agent.nextPosition;
-            if (!attack.IsBusy && agent.velocity.sqrMagnitude > 0.0001f)
+            if (!attack.IsBusy && !(Definition.IsRanged && brain.AggroTarget != null) && agent.velocity.sqrMagnitude > 0.0001f)
                 GetComponent<EnemyNavigation>().Face(transform.position + agent.velocity, Runner.DeltaTime);
         }
         public void AfterTick()
@@ -133,6 +134,7 @@ namespace HeroesOfDragonland.Multiplayer
         {
             var defense = GetComponent<CombatDefense>(); var poise = GetComponent<CharacterPoise>();
             Blocking = defense != null && defense.IsBlocking;
+            RushOffset = brain.RushOffset;
             Staggered = defense != null && defense.IsStaggered;
             Poise = poise != null ? poise.Current : 0; MaxPoise = poise != null ? poise.Maximum : 0;
             PoiseRegenRemaining = poise != null ? poise.RegenDelayRemaining : 0;

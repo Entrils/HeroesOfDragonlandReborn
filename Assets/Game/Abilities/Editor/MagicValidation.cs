@@ -17,6 +17,13 @@ namespace HeroesOfDragonland.Abilities.Editor
         private static void Check(bool condition, string label)
         { if (!condition) throw new InvalidOperationException("[MagicValidation] FAIL " + label); checks++; }
         private static void Near(float actual, float expected, string label) => Check(Mathf.Abs(actual - expected) < .01f, label + " actual=" + actual + " expected=" + expected);
+        // Prefab assets have not run SessionSkills.Awake, so inspect their serialized tree directly.
+        private static SkillDefinition Slot(SessionSkills skills, int index)
+        {
+            var tree = new SerializedObject(skills).FindProperty("tree").objectReferenceValue as SkillTreeDefinition;
+            return tree != null ? tree.GetNode(index) : skills.GetDefinition(index);
+        }
+
         public static void ValidateAssets()
         {
             int players = 0;
@@ -26,7 +33,7 @@ namespace HeroesOfDragonland.Abilities.Editor
                 var skills = root.GetComponent<SessionSkills>(); if (skills == null) continue; players++;
                 Check(root.GetComponent<AbilityCaster>() != null && root.GetComponent<NetworkAbilities>() != null
                     && root.GetComponent<AbilityPresentation>() != null, root.name + " components");
-                for (int i = 0; i < SessionSkills.SkillCount; i++) Check(skills.GetDefinition(i)?.IsValid == true, root.name + " valid slot " + i);
+                for (int i = 0; i < SessionSkills.SkillCount; i++) Check(Slot(skills, i)?.IsValid == true, root.name + " valid slot " + i);
             }
             Check(players >= 2, "battlefield and fortress spawn prefabs");
         }
@@ -138,7 +145,7 @@ namespace HeroesOfDragonland.Abilities.Editor
             go.AddComponent<CharacterAttributes>(); var skills = go.AddComponent<SessionSkills>();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Data/Battlefield/BattlefieldPlayer.prefab").GetComponent<SessionSkills>();
             data = new SerializedObject(skills); var definitions = data.FindProperty("definitions"); definitions.arraySize = SessionSkills.SkillCount;
-            for (int i = 0; i < SessionSkills.SkillCount; i++) definitions.GetArrayElementAtIndex(i).objectReferenceValue = prefab.GetDefinition(i);
+            for (int i = 0; i < SessionSkills.SkillCount; i++) definitions.GetArrayElementAtIndex(i).objectReferenceValue = Slot(prefab, i);
             data.ApplyModifiedPropertiesWithoutUndo(); go.AddComponent<AbilityCaster>();
             go.AddComponent<TeamIdentity>().TryConfigure(team, CombatantKind.Player);
             go.AddComponent<DamageReceiver>(); var capsule = go.AddComponent<CapsuleCollider>(); capsule.center = Vector3.up; capsule.height = 2; capsule.radius = .4f;

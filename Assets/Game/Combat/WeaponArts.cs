@@ -154,7 +154,8 @@ namespace HeroesOfDragonland.Combat
             var direction = rules.Art == WeaponArt.ArrowRain ? Vector3.down :
                 (point - (rules.Ranged ? Center : ImpactOrigin)).normalized;
             var contact = new DamageImpact(kind, point, direction, rules.Art is WeaponArt.Earthsplitter or WeaponArt.Bastion,
-                pulse == 1 || rules.Art == WeaponArt.Earthsplitter ? item : null);
+                pulse == 1 || rules.Art == WeaponArt.Earthsplitter ? item : null,
+                rules.Art == WeaponArt.Whirlwind ? ContactFlags.Greataxe : ContactFlags.None);
             float applied;
             Resolving = true;
             try { applied = victim.TakeDamage(damage, gameObject, rules.Art.ToString(), contact); }

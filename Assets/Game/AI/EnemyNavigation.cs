@@ -8,20 +8,34 @@ namespace HeroesOfDragonland.AI
     {
         private NavMeshAgent agent;
         private NavMeshPath path;
+        private Vector3[] corners;
         private NavMeshAgent Agent => agent != null ? agent : agent = GetComponent<NavMeshAgent>();
         public bool IsReady => Agent.enabled && Agent.isOnNavMesh;
         public bool HasArrived => IsReady && !Agent.pathPending && (!Agent.hasPath || Agent.remainingDistance <= Agent.stoppingDistance + 0.1f);
         public bool MoveTo(Vector3 destination, float speed, float stoppingDistance)
+            => MoveTo(destination, speed, stoppingDistance, default, float.PositiveInfinity);
+
+        internal bool MoveTo(Vector3 destination, float speed, float stoppingDistance, Vector3 home, float leash)
         {
             if (!EnemyAuthority.CanSimulate(this)) return false;
             if (path == null) path = new NavMeshPath();
             if (!IsReady || !NavMesh.SamplePosition(destination, out var hit, 1.5f, Agent.areaMask)
+                || (hit.position - home).sqrMagnitude > leash * leash
                 || !Agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) return false;
+            if (!float.IsInfinity(leash))
+            {
+                corners ??= new Vector3[16];
+                int count = path.GetCornersNonAlloc(corners);
+                if (count == corners.Length) return false;
+                for (int i = 0; i < count; i++)
+                    if ((corners[i] - home).sqrMagnitude > leash * leash) return false;
+            }
             Agent.speed = speed;
             Agent.stoppingDistance = stoppingDistance;
             Agent.isStopped = false;
             return Agent.SetPath(path);
         }
+        internal bool StraightPath(Vector3 destination) => IsReady && !Agent.Raycast(destination, out _);
         public void Stop()
         {
             if (!IsReady) return;

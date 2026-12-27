@@ -44,11 +44,12 @@ namespace HeroesOfDragonland.AI
         public EnemyState State { get; private set; }
         public EnemyThreatTarget AggroTarget { get; private set; }
         public Vector3 SpawnPosition { get; private set; }
+        public Vector3 RushOffset => tactics?.RushOffset ?? Vector3.zero;
         public event Action<EnemyState> StateChanged;
         public void SetAuthority(bool value)
         {
             hasAuthority = value;
-            if (!value) { navigation.Stop(); attack.Cancel(); }
+            if (!value) { tactics?.Reset(); navigation.Stop(); attack.Cancel(); }
         }
 
         private void Awake()
@@ -71,12 +72,15 @@ namespace HeroesOfDragonland.AI
         {
             stats.Died += Die;
             receiver.DamageTaken += OnDamaged;
+            receiver.ContactResolved += OnContact;
             if (stats.IsDead) Die();
         }
         private void OnDisable()
         {
             stats.Died -= Die;
             receiver.DamageTaken -= OnDamaged;
+            receiver.ContactResolved -= OnContact;
+            tactics?.Reset();
             navigation.Stop();
             attack.Cancel();
         }
@@ -99,7 +103,7 @@ namespace HeroesOfDragonland.AI
             if (!isActiveAndEnabled || !HasAuthority || definition == null || deltaTime <= 0
                 || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || State == EnemyState.Dead) return;
             if (stats.IsDead) { Die(); return; }
-            if (GetComponent<CombatDefense>() is { IsStaggered: true }) { navigation.Stop(); attack.Cancel(); return; }
+            if (GetComponent<CombatDefense>() is { IsStaggered: true }) { tactics.Reset(); navigation.Stop(); attack.Cancel(); return; }
             tactics.Tick(deltaTime);
             stateTime += deltaTime;
             navigationTimer -= deltaTime;
@@ -133,20 +137,27 @@ namespace HeroesOfDragonland.AI
                 if (phasePaused) return;
                 if (State == EnemyState.Alert && stateTime < definition.AlertDuration) return;
                 if (attack.IsBusy) return;
-                if (tactics.TryAct(AggroTarget, visible, deltaTime)) { SetState(EnemyState.Chase); return; }
+                if (tactics.TryAct(AggroTarget, visible, deltaTime))
+                {
+                    navigationTimer = 0;
+                    SetState(EnemyState.Chase);
+                    return;
+                }
                 if (visible && Vector3.Distance(transform.position, AggroTarget.NavigationPosition) <= definition.AttackRange)
                 {
                     navigation.Stop();
                     navigation.Face(AggroTarget.NavigationPosition, deltaTime);
                     SetState(EnemyState.Attack);
-                    attack.TryStart(AggroTarget);
+                    tactics.TryStrike(AggroTarget);
                 }
                 else
                 {
                     SetState(EnemyState.Chase);
+                    if (definition.IsRanged) navigation.Face(AggroTarget.NavigationPosition, deltaTime);
                     if (navigationTimer <= 0)
                     {
-                        if (!navigation.MoveTo(AggroTarget.NavigationPosition, definition.ChaseSpeed * (boss != null ? boss.SpeedMultiplier : 1), definition.AttackRange * 0.8f)) { BeginReturn(); return; }
+                        if (!navigation.MoveTo(AggroTarget.NavigationPosition, definition.ChaseSpeed * (boss != null ? boss.SpeedMultiplier : 1),
+                            visible ? definition.AttackRange * .8f : .25f)) { BeginReturn(); return; }
                         navigationTimer = 0.25f;
                     }
                 }
@@ -170,6 +181,12 @@ namespace HeroesOfDragonland.AI
             }
             else if (State == EnemyState.Patrol && (navigation.HasArrived || stateTime > 10)) { navigation.Stop(); SetState(EnemyState.Idle); }
         }
+        private void OnContact(DamageImpactCue cue, GameObject source, DamageImpact impact)
+        {
+            if (cue == DamageImpactCue.Blocked && HasAuthority && AggroTarget != null && source == AggroTarget.gameObject)
+                tactics.OnBlocked();
+        }
+
         private void OnDamaged(float amount, GameObject source)
         {
             if (!isActiveAndEnabled || !HasAuthority || definition == null || stats.IsDead
@@ -194,6 +211,8 @@ namespace HeroesOfDragonland.AI
             if (!attack.UsesAttackSet) attack.Cancel();
             navigation.Stop();
             AggroTarget = target; unseenTime = 0;
+            navigationTimer = 0;
+            tactics.Acquire(target);
             SetState(EnemyState.Alert);
         }
         private void BeginReturn()
@@ -207,6 +226,7 @@ namespace HeroesOfDragonland.AI
         {
             if (!EnemyAuthority.CanSimulate(this)) return;
             if (State == EnemyState.Dead) return;
+            tactics?.Reset();
             AggroTarget = null; attack.Cancel(); navigation.Die();
             foreach (var collider in GetComponentsInChildren<Collider>()) collider.enabled = false;
             SetState(EnemyState.Dead);

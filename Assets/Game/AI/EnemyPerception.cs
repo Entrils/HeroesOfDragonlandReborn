@@ -20,7 +20,12 @@ namespace HeroesOfDragonland.AI
         public bool CanSee(EnemyThreatTarget target)
         {
             if (!CanTarget(target)) return false;
-            Vector3 origin = transform.position + Vector3.up;
+            return HasSightFrom(transform.position, target);
+        }
+
+        internal bool HasSightFrom(Vector3 position, EnemyThreatTarget target)
+        {
+            Vector3 origin = position + Vector3.up;
             Vector3 ray = target.AimPosition - origin;
             foreach (var hit in Physics.RaycastAll(origin, ray.normalized, ray.magnitude,
                          Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))

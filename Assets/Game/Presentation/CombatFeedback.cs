@@ -35,7 +35,7 @@ namespace HeroesOfDragonland.Presentation
                     ? AudioCue.EnemyDamage : AudioCue.Hit, impact.Point, target);
                 return;
             }
-            var profile = CombatFeedbackProfiles.Current?.Resolve(cue, impact.Weapon);
+            var profile = CombatFeedbackProfiles.Current?.Resolve(cue, impact.Weapon, impact.Flags);
             bool ranged = impact.Weapon is ImpactWeapon.Bow or ImpactWeapon.Magic;
             var effect = profile?.effect ?? VfxKind.MeleeHit;
             var pool = runner != null ? VfxAudience.Pool(runner) : Object.FindAnyObjectByType<VfxPool>();
@@ -63,16 +63,16 @@ namespace HeroesOfDragonland.Presentation
             if (reacting.GetComponentInChildren<CharacterVisual>() is { } humanoid)
                 humanoid.PresentContact(direction, profile.recoil * weight, pause);
             else if (reacting.GetComponent<EnemyModelAnimation>() is { } enemy)
-                enemy.PresentContact(direction, profile.recoil * weight, pause);
+                enemy.PresentContact(direction, profile.recoil * weight, pause, cue == DamageImpactCue.Blocked);
             if (local == null || (local != source && local != target)) return;
+            if (local == source && source != reacting && !ranged)
+                source.GetComponentInChildren<CharacterVisual>()?.PresentContact(Vector3.zero, 0, impact.Execution ? .085f : pause);
 
             if (localView == null && Camera.main != null) localView = Camera.main.GetComponent<ThirdPersonCamera>();
             if (localView == null || !localView.isActiveAndEnabled || localView.Target == null
                 || (localView.Target != local.transform && !localView.Target.IsChildOf(local.transform))) return;
             CombatViewFeedback.Pulse(localView, reacting == target ? direction : -impact.Direction,
                 profile.shake * weight, profile.rumble * weight, local == target || (cue == DamageImpactCue.Parried && local == source));
-            if (local == source && source != reacting && !ranged)
-                source.GetComponentInChildren<CharacterVisual>()?.PresentContact(Vector3.zero, 0, impact.Execution ? .085f : profile.hitStop * weight);
         }
     }
 }

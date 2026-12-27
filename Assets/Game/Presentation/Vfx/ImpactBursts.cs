@@ -24,7 +24,7 @@ namespace HeroesOfDragonland.Presentation.Vfx
             public Vector3 Point, Forward;
             public Color Tint;
             public float Force, Start;
-            public bool Parry, Execution, Pierce;
+            public bool Parry, Execution, Pierce, Chop;
         }
 
         private struct Spot
@@ -39,10 +39,16 @@ namespace HeroesOfDragonland.Presentation.Vfx
         private readonly RaycastHit[] groundHits = new RaycastHit[12];
         private int nextParticle, nextFlash, nextSpot;
         private uint seed = 193;
-        private readonly List<Vector3> vertices = new(5500);
-        private readonly List<Vector3> coords = new(5500);
-        private readonly List<Color> colors = new(5500);
-        private readonly List<int> indices = new(8300);
+        private readonly List<Vector3> vertices = new(9216);
+        private readonly List<Vector3> coords = new(9216);
+        private readonly List<Color> colors = new(9216);
+        private readonly List<int> indices = new(13824);
+        private ElementalFx elements;
+        internal static ElementalFx ElementsAt(Vector3 point)
+        {
+            var display = DisplayAt(point);
+            return display ? (display.elements ??= new ElementalFx(display)) : null;
+        }
         private Camera view;
         private Mesh mesh;
         private Material material;
@@ -51,14 +57,21 @@ namespace HeroesOfDragonland.Presentation.Vfx
 
         internal static bool Play(GameObject target, DamageImpactCue cue, DamageImpact impact)
         {
-            if (Application.isBatchMode || cue == DamageImpactCue.OtherDamage) return false;
-            var camera = Camera.main;
-            if (!camera || (camera.transform.position - impact.Point).sqrMagnitude > 55 * 55) return false;
-            if (!camera.TryGetComponent<ImpactBursts>(out var display))
-                display = camera.gameObject.AddComponent<ImpactBursts>();
-            if (!display.isActiveAndEnabled || !display.material) return false;
+            if (cue == DamageImpactCue.OtherDamage) return false;
+            var display = DisplayAt(impact.Point);
+            if (!display) return false;
             display.Emit(target, cue, impact);
             return true;
+        }
+
+        private static ImpactBursts DisplayAt(Vector3 point)
+        {
+            if (Application.isBatchMode) return null;
+            var camera = Camera.main;
+            if (!camera || (camera.transform.position - point).sqrMagnitude > 55 * 55) return null;
+            if (!camera.TryGetComponent<ImpactBursts>(out var display))
+                display = camera.gameObject.AddComponent<ImpactBursts>();
+            return display.isActiveAndEnabled && display.material ? display : null;
         }
 
         private void Awake()
@@ -100,7 +113,8 @@ namespace HeroesOfDragonland.Presentation.Vfx
             flashes[nextFlash++ % flashes.Length] = new Flash
             {
                 Point = point, Forward = forward, Force = force, Start = now, Tint = tint,
-                Execution = hit.Execution, Parry = parry, Pierce = pierce
+                Execution = hit.Execution, Parry = parry, Pierce = pierce,
+                Chop = (hit.Flags & ContactFlags.Greataxe) != 0
             };
             float floor = float.NegativeInfinity;
             if (bleed && Ground(target, point, forward, out var surface))
@@ -155,7 +169,7 @@ namespace HeroesOfDragonland.Presentation.Vfx
         private void LateUpdate()
         {
             float now = Time.time;
-            if (!view.isActiveAndEnabled || !material || now >= liveUntil) return;
+            if (!view.isActiveAndEnabled || !material || now >= liveUntil && (elements == null || !elements.Active)) return;
             vertices.Clear(); colors.Clear(); coords.Clear(); indices.Clear();
             bool blood = Blood;
             if (blood)
@@ -168,6 +182,7 @@ namespace HeroesOfDragonland.Presentation.Vfx
                         new Color(.082f,.002f,.004f,.8f * Mathf.Clamp01(5 - age)), 3);
                 }
             if (now < airUntil) DrawFragments(now, blood);
+            elements?.Draw(now, blood);
             if (indices.Count == 0) return;
             mesh.Clear();
             mesh.SetVertices(vertices);
@@ -217,20 +232,23 @@ namespace HeroesOfDragonland.Presentation.Vfx
                     var across = Vector3.Cross(Vector3.up, flash.Forward);
                     if (Vector3.Dot(across, transform.right) < 0) across = -across;
                     var tangent = (transform.right + across * .36f + Vector3.up * (flash.Pierce ? .12f : .55f)).normalized;
+                    if (flash.Execution && flash.Chop) tangent = (transform.right * .32f - transform.up).normalized;
                     var normal = Vector3.Cross(transform.forward, tangent).normalized;
                     gold.a = (1 - t) * (1 - t);
                     if (flash.Execution)
                     {
                         // A tapered cutting arc; thrusts leave a straighter, narrower trace.
+                        float sweep = 1 - Mathf.Pow(1 - Mathf.Clamp01(age / .095f), 3);
+                        float width = flash.Pierce ? .022f : flash.Chop ? .077f : .049f;
                         var last = flash.Point - tangent * .92f;
                         for (int i = 1; i <= 24; i++)
                         {
-                            float u = i / 24f;
+                            float u = i / 24f * (.5f + .5f * sweep);
                             float curve = Mathf.Sin(u * Mathf.PI);
                             var end = flash.Point + tangent * ((u * 2 - 1) * .92f)
                                 + normal * ((flash.Pierce ? .032f : .21f) * curve * curve);
                             Quad((last + end) * .5f, (end - last) * .73f,
-                                normal * (.008f + .049f * curve * (1 - t)), gold, 1);
+                                normal * (.008f + width * curve * (1 - t)), gold, 1);
                             last = end;
                         }
                     }
@@ -249,8 +267,8 @@ namespace HeroesOfDragonland.Presentation.Vfx
             }
         }
 
-        // All fragments share a single premultiplied shader. Modes: wet droplet, spark, flash, ground stain.
-        private void Quad(Vector3 p, Vector3 a, Vector3 b, Color color, float mode)
+        // Modes 0–3 are droplet, spark, flash and stain. Modes 4–6 add filament, shard and vortex.
+        internal void Quad(Vector3 p, Vector3 a, Vector3 b, Color color, float mode)
         {
             int n = vertices.Count;
             vertices.Add(p-a-b); vertices.Add(p+a-b); vertices.Add(p+a+b); vertices.Add(p-a+b);

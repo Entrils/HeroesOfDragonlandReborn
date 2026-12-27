@@ -14,6 +14,7 @@ namespace HeroesOfDragonland.Multiplayer
         private NetworkEnemy enemy;
         private NetworkCharacterStats stats;
         private LineRenderer missile;
+        private EnemyAttackWarning warning;
         private GameObject projectile;
         private NeutralProjectileFlightVfx flightEffects;
         private int presentedShot;
@@ -43,17 +44,25 @@ namespace HeroesOfDragonland.Multiplayer
         }
         private void Start()
         {
+            if (enemy.Definition.Archetype is EnemyArchetype.Bear or EnemyArchetype.Mage)
+                warning = new EnemyAttackWarning(transform);
             if (projectile != null && enemy.Definition.IsRanged && CombatFeedbackProfiles.Current?.TrailMaterial is Material material)
                 flightEffects = new NeutralProjectileFlightVfx(projectile.transform, enemy.Definition.Archetype == EnemyArchetype.Mage, material);
         }
-        private void OnDestroy() { if (missile != null) Destroy(missile.sharedMaterial); }
+        private void OnDestroy()
+        {
+            warning?.Dispose();
+            if (missile != null) Destroy(missile.sharedMaterial);
+        }
         private void OnDisable()
         {
+            warning?.Hide();
             if (projectile != null) projectile.SetActive(false);
             if (missile != null) missile.enabled = false;
         }
         private void LateUpdate()
         {
+            warning?.Hide();
             if (enemy.Object == null || !enemy.Object.IsValid)
             {
                 if (projectile != null && projectile.activeSelf) projectile.SetActive(false);
@@ -64,6 +73,14 @@ namespace HeroesOfDragonland.Multiplayer
             float age = (float)(time - enemy.AttackStartTick * (double)enemy.Runner.DeltaTime);
             AttackVisible = NetworkMatch.AllowsGameplay(enemy.Runner) && !stats.Dead && enemy.AttackSequence > 0 && age >= 0 && age < enemy.AttackWindup
                 && (enemy.AttackEndTick == 0 || time < enemy.AttackEndTick * (double)enemy.Runner.DeltaTime);
+            if (warning != null && NetworkMatch.AllowsGameplay(enemy.Runner) && !stats.Dead)
+            {
+                if (enemy.RushOffset != Vector3.zero) warning.Rush(transform.position, enemy.RushOffset);
+                else if (AttackVisible && enemy.Definition.IsRanged)
+                    warning.Spell(enemy.AttackOrigin, enemy.AttackForward, enemy.Definition.AttackRange, age / enemy.AttackWindup);
+                else if (AttackVisible)
+                    warning.Maul(enemy.AttackOrigin, enemy.AttackForward, enemy.Definition.AttackRange, age / enemy.AttackWindup);
+            }
             if (projectile != null)
             {
                 bool visible = NetworkMatch.AllowsGameplay(enemy.Runner) && !stats.Dead && enemy.ProjectileInFlight;

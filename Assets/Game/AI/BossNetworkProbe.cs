@@ -35,6 +35,7 @@ namespace HeroesOfDragonland.AI
         private NetworkEnemy boss;
         private float began = -1, nextCast, nextClaim, nextReport;
         private bool initialized, phaseOne, transition, phaseTwo, hitA, hitB, seededKill, looted, denied, pvpPlaced, complete, uiSeen;
+        private bool phaseRingSeen;
         private long baselineA, baselineB, bossKillAwards;
         private NetworkId chestId;
         private void Awake() => bootstrap = GetComponent<MultiplayerBootstrap>();
@@ -80,6 +81,11 @@ namespace HeroesOfDragonland.AI
             boss ??= FindObjectsByType<NetworkEnemy>().FirstOrDefault(e => e.Object != null && e.Object.IsValid && e.Runner == runner && e.Definition.Boss != null);
             if (boss == null) return;
             phaseOne |= boss.BossPhase == BossPhase.PhaseOne; transition |= boss.BossPhase == BossPhase.Transition; phaseTwo |= boss.BossPhase == BossPhase.PhaseTwo;
+            if (boss.BossPhase == BossPhase.Transition)
+            {
+                var ring = boss.transform.Find("Boss windup progress")?.GetComponent<LineRenderer>();
+                phaseRingSeen |= ring && ring.enabled && ring.positionCount > 2;
+            }
             var hud = FindAnyObjectByType<GameplayHudView>(); uiSeen |= hud != null && hud.HasBoss;
             if (runner.IsServer && !seededKill && phaseTwo && hitA && hitB && age > 10)
             { var hp = boss.GetComponent<CharacterStats>(); hp.ApplyDamage(Mathf.Max(0, hp.CurrentHealth - 20)); seededKill = true; }
@@ -148,7 +154,7 @@ namespace HeroesOfDragonland.AI
             // The skills fixture exercises real PvP casts. Here validate the boss does not change team hostility.
             bool pvp = looted && TeamIdentity.CanDamage(humans[0].gameObject, humans[1].gameObject)
                 && TeamIdentity.CanDamage(humans[1].gameObject, humans[0].gameObject);
-            if (phaseOne && transition && phaseTwo && looted && pvp && uiSeen && (runner.IsServer ? hitA && hitB : denied))
+            if (phaseOne && transition && phaseRingSeen && phaseTwo && looted && pvp && uiSeen && (runner.IsServer ? hitA && hitB : denied))
             { complete = true; Debug.Log("[BossNetwork] PASS both-team owner spell damage, replicated phases/UI, preserved team hostility, one server death/chest, atomic contested loot, duplicate reward denial and replica guards; server=" + runner.IsServer); }
             if (age > 80) { complete = true; Check(false, "timeout"); }
             if (Time.realtimeSinceStartup >= nextReport)

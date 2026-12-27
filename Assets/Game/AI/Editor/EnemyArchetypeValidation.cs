@@ -11,6 +11,7 @@ namespace HeroesOfDragonland.AI.Editor
     public static class EnemyArchetypeValidation
     {
         private static int checks;
+        public static int PassedChecks => checks;
         private static void Check(bool value, string message)
         { if (!value) throw new InvalidOperationException("[Archetypes] FAIL " + message); checks++; }
         private static EnemyDefinition Load(string path) => AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
@@ -74,10 +75,13 @@ namespace HeroesOfDragonland.AI.Editor
                 knight.GetComponent<DamageReceiver>().TakeDamage(10, targetObject);
                 Check(knightHp - knight.GetComponent<CharacterStats>().CurrentHealth < 10, "guard mitigates damage");
                 knight.Tick(1); Check(!knight.GetComponent<CombatDefense>().IsBlocking && knight.GetComponent<EnemyMeleeAttack>().IsBusy, "knight releases guard to attack");
+                Check(knight.GetComponent<EnemyMeleeAttack>().AttackIndex == 1, "successful block answers with a thrust");
                 knight.gameObject.SetActive(false); archer.gameObject.SetActive(true); archer.transform.position = origin;
                 archer.GetComponent<DamageReceiver>().TakeDamage(1, targetObject); archer.Tick(.5f);
                 var agent = archer.GetComponent<NavMeshAgent>();
                 Check(agent.hasPath && Vector3.Distance(agent.destination, target.NavigationPosition) > 5, "pressured archer repositions away");
+                archer.Tick(1.7f);
+                Check(archer.GetComponent<EnemyMeleeAttack>().IsBusy, "cornered archer stops retreating and fires");
                 archer.SetAuthority(false); Check(!archer.GetComponent<EnemyMeleeAttack>().TryStart(target), "authority rejects attacks");
                 archer.SetAuthority(true); archer.gameObject.SetActive(false);
                 targetObject.transform.position = origin + Vector3.forward; health.ResetToFull();
@@ -99,6 +103,8 @@ namespace HeroesOfDragonland.AI.Editor
                 Check(mage.GetComponent<EnemyMeleeAttack>().IsBusy, "mage resumes aggression after mana recovery");
                 mage.GetComponent<CombatDefense>().ApplyPoiseDamage(1000);
                 Check(!mage.GetComponent<EnemyMeleeAttack>().IsBusy, "stagger interrupts spell windup");
+                mage.gameObject.SetActive(false);
+                CheckApproaches(origin, target, objects);
                 Debug.Log("[Archetypes] PASS " + checks + " gameplay assertions.");
             }
             finally
@@ -107,6 +113,92 @@ namespace HeroesOfDragonland.AI.Editor
                 instance.Remove(); UnityEngine.Object.DestroyImmediate(mesh);
             }
         }
+        private static void CheckApproaches(Vector3 origin, EnemyThreatTarget target, List<GameObject> objects)
+        {
+            var health = target.GetComponent<CharacterStats>();
+            health.ResetToFull();
+            target.transform.position = origin + Vector3.forward * 5;
+            var wolf = Load("Assets/Game/Data/Enemies/Wolf.asset");
+            var left = Spawn(wolf, origin + Vector3.left * .6f, objects);
+            var right = Spawn(wolf, origin + Vector3.right * .6f, objects);
+            Physics.SyncTransforms();
+            void Engage(EnemyBrain enemy)
+            {
+                enemy.GetComponent<DamageReceiver>().TakeDamage(1, target.gameObject);
+                enemy.Tick(.5f);
+            }
+            Engage(left);
+            Engage(right);
+            var a = left.GetComponent<NavMeshAgent>();
+            var b = right.GetComponent<NavMeshAgent>();
+            Check(a.hasPath && b.hasPath && (a.destination.x - origin.x) * (b.destination.x - origin.x) < 0,
+                "two wolves approach opposite flanks");
+            left.Tick(.7f);
+            Check(a.speed > wolf.ChaseSpeed && !left.GetComponent<EnemyMeleeAttack>().IsBusy, "closing sprint without early damage");
+            left.gameObject.SetActive(false);
+            right.gameObject.SetActive(false);
+
+            var bear = Spawn(Load("Assets/Game/Data/Enemies/Bear.asset"), origin, objects);
+            Physics.SyncTransforms();
+            Engage(bear);
+            var agent = bear.GetComponent<NavMeshAgent>();
+            var endpoint = bear.transform.position + bear.RushOffset;
+            Check(bear.RushOffset.magnitude > 2 && agent.isStopped, "bear warns before moving");
+            target.transform.position += Vector3.right * 2;
+            Physics.SyncTransforms();
+            bear.Tick(.3f);
+            Check(agent.isStopped && bear.RushOffset != Vector3.zero, "warning gives time to sidestep");
+            bear.Tick(.31f);
+            Check(bear.RushOffset == Vector3.zero && agent.hasPath && agent.speed > bear.Definition.ChaseSpeed
+                && Vector3.Distance(agent.destination, endpoint) < .25f && health.CurrentHealth == health.MaxHealth,
+                "charge follows committed endpoint and needs a separate attack to damage");
+            target.transform.position = origin + Vector3.forward * 20;
+            Physics.SyncTransforms();
+            bear.Tick(.1f);
+            Check(!agent.hasPath && bear.AggroTarget == null && bear.RushOffset == Vector3.zero, "leash cancels rush");
+            bear.gameObject.SetActive(false);
+            target.transform.position = origin + Vector3.forward * 5;
+            var interrupted = Spawn(bear.Definition, origin, objects);
+            Physics.SyncTransforms();
+            Engage(interrupted);
+            Check(interrupted.RushOffset != Vector3.zero, "second bear commits a rush");
+            interrupted.GetComponent<CombatDefense>().ApplyPoiseDamage(1000);
+            interrupted.Tick(.1f);
+            Check(interrupted.RushOffset == Vector3.zero && !interrupted.GetComponent<NavMeshAgent>().hasPath,
+                "stagger cancels the telegraph and movement");
+            interrupted.gameObject.SetActive(false);
+
+            target.transform.position = origin + Vector3.forward;
+            var knight = Spawn(Load("Assets/Game/Data/MultiplayerPve/Knight.asset"), origin, objects);
+            Physics.SyncTransforms();
+            Engage(knight);
+            knight.Tick(.81f);
+            var attack = knight.GetComponent<EnemyMeleeAttack>();
+            Check(attack.IsBusy && attack.AttackIndex == 0, "uncontested guard opens with cleave");
+            float first = attack.CooldownRemaining;
+            knight.Tick(first + .01f);
+            Check(attack.IsBusy && attack.AttackIndex == 1 && first < knight.Definition.AttackCooldown
+                && Mathf.Approximately(first + attack.CooldownRemaining, 2 * knight.Definition.AttackCooldown),
+                "cleave and thrust preserve total recovery budget");
+            knight.gameObject.SetActive(false);
+
+            target.transform.position = origin + Vector3.forward * 8;
+            var mage = Spawn(Load("Assets/Game/Data/EnemyArchetypes/Mage.asset"), origin, objects);
+            var obstacle = new GameObject("M107 corner");
+            objects.Add(obstacle);
+            obstacle.transform.position = origin + Vector3.forward * 4 + Vector3.up;
+            obstacle.AddComponent<BoxCollider>().size = new Vector3(2, 3, .4f);
+            Physics.SyncTransforms();
+            Engage(mage);
+            agent = mage.GetComponent<NavMeshAgent>();
+            Check(agent.hasPath && Mathf.Abs(agent.destination.x - origin.x) > 1
+                && !mage.GetComponent<EnemyMeleeAttack>().IsBusy, "mage seeks a clear angle around cover");
+            mage.GetComponent<NavMeshAgent>().Warp(agent.destination);
+            Physics.SyncTransforms();
+            mage.Tick(.5f);
+            Check(mage.GetComponent<EnemyMeleeAttack>().IsBusy, "mage casts after clearing cover");
+        }
+
         private static EnemyBrain Spawn(EnemyDefinition definition, Vector3 position, List<GameObject> objects)
         {
             var go = new GameObject("M46 " + definition.name); go.SetActive(false); objects.Add(go); go.transform.position = position;

@@ -245,7 +245,8 @@ namespace HeroesOfDragonland.Combat
                         _ => ImpactWeapon.Unarmed
                     };
                     combatReceiver.TakeDamage(damage, gameObject, committedRecapAction,
-                        new DamageImpact(weapon, point, committedFacing, IsHeavy, committedItem));
+                        new DamageImpact(weapon, point, committedFacing, IsHeavy, committedItem,
+                            committedWeapon?.Archetype == WeaponArchetype.Greataxe ? ContactFlags.Greataxe : ContactFlags.None));
                 }
                 else receiver.TakeDamage(damage, gameObject);
             }

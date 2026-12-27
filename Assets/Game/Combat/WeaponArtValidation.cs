@@ -119,6 +119,7 @@ namespace HeroesOfDragonland.Combat
                 if (shield)
                 {
                     Check(target.GetComponent<CombatDefense>().LastInterrupt == DefenseInterrupt.Stunned, "stun");
+                    Check((receiver.ActiveStatus & CombatStatus.Stunned) != 0, "stun presentation");
                     Check(arts.TryStart(false, Vector3.forward, Vector3.forward), "independent cooldown");
                     actor.GetComponent<CombatDefense>().Stun(.4f);
                     Check(!arts.Busy, "interrupted");
@@ -129,6 +130,9 @@ namespace HeroesOfDragonland.Combat
                     float prior = hp.CurrentHealth;
                     receiver.TickRelics(.81f);
                     Check(hp.CurrentHealth < prior, "bleeding");
+                    Check((receiver.ActiveStatus & CombatStatus.Bleeding) != 0, "bleed presentation");
+                    receiver.TickRelics(2);
+                    Check((receiver.ActiveStatus & CombatStatus.Bleeding) == 0, "bleed visual expires");
                 }
                 arts.Tick(20);
                 if (rule.Mana) stats.TrySpendMana(Pool());

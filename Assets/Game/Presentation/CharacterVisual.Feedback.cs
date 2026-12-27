@@ -14,7 +14,7 @@ namespace HeroesOfDragonland.Presentation
         private int trailSequence, swingCueSequence, lastAttackPhase = -1;
         private bool resampleAttack;
         private double freezeUntil, recoverFromFreeze, contactUntil;
-        private float previousAnimatorSpeed;
+        private float actionPlayback = 1;
         private bool frozen;
         private Vector3 contactOffset, appliedOffset;
 
@@ -23,7 +23,7 @@ namespace HeroesOfDragonland.Presentation
             if (!isActiveAndEnabled || !State.HeavyAttack || State.Dead || !swingTrail ||
                 trailSequence != State.ActionSequence || !tracedWeapon) return;
             swingTrail.time = .24f;
-            swingTrail.startWidth = .135f;
+            swingTrail.startWidth = Mathf.Max(.135f, swingTrail.startWidth * 1.2f);
             swingTrail.startColor = new Color(1f, .78f, .36f, .94f);
             swingTrail.endColor = new Color(.83f, .08f, .015f, 0);
         }
@@ -32,13 +32,12 @@ namespace HeroesOfDragonland.Presentation
         {
             if (!isActiveAndEnabled || animator == null || State.Dead) return;
             var now = Time.unscaledTimeAsDouble;
-            if (pause > 0 && now >= recoverFromFreeze)
+            if (pause > 0 && now >= recoverFromFreeze && CharacterAnimationModel.Layer(Action) == CharacterAnimationModel.CombatLayer)
             {
-                if (!frozen) previousAnimatorSpeed = animator.speed;
                 freezeUntil = now + Mathf.Min(pause, .085f);
                 recoverFromFreeze = now + .13;
                 frozen = true;
-                animator.speed = 0;
+                animator.SetFloat("ActionSpeed", 0);
             }
 
             if (recoil > 0 && transform.parent != null && GetComponentInParent<DamageReceiver>() is { } receiver
@@ -61,7 +60,7 @@ namespace HeroesOfDragonland.Presentation
 
         private void RestoreSpeed()
         {
-            if (frozen && animator != null) animator.speed = previousAnimatorSpeed;
+            if (frozen && animator != null) animator.SetFloat("ActionSpeed", actionPlayback);
             resampleAttack |= frozen;
             frozen = false;
         }
@@ -94,7 +93,7 @@ namespace HeroesOfDragonland.Presentation
             float start = feedbackMove.ActiveStartTime / feedbackMove.AttackDuration;
             float end = feedbackMove.ActiveEndTime / feedbackMove.AttackDuration;
             // Map the authored contact and follow-through poses onto the accepted active window.
-            var profile = CombatFeedbackProfiles.Current?.Resolve(DamageImpactCue.MeleeHit, WeaponKind());
+            var profile = WeaponProfile();
             float contactPose = Mathf.Clamp(profile?.contactPose ?? .4f, .15f, .55f);
             float followThroughPose = Mathf.Clamp(profile?.followThroughPose ?? .7f, .56f, .9f);
             if (progress < start)
@@ -155,8 +154,8 @@ namespace HeroesOfDragonland.Presentation
                     tracedWeapon = weapon;
                     trailSequence = state.ActionSequence;
                     trailTip = FindWeaponTip(weapon);
-                    var profile = CombatFeedbackProfiles.Current.Resolve(DamageImpactCue.MeleeHit, WeaponKind());
-                    swingTrail.startWidth = .085f;
+                    var profile = WeaponProfile();
+                    swingTrail.startWidth = profile.trailWidth * (state.HeavyAttack ? 1.18f : 1);
                     swingTrail.time = profile.trail;
                     swingTrail.startColor = profile.trailColor;
                     swingTrail.endColor = new Color(profile.trailColor.r, profile.trailColor.g, profile.trailColor.b, 0);
@@ -167,20 +166,28 @@ namespace HeroesOfDragonland.Presentation
             swingTrail.emitting = draw && weapon != null && !frozen;
             if (state.Dead || state.Dodging || state.Staggered || state.HitReacting || weapon == null || weapon.transform.parent != rightHand)
             {
+                swingTrail.emitting = false;
                 swingTrail.Clear();
                 tracedWeapon = null;
             }
         }
 
+        private CombatFeedbackProfiles.Profile WeaponProfile() => CombatFeedbackProfiles.Current?.Resolve(
+            DamageImpactCue.MeleeHit, WeaponKind(),
+            feedbackWeapon?.Archetype == WeaponArchetype.Greataxe ? ContactFlags.Greataxe : ContactFlags.None);
+
         private ImpactWeapon WeaponKind() => feedbackWeapon?.Archetype switch
         {
             WeaponArchetype.Greatsword or WeaponArchetype.Greataxe => ImpactWeapon.Greatsword,
             WeaponArchetype.Spear => ImpactWeapon.Spear,
+            WeaponArchetype.Staff => ImpactWeapon.Staff,
             _ => ImpactWeapon.Sword
         };
 
         private static Vector3 FindWeaponTip(GameObject weapon)
         {
+            foreach (var socket in weapon.GetComponentsInChildren<Transform>(true))
+                if (socket.name == "Socket_Tip") return weapon.transform.InverseTransformPoint(socket.position);
             var grip = weapon.transform.position;
             Vector3 tip = grip;
             foreach (var renderer in weapon.GetComponentsInChildren<MeshRenderer>())

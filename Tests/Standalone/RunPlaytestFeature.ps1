@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)] [ValidateSet('Defense','Magic','Boss','Fortress','TeamPing','Bow','Traps','Pacing','Latency')] [string]$Feature,
+    [Parameter(Mandatory)] [ValidateSet('Defense','Magic','Boss','Ranged','Fortress','TeamPing','Bow','Traps','Pacing','Latency')] [string]$Feature,
     [string]$Executable = 'Builds/PlaytestAlpha/Dragonland.exe',
     [ValidateSet('30','80','150','jitter','burst')] [string]$Latency
 )
@@ -8,6 +8,7 @@ $profiles = @{
     Defense = @('-hodrDefenseCheck', 'DefenseNetwork')
     Magic = @('-hodrMagicCheck', 'MagicNetwork')
     Boss = @('-hodrBossCheck', 'BossNetwork')
+    Ranged = @('-hodrModelPackCheck', 'ModelPack')
     Fortress = @('-hodrAssaultCheck', 'AssaultNetwork')
     TeamPing = @('-hodrPingCheck', 'TeamPing')
     Bow = @('-hodrBowCheck', 'BowNetwork')
@@ -31,6 +32,7 @@ function Start-FeaturePeer([string]$role, [string]$label = $role) {
         '-hodrPlaytestReady', "$readyCount", $flag, '-logFile', ('"' + $log + '"'))
     if ($Latency) { $arguments += @('-hodrLatency', $Latency) }
     if ($Feature -eq 'Pacing' -and $role -eq 'host') { $arguments += @('-hodrBots', '4') }
+    if ($Feature -eq 'Ranged') { $arguments += @('-hodrProfileTest', [Guid]::NewGuid().ToString()) }
     $processes.Add((Start-Process -FilePath $player -WindowStyle Hidden -PassThru -ArgumentList $arguments))
 }
 

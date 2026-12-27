@@ -59,10 +59,11 @@ namespace HeroesOfDragonland.Art.Editor
             var items = new List<ItemDefinition>();
             try
             {
-                foreach (WeaponArchetype kind in new[] { WeaponArchetype.Sword, WeaponArchetype.Greatsword, WeaponArchetype.Spear, WeaponArchetype.Staff, WeaponArchetype.Bow })
+                foreach (WeaponArchetype kind in new[] { WeaponArchetype.Sword, WeaponArchetype.Greatsword, WeaponArchetype.Greataxe, WeaponArchetype.Spear, WeaponArchetype.Staff, WeaponArchetype.Bow })
                 {
                     var name = kind == WeaponArchetype.Bow ? "HuntingBow" : kind.ToString();
-                    var source = AssetDatabase.LoadAssetAtPath<WeaponDefinition>("Assets/Game/Data/Weapons/" + name + ".asset");
+                    var source = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(kind == WeaponArchetype.Greataxe
+                        ? "Assets/Game/Data/Arsenal/BriarGreataxeCommonWeapon.asset" : "Assets/Game/Data/Weapons/" + name + ".asset");
                     var weapon = UnityEngine.Object.Instantiate(source); temporary.Add(weapon);
                     var w = new SerializedObject(weapon); w.FindProperty("statRequirements").arraySize = 0; w.ApplyModifiedPropertiesWithoutUndo();
                     var item = ScriptableObject.CreateInstance<ItemDefinition>(); temporary.Add(item);
@@ -79,7 +80,8 @@ namespace HeroesOfDragonland.Art.Editor
                 var inv = new SerializedObject(inventory); inv.FindProperty("catalog").objectReferenceValue = catalog; inv.ApplyModifiedPropertiesWithoutUndo();
                 actor.SetActive(true);
                 foreach (var item in items) Check(inventory.TryAdd(item), "fixture inventory");
-                var visualObject = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(HumanoidAssetBuilder.VisualPath));
+                var visualObject = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/Art/Characters/Prefabs/PV_BorderScout.prefab"));
                 temporary.Add(visualObject); var visual = visualObject.GetComponent<CharacterVisual>(); visualObject.transform.position = actor.transform.position;
                 var target = new GameObject("Moveset hit target"); temporary.Add(target);
                 target.transform.position = actor.transform.position + new Vector3(0, 1, .8f);
@@ -129,28 +131,25 @@ namespace HeroesOfDragonland.Art.Editor
                         };
                         Check(contacts == 1 && lastCue == DamageImpactCue.MeleeHit && lastImpact.Weapon == expectedWeapon
                             && Vector3.Dot(lastImpact.Direction, actor.transform.forward) > .99f, "classified and directional contact");
+                        Check(((lastImpact.Flags & ContactFlags.Greataxe) != 0) == (weapon.Archetype == WeaponArchetype.Greataxe),
+                            "axe feedback survives damage resolution");
                         float hitHealth = targetStats.CurrentHealth; melee.TickAttack(.001f);
                         Check(targetStats.CurrentHealth == hitHealth, "one hit per target per move");
                         visual.SetWeaponPresentation(weapon, false, index);
                         var snapshot = new CharacterVisualState { Attacking = true, ActionSequence = kind + 1, ActionDuration = melee.SwingDuration };
-                        if (weapon.Archetype != WeaponArchetype.Staff)
-                        {
-                            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Models/Weapons/" + weapon.Archetype + ".prefab");
-                            Check(visual.Attach(model, CharacterSocket.RightHand) != null, "visible weapon fixture");
-                        }
+                        Check(visual.Attach(weapon.WeaponPrefab, CharacterSocket.RightHand) != null, "visible weapon fixture");
                         visual.Apply(snapshot, .1f);
                         var trail = visual.GetComponentInChildren<TrailRenderer>();
                         Check(trail == null || !trail.emitting, "no trail during anticipation");
-                        if (weapon.Archetype != WeaponArchetype.Staff)
-                        {
-                            snapshot.ActionAge = (move.Profile.ActiveStartTime + move.Profile.ActiveEndTime) * .5f / move.AttackSpeed;
-                            visual.Apply(snapshot, .1f);
-                            trail = visual.GetComponentInChildren<TrailRenderer>();
-                            Check(trail != null && trail.emitting, "trail emits in accepted active window");
-                            snapshot.ActionAge = melee.SwingDuration;
-                            visual.Apply(snapshot, .1f);
-                            Check(!trail.emitting, "trail stops in follow-through");
-                        }
+                        snapshot.ActionAge = (move.Profile.ActiveStartTime + move.Profile.ActiveEndTime) * .5f / move.AttackSpeed;
+                        visual.Apply(snapshot, .1f);
+                        trail = visual.GetComponentInChildren<TrailRenderer>();
+                        Check(trail != null && trail.emitting, "trail emits in accepted active window");
+                        var profile = feedback.Resolve(lastCue, lastImpact.Weapon, lastImpact.Flags);
+                        Check(Mathf.Approximately(trail.startWidth, profile.trailWidth), "correct weapon trail width");
+                        snapshot.ActionAge = melee.SwingDuration;
+                        visual.Apply(snapshot, .1f);
+                        Check(!trail.emitting, "trail stops in follow-through");
                         yield return null;
                         var controller = visual.Animator.runtimeAnimatorController as AnimatorOverrideController;
                         var baseClip = visual.AnimationLibrary.Get(CharacterMotion.LightAttack);
@@ -183,6 +182,13 @@ namespace HeroesOfDragonland.Art.Editor
                 }
                 Check(feedback.Resolve(DamageImpactCue.MeleeHit, ImpactWeapon.Greatsword).hitStop
                     > feedback.Resolve(DamageImpactCue.MeleeHit, ImpactWeapon.Sword).hitStop, "greatsword feedback carries more weight");
+                var axe = feedback.Resolve(DamageImpactCue.MeleeHit, ImpactWeapon.Greatsword, ContactFlags.Greataxe);
+                Check(axe.hitStop > feedback.Resolve(DamageImpactCue.MeleeHit, ImpactWeapon.Greatsword).hitStop
+                    && feedback.Resolve(DamageImpactCue.Blocked, ImpactWeapon.Greatsword, ContactFlags.Greataxe)
+                        == feedback.Resolve(DamageImpactCue.Blocked, ImpactWeapon.Sword), "axe weight and block priority");
+                Check(feedback.Resolve(DamageImpactCue.MeleeHit, ImpactWeapon.Staff) != feedback.Resolve(DamageImpactCue.MeleeHit, ImpactWeapon.Sword)
+                    && feedback.Resolve(DamageImpactCue.MeleeHit, ImpactWeapon.Bow).hitStop == 0
+                    && feedback.Resolve(DamageImpactCue.MeleeHit, ImpactWeapon.Magic).hitStop == 0, "staff and projectile profiles");
                 Check(equipment.TryEquip(items.Count - 1, EquipmentSlot.MainHand, out _), "equip bow");
                 stats.ResetToFull(); targetStats.ResetToFull();
                 target.transform.position = BowNetworkProbe.OfflineCheckOrigin(actor) + actor.transform.forward * 6;
@@ -194,7 +200,7 @@ namespace HeroesOfDragonland.Art.Editor
                 Check(equipment.TryUnequip(EquipmentSlot.MainHand, out _), "unequip");
                 visual.SetWeaponPresentation(null, false, 0);
                 Check(((AnimatorOverrideController)visual.Animator.runtimeAnimatorController)[visual.AnimationLibrary.Get(CharacterMotion.LightAttack)] == visual.AnimationLibrary.Get(CharacterMotion.LightAttack), "unequip restores default clip");
-                Status = "PASS sword/greatsword/spear/staff/bow contact, standalone light/reset, rejected costs, heavy profiles, hit windows/dedup/range and actual clip overrides; chained transitions covered by M43.";
+                Status = "PASS sword/greatsword/greataxe/spear/staff/bow contact, trails, light/reset, costs, heavy profiles, hit windows, deduplication, range and clip overrides.";
                 Debug.Log("[WeaponMovesetValidation] " + Status);
             }
             finally

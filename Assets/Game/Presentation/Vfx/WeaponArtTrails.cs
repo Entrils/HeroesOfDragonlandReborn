@@ -14,6 +14,7 @@ namespace HeroesOfDragonland.Presentation.Vfx
         private readonly Vector3[] curve = new Vector3[49];
         private Color tint;
         private int used, burst, volley;
+        private static int emissionFrame = -1, particlesLeft;
         private float previous;
         private WeaponArt active;
         private Vector3 f, r;
@@ -50,7 +51,7 @@ namespace HeroesOfDragonland.Presentation.Vfx
             var main = ps.main;
             main.playOnAwake = false;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 180;
+            main.maxParticles = shafts ? 72 : 64;
             main.gravityModifier = shafts ? 0 : .65f;
             var emission = ps.emission;
             emission.enabled = false;
@@ -210,12 +211,22 @@ namespace HeroesOfDragonland.Presentation.Vfx
                 ++burst;
                 Vector3 point = rules.Ranged ? floor : origin + f * 1.2f;
                 if (active == WeaponArt.Earthsplitter) point = floor + f * (radius * burst / rules.Pulses);
-                Emit(sparks, point, rules.Ranged ? radius : .6f, 16 + 8 * rules.Rank, 0);
+                if (active == WeaponArt.Whirlwind) point = origin - Up * .35f;
+                if (t - rules.At(burst - 1) > .18f) continue;
+                ImpactBursts.ElementsAt(point)?.Burst(Motif.Art, point, .32f, f, radius, active, burst);
+                Emit(sparks, point, rules.Ranged ? radius : .6f, 10 + 5 * rules.Rank, 0);
             }
         }
 
         private void Emit(ParticleSystem ps, Vector3 center, float radius, int count, float flight)
         {
+            if (emissionFrame != Time.frameCount)
+            {
+                emissionFrame = Time.frameCount;
+                particlesLeft = 120;
+            }
+            count = Mathf.Min(count, particlesLeft);
+            particlesLeft -= count;
             for (int i = 0; i < count; i++)
             {
                 Vector3 dir = Radial(i * 2.4f + (flight > 0 ? volley : burst));

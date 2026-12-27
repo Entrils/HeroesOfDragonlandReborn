@@ -1,4 +1,5 @@
 using HeroesOfDragonland.Player;
+using HeroesOfDragonland.Profiles;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
@@ -14,7 +15,9 @@ namespace HeroesOfDragonland.Presentation
         private bool HasView => view.isActiveAndEnabled && follow != null && follow.isActiveAndEnabled
             && observedTarget != null && follow.Target == observedTarget;
         private Gamepad pad;
-        private float shake, rumble;
+        private float shake, rumble, duration = .12f;
+        private Vector3 kick;
+        private float Envelope => Mathf.Clamp01((float)(until - Time.unscaledTimeAsDouble) / duration);
         private double until, nextPulse, indicatorUntil;
         private Vector3 incoming;
         private bool shifted;
@@ -31,11 +34,17 @@ namespace HeroesOfDragonland.Presentation
                 feedback.follow = camera;
                 feedback.observedTarget = camera.Target;
             }
-            if (now >= feedback.nextPulse)
+            shake = Mathf.Clamp(shake, 0, .025f);
+            if (now >= feedback.nextPulse || shake > feedback.shake)
             {
-                feedback.until = now + .12;
+                feedback.duration = Mathf.Lerp(.09f, .16f, shake / .025f);
+                feedback.until = now + feedback.duration;
                 feedback.nextPulse = now + .105;
-                feedback.shake = Mathf.Clamp(shake, 0, .025f);
+                feedback.shake = shake;
+                var local = camera.transform.InverseTransformDirection(direction.normalized);
+                feedback.kick = new Vector3(local.x, local.y - local.z * .65f, 0).normalized;
+                if (feedback.kick == Vector3.zero) feedback.kick = Vector3.up;
+                if (!received) feedback.kick = -feedback.kick;
                 feedback.rumble = Mathf.Clamp01(rumble);
             }
             if (received && direction.sqrMagnitude > .01f)
@@ -59,10 +68,12 @@ namespace HeroesOfDragonland.Presentation
 
         private void Begin()
         {
-            float envelope = Mathf.Clamp01((float)(until - Time.unscaledTimeAsDouble) / .12f);
+            float envelope = Envelope;
             if (!HasView || !follow.CombatImpulses || envelope <= 0 || shifted) return;
-            float phase = (1 - envelope) * 16;
-            var offset = new Vector3(Mathf.Sin(phase), Mathf.Sin(phase * .71f) * .55f, 0) * (shake * envelope);
+            float strength = 1 - Mathf.Clamp01(LocalPlayerProfile.Current.Data.Settings.CameraShakeReduction);
+            if (strength <= 0) return;
+            float phase = (1 - envelope) * 12;
+            var offset = kick * (Mathf.Cos(phase) * shake * strength * envelope * envelope);
             view.worldToCameraMatrix = Matrix4x4.Translate(offset) * view.worldToCameraMatrix;
             shifted = true;
         }
@@ -76,7 +87,7 @@ namespace HeroesOfDragonland.Presentation
 
         private void Update()
         {
-            float envelope = Mathf.Clamp01((float)(until - Time.unscaledTimeAsDouble) / .12f);
+            float envelope = Envelope;
             if (!Application.isFocused || !HasView || envelope <= 0) { StopRumble(); return; }
             if (pad != Gamepad.current) { StopRumble(); pad = Gamepad.current; }
             if (pad != null && pad.added) pad.SetMotorSpeeds(rumble * envelope, rumble * envelope * .55f);

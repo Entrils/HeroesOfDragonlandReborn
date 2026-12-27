@@ -65,6 +65,8 @@ namespace HeroesOfDragonland.UI
             L.Watch(blood, () => blood.label = L.Tr("Blood effects"));
             blood.RegisterValueChangedCallback(evt => preferences.HideBlood = !evt.newValue);
             page.Add(blood);
+            AddSlider(page, L.Source("Camera shake"), 0, 1, 1 - preferences.CameraShakeReduction,
+                value => preferences.CameraShakeReduction = 1 - value);
 
             void AddToggle(string label, bool initial, System.Action<bool> change)
             {

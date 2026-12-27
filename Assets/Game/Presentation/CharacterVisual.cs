@@ -36,7 +36,6 @@ namespace HeroesOfDragonland.Presentation
         private float landing;
         private bool hadSnapshot,wasAirborne;
         private int lastSequence;
-        private RuntimeAnimatorController baseController;
         private AnimatorOverrideController weaponController;
         private AnimationClip shownLight, shownHeavy;
         public void SetWeaponPresentation(HeroesOfDragonland.Items.WeaponDefinition weapon, bool heavy, int index)
@@ -48,9 +47,10 @@ namespace HeroesOfDragonland.Presentation
             var strong = weapon != null ? weapon.Moveset != null ? weapon.Moveset.GetAnimation(true, 0)
                 : weapon.AttackAnimationSet?.HeavyAttack : null;
             if (shownLight == light && shownHeavy == strong) return;
-            baseController ??= animator.runtimeAnimatorController;
             if (weaponController == null)
             {
+                var baseController = animator.runtimeAnimatorController;
+                if (baseController == null) return;
                 weaponController = new AnimatorOverrideController(baseController);
                 animator.runtimeAnimatorController = weaponController;
             }
@@ -68,12 +68,15 @@ namespace HeroesOfDragonland.Presentation
             CharacterSocket.RightHand => rightHand, CharacterSocket.LeftHand => leftHand,
             CharacterSocket.Back => back, CharacterSocket.Head => head, _ => chest
         };
+        private bool hasStrideRate;
         private void Awake()
         {
             if (animator == null || animator.avatar == null || !animator.avatar.isHuman)
             { Debug.LogError("CharacterVisual needs a valid Humanoid Animator/Avatar.", this); enabled = false; return; }
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            foreach (var parameter in animator.parameters)
+                if (parameter.name == "StrideRate") hasStrideRate = true;
         }
         public void Apply(CharacterVisualState state, float deltaTime)
         {
@@ -94,9 +97,12 @@ namespace HeroesOfDragonland.Presentation
             animator.SetInteger("FullBodyAction",next!=CharacterAction.None&&CharacterAnimationModel.Layer(next)==2?(int)next:0);
             animator.SetBool("Grounded",!state.Airborne);animator.SetFloat("VerticalSpeed",state.VerticalSpeed);
             animator.SetBool("HeavyAttack",state.HeavyAttack);animator.SetBool("HitReacting",state.HitReacting);
-            animator.SetFloat("Speed", state.Dead ? 0 : state.Speed, .1f, Mathf.Max(.0001f, deltaTime));
-            animator.SetFloat("MoveX", state.LocalVelocity.x);
-            animator.SetFloat("MoveZ", state.LocalVelocity.y);
+            float step = Mathf.Max(.0001f, deltaTime);
+            var planar = state.Dead ? Vector2.zero : Vector2.ClampMagnitude(state.LocalVelocity, 8);
+            animator.SetFloat("Speed", state.Dead ? 0 : state.Speed, .075f, step);
+            animator.SetFloat("MoveX", planar.x, .075f, step);
+            animator.SetFloat("MoveZ", planar.y, .075f, step);
+            if (hasStrideRate) animator.SetFloat("StrideRate", CharacterAnimationModel.StrideRate(state), .085f, step);
             float clipLength=animationLibrary!=null?animationLibrary.Duration(CharacterAnimationModel.Motion(next)):1;
             var attackClip = next == CharacterAction.LightAttack ? shownLight : next == CharacterAction.HeavyAttack ? shownHeavy : null;
             if (attackClip != null) clipLength = Mathf.Max(.05f, attackClip.length);
@@ -104,26 +110,32 @@ namespace HeroesOfDragonland.Presentation
             float rate = 1;
             int attackPhase = -1;
             float sample = attacking ? AttackSample(state, out rate, out attackPhase) : -1;
+            bool newAction = next != Action || state.ActionSequence != lastSequence;
+            if (frozen && (newAction || Time.unscaledTimeAsDouble >= freezeUntil)) RestoreSpeed();
             bool resync = sample >= 0 && !frozen && (attackPhase != lastAttackPhase || resampleAttack);
             if (!frozen) { resampleAttack = false; lastAttackPhase = attackPhase; }
-            animator.SetFloat("ActionSpeed", state.ActionDuration > 0 ? Mathf.Clamp(rate * clipLength / state.ActionDuration, .1f, 8) : 1);
+            actionPlayback = next is not (CharacterAction.Block or CharacterAction.None) && state.ActionDuration > 0
+                ? Mathf.Clamp(rate * clipLength / state.ActionDuration, .1f, 8) : 1;
+            animator.SetFloat("ActionSpeed", frozen ? 0 : actionPlayback);
             UpdateTrail(state, attacking);
             if(animator.layerCount>CharacterAnimationModel.ActionLayer)
             {
+                float blend = CharacterAnimationModel.BlendTime(next);
                 for(int layer=1;layer<=CharacterAnimationModel.ActionLayer;layer++)
                 {
                     float weight=animator.GetLayerWeight(layer);
                     float desired=next!=CharacterAction.None&&CharacterAnimationModel.Layer(next)==layer?1:0;
-                    animator.SetLayerWeight(layer,Mathf.MoveTowards(weight,desired,Mathf.Max(0,deltaTime)*15));
+                    animator.SetLayerWeight(layer, Mathf.MoveTowards(weight, desired, Mathf.Max(0, deltaTime) / blend));
                 }
-                if(next!=CharacterAction.None&&(next!=Action||state.ActionSequence!=lastSequence||resync))
+                if(next!=CharacterAction.None && (newAction || resync))
                 {
                     float normalized=state.ActionAge/Mathf.Max(.05f,state.ActionDuration>0?state.ActionDuration:clipLength);
                     if (sample >= 0) normalized = sample;
                     var clip=animationLibrary!=null?animationLibrary.Get(CharacterAnimationModel.Motion(next)):null;
                     if (attackClip != null) clip = attackClip;
                     normalized=clip!=null&&clip.isLooping?Mathf.Repeat(normalized,1):Mathf.Clamp01(normalized);
-                    animator.CrossFadeInFixedTime(CharacterAnimationModel.ActionPath(next),.04f,CharacterAnimationModel.Layer(next),normalized*clipLength);
+                    animator.CrossFadeInFixedTime(CharacterAnimationModel.ActionPath(next), newAction ? blend : .018f,
+                        CharacterAnimationModel.Layer(next), normalized * clipLength);
                 }
             }
             Action=next;lastSequence=state.ActionSequence;

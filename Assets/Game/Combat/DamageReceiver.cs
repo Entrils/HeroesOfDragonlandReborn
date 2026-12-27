@@ -7,6 +7,8 @@ using UnityEngine;
 namespace HeroesOfDragonland.Combat
 {
     public enum DamageImpactCue { MeleeHit, Blocked, Parried, GuardBreak, OtherDamage }
+    [Flags]
+    public enum CombatStatus { None = 0, Burning = 1, Bleeding = 2, Frozen = 4, Stunned = 8, Fortified = 16, Empowered = 32 }
     public enum ImpactWeapon { Unarmed, Sword, Greatsword, Spear, Staff, Bow, Magic }
     public readonly struct DamageImpact
     {
@@ -48,7 +50,24 @@ namespace HeroesOfDragonland.Combat
                     try { listener(this, cue, source, impact); } catch (Exception exception) { Debug.LogException(exception, this); }
         }
 
-        private void Awake() => stats = GetComponent<CharacterStats>();
+        private CombatDefense statusDefense;
+        public CombatStatus ActiveStatus
+        {
+            get
+            {
+                if (!IsAlive) return CombatStatus.None;
+                var result = relics?.Burning == true ? CombatStatus.Burning : CombatStatus.None;
+                if (relics?.Bleeding == true) result |= CombatStatus.Bleeding;
+                if (statusDefense != null && statusDefense.IsStaggered)
+                    result |= statusDefense.LastInterrupt == DefenseInterrupt.Frozen ? CombatStatus.Frozen : CombatStatus.Stunned;
+                return result;
+            }
+        }
+        private void Awake()
+        {
+            stats = GetComponent<CharacterStats>();
+            statusDefense = GetComponent<CombatDefense>();
+        }
         private void OnEnable() => stats.Died += HandleDeath;
         private RelicEffects relics;
         private void OnDisable() { stats.Died -= HandleDeath; ResetRelics(); }
@@ -142,6 +161,8 @@ namespace HeroesOfDragonland.Combat
                     }
                 }
                 var hit = contact.Value;
+                // Only the receiver determines surface and lethality.
+                flags |= hit.Flags & ContactFlags.Greataxe;
                 contact = new DamageImpact(hit.Weapon, hit.Point, hit.Direction, hit.Heavy, hit.Relic, flags);
             }
             if (applied > 0 && !blocked && defense != null)

@@ -22,6 +22,7 @@ MonoBehaviour:
     recoil: 0.032
     rumble: 0.22
     trail: 0.12
+    trailWidth: 0.075
     contactPose: 0.4
     followThroughPose: 0.7
     trailColor: {r: 1, g: 0.83, b: 0.53, a: 0.75}
@@ -35,9 +36,38 @@ MonoBehaviour:
     recoil: 0.063
     rumble: 0.48
     trail: 0.19
+    trailWidth: 0.11
     contactPose: 0.46
     followThroughPose: 0.74
     trailColor: {r: 1, g: 0.66, b: 0.31, a: 0.78}
+  greataxe:
+    effect: 0
+    sound: 4
+    pitch: 0.74
+    effectScale: 1.42
+    hitStop: 0.072
+    shake: 0.019
+    recoil: 0.072
+    rumble: 0.52
+    trail: 0.16
+    trailWidth: 0.125
+    contactPose: 0.48
+    followThroughPose: 0.78
+    trailColor: {r: 1, g: 0.49, b: 0.19, a: 0.82}
+  staff:
+    effect: 0
+    sound: 4
+    pitch: 0.93
+    effectScale: 0.82
+    hitStop: 0.041
+    shake: 0.007
+    recoil: 0.04
+    rumble: 0.23
+    trail: 0.105
+    trailWidth: 0.065
+    contactPose: 0.39
+    followThroughPose: 0.68
+    trailColor: {r: 0.52, g: 0.76, b: 1, a: 0.69}
   spear:
     effect: 0
     sound: 4
@@ -48,6 +78,7 @@ MonoBehaviour:
     recoil: 0.045
     rumble: 0.24
     trail: 0.09
+    trailWidth: 0.046
     contactPose: 0.36
     followThroughPose: 0.64
     trailColor: {r: 0.72, g: 0.9, b: 1, a: 0.62}
@@ -61,6 +92,7 @@ MonoBehaviour:
     recoil: 0.023
     rumble: 0.12
     trail: 0.12
+    trailWidth: 0.085
     contactPose: 0.4
     followThroughPose: 0.7
     trailColor: {r: 1, g: 0.83, b: 0.53, a: 0.75}
@@ -74,6 +106,7 @@ MonoBehaviour:
     recoil: 0.048
     rumble: 0.3
     trail: 0.12
+    trailWidth: 0.085
     contactPose: 0.4
     followThroughPose: 0.7
     trailColor: {r: 1, g: 0.83, b: 0.53, a: 0.75}
@@ -87,6 +120,7 @@ MonoBehaviour:
     recoil: 0.014
     rumble: 0.17
     trail: 0.12
+    trailWidth: 0.085
     contactPose: 0.4
     followThroughPose: 0.7
     trailColor: {r: 1, g: 0.83, b: 0.53, a: 0.75}
@@ -100,6 +134,7 @@ MonoBehaviour:
     recoil: 0.043
     rumble: 0.37
     trail: 0.12
+    trailWidth: 0.085
     contactPose: 0.4
     followThroughPose: 0.7
     trailColor: {r: 1, g: 0.83, b: 0.53, a: 0.75}
@@ -113,6 +148,7 @@ MonoBehaviour:
     recoil: 0.068
     rumble: 0.5
     trail: 0.12
+    trailWidth: 0.085
     contactPose: 0.4
     followThroughPose: 0.7
     trailColor: {r: 1, g: 0.83, b: 0.53, a: 0.75}
