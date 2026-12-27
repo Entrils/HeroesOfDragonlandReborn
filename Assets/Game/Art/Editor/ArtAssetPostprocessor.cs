@@ -12,6 +12,18 @@ namespace HeroesOfDragonland.Art.Editor
 
         private void OnPostprocessModel(GameObject model)
         {
+            string beast = assetPath switch
+            {
+                "Assets/Art/Borderwood/SK_BrownBear_Dusk.fbx" or "Assets/Art/Borderwood/SK_BrownBear_DuskLarge.fbx" => "BrownBear",
+                "Assets/Art/Borderwood/SK_TimberWolf_Dusk.fbx" or "Assets/Art/Borderwood/SK_TimberWolf_DuskLarge.fbx" => "TimberWolf",
+                _ => null
+            };
+            if (beast != null)
+            {
+                BindBeastCoat(model, beast);
+                return;
+            }
+
             string team = assetPath switch
             {
                 KingModelPrefix + "TeamA.fbx" => "TeamA",
@@ -35,6 +47,35 @@ namespace HeroesOfDragonland.Art.Editor
             var group = model.AddComponent<LODGroup>();
             group.SetLODs(new[] { new LOD(.18f, new Renderer[] { close }), new LOD(0, new Renderer[] { field }) });
             group.RecalculateBounds();
+        }
+
+        private void BindBeastCoat(GameObject model, string species)
+        {
+            string path = $"Assets/Art/Materials/ModelPack/M_{species}.mat";
+            context.DependsOnArtifact(path);
+            var atlas = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var parts = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var body = Array.Find(parts, r => r.name == species + "_Surface");
+            var locks = Array.Find(parts, r => r.name == "Dusk_Locks");
+            if (!atlas || !body || !locks)
+                throw new InvalidOperationException($"Missing {species} atlas, skin or coat.");
+
+            // The Dusk skin retains the original UV atlas, including teeth, eyes and paws.
+            // Facial details and ribbons use their own UVs and materials.
+            var slots = new Material[body.sharedMesh.subMeshCount];
+            Array.Fill(slots, atlas);
+            body.sharedMaterials = slots;
+
+            // Blender exports FibreTone in sRGB. Vertex attributes bypass the sRGB
+            // sampler conversion that Unity applies to the matching body texture.
+            var mesh = locks.sharedMesh;
+            var colors = mesh.colors32;
+            if (colors.Length != mesh.vertexCount)
+                throw new InvalidOperationException($"Missing FibreTone on {species}.");
+            if (PlayerSettings.colorSpace != ColorSpace.Linear) return;
+            for (int i = 0; i < colors.Length; i++)
+                colors[i] = ((Color)colors[i]).linear;
+            mesh.colors32 = colors;
         }
 
         private bool IsModel => assetPath.StartsWith("Assets/Art/", StringComparison.Ordinal)

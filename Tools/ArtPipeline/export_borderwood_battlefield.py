@@ -2,12 +2,15 @@
 Run from the project root using Blender in background mode. Sources are opened read-only.
 """
 import math
+import sys
 from pathlib import Path
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Assets/Art/Borderwood"
@@ -39,13 +42,82 @@ def simplify(obj, ratio):
     bpy.ops.object.modifier_apply(modifier=mod.name)
 
 
-def actors():
+def field_coat(locks, body):
+    # Each Dusk strip has seven vertices and five triangles. Collapsing its
+    # short edges destroys the taper, UVs and root-to-tip colour interpolation.
+    mesh = locks.data
+    strip_count, remainder = divmod(len(mesh.vertices), 7)
+    if remainder or len(mesh.loops) != strip_count * 15:
+        raise ValueError(f"Unexpected Dusk coat topology on {body.name}")
+    indices = np.empty(len(mesh.loops), dtype=np.int32)
+    mesh.loops.foreach_get("vertex_index", indices)
+    if not np.all(indices.reshape(-1, 15) // 7 == np.arange(strip_count)[:, None]):
+        raise ValueError("Dusk strips must have independent vertices")
+
+    # Distribute intact locks across the whole coat. The artist's root
+    # positions are already randomly sampled on the hide.
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    discard = [v for v in bm.verts if (v.index // 7) % 5 not in (0, 3)]
+    bmesh.ops.delete(bm, geom=discard, context="VERTS")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+
+    # Shade both sides of each ribbon as part of the underlying fur volume.
+    # Sample the original skin before its field reduction, in lock-local space.
+    transform = locks.matrix_world.inverted() @ body.matrix_world
+    positions = [transform @ v.co for v in body.data.vertices]
+    body.data.calc_loop_triangles()
+    faces = [t for t in body.data.loop_triangles if t.material_index == 0]
+    tree = BVHTree.FromPolygons(positions, [t.vertices[:] for t in faces], all_triangles=True)
+    # Blend each lock with the texel at its own root. The model-pack atlas and
+    # the Dusk groom have different regional markings, especially on the cheeks.
+    species = body.name.removesuffix("_Surface")
+    image = bpy.data.images.load(str(ROOT / f"Assets/Art/Textures/Characters/{species}/T_{species}_BaseColor.png"))
+    width, height = image.size
+    pixels = np.empty(width * height * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(height, width, 4)
+    uv = body.data.uv_layers.active.data
+    normals, roots = [], []
+    for i in range(0, len(mesh.vertices), 7):
+        root = (mesh.vertices[i].co + mesh.vertices[i + 1].co) * .5
+        point, normal, face, _ = tree.find_nearest(root)
+        triangle = faces[face]
+        texel = barycentric_transform(point, *(positions[j] for j in triangle.vertices),
+                                      *(uv[j].uv.to_3d() for j in triangle.loops))
+        roots.append(pixels[int(texel.y * height) % height, int(texel.x * width) % width, :3])
+        normals.extend([normal] * 7)
+    mesh.normals_split_custom_set_from_vertices(normals)
+    if not mesh.color_attributes.get("FibreTone") or not mesh.uv_layers:
+        raise ValueError("Missing Dusk fibre colours or UVs")
+    tone = mesh.color_attributes["FibreTone"]
+    colors = np.empty(len(tone.data) * 4, dtype=np.float32)
+    tone.data.foreach_get("color", colors)
+    corners = np.empty(len(mesh.loops), dtype=np.int32)
+    mesh.loops.foreach_get("vertex_index", corners)
+    rgb = colors.reshape(-1, 4)[:, :3]
+    # The byte PNG buffer exposes sRGB values, while Blender's colour attribute is linear.
+    srgb = np.asarray(roots)
+    linear = np.where(srgb <= .04045, srgb / 12.92, ((srgb + .055) / 1.055) ** 2.4)
+    rgb[:] = rgb * .55 + linear[corners // 7] * .68
+    tone.data.foreach_set("color", colors)
+    print(body.name, len(normals) // 7, "intact locks", flush=True)
+
+
+def actors(beasts_only=False):
     for path in sorted((ROOT / "ArtSource").rglob("*Dusk*.fbx")):
+        beast = path.stem.startswith(("SK_BrownBear_Dusk", "SK_TimberWolf_Dusk"))
+        if beasts_only and not beast:
+            continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.fbx(filepath=str(path), use_anim=False)
         objects = list(bpy.context.scene.objects)
+        if beast:
+            field_coat(bpy.data.objects["Dusk_Locks"], next(o for o in objects if o.name.endswith("_Surface")))
         for obj in objects:
-            if obj.type == "MESH":
+            if obj.type == "MESH" and not (beast and obj.name in {"Dusk_Locks", "Dusk_FacialDetail"}):
                 simplify(obj, .21)
         save(path.stem, objects, True)
 
@@ -221,8 +293,10 @@ def bake_track():
 
 
 if __name__ == "__main__":
-    actors()
-    scouts()
-    environment()
-    bake_track()
+    beasts_only = "--beasts-only" in sys.argv
+    actors(beasts_only)
+    if not beasts_only:
+        scouts()
+        environment()
+        bake_track()
 
