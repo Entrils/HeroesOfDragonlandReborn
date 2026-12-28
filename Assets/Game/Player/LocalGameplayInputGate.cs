@@ -10,6 +10,11 @@ namespace HeroesOfDragonland.Player
         private readonly HashSet<Object> owners = new();
         private bool awaitingRelease;
         public bool IsBlocked => owners.Count > 0 || awaitingRelease;
+        internal bool HasBlockOtherThan<T>() where T : Object
+        {
+            foreach (var owner in owners) if (owner is not T) return true;
+            return false;
+        }
         public void SetBlocked(Object owner, bool blocked)
         {
             if (owner == null) return;

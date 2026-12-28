@@ -25,6 +25,7 @@ namespace HeroesOfDragonland.Stats
         public event Action<float, float> StaminaChanged;
         public event Action<float, float> ManaChanged;
         public event Action Died;
+        internal GameObject FatalSource { get; private set; }
 
         public float CurrentHealth { get { EnsureInitialized(); return health.Current; } }
         public float MaxHealth { get { EnsureInitialized(); return health.Maximum; } }
@@ -140,6 +141,7 @@ namespace HeroesOfDragonland.Stats
             if (TryGetComponent<NetworkTestPlayer>(out var participant))
                 MatchSessionData.Credit(participant.Object, new MatchStatistics { DamageTaken = removed });
             bool died = health.Current == 0f;
+            if (died) FatalSource = source;
             if (TryGetComponent<Fusion.NetworkObject>(out var victim) && victim.IsValid && victim.HasStateAuthority)
                 NetworkMatchPacing.MatchFor(victim.Runner)?.RecordCombatDamage(victim, source, action, removed, died, weapon);
             // Commit death before health/UI observers can issue another combat action.
@@ -220,6 +222,7 @@ namespace HeroesOfDragonland.Stats
             if (!CanMutate) return;
             EnsureInitialized();
             health.ResetToFull();
+            FatalSource = null;
             stamina.ResetToFull();
             mana.ResetToFull();
             GetComponent<HeroesOfDragonland.Combat.DamageReceiver>()?.ResetRelics();
@@ -236,6 +239,7 @@ namespace HeroesOfDragonland.Stats
             RestoreResource(mana, manaPolicy);
             RestoreResource(stamina, staminaPolicy);
             health.ResetToFull();
+            FatalSource = null;
             GetComponent<HeroesOfDragonland.Combat.DamageReceiver>()?.ResetRelics();
             GetComponent<HeroesOfDragonland.Combat.CharacterPoise>()?.ResetForSpawn();
             HealthChanged?.Invoke(health.Current, health.Maximum);

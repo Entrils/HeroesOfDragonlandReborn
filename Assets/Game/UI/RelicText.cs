@@ -8,7 +8,10 @@ namespace HeroesOfDragonland.UI
     internal static class RelicText
     {
         private static readonly ItemStat[] compared = { ItemStat.AttackDamage, ItemStat.ArrowDamage,
-            ItemStat.Armor, ItemStat.MagicalDefense, ItemStat.MaxHealth, ItemStat.MaxStamina, ItemStat.MaxMana };
+            ItemStat.Armor, ItemStat.MagicalDefense, ItemStat.MaxHealth, ItemStat.MaxStamina, ItemStat.MaxMana,
+            ItemStat.Strength, ItemStat.Dexterity, ItemStat.Intelligence, ItemStat.Vitality, ItemStat.Endurance, ItemStat.Mind };
+        private static readonly EquipmentSlot[] armor = { EquipmentSlot.Head, EquipmentSlot.Shoulders,
+            EquipmentSlot.Chest, EquipmentSlot.Hands, EquipmentSlot.Legs, EquipmentSlot.Boots };
 
         internal static string Name(ItemDefinition item)
         {
@@ -58,8 +61,16 @@ namespace HeroesOfDragonland.UI
             int count = gear != null ? gear.SetCount(order) : 0;
             if (text.Length > 0) text.AppendLine();
             text.AppendLine(Collection(order) + "    " + count + " / 6");
+            foreach (var slot in armor)
+            {
+                bool worn = gear != null && RelicRules.Order(gear.GetItem(slot)) == order;
+                text.Append(worn ? "<color=#96DEB0>◆ " : "<color=#ADA89F>◇ ")
+                    .Append(L.Tr(slot.ToString())).Append("</color>  ");
+            }
+            text.AppendLine();
             for (int step = 2; step <= 6; step += 2)
             {
+                if (count >= step) text.Append("<color=#96DEB0>");
                 text.Append(count >= step ? "◆  " : "◇  ").Append(step).Append("    ");
                 if (step < 6)
                 {
@@ -72,6 +83,7 @@ namespace HeroesOfDragonland.UI
                     ArmorOrder.Rime => L.Tr("Direct hits restore 5 stamina. Once per weapon art."),
                     _ => L.Tr("Direct hits heal for 6% of damage.")
                 });
+                if (count >= step) text.Append("</color>");
             }
         }
 
@@ -97,13 +109,20 @@ namespace HeroesOfDragonland.UI
                 float after = gear.PreviewStat(stat, stat == ItemStat.AttackDamage ? next : 0, slot, candidate);
                 Delta(Stat(stat), after - before);
             }
+            if (candidate.Weapon && old && old.Weapon)
+            {
+                Delta(L.Tr("Attack speed"), candidate.Weapon.AttackSpeed - old.Weapon.AttackSpeed);
+                Delta(L.Tr("Reach"), candidate.Weapon.Range - old.Weapon.Range);
+                Delta(L.Tr("Stamina cost"), candidate.Weapon.StaminaCost - old.Weapon.StaminaCost, true);
+            }
             Delta(L.Tr("Weight"), candidate.Weight - (old?.Weight ?? 0), true);
             return text.ToString().TrimEnd();
 
             void ShowCount(ArmorOrder order, int change)
             {
                 int n = gear.SetCount(order);
-                text.Append(Collection(order)).Append("   ").Append(n).Append(" → ").Append(n + change).AppendLine(" / 6");
+                text.Append(change > 0 ? "<color=#96DEB0>" : "<color=#F39780>");
+                text.Append(Collection(order)).Append("   ").Append(n).Append(" → ").Append(n + change).AppendLine(" / 6</color>");
             }
             void Delta(string label, float delta, bool lowerIsBetter = false)
             {

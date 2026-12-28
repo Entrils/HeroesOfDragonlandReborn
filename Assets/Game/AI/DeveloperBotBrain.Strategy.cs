@@ -146,7 +146,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (age >= chestAt && Health > .23f && goal != DeveloperBotGoal.DefendFortress)
                 foreach (var chest in Object.FindObjectsByType<NetworkLootChest>())
                 {
-                    if (!Visible(chest.Object) || chest.IsOpen) continue;
+                    if (!Visible(chest.Object) || !chest.AvailableTo(player.Object)) continue;
                     bool contested = enemies.Exists(enemy => Planar(enemy.transform.position - chest.transform.position).sqrMagnitude < 8 * 8);
                     float score = 69 - Distance(chest.transform.position) * 2 - (contested ? 9 : 0) + (1 - EquipmentQuality) * 6;
                     Consider(chest.Object, contested ? DeveloperBotGoal.ContestChest : DeveloperBotGoal.Chest, score);

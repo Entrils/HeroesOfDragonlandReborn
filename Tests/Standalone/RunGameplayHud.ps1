@@ -18,7 +18,7 @@ function WaitLog([string]$mode, [string]$pattern) {
     $deadline = [DateTime]::UtcNow.AddSeconds(100)
     while ([DateTime]::UtcNow -lt $deadline) {
         foreach ($log in Get-ChildItem -LiteralPath $matchRoot -Filter '*.log') {
-            if (Select-String -LiteralPath $log.FullName -Pattern '\[(LifecycleCheck|ProfileCheck)\] FAIL|Exception:|Start failed:|Spawn failed:' -Quiet) { throw "Lifecycle acceptance failed: $($log.FullName)" }
+            if (Select-String -LiteralPath $log.FullName -Pattern '\[(LifecycleCheck|ProfileCheck|HudCheck)\] FAIL|Exception:|Start failed:|Spawn failed:' -Quiet) { throw "Lifecycle acceptance failed: $($log.FullName)" }
         }
         $path = Join-Path $matchRoot ($mode + '.log')
         if ((Test-Path -LiteralPath $path) -and (Select-String -LiteralPath $path -Pattern $pattern -Quiet)) { return }
@@ -36,6 +36,7 @@ try {
     WaitLog 'client' '\[LifecycleComplete\] server=False'
     WaitLog 'host' '\[HudComplete\] server=True'
     WaitLog 'client' '\[HudComplete\] server=False'
+    foreach ($mode in @('host','client')) { WaitLog $mode '\[HudScoreboard\] PASS round=1' }
     if ($VerifyProfile) {
         foreach ($mode in @('host','client')) { WaitLog $mode '\[ProfileCheck\] Recorded matches=2' }
         foreach ($peer in $matchPeers) {

@@ -18,6 +18,7 @@ namespace HeroesOfDragonland.Multiplayer
     {
         private sealed class Member
         {
+            internal int Index;
             internal NetworkEnemy Enemy;
             internal CharacterStats Stats;
             internal Action OnDeath;
@@ -36,6 +37,8 @@ namespace HeroesOfDragonland.Multiplayer
         [Networked] public int RewardedPlayers { get; private set; }
         [Networked] public NetworkId ChestId { get; private set; }
         private readonly List<Member> members = new List<Member>();
+        private CampLootRights<NetworkId> lootRights = new();
+        private HashSet<NetworkId> winners;
         private bool processing;
         private NetworkLootChest rewardPrefab;
         private Vector3 chestPosition;
@@ -83,6 +86,8 @@ namespace HeroesOfDragonland.Multiplayer
         }
         private void BeginNextCycle()
         {
+            lootRights = new CampLootRights<NetworkId>();
+            winners = null;
             ReleaseMembers(true);
             if (ChestId != default && Runner.TryFindObject(ChestId, out var chest)) Runner.Despawn(chest);
             ChestId = default;
@@ -136,7 +141,7 @@ namespace HeroesOfDragonland.Multiplayer
                         transform.rotation * Quaternion.Euler(0, entry.Yaw, 0), PlayerRef.None,
                         (runner, actor) => actor.GetComponent<NetworkEnemy>().Initialize(index, healthScale));
                     if (obj == null) throw new InvalidOperationException("Camp enemy spawn failed.");
-                    var member = new Member { Enemy = obj.GetComponent<NetworkEnemy>(), Stats = obj.GetComponent<CharacterStats>() };
+                    var member = new Member { Index = index, Enemy = obj.GetComponent<NetworkEnemy>(), Stats = obj.GetComponent<CharacterStats>() };
                     member.OnDeath = () => OnMemberDied(member);
                     members.Add(member);
                     member.Stats.Died += member.OnDeath;
@@ -144,6 +149,8 @@ namespace HeroesOfDragonland.Multiplayer
                         if (!CanMutateCamp || State != NetworkCampState.Active || source == null) return;
                         var actor = source.GetComponent<NetworkObject>();
                         if (actor == null || actor.Runner != Runner) return;
+                        if (amount > 0 && NetworkParticipant.IsAdmitted(actor) && actor.TryGetComponent<NetworkTestPlayer>(out var hitter))
+                            lootRights.Hit(member.Index, actor.Id, hitter.Team);
                         bool boss = member.Enemy.Definition.Boss != null;
                         NetworkMatch.TrackCampHit(this, actor, index + 1, boss);
                         var balance = NetworkMatchPacing.BalanceFor(Runner);
@@ -155,7 +162,8 @@ namespace HeroesOfDragonland.Multiplayer
                     };
                     member.OnState = state =>
                     {
-                        if (state != EnemyState.Return) return;
+                        if (state != EnemyState.Return || member.Dead) return;
+                        lootRights.ResetEnemy(member.Index);
                         member.Contributions.Clear();
                         if (member.Enemy.Definition.Boss != null) NetworkMatch.TrackBossReset(this, index + 1);
                     };
@@ -180,6 +188,11 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (!CanMutateCamp || State != NetworkCampState.Active || member.Dead || !member.Stats.IsDead) return;
             member.Dead = true;
+            var source = member.Stats.FatalSource;
+            var killer = source != null ? source.GetComponent<NetworkObject>() : null;
+            if (NetworkParticipant.IsAdmitted(killer) && killer.Runner == Runner && killer.TryGetComponent<NetworkTestPlayer>(out var player))
+                lootRights.Death(member.Index, killer.Id, player.Team);
+            else lootRights.Death(member.Index, default, TeamId.Unassigned);
             DeadCount++;
             if (member.Enemy.Definition.Boss != null) NetworkMatch.TrackBossKill(this, member.Enemy.SpawnIndex + 1);
             // Commit on the next network tick, after the lethal attack/stat events finish.
@@ -206,7 +219,13 @@ namespace HeroesOfDragonland.Multiplayer
                 var balance = NetworkMatchPacing.BalanceFor(Runner);
                 rewardLootWeight = balance?.LootWeight(Match.PlayingSeconds, definition.Difficulty) ?? 1;
                 rewardLootCap = TryPacing(out var profile) ? profile.LootDropCap : 0;
-                if (balance != null) RewardContributors(balance, rewardId);
+                // Freeze the same recipients for gold and all chest spawn attempts.
+                winners = lootRights.Winners();
+                if (balance != null)
+                {
+                    AwardCampGold(balance.Gold.Camp(definition.Difficulty));
+                    RewardContributors(balance, rewardId);
+                }
                 // Snapshot recipients at completion. No late-join replay or distance/client claims.
                 else foreach (var avatar in Runner.GetComponentInParent<MultiplayerBootstrap>().Avatars)
                     if (NetworkParticipant.IsAdmitted(avatar) && avatar.Runner == Runner)
@@ -228,6 +247,13 @@ namespace HeroesOfDragonland.Multiplayer
             }
             finally { processing = false; }
         }
+        private void AwardCampGold(int amount)
+        {
+            foreach (var id in winners)
+                if (Runner.TryFindObject(id, out var actor) && actor != null
+                    && actor.TryGetComponent<NetworkTestPlayer>(out var player) && player.Team == lootRights.FinishingTeam)
+                    player.AwardGold(amount);
+        }
         private void RewardContributors(MatchBalanceConfig balance, string rewardId)
         {
             var contributors = new Dictionary<NetworkId, CombatContributionHistory<NetworkObject>.Contribution>();
@@ -242,7 +268,7 @@ namespace HeroesOfDragonland.Multiplayer
                     else continue;
                     contributors[entry.Actor.Id] = entry;
                 }
-            // Equal contribution is contested: no team gets XP; the physical loot remains available.
+            // XP uses damage contribution. Loot and gold follow the last kill.
             TeamId winner = a > b ? TeamId.TeamA : b > a ? TeamId.TeamB : TeamId.Unassigned;
             var pacing = NetworkMatchPacing.MatchFor(Runner)?.GetComponent<NetworkMatchPacing>();
             foreach (var entry in contributors.Values)
@@ -264,7 +290,8 @@ namespace HeroesOfDragonland.Multiplayer
             try
             {
                 var chest = Runner.Spawn(rewardPrefab.GetComponent<NetworkObject>(), chestPosition, transform.rotation,
-                    PlayerRef.None, (runner, obj) => obj.GetComponent<NetworkLootChest>().Initialize(Object.Id, rewardLootWeight, rewardLootCap));
+                    PlayerRef.None, (runner, obj) => obj.GetComponent<NetworkLootChest>().Initialize(Object.Id,
+                        rewardLootWeight, rewardLootCap, lootRights.FinishingTeam, winners));
                 if (chest == null) throw new InvalidOperationException("Camp chest spawn returned null.");
                 ChestId = chest.Id;
             }

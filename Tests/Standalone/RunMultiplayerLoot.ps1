@@ -33,6 +33,8 @@ try {
     WaitLog 'host' 'Joined P1'
     LaunchPeer 'client' 'client'
     WaitLog 'host' '\[LootComplete\] server'
+    WaitLog 'host' '\[LootCheck\] PASS full-inventory-shortage'
+    WaitLog 'client' '\[LootCheck\] PASS owner-receipt-matches-inventory'
     WaitLog 'client' '\[LootComplete\] client'
     LaunchPeer 'client' 'late'
     WaitLog 'late' '\[LootState\].*open=True mirror=True.*items=0'

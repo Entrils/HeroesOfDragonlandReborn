@@ -16,16 +16,18 @@ namespace HeroesOfDragonland.InventorySystem
         public bool HasAuthority => GetComponent<IInventoryAuthority>()?.CanMutateInventory ?? hasAuthority;
         public ItemCatalog Catalog => catalog;
         public event Action<ItemDefinition> RareLoot;
-        internal void ShowLoot(string id)
+        internal event Action<ItemDefinition, int, bool> LootReceived;
+        internal void ShowLoot(string id, int amount, bool first)
         {
-            if (TryResolveItem(id, out var item)) RareLoot?.Invoke(item);
+            if (amount <= 0 || !TryResolveItem(id, out var item)) return;
+            LootReceived?.Invoke(item, amount, first);
+            if (item.Rarity >= ItemRarity.Rare) RareLoot?.Invoke(item);
         }
 
-        internal void NotifyLoot(ItemDefinition item)
+        internal void NotifyLoot(ItemDefinition item, int amount, bool first)
         {
-            if (item.Rarity < ItemRarity.Rare) return;
-            if (TryGetComponent<NetworkInventory>(out var net)) net.NotifyLoot(item.Id);
-            else RareLoot?.Invoke(item);
+            if (TryGetComponent<NetworkInventory>(out var net)) net.NotifyLoot(item.Id, amount, first);
+            else ShowLoot(item.Id, amount, first);
         }
         internal bool TryDeposit(InventorySlot[] rewards, Action<InventorySlot[]> commitRemainder, bool requireAll = false)
         {

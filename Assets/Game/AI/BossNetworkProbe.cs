@@ -38,6 +38,8 @@ namespace HeroesOfDragonland.AI
         private bool phaseRingSeen;
         private long baselineA, baselineB, bossKillAwards;
         private NetworkId chestId;
+        private NetworkLootChest observedChest;
+        private int previewRevision = -1;
         private void Awake() => bootstrap = GetComponent<MultiplayerBootstrap>();
         private static void Check(bool condition, string label)
         { if (!condition) throw new InvalidOperationException("[BossNetwork] FAIL " + label); }
@@ -117,6 +119,9 @@ namespace HeroesOfDragonland.AI
                     {
                         var inventory = human.GetComponent<Inventory>(); changes += inventory.Revision - (human.Team == TeamId.TeamA ? baselineA : baselineB);
                         Check(!chest.TryOpenFor(human.Object.InputAuthority, out _), "duplicate/competing claim rejected");
+                        var gold = NetworkMatchPacing.BalanceFor(runner).Gold;
+                        Check(human.MatchGold == gold.Starting + (human.Team == chest.LootTeam ? gold.Camp(CampDifficulty.Contested) : 0),
+                            "boss gold paid once to finishing team");
                         var progression = human.GetComponent<NetworkSessionProgression>();
                         if (human.GetComponent<HeroesOfDragonland.Progression.SessionProgression>()
                             .HasExperienceReward("camp:" + camp.Object.Id + ":" + camp.CompletionCount))
@@ -127,6 +132,8 @@ namespace HeroesOfDragonland.AI
                     }
                     Check(recipients == camp.RewardedPlayers && recipients <= 1, "camp XP restricted to the winning contribution team");
                     Check(bossKillAwards == 1, "boss kill XP awarded once separately from camp XP");
+                    var recipient = humans.Single(h => h.Team == chest.LootTeam);
+                    Check(chest.OpenedBy == recipient.Object.InputAuthority, "boss loot restricted to finishing team");
                     Check(changes == 1 && chest.GetComponent<LootChest>().Revision == 1, "one atomic inventory transfer");
                     pvpPlaced = true;
                 }
@@ -149,7 +156,23 @@ namespace HeroesOfDragonland.AI
                 if (Time.realtimeSinceStartup >= nextCast && chest == null && skills.IsLearned(3) && skills.CooldownRemaining(3) <= 0)
                 { local.GetComponent<NetworkSessionSkills>().RequestActivate(3); nextCast = Time.realtimeSinceStartup + 1; }
                 if (chest != null && !chest.IsOpen && Time.realtimeSinceStartup >= nextClaim)
-                { chest.RequestOpen(); nextClaim = Time.realtimeSinceStartup + 1; }
+                {
+                    if (observedChest != chest)
+                    {
+                        observedChest = chest;
+                        chest.PersonalResolved += (request, rows, revision, message, missing) =>
+                        {
+                            if (request != 1) return;
+                            if (revision < 0) { Check(rows.Length == 0, "denied preview stays private"); return; }
+                            Check(local.GetComponent<NetworkTestPlayer>().Team == chest.LootTeam
+                                && rows.Length > 0 && rows.All(s => s.Amount > 0), "private boss preview");
+                            previewRevision = revision;
+                        };
+                    }
+                    if (previewRevision < 0) chest.RequestPersonal(PersonalLoot.Browse, 0, 1);
+                    else chest.RequestPersonal(PersonalLoot.All, previewRevision, 2);
+                    nextClaim = Time.realtimeSinceStartup + 1;
+                }
             }
             // The skills fixture exercises real PvP casts. Here validate the boss does not change team hostility.
             bool pvp = looted && TeamIdentity.CanDamage(humans[0].gameObject, humans[1].gameObject)

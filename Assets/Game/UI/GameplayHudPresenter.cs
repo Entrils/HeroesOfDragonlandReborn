@@ -16,6 +16,7 @@ namespace HeroesOfDragonland.UI
         [SerializeField] private MultiplayerBootstrap bootstrap;
         private GameplayHudView view;
         private NetworkObject actor;
+        private NetworkTestPlayer localPlayer;
         private CharacterStats stats, targetStats, kingA, kingB;
         private SessionProgression progression;
         private TargetLock targeting;
@@ -83,8 +84,10 @@ namespace HeroesOfDragonland.UI
                 BindKing(false, FindStats(match.TeamBKingId));
             }
             RefreshMatch(); // Replicated timers/roster have no change events; read their current snapshot.
+            view.Gold?.SetBalance(localPlayer != null && match != null && match.CanPlay ? localPlayer.MatchGold : -1);
             RefreshRespawn();
             RefreshContext();
+            RefreshScoreboard(Application.isFocused && PlayerBindings.Held(PlayerControl.Scoreboard));
             if (!ReferenceEquals(target, null) && (target == null || !target.IsValid)) OnTargetChanged(null);
             if (target != null)
             {
@@ -98,9 +101,9 @@ namespace HeroesOfDragonland.UI
             => match.Runner.TryFindObject(id, out var obj) && obj != null ? obj.GetComponent<CharacterStats>() : null;
         private void BindPlayer(NetworkObject value)
         {
-            if (lootInventory != null) lootInventory.RareLoot -= view.ShowLoot;
+            if (lootInventory != null) lootInventory.LootReceived -= view.ShowLoot;
             lootInventory = value != null ? value.GetComponent<Inventory>() : null;
-            if (lootInventory != null) lootInventory.RareLoot += view.ShowLoot;
+            if (lootInventory != null) lootInventory.LootReceived += view.ShowLoot;
             BindContext(value);
             if (stats != null) { stats.HealthChanged -= view.SetHealth; stats.StaminaChanged -= view.SetStamina; stats.ManaChanged -= view.SetMana; }
             if (progression != null) progression.Changed -= RefreshProgression;
@@ -112,7 +115,9 @@ namespace HeroesOfDragonland.UI
             view.SetActiveSkills(sessionSkills);
             BindQuickItems(actor != null ? actor.GetComponent<NetworkInventory>()?.QuickSlots : null);
             view.SetTacticalState(0, 0);
-            localTeam = actor != null ? actor.GetComponent<NetworkTestPlayer>().Team : TeamId.Unassigned;
+            localPlayer = actor != null ? actor.GetComponent<NetworkTestPlayer>() : null;
+            localTeam = localPlayer != null ? localPlayer.Team : TeamId.Unassigned;
+            view.Gold?.SetBalance(-1);
             view.SetLocal(actor != null);
             if (actor == null) return;
             stats = actor.GetComponent<CharacterStats>();

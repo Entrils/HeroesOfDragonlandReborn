@@ -18,7 +18,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (camp.State == NetworkCampState.Cleared)
             {
                 bool chestAvailable = camp.ChestId != default && camp.Runner.TryFindObject(camp.ChestId, out var reward)
-                    && reward != null && reward.TryGetComponent<NetworkLootChest>(out var chest) && !chest.IsOpen;
+                    && reward != null && reward.TryGetComponent<NetworkLootChest>(out var chest) && chest.AvailableLocally;
                 status = chestAvailable ? "Loot chest available" : "Cleared";
                 if (remaining > 0) status += " · Returns in " + Mathf.CeilToInt(remaining) + "s";
             }

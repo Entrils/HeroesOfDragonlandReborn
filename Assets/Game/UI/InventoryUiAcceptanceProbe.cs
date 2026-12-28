@@ -11,6 +11,7 @@ using HeroesOfDragonland.Multiplayer;
 using HeroesOfDragonland.Player;
 using HeroesOfDragonland.Progression;
 using HeroesOfDragonland.Stats;
+using UnityEngine.UIElements;
 #endif
 
 namespace HeroesOfDragonland.UI
@@ -22,7 +23,8 @@ namespace HeroesOfDragonland.UI
         private bool active, preview, completed;
         private InventoryEquipmentPresenter presenter;
         private readonly Dictionary<NetworkObject, int> fixtures = new();
-        private int step;
+        private int step = -3;
+        private int beforeShop;
         private float nextAction;
         private void Awake() { active = Environment.GetCommandLineArgs().Contains("-hodrInventoryUi"); presenter = GetComponent<InventoryEquipmentPresenter>(); }
         public void BeginPreview() { active = true; preview = true; }
@@ -83,10 +85,71 @@ namespace HeroesOfDragonland.UI
             nextAction = Time.unscaledTime + .4f;
             switch (step)
             {
+                case -3:
+                    var player = actor.GetComponent<NetworkTestPlayer>();
+                    Check(player.AtBaseShop, "shop-at-own-spawn");
+                    beforeShop = player.MatchGold;
+                    presenter.ToggleShop();
+                    var shop = presenter.View.GetComponent<UIDocument>().rootVisualElement;
+                    Check(shop.Q<Button>("Offer" + potion.Id) != null && shop.Q<Button>("Offer" + dragon.Id) == null,
+                        "shop-stock-excludes-legendary");
+                    presenter.SelectOffer(potion);
+                    Check(shop.Q<Button>("Trade").enabledSelf, "shop-can-buy");
+                    presenter.RequestTrade();
+                    step++;
+                    break;
+                case -2:
+                    if (inventory.GetAmount(potion.Id) != 4) return;
+                    Check(actor.GetComponent<NetworkTestPlayer>().MatchGold == beforeShop - BaseShop.Price(potion),
+                        "shop-purchase-replicated");
+                    presenter.SelectInventory(Find(inventory, potion));
+                    presenter.ToggleFavorite();
+                    presenter.RequestTrade();
+                    presenter.RequestTrade();
+                    Check(!presenter.RequestPending && inventory.GetAmount(potion.Id) == 4, "shop-favorite-protected");
+                    presenter.ToggleFavorite();
+                    presenter.RequestTrade();
+                    Check(!presenter.RequestPending && inventory.GetAmount(potion.Id) == 4, "shop-sale-confirmation");
+                    presenter.RequestTrade();
+                    step++;
+                    break;
+                case -1:
+                    if (inventory.GetAmount(potion.Id) != 3) return;
+                    Check(actor.GetComponent<NetworkTestPlayer>().MatchGold == beforeShop - BaseShop.Price(potion) + BaseShop.Resale(potion),
+                        "shop-sale-replicated");
+                    presenter.ToggleShop();
+                    step++;
+                    break;
                 case 0:
                     Check(actor.HasInputAuthority && actor.InputAuthority == runner.LocalPlayer, "local-owner-only");
                     presenter.Open(); Check(bootstrap.GetComponent<LocalGameplayInputGate>().IsBlocked, "inventory-blocks-combat-input");
                     Check(presenter.View.DisplayedSlotCount == inventory.SlotCount, "all-inventory-slots-rendered");
+                    var ui = presenter.View.GetComponent<UIDocument>().rootVisualElement;
+                    var search = ui.Q<TextField>("BagSearch");
+                    var sort = ui.Q<DropdownField>("BagSort");
+                    var filter = ui.Q<DropdownField>("BagCategory");
+                    sort.index = 1;
+                    search.value = RelicText.Name(dragon);
+                    presenter.SelectInventory(Find(inventory, dragon));
+                    Check(ui.Q<Button>("BagSlot" + Find(inventory, dragon)).style.display.value == DisplayStyle.Flex
+                        && ui.Q<Button>("BagSlot" + Find(inventory, potion)).style.display.value == DisplayStyle.None,
+                        "localized-search-preserves-physical-slots");
+                    presenter.ToggleFavorite();
+                    filter.index = 7;
+                    presenter.SelectInventory(Find(inventory, dragon));
+                    presenter.RequestDiscard(); presenter.RequestDiscard();
+                    Check(!presenter.RequestPending && presenter.SelectedInventoryIndex == Find(inventory, dragon)
+                        && inventory.GetAmount(dragon.Id) == 1, "favorite-discard-guard");
+                    presenter.ToggleFavorite();
+                    presenter.View.ResetBrowser();
+                    presenter.View.SetChest(true, 2, false, true);
+                    presenter.View.SetChestSlot(0, potion, 3, false, potion.DisplayName);
+                    presenter.View.SetChestSlot(1, dragon, 1, false, dragon.DisplayName);
+                    Check(ui.Q<Button>("ChestSlot1") != null && !ui.Q<Button>("TakeStack").enabledSelf
+                        && ui.Q<Button>("TakeAll").enabledSelf, "chest-actions-require-selection");
+                    presenter.View.SetChest(true, 2, true, true);
+                    Check(ui.Q<Button>("TakeStack").enabledSelf, "selected-stack-enabled");
+                    presenter.View.SetChest(false, 0, false, false);
                     presenter.SelectInventory(Find(inventory, dragon));
                     Check(!presenter.View.EquipEnabled && presenter.View.DetailsText.Contains(L.Tr("MISSING") + "  " + L.Tr("Strength")) && presenter.View.DetailsText.Contains(L.Format("need +{0}", 10)), "requirement-reason-and-disabled-equip");
                     long before = inventory.Revision; presenter.RequestEquip(); Check(inventory.Revision == before && !presenter.RequestPending, "disabled-button-does-not-request");
@@ -128,12 +191,12 @@ namespace HeroesOfDragonland.UI
                 case 4:
                     if (equipment.GetItemId(EquipmentSlot.MainHand) != sword.Id || inventory.HasEmptySlot) return;
                     presenter.SelectEquipment(EquipmentSlot.MainHand);
-                    Check(!presenter.View.UnequipEnabled && presenter.View.StatusText.Contains("Bag full"), "full-bag-disabled-unequip");
-                    // Test fixture frees space through the pre-existing validated remove API, not a UI action.
+                    Check(!presenter.View.UnequipEnabled && presenter.View.StatusText == L.Tr("Bag full · Free a slot before unequipping."), "full-bag-disabled-unequip");
                     int index = Find(inventory, potion);
                     presenter.SelectInventory(index);
                     presenter.RequestDiscard();
-                    Check(presenter.View.StatusText.Contains("Confirm discard") && inventory.GetAmount(potion.Id) > 0, "discard-requires-confirmation");
+                    Check(presenter.View.StatusText == L.Format("Discard {0} × {1}?", inventory.GetSlot(index).Amount, RelicText.Name(potion))
+                        && inventory.GetAmount(potion.Id) > 0, "discard-requires-confirmation");
                     presenter.RequestDiscard();
                     step++; break;
                 case 5:

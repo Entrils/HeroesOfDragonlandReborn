@@ -28,14 +28,14 @@ namespace HeroesOfDragonland.Multiplayer
         public bool CanRequest => isActiveAndEnabled && Object != null && Object.IsValid && HasInputAuthority;
         public event Action<bool, string> RemoveResolved;
 
-        internal void NotifyLoot(string id)
+        internal void NotifyLoot(string id, int amount, bool first)
         {
             if (Object != null && Object.IsValid && HasStateAuthority && Runner.IsServer
-                && Object.InputAuthority != PlayerRef.None) RPC_Loot(id);
+                && Object.InputAuthority != PlayerRef.None) RPC_Loot(id, amount, first);
         }
 
         [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
-        private void RPC_Loot(string id) => inventory.ShowLoot(id);
+        private void RPC_Loot(string id, int amount, bool first) => inventory.ShowLoot(id, amount, first);
 
         private void Awake()
         {

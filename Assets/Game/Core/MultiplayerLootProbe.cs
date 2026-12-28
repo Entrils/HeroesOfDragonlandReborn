@@ -18,6 +18,7 @@ namespace HeroesOfDragonland.Multiplayer
         private MultiplayerBootstrap bootstrap;
         private bool active, prepared, requested, complete;
         private NetworkLootChest race;
+        private readonly System.Collections.Generic.Dictionary<string, int> receipt = new();
         private float readyAt, nextLog;
         private void Awake()
         {
@@ -70,6 +71,7 @@ namespace HeroesOfDragonland.Multiplayer
                 Check(!chest.TryOpenFor(a.InputAuthority, out _) && !chest.IsOpen && inv.Revision == revision, "full-inventory-atomic-rejection");
                 var roll = chest.GetComponent<LootChest>().PendingRewards.ToArray();
                 Check(roll.Length > 0, "server-roll-retained");
+                Check(ChestRewards.MissingSlots(inv, roll) > 0, "full-inventory-shortage");
                 Check(chest.TryOpenFor(b.InputAuthority, out _) && chest.OpenedBy == b.InputAuthority, "team-b-can-win");
                 foreach (var reward in roll.GroupBy(r => r.ItemId))
                     Check(b.GetComponent<Inventory>().GetAmount(reward.Key) == reward.Sum(r => r.Amount), "winner-receives-exact-retained-roll");
@@ -110,6 +112,12 @@ namespace HeroesOfDragonland.Multiplayer
                 Check(!chest.TryInteract(player.GetComponent<Inventory>(), out _) && !chest.HasAuthority, "client-direct-mutation-rejected");
                 Check(!player.GetComponent<Inventory>().TryAdd("b4d4a0612c1acd74d98f66ef3969959f"), "client-item-add-rejected");
                 race.OpenResolved += (ok, message) => Debug.Log("[LootResponse] accepted=" + ok + " message=" + message);
+                player.GetComponent<Inventory>().LootReceived += (item, amount, first) =>
+                {
+                    Check(amount > 0 && first == (receipt.Count == 0) && !receipt.ContainsKey(item.Id),
+                        "one-receipt-row-per-item");
+                    receipt.Add(item.Id, amount);
+                };
                 Check(race.RequestOpen(), "remote-rpc-submitted");
                 race.RequestOpen(); // Duplicate delivery intent must never duplicate the reward.
             }
@@ -133,8 +141,14 @@ namespace HeroesOfDragonland.Multiplayer
                 var inv = player.GetComponent<Inventory>();
                 long items = inv.CaptureSnapshot().Slots.Sum(s => (long)s.Amount);
                 Debug.Log($"[LootState] server={runner.IsServer} id={race.Object.Id} open={race.IsOpen} mirror={race.GetComponent<LootChest>().IsOpen} winner={race.OpenedBy} items={items}");
-                if (!runner.IsServer && race.GetComponent<LootChest>().IsOpen && items > 0 && !complete)
-                { complete = true; Debug.Log("[LootComplete] client"); }
+                if (!runner.IsServer && race.GetComponent<LootChest>().IsOpen && items > 0 && !complete
+                    && receipt.Values.Sum() >= items)
+                {
+                    Check(receipt.Values.Sum() == items && receipt.All(pair => inv.GetAmount(pair.Key) == pair.Value),
+                        "owner-receipt-matches-inventory");
+                    complete = true;
+                    Debug.Log("[LootComplete] client");
+                }
             }
         }
 #endif

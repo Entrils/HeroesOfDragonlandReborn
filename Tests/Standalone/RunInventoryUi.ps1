@@ -31,6 +31,13 @@ try {
     StartPeer 'client'
     WaitLog 'host' '\[InventoryUiComplete\] server=True'
     WaitLog 'client' '\[InventoryUiComplete\] server=False'
+    foreach ($mode in 'host','client') {
+        WaitLog $mode '\[InventoryUiCheck\] PASS shop-purchase-replicated'
+        WaitLog $mode '\[InventoryUiCheck\] PASS shop-sale-replicated'
+    }
+    WaitLog 'host' '\[InventoryUiCheck\] PASS favorite-discard-guard'
+    WaitLog 'client' '\[InventoryUiCheck\] PASS favorite-discard-guard'
+    WaitLog 'client' '\[InventoryUiCheck\] PASS selected-stack-enabled'
 
 
     Write-Output "PASS: inventory UI ownership, requirements, equip/unequip RPCs, full bag, attribute updates and input blocking. Logs: $matchRoot"

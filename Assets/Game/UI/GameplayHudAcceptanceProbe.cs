@@ -3,6 +3,7 @@ using UnityEngine;
 using System;
 using System.Linq;
 using System.Reflection;
+using UnityEngine.UIElements;
 using HeroesOfDragonland.Multiplayer;
 using HeroesOfDragonland.Player;
 using HeroesOfDragonland.Progression;
@@ -19,7 +20,7 @@ namespace HeroesOfDragonland.UI
     {
 #if UNITY_EDITOR || DEBUG
         private bool active, targetChecked, sawProgress, sawResources, sawRespawn, sawResult, resourcesSeeded, sawLowStamina, sawKingWarning;
-        private int boundAvatars;
+        private int boundAvatars, scoreboardRound;
         private Fusion.NetworkObject previous;
         private float readyAt;
         private float playingAt = -1;
@@ -71,6 +72,19 @@ namespace HeroesOfDragonland.UI
             if (match.State == MatchPhase.Playing)
             {
                 if (playingAt < 0) playingAt = Time.realtimeSinceStartup;
+                if (scoreboardRound != match.RoundNumber && Time.realtimeSinceStartup - readyAt > 1.25f)
+                {
+                    presenter.RefreshScoreboard(true);
+                    Check(view.Scoreboard.Visible && view.Scoreboard.ShownPlayers == runner.ActivePlayers.Count(),
+                        "scoreboard-contains-live-roster");
+                    int gold = actor.GetComponent<NetworkTestPlayer>().MatchGold;
+                    Check(view.Gold.Balance == gold && view.Scoreboard.Q<Label>("LocalScoreGold")?.text == gold.ToString(),
+                        "gold-matches-local-hud-and-scoreboard");
+                    presenter.RefreshScoreboard(false);
+                    Check(!view.Scoreboard.Visible, "scoreboard-hides-on-release");
+                    scoreboardRound = match.RoundNumber;
+                    Debug.Log("[HudScoreboard] PASS round=" + scoreboardRound);
+                }
                 Check(view.ObjectiveText == "Kill the enemy King.", "active-objective-summary");
                 if (Application.isBatchMode) Check(!view.HasObjectiveSummary, "objective-details-collapsed");
                 sawLowStamina |= !string.IsNullOrEmpty(view.StaminaWarningText);
@@ -111,6 +125,7 @@ namespace HeroesOfDragonland.UI
             { Check(view.RespawnText.StartsWith("Respawning in "), "local-respawn-countdown"); sawRespawn = true; }
             if (match.State == MatchPhase.Finished)
             {
+                Check(!view.Scoreboard.Visible && scoreboardRound == match.RoundNumber, "scoreboard-round-lifecycle");
                 Check(!string.IsNullOrEmpty(view.ResultText), "replicated-match-result");
                 Check(!view.HasObjectiveSummary && string.IsNullOrEmpty(view.KingWarningText), "finished-notices-clear");
                 Check(match.Winner == HeroesOfDragonland.Teams.TeamId.TeamA ? view.KingBValue == 0 : view.KingAValue == 0, "defeated-king-health");

@@ -1,4 +1,3 @@
-using HeroesOfDragonland.Player;
 using System;
 using System.Collections.Generic;
 using HeroesOfDragonland.Items;
@@ -60,21 +59,31 @@ namespace HeroesOfDragonland.World
         }
 
         public event Action<ItemRarity> LootRevealed;
+        internal bool TryPersonalRoll(Inventory player, out InventorySlot[] roll)
+        {
+            roll = null;
+            return lootTable != null && lootTable.TryValidate(player.Catalog, out _)
+                && lootTable.TryRoll(new System.Random(Guid.NewGuid().GetHashCode()), out roll, out _,
+                    upgradedLootWeight, networkDropCap);
+        }
+
+        internal void PersonalTransfer(bool drained)
+        {
+            Revision++;
+            IsOpen = drained;
+            Changed?.Invoke();
+        }
         internal void Reveal(ItemRarity tier) => LootRevealed?.Invoke(tier);
 
         // Only committed inventory gains may produce a notification. A retry never rerolls.
-        private void Announce(Inventory player, InventorySlot[] offered)
+        internal void Announce(Inventory player, InventorySlot[] offered, InventorySlot[] remaining)
         {
-            var amounts = new Dictionary<string, int>();
-            foreach (var slot in offered)
-                amounts[slot.ItemId] = (amounts.TryGetValue(slot.ItemId, out int amount) ? amount : 0) + slot.Amount;
-            foreach (var slot in pending) amounts[slot.ItemId] -= slot.Amount;
             ItemRarity? highest = null;
-            foreach (var pair in amounts)
+            foreach (var pair in ChestRewards.Amounts(offered, remaining))
             {
                 if (pair.Value <= 0 || !player.TryResolveItem(pair.Key, out var item)) continue;
+                player.NotifyLoot(item, pair.Value, !highest.HasValue);
                 if (!highest.HasValue || item.Rarity > highest.Value) highest = item.Rarity;
-                player.NotifyLoot(item);
             }
             if (!highest.HasValue) return;
             if (TryGetComponent<HeroesOfDragonland.Multiplayer.NetworkLootChest>(out var net))
@@ -140,8 +149,8 @@ namespace HeroesOfDragonland.World
 #endif
                         Changed?.Invoke();
                     }, requireAll: true);
-                    if (granted) Announce(player, offered);
-                    message = granted ? "Loot added to inventory." : $"Inventory full. Free space [{PlayerBindings.Hint(PlayerControl.Inventory)}], then open the chest again.";
+                    if (granted) Announce(player, offered, pending);
+                    message = granted ? "Loot added to inventory." : FullMessage;
                     return granted;
                 }
                 bool openedNow = false;
@@ -162,7 +171,7 @@ namespace HeroesOfDragonland.World
                     player.TryResolveItem(reward.ItemId, out var definition) && definition.IsBow);
                 var localOffer = pending;
                 bool collected = player.TryDeposit(pending, remainder => { pending = remainder; Revision++; }, requireAll: paired);
-                if (collected) Announce(player, localOffer);
+                if (collected) Announce(player, localOffer, pending);
                 if (openedNow && !collected) Revision++;
                 if (openedNow || collected) Changed?.Invoke();
                 message = pending.Length == 0 ? "Chest looted." : "Inventory full. Free space and interact again to collect remaining rewards.";
@@ -170,5 +179,6 @@ namespace HeroesOfDragonland.World
             }
             finally { processing = false; }
         }
+        internal const string FullMessage = "Not enough inventory space.";
     }
 }

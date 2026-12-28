@@ -2,6 +2,7 @@ using Fusion;
 using HeroesOfDragonland.Presentation;
 using HeroesOfDragonland.Cosmetics;
 using HeroesOfDragonland.Profiles;
+using HeroesOfDragonland.Platform;
 
 namespace HeroesOfDragonland.Multiplayer
 {
@@ -35,11 +36,12 @@ namespace HeroesOfDragonland.Multiplayer
                 || !Runner.TryGetPlayerObject(Runner.LocalPlayer, out var localActor) || localActor != Object) return;
             sentAppearance = true;
             var profile = LocalPlayerProfile.Current;
-            RPC_SubmitAppearance((ushort)profile.EffectiveAppearance.Code, profile.CosmeticItems.VisualLoadout.Packed);
+            RPC_SubmitAppearance((ushort)profile.EffectiveAppearance.Code, profile.CosmeticItems.VisualLoadout.Packed,
+                ScoreboardRules.Nickname(GamePlatform.DisplayName));
         }
 
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
-        private void RPC_SubmitAppearance(ushort code, uint cosmetics, RpcInfo info = default)
+        private void RPC_SubmitAppearance(ushort code, uint cosmetics, NetworkString<_32> nickname, RpcInfo info = default)
         {
             if (HasSubmittedAppearance || IsBot || !NetworkParticipant.OwnsRequest(Object, info.Source)) return;
             if (!CharacterAppearance.TryDecode(code, out _) || !CosmeticVisualLoadout.TryDecode(cosmetics, out _))
@@ -49,6 +51,7 @@ namespace HeroesOfDragonland.Multiplayer
             }
             // The local collection enforces ownership. The session validates catalog indices and carries visual state only.
             CosmeticState = cosmetics;
+            ScoreName = ScoreboardRules.Nickname(nickname.ToString());
             AppearanceState = AppearanceSubmittedFlag | code;
         }
     }

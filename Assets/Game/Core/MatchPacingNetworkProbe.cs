@@ -75,6 +75,10 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 if (!replicaDenied)
                 {
+                    var replica = victim.GetComponent<NetworkTestPlayer>();
+                    int before = replica.MatchGold;
+                    replica.AwardGold(999);
+                    Check(replica.MatchGold == before, "replica gold mutation denied");
                     var progression = victim.GetComponent<SessionProgression>();
                     if (progression.IsInitialized) { Check(!progression.TryAddExperience(999, progression.SessionId, "forged", out _) && !progression.TryApplyDeathLoss(999, progression.SessionId, "forged-death", out _), "replica XP and death loss denied"); replicaDenied = true; }
                 }
@@ -93,6 +97,8 @@ namespace HeroesOfDragonland.Multiplayer
                 {
                     Check(checkedRecap && replicaDenied && match.GetComponent<NetworkMatchPacing>().CampMultiplier(TeamId.TeamA) > 1, "visible replicated catch-up");
                     Check(attacker.GetComponent<NetworkPlayerExperienceRewards>().Kills == 1, "replicated kill reward count");
+                    Check(attacker.GetComponent<NetworkTestPlayer>().MatchGold == match.Balance.Gold.Starting + match.Balance.Gold.PlayerKill,
+                        "replicated killer gold");
                     Check(FindObjectsByType<NetworkPlayerExperienceRewards>().Any(p => p.Object != null && p.Object.IsValid && p.Runner == runner && p.Assists == 1), "replicated assist");
                     clientObserved = true;
                 }
@@ -113,6 +119,7 @@ namespace HeroesOfDragonland.Multiplayer
         {
             float age = Time.realtimeSinceStartup - changed;
             var config = match.Balance; var runner = match.Runner;
+            var gold = config.Gold;
             switch (stage)
             {
                 case 0 when age > 2:
@@ -125,6 +132,9 @@ namespace HeroesOfDragonland.Multiplayer
                 case 2:
                     if (attacker.GetComponent<NetworkPlayerExperienceRewards>().Kills != 1) break;
                     Check(helper.GetComponent<NetworkPlayerExperienceRewards>().Assists == 1, "confirmed melee assist");
+                    Check(attacker.GetComponent<NetworkTestPlayer>().MatchGold == gold.Starting + gold.PlayerKill
+                        && helper.GetComponent<NetworkTestPlayer>().MatchGold == gold.Starting + gold.PlayerAssist
+                        && victim.GetComponent<NetworkTestPlayer>().MatchGold == gold.Starting, "kill and assist gold, no death penalty");
                     Check(attacker.GetComponent<SessionProgression>().CurrentXP == attackerXP + config.KillExperience, "kill XP has no comeback multiplier");
                     Check(helper.GetComponent<SessionProgression>().CurrentXP == helperXP + config.AssistExperiencePool, "shared assist pool");
                     Check(victim.GetComponent<SessionProgression>().CurrentXP == victimXP && victim.GetComponent<SessionProgression>().Level == 2, "death retains XP/level");
@@ -145,6 +155,9 @@ namespace HeroesOfDragonland.Multiplayer
                 case 4:
                     if (!victim.GetComponent<CharacterStats>().IsDead || age < 1) break;
                     Check(attacker.GetComponent<NetworkPlayerExperienceRewards>().Kills == 1 && attacker.GetComponent<SessionProgression>().CurrentXP == attackerXP + config.KillExperience, "repeat victim gives no farm XP");
+                    Check(attacker.GetComponent<NetworkTestPlayer>().MatchGold == gold.Starting + gold.PlayerKill
+                        && freshHelper.GetComponent<NetworkTestPlayer>().MatchGold == gold.Starting + gold.PlayerAssist,
+                        "repeat kill denied, fresh assistant still earns gold");
                     Check(freshHelper.GetComponent<NetworkPlayerExperienceRewards>().Assists == 1
                         && freshHelper.GetComponent<SessionProgression>().CurrentXP == freshHelperXP + config.AssistExperiencePool,
                         "fresh assistant earns XP independently of finisher cooldown");
@@ -166,6 +179,9 @@ namespace HeroesOfDragonland.Multiplayer
                     Check(camp.RewardedPlayers == 1 && helper.GetComponent<SessionProgression>().CurrentXP == helperXP + expected, "participating nearby player earns catch-up camp XP");
                     Check(attacker.GetComponent<SessionProgression>().CurrentXP == attackerXP + config.KillExperience, "nearby nonparticipant gets no camp XP");
                     Check(!camp.TryComplete() && camp.CompletionCount == 1, "camp reward idempotence");
+                    Check(helper.GetComponent<NetworkTestPlayer>().MatchGold == gold.Starting + gold.PlayerAssist + gold.Camp(CampDifficulty.Tier1)
+                        && attacker.GetComponent<NetworkTestPlayer>().MatchGold == gold.Starting + gold.PlayerKill,
+                        "one payout to camp participant only");
                     typeof(NetworkMatch).GetProperty("PlayingSeconds").SetValue(match, config.LateMatchStartsAtSeconds + 1);
                     foreach (var objective in FindObjectsByType<NetworkCamp>().Where(c => c.Runner == runner))
                     { Check(config.TryGetCamp(objective.Definition.Difficulty, out var profile) && objective.AvailableExperience == profile.Experience(true), "late objective value"); }
@@ -174,6 +190,7 @@ namespace HeroesOfDragonland.Multiplayer
                     Check(runner.TryFindObject(match.TeamAKingId, out var king), "King exists"); king.GetComponent<CharacterStats>().ApplyDamage(100000); Next(7); break;
                 case 7:
                     if (match.RoundNumber <= firstRound) break;
+                    Check(bootstrap.Avatars.All(a => a.GetComponent<NetworkTestPlayer>().MatchGold == gold.Starting), "round resets gold");
                     Check(bootstrap.Avatars.All(a => a.GetComponent<NetworkPlayerExperienceRewards>().Kills == 0 && a.GetComponent<NetworkPlayerExperienceRewards>().Assists == 0 && a.GetComponent<SessionProgression>().Level == 1), "round reset clears rewards/progression");
                     Finish(true); break;
             }

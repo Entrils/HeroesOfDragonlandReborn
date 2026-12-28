@@ -19,11 +19,12 @@ for name, log in logs.items():
 
 for label in ("opposing-teams", "server-distance-rejection", "unregistered-rejection",
               "server-obstruction-rejection", "dead-player-rejection", "full-inventory-atomic-rejection", "server-roll-retained",
-              "team-b-can-win", "winner-receives-exact-retained-roll", "both-repeat-requests-rejected",
+              "full-inventory-shortage", "team-b-can-win", "winner-receives-exact-retained-roll", "both-repeat-requests-rejected",
               "reentrant-competitor-rejected", "team-a-can-win", "remote-rpc-winner",
               "post-rpc-double-open-rejected"):
     check("[LootCheck] PASS " + label in logs["host"], label)
-for label in ("client-direct-mutation-rejected", "client-item-add-rejected", "remote-rpc-submitted"):
+for label in ("client-direct-mutation-rejected", "client-item-add-rejected", "remote-rpc-submitted",
+              "owner-receipt-matches-inventory"):
     check("[LootCheck] PASS " + label in logs["client"], label)
 check("[LootResponse] accepted=True" in logs["client"], "remote successful response")
 check("[LootComplete] server" in logs["host"], "server completion")

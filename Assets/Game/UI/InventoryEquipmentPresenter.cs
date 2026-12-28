@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 namespace HeroesOfDragonland.UI
 {
     [DefaultExecutionOrder(100), DisallowMultipleComponent, RequireComponent(typeof(InventoryEquipmentView))]
-    public sealed class InventoryEquipmentPresenter : MonoBehaviour
+    public sealed partial class InventoryEquipmentPresenter : MonoBehaviour
     {
         [SerializeField] private MultiplayerBootstrap bootstrap;
         private InventoryEquipmentView view;
@@ -31,7 +31,7 @@ namespace HeroesOfDragonland.UI
         private float requestAt, nextRequestAt;
         public InventoryEquipmentView View => view;
         public NetworkObject LocalActor => actor;
-        public bool RequestPending => pending;
+        public bool RequestPending => pending || chestWaiting || tradeWaiting;
         public int SelectedInventoryIndex => selectedIndex;
         private void Awake() { view = GetComponent<InventoryEquipmentView>(); inputGate = bootstrap != null ? bootstrap.GetComponent<LocalGameplayInputGate>() : null; }
         private void OnEnable()
@@ -44,6 +44,16 @@ namespace HeroesOfDragonland.UI
             view.UnequipRequested += RequestUnequip;
             view.DiscardRequested += RequestDiscard;
             view.AssignQuickItemRequested += OnAssignQuickItem;
+            view.BrowserChanged += OnBrowserChanged;
+            view.FavoriteRequested += ToggleFavorite;
+            view.QuickAssignSlot += QuickAssign;
+            view.ChestSelected += SelectChest;
+            view.TakeRequested += TakeSelected;
+            view.TakeAllRequested += TakeAll;
+            view.ShopRequested += ToggleShop;
+            view.OfferSelected += SelectOffer;
+            view.TradeRequested += RequestTrade;
+            view.StockChanged += FilterStock;
         }
         private void OnDisable()
         {
@@ -52,6 +62,16 @@ namespace HeroesOfDragonland.UI
             view.EquipRequested -= RequestEquip; view.UnequipRequested -= RequestUnequip;
             view.DiscardRequested -= RequestDiscard;
             view.AssignQuickItemRequested -= OnAssignQuickItem;
+            view.BrowserChanged -= OnBrowserChanged;
+            view.FavoriteRequested -= ToggleFavorite;
+            view.QuickAssignSlot -= QuickAssign;
+            view.ChestSelected -= SelectChest;
+            view.TakeRequested -= TakeSelected;
+            view.TakeAllRequested -= TakeAll;
+            view.ShopRequested -= ToggleShop;
+            view.OfferSelected -= SelectOffer;
+            view.TradeRequested -= RequestTrade;
+            view.StockChanged -= FilterStock;
             Bind(null);
         }
         private void Update()
@@ -60,12 +80,18 @@ namespace HeroesOfDragonland.UI
             if (ClosedAlphaFeedbackMenu.CapturesInput) return;
 #endif
             if (!Application.isFocused) return;
-            if (PlayerBindings.Pressed(PlayerControl.Inventory)) Toggle();
+            if (view.IsOpen && view.Typing)
+            {
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
+                return;
+            }
+            if (PlayerBindings.Pressed(PlayerControl.Shop)) { if (shopping) Close(); else ToggleShop(); }
+            else if (PlayerBindings.Pressed(PlayerControl.Inventory)) Toggle();
             else if (view.IsOpen && PlayerBindings.Pressed(PlayerControl.Menu)) Close();
             else if (view.IsOpen && networkInventory != null && networkInventory.QuickSlots is { } slots)
             {
-                if (PlayerBindings.Pressed(PlayerControl.PreviousSlot)) slots.SelectPrevious();
-                else if (PlayerBindings.Pressed(PlayerControl.NextSlot)) slots.SelectNext();
+                if (PlayerBindings.Pressed(PlayerControl.PreviousSlot)) { slots.SelectPrevious(); dirty = true; }
+                else if (PlayerBindings.Pressed(PlayerControl.NextSlot)) { slots.SelectNext(); dirty = true; }
                 else if (PlayerBindings.Pressed(PlayerControl.AssignSlot)) AssignSelectedToQuickSlot();
             }
         }
@@ -77,6 +103,9 @@ namespace HeroesOfDragonland.UI
                 && runner.TryGetPlayerObject(runner.LocalPlayer, out var candidate) && candidate != null
                 && candidate.IsValid && candidate.HasInputAuthority) local = candidate;
             if (!ReferenceEquals(local, actor)) Bind(local);
+            CheckChest();
+            CheckShop();
+            if (lastLanguage != L.Current) { lastLanguage = L.Current; stockDirty = dirty = true; }
             if (pending && Time.unscaledTime - requestAt > 4)
             { pending = false; feedback = "No response yet. Check the current slots before retrying."; dirty = true; }
             string block = BlockReason();
@@ -87,6 +116,12 @@ namespace HeroesOfDragonland.UI
         private void Bind(NetworkObject value)
         {
             Close();
+            BindShop(value);
+            if (interactor != null) interactor.BrowseRequested -= Browse;
+            if (inventory != null) inventory.LootReceived -= OnLoot;
+            favorites.Clear();
+            fresh.Clear();
+            interactor = null;
             if (inventory != null) inventory.Changed -= OnInventory;
             if (equipment != null) equipment.Changed -= OnEquipment;
             if (attributes != null) attributes.Changed -= Invalidate;
@@ -100,6 +135,9 @@ namespace HeroesOfDragonland.UI
                 attributes = actor.GetComponent<CharacterAttributes>(); stats = actor.GetComponent<CharacterStats>();
                 networkInventory = actor.GetComponent<NetworkInventory>(); networkEquipment = actor.GetComponent<NetworkEquipment>();
                 if (inventory != null) inventory.Changed += OnInventory;
+                if (inventory != null) inventory.LootReceived += OnLoot;
+                interactor = actor.GetComponent<NetworkChestInteractor>();
+                if (interactor != null) interactor.BrowseRequested += Browse;
                 if (equipment != null) equipment.Changed += OnEquipment;
                 if (attributes != null) attributes.Changed += Invalidate;
                 if (networkEquipment != null) networkEquipment.RequestResolved += OnResolved;
@@ -115,18 +153,35 @@ namespace HeroesOfDragonland.UI
             view.SetOpen(true); inputGate.SetBlocked(this, true); dirty = true;
             Refresh();
         }
-        public void Close() { confirmDiscardUntil = 0; view.SetOpen(false); if (inputGate != null) inputGate.SetBlocked(this, false); }
-        private void ClearSelection() { confirmDiscardUntil = 0; selectedIndex = -1; selectedEquipment = EquipmentSlot.None; selectedId = null; }
+        public void Close()
+        {
+            EndBrowse();
+            EndShop();
+            confirmDiscardUntil = 0;
+            view.SetOpen(false);
+            if (inputGate != null) inputGate.SetBlocked(this, false);
+        }
+        private void ClearSelection()
+        {
+            offer = null;
+            confirmSaleUntil = confirmDiscardUntil = 0;
+            selectedChest = selectedIndex = -1;
+            selectedEquipment = EquipmentSlot.None;
+            selectedId = null;
+        }
         public void SelectInventory(int index)
         {
             if (!view.IsOpen || inventory == null || index < 0 || index >= inventory.SlotCount) return;
-            selectedIndex = index; selectedEquipment = EquipmentSlot.None; selectedId = inventory.GetSlot(index).ItemId;
-            confirmDiscardUntil = 0; feedback = ""; Refresh();
+            ClearSelection();
+            selectedIndex = index; selectedId = inventory.GetSlot(index).ItemId;
+            fresh.Remove(selectedId);
+            feedback = ""; Refresh();
         }
         public void SelectEquipment(EquipmentSlot slot)
         {
-            if (!view.IsOpen || equipment == null || !EquipmentSlots.IsValid(slot)) return;
+            if (shopping || !view.IsOpen || equipment == null || !EquipmentSlots.IsValid(slot)) return;
             selectedEquipment = slot; selectedIndex = -1; selectedId = equipment.GetItemId(slot);
+            selectedChest = -1;
             confirmDiscardUntil = 0; feedback = ""; Refresh();
         }
 
@@ -137,19 +192,22 @@ namespace HeroesOfDragonland.UI
             if (!view.IsOpen || selectedIndex < 0 || SelectedItem(out _) == null
                 || networkInventory == null || networkInventory.QuickSlots is not { } slots
                 || !slots.Assign(slots.Selected.Index, selectedIndex)) return false;
-            feedback = "Assigned to quick slot " + (slots.Selected.Index + 1) + ".";
+            feedback = L.Format("Assigned to slot {0}", slots.Selected.Index + 1);
             dirty = true;
             return true;
         }
         private void Invalidate() { dirty = true; view.HideTooltip(); }
-        private void OnInventory(InventorySnapshot _) { confirmDiscardUntil = 0; Invalidate(); }
+        private void OnInventory(InventorySnapshot _) { confirmSaleUntil = confirmDiscardUntil = 0; Invalidate(); }
         private void OnEquipment(EquipmentSlot slot, string before, string after) => Invalidate();
         private ItemDefinition SelectedItem(out int amount)
         {
             amount = 0;
             if (inventory == null || equipment == null) return null;
+            if (shopping && offer != null) { amount = 1; return offer; }
             string id = null;
-            if (selectedIndex >= 0 && selectedIndex < inventory.SlotCount)
+            if (selectedChest >= 0 && selectedChest < chestSlots.Length)
+            { var slot = chestSlots[selectedChest]; id = slot.ItemId; amount = slot.Amount; }
+            else if (selectedIndex >= 0 && selectedIndex < inventory.SlotCount)
             { var slot = inventory.GetSlot(selectedIndex); id = slot.ItemId; amount = slot.Amount; }
             else if (selectedEquipment != EquipmentSlot.None) { id = equipment.GetItemId(selectedEquipment); amount = id != null ? 1 : 0; }
             // An inventory snapshot can replace the selected index. Never act on a different item silently.
@@ -165,17 +223,18 @@ namespace HeroesOfDragonland.UI
             if (stats == null || stats.IsDead) return "Cannot change equipment while dead.";
             var combat = actor.GetComponent<NetworkPlayerCombat>(); var dodge = actor.GetComponent<NetworkPlayerDodge>();
             if ((combat != null && (combat.IsBusy || combat.ActionsBlocked)) || (dodge != null && dodge.Busy)) return "Finish your current action before changing equipment.";
-            if (pending) return "Waiting for server...";
-            if (Time.unscaledTime < nextRequestAt) return "Please wait...";
+            if (RequestPending) return L.Tr("Waiting for server...");
+            if (Time.unscaledTime < nextRequestAt) return L.Tr("Please wait...");
             return "";
         }
         private void Refresh()
         {
             dirty = false;
-            var selected = SelectedItem(out int quantity);
             if (inventory == null)
             { view.SetSlotCount(0); view.SetCapacity(0, 0); view.SetDiscard(false, false, false); view.SetDetails("Select an item.", false, false, false); view.SetStatus(""); return; }
             view.SetSlotCount(inventory.SlotCount);
+            RefreshBrowser();
+            var selected = SelectedItem(out int quantity);
             int used = 0;
             for (int i = 0; i < inventory.SlotCount; i++)
             {
@@ -193,6 +252,7 @@ namespace HeroesOfDragonland.UI
             bool met;
             string description = InventoryItemText.Describe(selected, quantity, equipment, out met, includeHeading: false, localized: true);
             string block = BlockReason();
+            RefreshChest(block.Length == 0);
             bool valid = selected != null && selected.TryValidate(out _);
             bool room = selected != null && inventory.CanAdd(selected.Id);
             bool canEquip = selectedIndex >= 0 && valid && selected.EquipmentSlot != EquipmentSlot.None && met && block.Length == 0;
@@ -203,14 +263,18 @@ namespace HeroesOfDragonland.UI
             canEquip &= reason == null;
             canUnequip &= reason == null;
             view.SetDetails(description, canEquip, canUnequip,
-                selected != null && (selected.Category == ItemCategory.Consumable || selected.Category == ItemCategory.Deployable), selected,
-                selectedIndex >= 0 ? RelicText.Compare(equipment, selected) : null);
+                selectedIndex >= 0 && selected != null && (selected.Category == ItemCategory.Consumable || selected.Category == ItemCategory.Deployable), selected,
+                selectedIndex >= 0 || selectedChest >= 0 || offer != null ? RelicText.Compare(equipment, selected) : null);
+            bool saved = selected != null && favorites.Contains(selected.Id);
+            view.SetItemActions(selectedIndex >= 0 && selected != null, selectedEquipment != EquipmentSlot.None && selected != null,
+                selected != null && selected.EquipmentSlot != EquipmentSlot.None, saved, (networkInventory?.QuickSlots?.Selected.Index ?? 0) + 1);
             bool confirming = selected != null && block.Length == 0 && confirmDiscardUntil > Time.unscaledTime;
-            view.SetDiscard(selectedIndex >= 0 && selected != null, block.Length == 0 && quantity > 0, confirming);
+            view.SetDiscard(!shopping && selectedIndex >= 0 && selected != null && !saved, block.Length == 0 && quantity > 0, confirming);
             string message = block.Length > 0 ? block : conflict.Length > 0 ? conflict : feedback;
-            if (confirming) message = "Discard " + quantity + " × " + selected.DisplayName + "? Click Confirm discard to remove the stack.";
-            else if (message.Length == 0 && selected != null && !met) message = "Cannot equip · Increase the attributes marked MISSING.";
-            else if (message.Length == 0 && selectedEquipment != EquipmentSlot.None && selected != null && !room) message = "Bag full · Free a slot before unequipping.";
+            RefreshShop(selected, saved, room, block, ref message);
+            if (confirming) message = L.Format("Discard {0} × {1}?", quantity, RelicText.Name(selected));
+            else if (message.Length == 0 && selected != null && !met) message = L.Tr("Cannot equip · Increase the attributes marked MISSING.");
+            else if (message.Length == 0 && selectedEquipment != EquipmentSlot.None && selected != null && !room) message = L.Tr("Bag full · Free a slot before unequipping.");
             view.SetStatus(message);
         }
         public void RequestEquip()
@@ -233,7 +297,7 @@ namespace HeroesOfDragonland.UI
         internal void RequestDiscard()
         {
             var item = SelectedItem(out int quantity);
-            if (!view.IsOpen || selectedIndex < 0 || item == null || quantity <= 0 || BlockReason().Length > 0) return;
+            if (shopping || !view.IsOpen || selectedIndex < 0 || item == null || favorites.Contains(item.Id) || quantity <= 0 || BlockReason().Length > 0) return;
             if (confirmDiscardUntil <= Time.unscaledTime) { confirmDiscardUntil = Time.unscaledTime + 5f; Refresh(); return; }
             BeginRequest();
             if (!networkInventory.RequestRemove(selectedIndex, quantity)) OnDiscardResolved(false, "Discard request could not be sent.");
@@ -243,12 +307,12 @@ namespace HeroesOfDragonland.UI
         private void OnDiscardResolved(bool accepted, string reason)
         {
             pending = false;
-            feedback = accepted ? "Stack discarded." : reason;
+            feedback = accepted ? L.Tr("Stack discarded.") : reason;
             dirty = true;
         }
         private void OnResolved(bool accepted, string reason)
         {
-            pending = false; feedback = accepted ? "Equipment updated." : "Not changed: " + reason;
+            pending = false; feedback = accepted ? L.Tr("Equipment updated.") : L.Tr(reason);
             nextRequestAt = Mathf.Max(nextRequestAt, Time.unscaledTime + .15f); dirty = true;
         }
     }

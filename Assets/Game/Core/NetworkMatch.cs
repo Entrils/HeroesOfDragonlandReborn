@@ -47,6 +47,7 @@ namespace HeroesOfDragonland.Multiplayer
         [Networked] public NetworkId TeamBKingId { get; private set; }
         private readonly OnlineLobbyState lobby = new();
         private readonly MatchSessionData profileRound = new();
+        private float nextPingSample;
         private readonly MatchCombatAttribution attribution = new();
         private bool pendingResults;
         private int rankedStartHumans;
@@ -199,6 +200,13 @@ namespace HeroesOfDragonland.Multiplayer
                     break;
                 case MatchPhase.Playing:
                     PlayingSeconds += Runner.DeltaTime;
+                    if (PlayingSeconds >= nextPingSample)
+                    {
+                        nextPingSample = PlayingSeconds + 1;
+                        foreach (var avatar in bootstrap.Avatars)
+                            if (avatar.TryGetComponent<NetworkTestPlayer>(out var participant))
+                                participant.SamplePing();
+                    }
                     UpdateTelemetryClock();
                     // An empty room is abandoned without inventing a winning team.
                     if (TeamACount + TeamBCount == 0 && bootstrap.ReservedPlayerCount == 0) BeginReturn(TelemetryEndReason.EmptyMatch);
@@ -283,6 +291,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (balance != null && !balance.TryValidate(out var balanceError))
             { PreparationError = balanceError; return; }
             PlayingSeconds = 0;
+            nextPingSample = 0;
             rankedStartHumans = 0;
             profileRound.Begin(Guid.NewGuid().ToString("N"));
             attribution.Clear();
@@ -394,6 +403,8 @@ namespace HeroesOfDragonland.Multiplayer
                 || !NetworkParticipant.IsAdmitted(avatar)
                 || (State != MatchPhase.Playing && !(pendingResults && delta.KingDamage > 0f))) return;
             profileRound.Add(avatar, delta);
+            if (delta.Kills != 0 || delta.Deaths != 0 || delta.Assists != 0)
+                avatar.GetComponent<NetworkTestPlayer>()?.PublishScore(profileRound.For(avatar.Id).Statistics);
             TrackLevel(avatar, delta.HighestLevel);
         }
 

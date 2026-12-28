@@ -23,7 +23,30 @@ namespace HeroesOfDragonland.UI
         private VisualElement flashVeil;
         private SkillHotbar hotbar;
         private LootRibbon loot;
-        public void ShowLoot(HeroesOfDragonland.Items.ItemDefinition item) => loot?.Push(item);
+        private UIDocument hudDocument;
+        private float beforeScoreboard;
+        internal MatchScoreboard Scoreboard { get; private set; }
+        internal HudGold Gold { get; private set; }
+        internal void ShowScoreboard(ScoreboardEntry[] entries, int count, int seconds)
+        {
+            if (!Scoreboard.Visible)
+            {
+                // Above the minimap and world markers, below modal windows.
+                beforeScoreboard = hudDocument.sortingOrder;
+                hudDocument.sortingOrder = Mathf.Max(90, beforeScoreboard);
+            }
+            Scoreboard.ShowBoard(entries, count, seconds);
+        }
+        internal void HideScoreboard()
+        {
+            if (Scoreboard == null || !Scoreboard.Visible) return;
+            Scoreboard.HideBoard();
+            if (hudDocument) hudDocument.sortingOrder = beforeScoreboard;
+        }
+        private void OnDisable() => HideScoreboard();
+        internal void ShowLoot(HeroesOfDragonland.Items.ItemDefinition item, int amount, bool first)
+            => loot?.Push(item, amount, first);
+        internal void ClearLoot() => loot?.ResetQueue();
         private Label bossReadout;
         private bool expanded;
         private VisualElement details;
@@ -51,7 +74,8 @@ namespace HeroesOfDragonland.UI
 
         private void OnEnable()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
+            hudDocument = GetComponent<UIDocument>();
+            root = hudDocument.rootVisualElement;
             root.Clear();
             expanded = false;
             root.pickingMode = PickingMode.Ignore;
@@ -87,6 +111,8 @@ namespace HeroesOfDragonland.UI
             HudMetalwork.Sigil(stamina, new Vector2(8, 0), new Vector2(2, 7), new Vector2(6, 7),
                 new Vector2(4, 12), new Vector2(11, 5), new Vector2(7, 5));
             xp = new HudMeter(personal, HudMetalwork.Brass, 5);
+            Gold = new HudGold();
+            personal.Add(Gold);
             staminaWarning = Label(personal, "");
             loadout = new HudLoadout();
             root.Add(loadout);
@@ -207,6 +233,8 @@ namespace HeroesOfDragonland.UI
             targetPanel.RegisterCallback<GeometryChangedEvent>(_ => PositionLowerHud());
             loot = new LootRibbon();
             root.Add(loot);
+            Scoreboard = new MatchScoreboard();
+            root.Add(Scoreboard);
             IgnorePicking(root);
             SetLocal(false); SetTarget(false); SetKing(true, 0, 0); SetKing(false, 0, 0);
             SetMatch("Not connected", "Join a match to see objectives.", "");
@@ -261,7 +289,7 @@ namespace HeroesOfDragonland.UI
         {
             loot?.Tick();
             string Key(PlayerControl action) => PlayerBindings.Hint(action);
-            if (helpKey != null) helpKey.text = Key(PlayerControl.Hud) + " · HUD";
+            if (helpKey != null) helpKey.text = Key(PlayerControl.Hud) + " · HUD    " + Key(PlayerControl.Scoreboard) + " · " + L.Tr("Scoreboard");
             bool show = HasLocalPlayer && Application.isFocused && PlayerBindings.Held(PlayerControl.Hud)
                 && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
             if (show)
@@ -302,6 +330,7 @@ namespace HeroesOfDragonland.UI
             loadout.SetLocal(visible);
             hotbar.SetLocal(visible);
             if (!visible) loot?.ResetQueue();
+            if (!visible) HideScoreboard();
             PositionLowerHud();
             personal.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             helpKey.style.display = personal.style.display;
@@ -417,7 +446,7 @@ namespace HeroesOfDragonland.UI
         internal void SetContext(string message, string interaction, bool warning)
         {
             SetHint(feedback, message, warning ? new Color(1, .77f, .34f) : new Color(.91f, 1, .93f));
-            SetHint(prompt, interaction, Color.white);
+            SetHint(prompt, interaction, HudMetalwork.Brass);
             context.style.display = message.Length == 0 && interaction.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
         }
         private static void SetHint(Label label, string text, Color color)

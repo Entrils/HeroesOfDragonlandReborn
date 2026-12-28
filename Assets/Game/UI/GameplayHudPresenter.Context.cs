@@ -13,21 +13,23 @@ namespace HeroesOfDragonland.UI
     {
         private readonly Dictionary<NetworkId, int> campCompletions = new();
         private NetworkChestInteractor chest;
+        private NetworkLootChest readyChest;
+        private long rejectedRevision;
         private NetworkInventory deployables;
         private LocalGameplayInputGate inputGate;
         private int lastLevel, contextRound = -1;
         private float kingAHealth = -1, kingBHealth = -1, kingWarningUntil, nextCampCheck, feedbackUntil;
         private bool lowStamina, feedbackWarning;
         private string contextMessage = "";
-        private enum Notice { None, Hint, Progress, Warning }
+        private enum Notice { None, Hint, ChestReady, Progress, Warning, ChestWarning }
         private Notice priority;
         private string deferredProgress;
 
         private void BindContext(NetworkObject value)
         {
-            if (chest != null) chest.InteractionResolved -= OnInteraction;
+            if (chest != null) chest.InteractionResolved -= OnChest;
             chest = value != null ? value.GetComponent<NetworkChestInteractor>() : null;
-            if (chest != null) chest.InteractionResolved += OnInteraction;
+            if (chest != null) chest.InteractionResolved += OnChest;
             if (deployables != null) deployables.DeployableResolved -= OnInteraction;
             deployables = value != null ? value.GetComponent<NetworkInventory>() : null;
             if (deployables != null) deployables.DeployableResolved += OnInteraction;
@@ -39,6 +41,8 @@ namespace HeroesOfDragonland.UI
 
         private void ResetContext()
         {
+            view.ClearLoot();
+            readyChest = null;
             contextRound = -1;
             campCompletions.Clear();
             nextCampCheck = kingWarningUntil = feedbackUntil = 0;
@@ -57,6 +61,12 @@ namespace HeroesOfDragonland.UI
         internal void SkillBlocked(string reason) => ShowNotice(L.Tr(reason), Notice.Hint, 1.4f);
         private void OnLockFailed() => ShowNotice("No target in view", Notice.Hint, 2.5f);
         private void OnInteraction(bool accepted, string message) => ShowNotice(L.Tr(message), accepted ? Notice.Progress : Notice.Warning, 4);
+        private void OnChest(bool accepted, string message)
+        {
+            if (!accepted && lootInventory != null) rejectedRevision = lootInventory.Revision;
+            if (priority is Notice.ChestReady or Notice.ChestWarning) feedbackUntil = 0;
+            ShowNotice(message, accepted ? Notice.Hint : Notice.ChestWarning, accepted ? 2 : 4);
+        }
 
         private void ShowNotice(string message, Notice importance, float duration)
         {
@@ -71,10 +81,10 @@ namespace HeroesOfDragonland.UI
                     return;
                 }
                 if (importance < priority) return;
-                if (priority == Notice.Progress && importance == Notice.Warning) deferredProgress = contextMessage;
+                if (priority == Notice.Progress && importance >= Notice.Warning) deferredProgress = contextMessage;
             }
             contextMessage = message;
-            feedbackWarning = importance == Notice.Warning;
+            feedbackWarning = importance >= Notice.Warning;
             priority = importance;
             feedbackUntil = now + duration;
         }
@@ -110,6 +120,10 @@ namespace HeroesOfDragonland.UI
                 ObserveCamps(alive);
             }
             if (!alive) deferredProgress = null;
+            if (priority == Notice.ChestWarning && lootInventory != null && lootInventory.Revision != rejectedRevision)
+                feedbackUntil = 0;
+            if (priority == Notice.ChestReady && (readyChest == null || readyChest.Object == null
+                || !readyChest.Object.IsValid || !readyChest.AvailableTo(actor))) feedbackUntil = 0;
             if (alive && now >= feedbackUntil && deferredProgress != null)
             {
                 string message = deferredProgress;
@@ -121,8 +135,17 @@ namespace HeroesOfDragonland.UI
             view.SetStaminaWarning(lowStamina);
             view.SetKingWarning(playing && now < kingWarningUntil);
             bool showContext = alive && (inputGate == null || !inputGate.IsBlocked);
-            view.SetContext(showContext && now < feedbackUntil ? contextMessage : "",
-                showContext && chest != null ? chest.Prompt : "", feedbackWarning);
+            string prompt = showContext && chest != null ? chest.Prompt : "";
+            if (showContext && localPlayer != null && match.Balance != null)
+            {
+                if (localPlayer.AtBaseShop)
+                {
+                    if (string.IsNullOrEmpty(prompt)) prompt = L.Tr("Base shop") + "  [" + PlayerBindings.Hint(PlayerControl.Shop) + "]";
+                }
+                else if (Application.isFocused && PlayerBindings.Pressed(PlayerControl.Shop))
+                    ShowNotice(L.Tr("Return to your spawn area to trade."), Notice.Hint, 2);
+            }
+            view.SetContext(showContext && now < feedbackUntil ? contextMessage : "", prompt, feedbackWarning);
         }
 
         private void ObserveCamps(bool alive)
@@ -133,11 +156,21 @@ namespace HeroesOfDragonland.UI
                 var camp = subject.Camp;
                 int count = camp.CompletionCount;
                 bool newlyCleared = campCompletions.TryGetValue(subject.Actor.Id, out int previous) && count > previous;
+                if (!newlyCleared || !alive || camp.State != NetworkCampState.Cleared
+                    || (actor.transform.position - camp.transform.position).sqrMagnitude > 18 * 18)
+                {
+                    campCompletions[subject.Actor.Id] = count;
+                    continue;
+                }
+                // The camp snapshot may arrive before the reward object.
+                if (camp.ChestId == default || !actor.Runner.TryFindObject(camp.ChestId, out var reward)
+                    || reward == null || !reward.TryGetComponent<NetworkLootChest>(out var available)) continue;
                 campCompletions[subject.Actor.Id] = count;
-                if (!newlyCleared || !alive || (actor.transform.position - camp.transform.position).sqrMagnitude > 18 * 18) continue;
+                if (!available.AvailableTo(actor)) continue;
+                readyChest = available;
                 ShowNotice(camp.Definition?.Difficulty == CampDifficulty.Contested
-                    ? "Boss defeated · Chest ready"
-                    : "Camp cleared · Chest ready", Notice.Progress, 4);
+                    ? L.Tr("Boss defeated · Chest ready")
+                    : L.Tr("Camp cleared · Chest ready"), Notice.ChestReady, 4);
             }
         }
     }

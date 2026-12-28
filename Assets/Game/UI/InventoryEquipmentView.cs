@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace HeroesOfDragonland.UI
 {
     [DisallowMultipleComponent, RequireComponent(typeof(UIDocument))]
-    public sealed class InventoryEquipmentView : MonoBehaviour
+    public sealed partial class InventoryEquipmentView : MonoBehaviour
     {
         private VisualElement root, window, grid;
         private Button toggle, equip, unequip, consume, discard;
@@ -59,19 +59,23 @@ namespace HeroesOfDragonland.UI
             window.style.paddingTop = window.style.paddingBottom = 12;
             root.Add(window);
             var header = HudMetalwork.WindowHeader(L.Source("Inventory & equipment"));
+            windowTitle = header.Q<Label>(className: "dl-window-title");
+            BuildShopToggle(header);
             var close = new Button(() => CloseRequested?.Invoke()) { name = "Close" };
             L.Bind(close, L.Source("Close"));
             close.AddToClassList("dl-action"); header.Add(close);
             window.Add(header);
             HudMetalwork.Inlay(window);
-            var hint = L.Label("Select a slot to inspect it. Hover an item for its tooltip."); hint.style.marginBottom = 12; window.Add(hint);
+            BuildBrowser();
             var columns = new VisualElement(); columns.style.flexDirection = FlexDirection.Row; columns.style.flexGrow = 1; columns.style.minHeight = 0;
             window.Add(columns);
             var bag = Column(columns, L.Source("BAG"), 30);
             capacity = new Label(); bag.Add(capacity);
             var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.style.flexGrow = 1; bag.Add(scroll);
             grid = new VisualElement(); grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; scroll.Add(grid);
-            var gear = Column(columns, L.Source("EQUIPMENT"), 40);
+            gear = Column(columns, L.Source("EQUIPMENT"), 40);
+            BuildChest(columns);
+            BuildShop(columns);
             var portrait = new VisualElement { name = "EquipmentPortrait", pickingMode = PickingMode.Ignore };
             portrait.style.flexGrow = 1;
             portrait.style.minHeight = 0;
@@ -111,8 +115,11 @@ namespace HeroesOfDragonland.UI
                 foreach (var slot in equipmentSlots) slot.style.width = slot.style.height = side;
             });
             var info = Column(columns, L.Source("ITEM DETAILS"), 30);
-            var detailScroll = new ScrollView(ScrollViewMode.Vertical); detailScroll.style.flexGrow = 1; info.Add(detailScroll);
-            detailIcon = ForgeIcons.Create(118);
+            var detailScroll = new ScrollView(ScrollViewMode.Vertical);
+            detailScroll.style.flexGrow = 1;
+            detailScroll.style.minHeight = 0;
+            info.Add(detailScroll);
+            detailIcon = ForgeIcons.Create(86);
             detailIcon.style.alignSelf = Align.Center;
             detailScroll.Add(detailIcon);
             detailName = new Label();
@@ -131,7 +138,11 @@ namespace HeroesOfDragonland.UI
             comparison.style.color = HudMetalwork.Brass;
             comparison.style.marginBottom = 10;
             detailScroll.Add(comparison);
-            details = new Label("Select an item."); details.style.whiteSpace = WhiteSpace.Normal; detailScroll.Add(details);
+            details = new Label("Select an item.") { enableRichText = true }; details.style.whiteSpace = WhiteSpace.Normal; detailScroll.Add(details);
+            trade = ActionButton(info, () => TradeRequested?.Invoke());
+            trade.name = "Trade";
+            trade.style.display = DisplayStyle.None;
+            favorite = ActionButton(info, () => FavoriteRequested?.Invoke());
             equip = new Button(() => EquipRequested?.Invoke()) { text = L.Tr("Equip") }; equip.style.height = 32; info.Add(equip);
             unequip = new Button(() => UnequipRequested?.Invoke()) { text = L.Tr("Unequip") }; unequip.style.height = 32; info.Add(unequip);
             consume = new Button { text = "Assign to quick slot [F6]" };
@@ -163,7 +174,8 @@ namespace HeroesOfDragonland.UI
         private void LateUpdate()
         {
             if (toggle != null) toggle.text = PlayerBindings.Hint(PlayerControl.Inventory);
-            if (consume != null) consume.text = L.Format("Assign to quick slot [{0}]", PlayerBindings.Hint(PlayerControl.AssignSlot));
+            if (consume != null && consume.style.display.value != DisplayStyle.None)
+                consume.text = L.Format("Slot {0} · Assign [{1}]", quickNumber, PlayerBindings.Hint(PlayerControl.AssignSlot));
         }
 
         private void AttachTooltip(ItemButton button)
@@ -195,14 +207,18 @@ namespace HeroesOfDragonland.UI
             for (int i = 0; i < count; i++)
             {
                 int index = i;
-                var button = new ItemButton(() => InventorySelected?.Invoke(index), EquipmentSlot.None);
+                var button = new ItemButton(() => InventorySelected?.Invoke(index), EquipmentSlot.None) { name = "BagSlot" + i };
+                button.RegisterCallback<ClickEvent>(e =>
+                {
+                    if (e.clickCount == 2 && e.button == 0) QuickAssignSlot?.Invoke(index);
+                });
                 button.style.width = Length.Percent(23); button.style.marginRight = Length.Percent(1); button.style.marginBottom = 5;
                 button.style.height = 80; AttachTooltip(button); grid.Add(button); inventorySlots.Add(button);
             }
         }
         internal void SetCapacity(int used, int total)
         {
-            capacity.text = total == 0 ? "" : used == total ? "Bag full · " + used + " / " + total : L.Format("{0} / {1} slots used", used, total);
+            capacity.text = total == 0 ? "" : L.Format("{0} / {1} slots used", used, total);
             capacity.style.color = total > 0 && used == total ? new Color(1, .77f, .34f) : Color.white;
         }
         internal void SetDiscard(bool visible, bool enabled, bool confirming)
@@ -238,13 +254,14 @@ namespace HeroesOfDragonland.UI
             unequip.SetEnabled(canUnequip);
             consume.style.display = consumable ? DisplayStyle.Flex : DisplayStyle.None;
         }
-        public void SetStatus(string text) => status.text = text;
+        public void SetStatus(string text) => status.text = L.Tr(text);
 
         private sealed class ItemButton : Button
         {
             private readonly Image image;
             private readonly PlaceholderIcon fallback;
             private readonly Label nameLabel, amountLabel;
+            private readonly Label badge = new();
             private readonly EquipmentSlot slot;
             private bool IsGear => slot != EquipmentSlot.None;
             public string Description { get; private set; }
@@ -271,7 +288,22 @@ namespace HeroesOfDragonland.UI
                 nameLabel = new Label(); nameLabel.style.fontSize = 13; nameLabel.style.whiteSpace = WhiteSpace.Normal; Add(nameLabel);
                 amountLabel = new Label(); amountLabel.style.position = Position.Absolute; amountLabel.style.right = 3; amountLabel.style.bottom = 2; amountLabel.style.fontSize = 15;
                 amountLabel.style.color = HudMetalwork.Brass; Add(amountLabel);
+                if (!IsGear)
+                {
+                    badge.style.position = Position.Absolute;
+                    badge.style.left = badge.style.top = 2;
+                    badge.style.fontSize = 11;
+                    badge.style.color = HudMetalwork.Brass;
+                    badge.style.backgroundColor = HudMetalwork.Ink;
+                    Add(badge);
+                    Mark(false, false);
+                }
                 IgnoreChildren(this);
+            }
+            internal void Mark(bool saved, bool fresh)
+            {
+                badge.text = (saved ? "★ " : "") + (fresh ? L.Tr("NEW") : "");
+                badge.style.display = saved || fresh ? DisplayStyle.Flex : DisplayStyle.None;
             }
             private static void IgnoreChildren(VisualElement element) { foreach (var child in element.Children()) { child.pickingMode = PickingMode.Ignore; IgnoreChildren(child); } }
             public void Set(ItemDefinition item, int amount, string emptyName, bool selected, string description, bool quiver = false)

@@ -12,6 +12,7 @@ namespace HeroesOfDragonland.Multiplayer
         [SerializeField, Min(1f)] private float arenaHalfExtent = 18f;
         [Networked] public TeamId Team { get; private set; }
         [Networked] public int ParticipantNumber { get; private set; }
+        [Networked] public int MatchGold { get; private set; }
         [Networked] public int SpawnLane { get; private set; }
         [Networked] public NetworkBool Suspended { get; private set; }
         public bool IsSuspended => Suspended;
@@ -48,6 +49,15 @@ namespace HeroesOfDragonland.Multiplayer
             ParticipantNumber = number;
             SpawnLane = lane;
             IsBot = bot;
+            PingMilliseconds = -1;
+            // A new round creates a new avatar. Respawn and reconnect reuse this one.
+            MatchGold = NetworkMatchPacing.BalanceFor(Runner)?.Gold.Starting ?? 0;
+        }
+
+        internal void AwardGold(int amount)
+        {
+            if (!HasStateAuthority || !Runner.IsServer || NetworkMatchPacing.MatchFor(Runner) is not { CanPlay: true }) return;
+            MatchGold = MatchGoldRules.Credit(MatchGold, amount);
         }
 
         public override void Spawned()

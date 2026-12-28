@@ -56,6 +56,8 @@ namespace HeroesOfDragonland.Multiplayer
         [SerializeField] private LevelProgressionDefinition progression;
         [SerializeField] private RankedRatingSettings rankedRating = RankedRatingSettings.Default;
         public RankedRatingSettings RankedRating => rankedRating;
+        [SerializeField] private MatchGoldRules gold = new();
+        internal MatchGoldRules Gold => gold;
         [Header("Respawn: match age and level, identical rules for both teams")]
         [SerializeField, Min(0)] private float earlyRespawnSeconds = 5;
         [SerializeField, Min(0)] private float lateRespawnSeconds = 18;
@@ -137,7 +139,7 @@ namespace HeroesOfDragonland.Multiplayer
         public bool TryValidate(out string reason)
         {
             reason = "Invalid match balance configuration.";
-            if (progression == null || !progression.TryValidate(out _)
+            if (progression == null || !progression.TryValidate(out _) || gold == null || !gold.IsValid
                 || !Valid(earlyRespawnSeconds) || !Valid(lateRespawnSeconds) || !Valid(respawnRampStartSeconds)
                 || !Valid(respawnRampEndSeconds) || respawnRampEndSeconds <= respawnRampStartSeconds
                 || !Valid(respawnSecondsPerLevel) || !Valid(maximumRespawnSeconds) || maximumRespawnSeconds < lateRespawnSeconds

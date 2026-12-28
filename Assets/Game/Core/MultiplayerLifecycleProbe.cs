@@ -71,6 +71,7 @@ namespace HeroesOfDragonland.Multiplayer
                     {
                         var progression = player.GetComponent<SessionProgression>();
                         Check(progression.Level == 1 && progression.CurrentXP == 0 && progression.ProgressionPoints == 0, "level-xp-points-reset");
+                        Check(player.GetComponent<NetworkTestPlayer>().MatchGold == (match.Balance?.Gold.Starting ?? 0), "match-gold-reset");
                         foreach (var stat in new[] { ItemStat.Vitality, ItemStat.Endurance, ItemStat.Mind, ItemStat.Strength, ItemStat.Dexterity })
                             Check(progression.GetAllocatedPoints(stat) == 0, "allocated-attribute-reset");
                         for (int i = 1; i <= EquipmentSlots.Count; i++) Check(string.IsNullOrEmpty(player.GetComponent<Equipment>().GetItemId((EquipmentSlot)i)), "equipment-reset");
@@ -138,7 +139,8 @@ namespace HeroesOfDragonland.Multiplayer
                 {
                     campKilled = true;
                     foreach (var enemy in InSession<NetworkEnemy>(runner))
-                        if (enemy.GetComponent<NetworkFortressGuard>() == null) enemy.GetComponent<CharacterStats>().ApplyDamage(99999);
+                        if (enemy.GetComponent<NetworkFortressGuard>() == null)
+                            enemy.GetComponent<CharacterStats>().ApplyDamage(99999, players.First(p => p.HasInputAuthority).gameObject, "Lifecycle");
                 }
                 if (!chestOpened && camp.State == NetworkCampState.Cleared && camp.ChestId != default
                     && runner.TryFindObject(camp.ChestId, out var chestObject))
@@ -146,8 +148,24 @@ namespace HeroesOfDragonland.Multiplayer
                     var player = players.First(p => p.HasInputAuthority);
                     player.GetComponent<NetworkTransform>().Teleport(chestObject.transform.position + Vector3.up);
                     var chest = chestObject.GetComponent<NetworkLootChest>();
-                    Check(chest.TryOpenFor(player.InputAuthority, out _), "open-round-chest");
+                    var opponent = players.First(p => !p.HasInputAuthority);
+                    Check(!chest.AvailableTo(opponent) && chest.AvailableTo(player), "personal-camp-eligibility");
+                    Check(!chest.ResolvePersonal(opponent, PersonalLoot.Browse, 0, out var deniedRoll, out _, out _)
+                        && deniedRoll == null, "denied-preview-no-contents");
+                    var beforeBrowse = player.GetComponent<Inventory>().Revision;
+                    int beforeGold = player.GetComponent<NetworkTestPlayer>().MatchGold;
+                    Check(chest.ResolvePersonal(player, PersonalLoot.Browse, 0, out var firstView, out _, out _)
+                        && firstView.Slots.Length > 0 && !chest.IsOpen, "preview-before-claim");
+                    Check(chest.ResolvePersonal(player, PersonalLoot.Browse, 0, out var reopened, out _, out _)
+                        && firstView == reopened && player.GetComponent<Inventory>().Revision == beforeBrowse,
+                        "same-private-roll-on-reopen");
+                    Check(chest.ResolvePersonal(player, 0, 0, out var taken, out _, out _), "open-round-chest");
+                    Check(!chest.ResolvePersonal(player, 0, 0, out _, out _, out _), "stale-stack-rejected");
+                    if (taken.Slots.Length > 0)
+                        Check(chest.ResolvePersonal(player, PersonalLoot.All, taken.Revision, out _, out _, out _),
+                            "collect-personal-remainder");
                     Check(!chest.TryOpenFor(player.InputAuthority, out _), "reject-duplicate-chest-claim");
+                    Check(player.GetComponent<NetworkTestPlayer>().MatchGold == beforeGold, "no-gold-on-browse-or-loot");
                     chestOpened = true; oldWorld.Add(chestObject.Id);
                     InSession<NetworkKingObjective>(runner).First(k => k.Team == TeamId.TeamA).Stats.ApplyDamage(99999);
                 }

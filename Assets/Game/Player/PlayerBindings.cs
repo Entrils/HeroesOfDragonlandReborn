@@ -51,6 +51,8 @@ namespace HeroesOfDragonland.Player
         Skill5,
         WeaponArt,
         ShieldArt,
+        Scoreboard,
+        Shop,
 #if UNITY_EDITOR || DEBUG
         Feedback
 #endif
@@ -124,6 +126,8 @@ namespace HeroesOfDragonland.Player
             new(PlayerControl.Skill5, L.Source("Skills"), L.Source("Quick skill 5"), "Digit5", ""),
             new(PlayerControl.WeaponArt, L.Source("Skills"), L.Source("Weapon art"), "Digit6", ""),
             new(PlayerControl.ShieldArt, L.Source("Skills"), L.Source("Shield art"), "Digit7", ""),
+            new(PlayerControl.Scoreboard, L.Source("Interface"), L.Source("Hold for match statistics"), "Tab", ""),
+            new(PlayerControl.Shop, L.Source("Inventory & items"), L.Source("Base shop"), "B", ""),
 #if UNITY_EDITOR || DEBUG
             new(PlayerControl.Feedback, L.Source("Interface"), L.Source("Development feedback"), "F8", ""),
 #endif
@@ -153,8 +157,8 @@ namespace HeroesOfDragonland.Player
             foreach (var item in Preferences)
                 if (item != null && item.Slot == slot && item.Action == definition.Id
                     && (item.Button == "" || IsValid(item.Button))) return item.Button;
-            // A saved pre-hotbar binding takes priority over a newly introduced default.
-            if (slot == 0 && (int)action >= (int)PlayerControl.Skill1 && (int)action <= (int)PlayerControl.ShieldArt)
+            // Saved controls take priority over newly introduced default bindings.
+            if (slot == 0 && (int)action >= (int)PlayerControl.Skill1 && (int)action <= (int)PlayerControl.Shop)
                 foreach (var saved in Preferences)
                     if (saved != null && saved.Button == definition.Primary && saved.Slot is 0 or 1
                         && Enum.TryParse<PlayerControl>(saved.Action, out var owner)
@@ -214,7 +218,7 @@ namespace HeroesOfDragonland.Player
             "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB",
             "Mouse4" => "Mouse 4", "Mouse5" => "Mouse 5", "" => L.Tr("Unassigned"),
             "Digit1" => "1", "Digit2" => "2", "Digit3" => "3", "Digit4" => "4", "Digit5" => "5",
-            "Escape" => "Esc", "LeftShift" => "L Shift", "RightShift" => "R Shift",
+            "Escape" => "Esc", "Tab" => "Tab", "LeftShift" => "L Shift", "RightShift" => "R Shift",
             _ => Control(token)?.displayName ?? token
         };
 
@@ -241,7 +245,10 @@ namespace HeroesOfDragonland.Player
         internal static bool AnyHeld()
         {
             foreach (var definition in Definitions)
+            {
+                if (definition.Action == PlayerControl.Scoreboard) continue;
                 if (Control(Binding(definition.Action, 0))?.isPressed == true || Control(Binding(definition.Action, 1))?.isPressed == true) return true;
+            }
             return Mouse.current?.leftButton.isPressed == true;
         }
 

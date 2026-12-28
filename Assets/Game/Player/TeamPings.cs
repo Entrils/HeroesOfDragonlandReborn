@@ -112,7 +112,7 @@ namespace HeroesOfDragonland.Multiplayer
             }
             else if (actor.TryGetComponent<NetworkKingObjective>(out _)) kind = TeamPingKind.King;
             else if (actor.TryGetComponent<NetworkFortressGate>(out var gate) && !gate.IsOpen) kind = TeamPingKind.Fortress;
-            else if (actor.TryGetComponent<NetworkLootChest>(out var chest) && !chest.IsOpen) kind = TeamPingKind.Loot;
+            else if (actor.TryGetComponent<NetworkLootChest>(out var chest) && chest.AvailableTo(sender.Object)) kind = TeamPingKind.Loot;
             else if (actor.TryGetComponent<BossEncounter>(out _)) kind = TeamPingKind.Boss;
             else if (actor.TryGetComponent<NetworkCamp>(out var camp))
                 kind = camp.Definition?.Difficulty == CampDifficulty.Contested ? TeamPingKind.Boss : TeamPingKind.Camp;
