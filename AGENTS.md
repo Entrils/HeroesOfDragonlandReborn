@@ -1,135 +1,114 @@
 # Heroes of Dragonland Reborn
 
-This is a Unity 6 3D game project using URP and Photon Fusion. Read `ProjectSettings/ProjectVersion.txt` for the required Unity version.
+Unity 6, URP, Photon Fusion, C#. The user directs design and playtests. Respond in Russian by default. Implement and verify the requested scope. Explain important decisions and any remaining Unity checks briefly.
 
-The project is developed primarily by an AI coding agent.
-The human user acts mainly as game director, designer, and tester.
+## Start here
 
-## Core workflow
+1. Check `git status --short --branch` and recent commits. Preserve unrelated work. Read `ProjectSettings/ProjectVersion.txt` for the required editor (6000.6.0f1 at M117).
+2. Pick the relevant row below. Inspect the active scene, prefab, controller or error first. Follow serialized references by GUID and check partial classes with `rg`. Avoid loading entire scenes, catalogs, logs or milestone histories into context.
+3. For a numbered milestone, read the matching `Documentation/MilestoneNNN.md` and related checks. Use current code, assets and later decisions when older notes conflict. Keep the requested milestone number, update its documentation and tests, and record meaningful changes to this guide.
+4. Implement a small working slice, reuse existing systems and run the relevant checks. Report verified results separately from pending work.
 
-For every task:
+**Handoff at M117** — `10b6b2a` covers M109–M112 and `3b56dd5` on `main` includes M113–M117. M109–M117 offline checks and localization passed at that checkpoint. Unity import, Fusion weaving, Play Mode and fresh multiplayer builds still need verification for these changes. M118 economy tuning was proposed only. Use the user's latest request to determine scope.
 
-1. Start with the affected scene, feature, or error and inspect the relevant entry points before making changes.
-2. Understand the current scene and existing systems.
-3. Reuse existing code where appropriate.
-4. Implement features in small modular systems.
-5. Follow the Unity and testing rules below. Summarize changed files, important decisions, and verification.
+## Project map
 
-## Coding rules
+Enabled scenes in `ProjectSettings/EditorBuildSettings.asset` are `MainMenu`, `DragonlandBattlefield` and `TrainingGrounds` under `Assets/Scenes/`. Routing starts in `Assets/Game/Core/MenuSessionRoute.cs`. Training is offline. The main battlefield is a 3v3 PvPvE match won by killing the enemy king.
 
-Use clean modular C#.
+Paths below are relative to `Assets/Game/` unless stated otherwise.
 
-Prefer composition over inheritance.
-
-Avoid giant manager classes.
-
-Avoid putting unrelated gameplay systems into PlayerController.
-
-Use interfaces and components where appropriate.
-
-Prefer ScriptableObjects for configurable game data.
-
-Keep UI separated from gameplay logic.
-
-Avoid hardcoded scene object references when practical.
-
-Use serialized fields instead of public fields when a field only needs Inspector access.
-
-Use events for communication between independent gameplay systems.
-
-## Unity rules
-
-Do not modify:
-
-- Library/
-- Temp/
-- Logs/
-- Obj/
-- generated solution/project files
-
-Do not delete assets unless explicitly requested.
-
-Always preserve .meta files.
-
-Use Unity MCP for:
-
-- creating GameObjects
-- attaching components
-- editing scenes
-- creating prefabs
-- inspecting Console
-- checking Hierarchy
-
-Do not edit serialized Unity YAML manually unless there is a strong reason.
-
-On a machine without Unity, complete the source and asset work that can be verified there. Run the relevant offline checks and name the specific import, Console, or Play Mode check that needs the Unity machine.
-
-## Architecture
-
-Keep gameplay code in `Assets/Game/`, game art in `Assets/Art/`, and third-party assets in `Assets/ThirdParty/`. Start with the matching row and follow references from the active scene, prefab, or controller.
-
-| Area | Where to start |
+| Area | Start with |
 | --- | --- |
-| Playable scenes and routing | `Assets/Scenes/MainMenu.unity`, `Assets/Scenes/DragonlandBattlefield.unity`, and `Assets/Scenes/TrainingGrounds.unity`. Scene list in `ProjectSettings/EditorBuildSettings.asset`. Routing starts at `Assets/Game/Core/MenuSessionRoute.cs`. |
-| Match and multiplayer | `Assets/Game/Core/NetworkMatch.cs` and `Assets/Game/World/` for match systems. For gameplay changes, trace the existing Fusion state and authority checks. |
-| Player, combat, and enemies | `Assets/Game/Player/`, `Assets/Game/Combat/`, `Assets/Game/Abilities/`, and `Assets/Game/AI/`. Camera in `Assets/Game/World/BattlefieldCamera.cs`. Configurable gameplay data in `Assets/Game/Data/`. |
-| In-game HUD and map | `Assets/Game/UI/GameplayHudPresenter.cs` and `GameplayHudView.cs`. Boss data comes through `BossHealthPresenter.cs`. Minimap code is in `Assets/Game/UI/Minimap/`. |
-| Items, equipment, and skills | Views and presenters in `Assets/Game/UI/`, starting with `InventoryEquipmentPresenter.cs`, `InventoryEquipmentView.cs`, and `SessionSkillsPanel.cs`. Gameplay lives in `Assets/Game/Items/`, `Inventory/`, `Equipment/`, `Skills/`, and `Progression/`. |
-| Menu, results, and UI artwork | `MainMenuController.cs`, `MultiplayerLobbyPanel.cs`, and `MatchResultsScreen.cs` under `Assets/Game/UI/`. Shared styles, translations, and UI artwork are in `Assets/Art/UI/Resources/Dragonland/`. Gameplay UI uses UI Toolkit, and match results use IMGUI. Make visual changes in the game's existing screens. |
-| Animations | Imported clips in `Assets/Art/Animations/`, export tools in `Tools/ArtPipeline/`, and source packs under `ArtSource/Animations/` when available. Resolve the Avatar and Animator Controller from the target prefab before importing. A source pack still needs Unity integration and Play Mode verification. |
+| Live battlefield | `Data/Battlefield/BattlefieldPlayer.prefab`, `BattlefieldMatch.prefab` and `MatchBalance.asset` in the same folder. Verify scene references before modifying older multiplayer test prefabs. |
+| Match and connection | `Core/MultiplayerBootstrap.cs`, `NetworkMatch.cs` and its partials, `NetworkTeamRoster.cs`, `NetworkParticipant.cs`, `NetworkRoundReset.cs`, `MatchSessionData.cs`. See `Documentation/MatchLifecycle.md`. |
+| Combat, AI, movement | `Player/NetworkTestPlayer*.cs`, `Combat/MatchCombatAttribution.cs`, `Abilities/`, `AI/DeveloperBotBrain*.cs`, `World/BattlefieldCamera.cs`. M106–109 cover combat, motion, enemy warnings and effects. M110 covers bot coordination. |
+| Items and skills | `Data/Items/TestItemCatalog.asset` is the live catalog. See `Items/ItemDefinition.cs`, `Items/RelicRules.cs`, `Inventory/NetworkInventory*.cs`, `Equipment/NetworkEquipment.cs`, `Skills/`, `Progression/`, `UI/SessionSkillsPanel.cs`. M111 covers balance, M112 tactical items. |
+| Camps and chests | `World/Camps/NetworkCamp.cs`, `CampLootRights.cs`, `World/NetworkLootChest*.cs`, `Interaction/NetworkChestInteractor.cs`, `Inventory/PersonalLoot.cs`, `UI/LootRibbon.cs`. Read M113 and M114 together. |
+| Inventory 2.0 and shop | `UI/InventoryEquipmentPresenter*.cs` and `InventoryEquipmentView*.cs` include Browser, Chest and Shop partials. M117 rules in `Inventory/BaseShop.cs`, RPCs in `Player/NetworkTestPlayer.Shop.cs`. |
+| HUD and score | `UI/GameplayHudPresenter*.cs`, `GameplayHudView.cs`, `BossHealthPresenter.cs`, `Minimap/`, `MatchScoreboard.cs`, `HudGold.cs`. See M115–116, `Core/ScoreboardRules.cs`, `Core/MatchGoldRules.cs` and `Player/NetworkTestPlayer.Scoreboard.cs`. |
+| Menu, profile, results | `UI/MainMenuController.cs`, `MultiplayerLobbyPanel.cs`, `MatchResultsScreen.cs`, `Core/AccountProgressionDefinition.cs`. Gameplay UI uses UI Toolkit, results use IMGUI. Extend existing screens. |
+| Art and animation | Game art in `Assets/Art/`, third-party assets in `Assets/ThirdParty/`. Resolve the prefab's Avatar and Animator Controller before importing. Clips in `Assets/Art/Animations/`, export tools in `Tools/ArtPipeline/`, sources in `ArtSource/Animations/` when available. Verify rig and clips in Unity. |
 
-## Naming
+For new models, equipment, environment art or visual reviews, start with [ArtDirection.md](Documentation/ArtDirection.md). Use Border Scout for the live player reference and the Dusk galleries for visual targets. Verify the actual prefab and FBX before treating a Blender study as integrated.
 
-C# classes:
-PascalCase
+## Gameplay contracts
 
-Private fields:
-camelCase
+- **Design** — the only trading facility is the shop at the team's own base. No blacksmiths, crafting or resource-based upgrades. The current shop uses the existing team spawn area without a separate NPC.
+- **Authority** — validate the server, state authority, sender and avatar ownership, match phase, relevant life state, reach and revisions. Use `NetworkParticipant`, `NetworkInventory.AdmitRequest` and existing request budgets. Keep inventory contents and personal loot private. Never trust a client-supplied price, reward, item roll or team.
+- **Round lifecycle** — a new round recreates avatars. Respawn and a successful reconnect to the same avatar retain round state. Keep profile progression and currency separate. Check bots, suspended players, stale requests and late callbacks.
+- **Camps** — the last enemy's credited killing blow determines the winning team. Only contributors on that team, including bots, receive individual loot and gold. A leash reset clears that enemy's contributions. No credited finisher means no public fallback. Camp XP uses separate damage, time, distance and life rules. Never derive loot eligibility from XP recipients.
+- **Inventory** — preserve stable IDs, enum values, physical slot indices and snapshot revisions. Sorting and filters affect presentation only. Reopening retains the personal roll and remainder. Taking one stack or all remaining loot is atomic. Keep bow and quiver separate. Current bag has 16 slots, network capacity 32, equipment has 10 slots.
+- **Scoreboard** — hold Tab for both teams' names, levels with clockwise XP rings, K/D/A, gold, equipped icons and ping. Read replicated state. Keep the bag private and the board usable during respawn. Maximum level shows a full ring.
+- **Gold** — M116 defaults are 100 starting, 40/80/150 per regular camp tier, 300 per boss camp, 200 per PvP kill and 75 per eligible assist. Pay each winner once at clear, including the boss. Chest retries and pickup grant no gold. Respect the per-recipient repeated-victim cooldown. Death retains gold.
+- **Shop** — check `TeamSpawnService.GetArea(team)` and `TeamSpawnArea.Contains` on the server. Sell common/uncommon gear, consumables and tactical items. Higher-rarity gear and enchanted variants stay loot-only for acquisition. Use item value with a 20 fallback for zero. Buyback pays half rounded down. Sell one bag unit after confirmation. Favorites are protected in the UI. Commit inventory and wallet together before notifying observers.
+- **Data** — M117 had 118 offers from 300 items. Recalculate after catalog changes. `Documentation/Предметы M112.xlsx` and `Documentation/Каталог предметов.html` are reference snapshots. Use live assets for current prices, stats and drops.
 
-Serialized private fields:
-[SerializeField] private
+### When changing balance or networking
 
-Interfaces:
-IInteractable
-IDamageable
+- Inspect the serialized values on the active asset before editing C# defaults. Check `Data/Battlefield/MatchBalance.asset` against `Core/MatchBalanceConfig.cs` and the defaults in `Core/MatchGoldRules.cs`. For camp timing, XP and drop weights see `Core/NetworkMatchPacing.cs`, `World/Camps/NetworkCamp.cs` and `Documentation/PvPvEEconomyBalance.md`. Trace the camp's chest and loot table before quoting drop rates.
+- Keep current-level XP and the threshold together. `Progression/NetworkSessionProgression.cs` applies replicated values to `SessionProgression.cs`. Use the session's maximum-level flag. The active curve is `Data/Progression/DefaultLevelProgression.asset`.
+- `Inventory/InventoryState.cs` stages transfers. The server publishes inventory revision + 1 in `NetworkInventory.SnapshotRevision`. Clients apply that published revision. Follow the host/client distinction in `UI/InventoryEquipmentPresenter.Shop.cs` when sending expected revisions. Match response IDs, ignore stale replies and clear pending UI on actor changes.
+- Keep stats separate from payout eligibility. A repeated PvP kill can count on Tab without paying twice. `Progression/NetworkPlayerExperienceRewards.cs` tracks the victim cooldown for each recipient. Test the case where a fresh assistant still qualifies.
 
-ScriptableObjects:
-ItemDefinition
-WeaponDefinition
-EnemyDefinition
+## Coding and Unity
 
-## Development philosophy
+- Prefer modular C#, composition, events and existing ScriptableObjects. Keep views separate from gameplay. Avoid giant managers, unrelated player logic, hardcoded scene references and speculative systems. Use PascalCase types, camelCase private fields, `[SerializeField] private` for Inspector fields, and interfaces such as `IDamageable`.
+- Use Unity MCP for Hierarchy and Console inspection, creating GameObjects and prefabs, attaching components and editing scenes. Avoid manual serialized YAML edits unless strongly justified. Inspect editor builders before running them, as some rebuild scene contents.
+- Never edit `Library/`, `Temp/`, `Logs/`, `Obj/` or generated project/solution files. Preserve asset GUIDs and existing `.meta` files. Include corresponding metadata for new Unity assets. Do not delete assets unless explicitly requested.
+- Default controls are F for interaction, I for inventory, K for skills, held Tab for stats, B for shop and Esc to close. Use `Player/PlayerBindings.cs` for controls and hints. Keep enum and definition order aligned, honor saved bindings, text focus and `LocalGameplayInputGate`.
+- Reuse `UI/HudMetalwork.cs`, `UI/ForgeIcons.cs` and `Assets/Art/UI/Resources/Dragonland/`. Use `UI/Localization.cs` helpers (`L.Tr`, `L.Format`, `L.Label`, `L.Source` and `L.Bind`). Run `python Tools/sync_localization.py` to collect new strings, fill all language columns in `Localization.txt`, preserve placeholders, then run `--pending` and `--check`.
 
-Prefer simple solutions first.
+## Verification
 
-Do not build systems for hypothetical future features unless required.
+Run from the repository root. Without Unity, complete all feasible source and asset work. Run the relevant offline checks and identify exactly what remains for the Unity machine. PNG mockups are illustrative. Never claim an editor or player test on the basis of an offline check.
 
-Keep systems extensible but not overengineered.
+Windows PowerShell example for all recent milestones. Narrow the range for a focused change. Separate processes avoid duplicate C# types loaded by `Add-Type`.
 
-Prioritize a working vertical slice over architecture perfection.
+```powershell
+foreach ($n in 109..117) {
+    powershell -NoProfile -ExecutionPolicy Bypass -File "Tools/CheckM$n.ps1"
+    if ($LASTEXITCODE -ne 0) { throw "CheckM$n failed" }
+}
+python Tools/sync_localization.py --check
+if ($LASTEXITCODE -ne 0) { throw "Localization check failed" }
+git diff --check
+```
 
-## Testing
+If Windows resolves `python` to an unavailable Store alias, use an installed or bundled Python interpreter. Offline tests cover selected rules and fixtures. They do not compile the whole Unity project.
 
-After implementing a feature:
+In Unity, inspect Console after import, fix related errors, check Fusion weaving, components, references and serialized defaults, save edited scenes/assets and run Play Mode. Inspect `Tests/EditorCommands/` and feature-specific `Editor/` folders. Use a fresh Development Build containing the changes and the same version on every peer. Check each script's parameters and supply the actual executable path.
 
-1. Choose the existing check for the changed feature. Look in `Tests/EditorCommands/`, the relevant `Editor/` folder under `Assets/Game/`, or `Tests/Standalone/`.
-2. In Unity, check the Console, fix compilation errors tied to the change, verify components and references, save edited scenes and assets, and run Play Mode when possible.
-3. Use `python Tools/sync_localization.py --check` for localization changes. For standalone UI checks, start with `RunMainMenu.ps1`, `RunGameplayHud.ps1`, `RunInventoryUi.ps1`, or `RunSessionSkills.ps1` under `Tests/Standalone/`. Use a player build that contains the change being tested.
-4. Report what passed and what still requires verification.
+### First pass on a Unity machine
 
-## Codex profiles
+1. Open the project with the pinned editor. Check Console and verify `BattlefieldPlayer`, `BattlefieldMatch`, both spawn areas and the HUD/inventory documents in `DragonlandBattlefield`. Verify the Gold section on the balance asset. Inspect relevant editor commands such as `InventoryUiValidation.cs`, `GameplayHudValidation.cs`, `CombatAttributionValidation.cs` and `TeamSpawnAreaValidation.cs` before running them.
+2. In Edit Mode use **Dragonland → Demo → Build Windows Development**. `World/Editor/DemoWindowsBuild.cs` writes `Dragonland.exe` and `build-result.txt` under `Builds/Demo-<bundleVersion>/Development/`. Some test scripts default to older per-feature paths. Pass the fresh binary explicitly.
+3. Run only the relevant scenarios, sequentially. Example for the M113–M117 handoff from the project root on Windows:
 
-- [`dragonland-check`](.codex/agents/dragonland-check.toml) selects checks for a specific diff or diagnoses a Unity error.
-- [`dragonland-animation`](.codex/agents/dragonland-animation.toml) reviews or integrates a named animation pack against its target rig.
+```powershell
+$version = (Select-String -Path ProjectSettings/ProjectSettings.asset -Pattern '^  bundleVersion: (.+)$').Matches[0].Groups[1].Value.Trim()
+$player = (Resolve-Path "Builds/Demo-$version/Development/Dragonland.exe").Path
+./Tests/Standalone/RunInventoryUi.ps1 -Executable $player
+./Tests/Standalone/RunGameplayHud.ps1 -Executable $player
+./Tests/Standalone/RunMatchLifecycle.ps1 -Executable $player
+./Tests/Standalone/RunPlaytestFeature.ps1 -Feature Pacing -Executable $player
+./Tests/Standalone/RunPlaytestFeature.ps1 -Feature Boss -Executable $player
+```
 
-For routine navigation, use the paths above and targeted `rg` searches. When delegating, give the profile a concrete diff, error, or pack and target. Ask for findings and verification status, with short excerpts from logs.
+For a timeout, check the first exception and the last successful probe in both peer logs under the script's output directory. Trace command-line routing in `Core/MenuSessionRoute.cs`, `Core/PlaytestLobbyAutomation.cs` and the matching probe. Report the failing stage and a short log excerpt. Keep debug probes opt-in.
 
-## Git
+### Scenario selection
 
-Do not commit automatically unless explicitly asked.
+| Feature | Checks under `Tests/Standalone/` |
+| --- | --- |
+| Camps, chest, inventory and shop | `RunMultiplayerCamps.ps1`, `RunMultiplayerLoot.ps1`, `RunInventoryUi.ps1` |
+| HUD, scoreboard, gold and reset | `RunGameplayHud.ps1`, `RunGameplayHudRespawn.ps1`, `RunMatchLifecycle.ps1`, `RunPlaytestFeature.ps1 -Feature Pacing` and `-Feature Boss` |
+| Combat, bots and tactics | `RunMultiplayerCombat.ps1`, `RunMatchSimulation.ps1`, `RunPlaytestFeature.ps1` with the relevant feature such as Tactics or TeamPing |
+| Menu, skills and bases | `RunMainMenu.ps1`, `RunSessionSkills.ps1`, `RunTeamSpawns.ps1` |
 
-Before finishing a large task, report:
-- modified files
-- newly created files
-- deleted files
-- major architectural changes
+For changes spanning M113–M117, test a contested camp with two allied contributors, one opposing contributor and a bystander. Check independent pickup, full bag, reopen, duplicate requests, one gold payout, HUD/Tab agreement, own-base trading, death, reconnect and next-round reset. Check Russian layout at 1280×720.
+
+## Collaboration and Git
+
+- Prefer targeted searches. When delegation is requested, [dragonland-check](.codex/agents/dragonland-check.toml) selects checks or diagnoses Unity errors and [dragonland-animation](.codex/agents/dragonland-animation.toml) reviews a pack against a rig. Give a specific diff, error or pack and target. Request findings, verification status and short log excerpts.
+- Commit or push only when explicitly requested. Review staged paths, include required metadata and run `git diff --cached --check`. After a push, verify the remote branch hash and local status.
+- For large tasks, summarize modified, created and deleted files, major architectural changes, decisions, checks passed and unverified work.

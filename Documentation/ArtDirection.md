@@ -1,9 +1,80 @@
-# Milestone 54 — Visual Direction Lock
+# Heroes of Dragonland Reborn · Художественное направление
 
-<!-- HOME-INTEGRATION-2026-11-17 -->
-**Home integration update (2026-11-17):** Unity benchmark saved separately from gameplay, with existing source visuals, matched crests and review cameras. Initial Unity overview was inspected and mirrored labels repaired; timed perception, grayscale/CVD and moving-warning approval remain open.
+**Ориентир на M117 — мрачное средневековое фэнтези с реалистичной пластикой и выразительными силуэтами.** В сумерках Ashen Borderwood тёмную сталь обводит тонкий тёплый блик, ткань смягчает края лат, а из тумана выступают зубцы крепости. Игрок должен увидеть поднятый клинок раньше, чем заметит гравировку на нём.
 
-See [the live validation record](HomeIntegrationValidation.md) for actual outcomes, failures, evidence and remaining checks. Earlier offline-only status below is historical.
+[Герой](#border-scout) · [Персонажи и существа](#dusk) · [Проверка в игре](#review) · [Окружение](#battlefield-environment-art-update) · [Палитра](#8-color-hierarchy) · [Критерии приёмки](#acceptance-gates)
+
+![Исследование сумеречного освещения на подходе к крепости в Ashen Borderwood](ArtDirection/BorderwoodDusk.png)
+
+*Borderwood Dusk, постановочный кадр из Blender. При оценке материалов в игре используем освещение DragonlandBattlefield в Play Mode.*
+
+<a id="border-scout"></a>
+## Border Scout · Игровой герой
+
+| Базовый костюм | Вид со спины на бегу | Съёмная экипировка |
+| --- | --- | --- |
+| ![Border Scout в полный рост](../ArtSource/Characters/SK_BorderScout/Review/Champion.png) | ![Пластины спины и боковые полы в движении](../ArtSource/Characters/SK_BorderScout/Review/ChampionRear.png) | ![Посадка шлема, кирасы и поножей](../ArtSource/Characters/SK_BorderScout/Review/ChampionEquipped.png) |
+
+Игровая цепочка — [BattlefieldPlayer](../Assets/Game/Data/Battlefield/BattlefieldPlayer.prefab) → [PV_BorderScout](../Assets/Art/Characters/Prefabs/PV_BorderScout.prefab) → [SK_BorderScout](../Assets/Art/Characters/Models/SK_BorderScout.fbx). Кадры выше сделаны в Blender. Для проверки конкретного экспорта откройте [вид после обратного импорта FBX](../ArtSource/Characters/SK_BorderScout/Review/ChampionFBX.png) и [заметки по посадке брони](BorderScoutHomeImport.md).
+
+- **Силуэт.** Рост героя на сравнительных кадрах — 1,84 м. Ширину верха задают округлые асимметричные наплечники. Ступенчатый горжет обрамляет лицо. Узкий пояс, разрезы боковых пол и просвет между локтем и корпусом сохраняют движение фигуры.
+- **Материалы.** Воронёная сталь ловит широкий холодный блик. Узкий латунный кант повторяет границы пластин. Красно-коричневая кожа и матовая ткань успокаивают середину фигуры. Тёплая кожа костюма сама по себе не обозначает красную команду.
+- **Вид игрока.** Сначала проектируйте спину и ракурс в три четверти. На беге должны читаться лопатки, пояс и направление шага. В перекате нижняя кромка кирасы проходит над пряжкой. Проверьте зазор у горжета, хват обеими руками и перенос оружия за спину.
+- **Лицо.** Сохраните естественные пропорции, крупные пряди, выраженную линию челюсти и надбровий. Щетина, шрамы и потёртости работают в портрете. В бою характер передают поза, шлем и плечи.
+
+<a id="dusk"></a>
+## Dusk · Персонажи и существа
+
+**Статус моделей.** Серия Dusk в `ArtSource/` задаёт направление следующего уровня детализации. Её FBX отличаются от одноимённых семейств в `Assets/Art/Characters/Models/` и `Assets/Art/Creatures/Models/`. Галереи показывают варианты из Blender. Конкретную модель в матче определяют ссылки префаба и импорт Unity. Размеры ниже измерены на сравнительных кадрах и не задают размеры коллайдеров.
+
+![Стражи обеих команд в центре и короли по краям](../ArtSource/Characters/SK_CastleGuard/Dusk/DuskCourt_Scale.png)
+
+### Двор крепости
+
+У стражей общий силуэт и одинаковый объём брони. Плюмаж, полы и вставки на груди повторяют цвета знамени. У команды A синий фон и шеврон, у B красный фон и три полосы. В чёрно-белом кадре сохраняйте различимость гербов.
+
+Королей отличает линия головы и плеч. У синего короля корона тянется вверх светлыми зубцами, по плечам расходятся светлые пластины. У красного короля тёмные дуги широко расходятся в стороны, в центре груди виден тёплый акцент. При сравнении с двух подходов проверьте, что обе цели одинаково легко заметить. Высоты в исследовании — 2,04 м у стражи и 2,14–2,16 м у королей.
+
+[Галерея двора](ArtDirection/DuskCourt.html) · [Стража и короли с пяти метров](../ArtSource/Characters/SK_CastleGuard/Dusk/DuskCourt_Distance.png) · [Экспорт и ограничения](../ArtSource/Characters/DuskCourt.md)
+
+![Слева направо — герой, рыцарь, лучник и маг в одном масштабе](../ArtSource/Characters/SK_NeutralMage/Dusk/DuskCasters_Scale.png)
+
+### Противники в лагерях
+
+| Модель Dusk | Что узнаётся на расстоянии | Что проверить в движении |
+| --- | --- | --- |
+| Рыцарь · 2,13 м | Высокие гребни шлема, тяжёлый щит, чеканные пластины и рваная нижняя кромка плаща | В блоке виден край щита. На замахе силуэт оружия отделяется от гребней и плаща. |
+| Лучник · 1,90 м | Капюшон, диагональная перевязь, колчан над плечом, открытая дуга лука, приглушённый зелёный | В полном натяжении тетива доходит до лица, предплечье проходит мимо капюшона. В варианте Dusk синхронизируйте `BowDraw` и `DrawClearance` при натяжении и отпускании. |
+| Маг · 2,15 м | Светлая маска в тени, зубчатый венец, длинная сливовая мантия и высокий посох с аметистом | Кисть и навершие отделяются от венца. Камень в покое светит слабее подготовки заклинания. Складки сохраняют направление шага. |
+
+[Рыцарь и Страж](ArtDirection/DuskSentinels.html) · [Лучник и маг](ArtDirection/DuskCasters.html) · [Деформации и позы](../ArtSource/Characters/DuskCasters.md)
+
+![Рост героя, нейтрального рыцаря и Каменного Стража](../ArtSource/Characters/SK_StoneWarden/Dusk/DuskSentinels_Scale.png)
+
+### Каменный Страж
+
+В центре карты стоит древний каменный великан. Его силуэт образуют расколотая базальтовая корона, две высокие массы камня над плечами и тяжёлые раздельные предплечья. Бронзовые обручи и круглый нагрудный узел задают масштаб. Узкие бирюзовые трещины ведут взгляд к маске и рукам. Усиление трещин во второй фазе должно оставлять границы атаки самым заметным сигналом на земле.
+
+Вариант Dusk достигает 4,70 м до верха короны. Для игры сверяйтесь с [BossKnight](../Assets/Game/Data/Battlefield/BossKnight.prefab) и [описанием босса](NeutralBoss.md). Проверьте Cleave, Sweep и Stomp из ближней позиции у ног, сбоку и у стены. [Заметки Dusk о скелете и свечении](../ArtSource/Characters/DuskSentinels.md).
+
+### Звери
+
+| Бурый медведь · Dusk Large | Лесной волк · Dusk Large |
+| --- | --- |
+| ![Медведь рядом с героем](../ArtSource/Creatures/SK_BrownBear/Dusk/BrownBear_DuskLarge_Scale.png) | ![Волк рядом с героем](../ArtSource/Creatures/SK_TimberWolf/Dusk/TimberWolf_DuskLarge_Scale.png) |
+| Высота 2,32 м. Мощный загривок, низ живота, округлые уши и широкие опорные лапы. Перед ударом виден перенос веса на задние лапы. | Высота 1,56 м. Узкая грудь, клиновидная морда, острые уши, длинная линия хвоста. Перед броском видны приседание и направление головы. |
+
+Шерсть группируйте по анатомии. Длинные пучки на загривке и хвосте формируют внешний край, короткий ворс оставляет читаемыми глаза, пасть и лапы. Для дальних LOD удерживайте контур спины и зазоры между лапами. [Сравнить варианты](ArtDirection/DuskBeasts.html) · [Размеры и подготовка экспорта](../ArtSource/Creatures/Dusk.md).
+
+<a id="review"></a>
+## Проверка нового ассета
+
+1. **Масштаб.** Поставьте рядом Border Scout. Сделайте передний, задний и игровой ракурсы с одинаковыми светом и позой для старого и нового варианта. Сначала сравните силуэты без текстур, затем материалы под сумеречным светом с обеих сторон карты.
+2. **Движение.** Проверьте опору стоп, хват, привязки и пересечения в начале, середине и конце ключевого действия. Сверьте фактическую зону поражения с видимым движением. Изменение боевых дистанций, коллизий или таймингов требует отдельного игрового решения.
+3. **Импорт.** Сохраните исходники и GUID. Сверьте Avatar, кости, сокеты, порядок материалов, маски URP и LOD. Уточните по заметкам конкретной модели, какие UV, запекание, анимации и эффекты ещё требуют переноса из Blender.
+4. **Матч.** Проверьте с камеры игрока и наблюдателя при 1280×720 и 1920×1080. Сравните время кадра до и после в бою 3×3 с эффектами. Запишите сцену, качество, дистанцию и результат. Студийный рендер подтверждает художественный замысел. Для приёмки нужны кадры и замеры в Unity.
+
+Далее сохранены технические ориентиры окружения, материалов и визуальных проверок. Исторический стенд M54 полезен для проверки различимости. Эталоном формы героя служит Border Scout.
 
 ## Battlefield environment art update
 
@@ -59,9 +130,7 @@ The other eight exports cover both working gate variants and their breached stat
 
 ## Scope and status
 
-Chosen direction: **Weathered Dragonland** — grounded, selectively stylized medieval fantasy. Ancient stone, worn iron, pale woodland and restrained dragon heraldry frame clearly visible combatants. Darkness comes from subject matter, architecture and weathering, not crushed blacks or obscuring fog. This document is the M54 authoring baseline; in-engine acceptance remains pending.
-
-AGENTS.md was read. DESIGN.md was not found in this checkout, including a hidden-file filename search. Requirements come from the M54 brief and existing project contracts: [ArtPipeline](ArtPipeline.md), [CharacterVisual](CharacterVisual.md), [ThirdPersonCamera](ThirdPersonCamera.md), [CampDifficulty](CampDifficulty.md), and [NeutralBoss](NeutralBoss.md). M52/M53 are deferred, not prerequisites or completed work. No gameplay, camp distribution, combat timing, movement, collision, networking or rewards change here.
+Use the current hero and Dusk studies above for form, costume and construction. The following technical targets retain the readability and fairness goals of M54. Reference [ArtPipeline](ArtPipeline.md), [CharacterVisual](CharacterVisual.md), [ThirdPersonCamera](ThirdPersonCamera.md), [CampDifficulty](CampDifficulty.md) and [NeutralBoss](NeutralBoss.md). Track actual integration evidence in [HomeIntegrationValidation](HomeIntegrationValidation.md).
 
 ## 1. Overall art style
 
@@ -71,9 +140,9 @@ The first production biome is **Ashen Borderwood**: a desaturated temperate fore
 
 ## 2. Character proportions
 
-Target adult human proportions around 7.5 heads tall, approximately 1.8m standing height. Hands, weapon guards and shoulder shapes may be modestly emphasized for distance readability. Keep the current avatar rig, sockets and gameplay capsule as the integration reference; do not rescale actors or change reach to fit artwork. Prototype proportions remain placeholders until deformation review.
+Use Border Scout as the human proportion and rig reference. A readable face, layered torso, articulated shoulder plates and tapered lower legs establish the player silhouette. Preserve the existing avatar, sockets, capsule and reach. Allow enough space for removable gear through a full roll and two-handed attack.
 
-Armor has a readable head/torso/limb separation. Cloth panels and broad heraldic fields carry identity; avoid full-body team paint. Preserve the same visual mass and coverage for both teams. No extreme capes, horns or shoulder silhouettes that imply different hitboxes. Heavy/medium/light visual distinctions must reflect existing equipment definitions, not invent classes or stats.
+Reserve oversized crowns, swept horns and elaborate mantles for identifiable NPC roles. Keep player armor coverage and visual mass equivalent across teams. Use heraldic panels to carry team identity. Equipment defines the build through the current item system.
 
 ## 3. Environment style
 
@@ -89,11 +158,11 @@ Use equal banner area, height, luminance and placement on each side. Preserve ex
 
 ## 5. Weapon style
 
-Forged medieval swords, axes, hammers and shields with identifiable profiles and practical grips. Slightly broaden thin blades and simplify guards when needed, without changing gameplay reach. Steel edges are light enough to separate from dark armor; wood and leather handles stay matte. Restrained runes distinguish exceptional items; rarity never changes a weapon into an unreadable glow cloud. Do not add weapon families before checking the current item catalog.
+Check sword, greatsword, spear, staff, bow, greataxe, shield and quiver profiles at the gameplay camera. Keep the guard, blade edge, bow tips and hand placement distinct from the torso. Test equipped, stowed and drawn poses. Preserve the visual family across the mesh, inventory art and small Tab icon. Use the existing Vigil, Rime and Briar families in [Arsenal](../Assets/Art/Arsenal/Resources/Arsenal) for comparisons. Keep rarity accents localized to an edge, inlay or gem.
 
 ## 6. Creature style
 
-Wolves: low angular torso, clear muzzle and tail. Bears: broad torso, rounded shoulders and short muzzle. Neutral knights: upright armor mass and worn neutral heraldry. Keep these silhouettes distinct even with flat gray materials. Corruption is a small secondary feature, not a universal purple overlay. Final designs follow existing rig, scale and hitbox needs; visual enlargement is reviewed against damage expectations.
+Use the Dusk Large studies for the wolf’s lean horizontal profile and the bear’s heavy forequarters. Preserve those differences under flat grey materials and through the LOD transition. Check apparent body size against actual attack and collision space before changing a runtime mesh.
 
 ## 7. Material language
 
@@ -138,7 +207,7 @@ These are implementation requirements for later presentation work, not claims th
 
 Always combine color with the crest and an explicit A/B identity marker on remote player UI. Repeat the crest on chest/tabard and back so front and rear approaches work. At distances where cloth details disappear, retain a legible overhead shape/letter. Do not rely on an equipment item that can be unequipped. Do not introduce through-wall markers or reveal hidden actors; use existing visibility policies.
 
-Both teams use equally visible fields, equivalent armor silhouettes and identical marker screen area. Target lock, ally status and team identity must not share one ambiguous icon. These marker proposals require future integration; the existing full-body blue/red tint remains unchanged by M54.
+Both teams need equally visible fields, equivalent armor coverage and the same marker screen area. Distinguish target lock, ally status and team identity by shape. Verify both teams from behind with helmets and shields equipped, including a grayscale pass.
 
 ## 11. Neutral enemy and camp readability
 
@@ -146,11 +215,11 @@ Neutral means unaffiliated, not harmless. Use bone/iron materials, beast or neut
 
 Camp landmarks use a recognizable broken stone cairn with one, two or three broad notches for existing tiers, plus a separate crown/warden glyph for the contested center. Tier may also appear as text/icon in the current label system. Distinguish inactive, occupied and cleared states using symbol/fill changes only when driven by existing authoritative lifecycle state. No permanent glow or geometry should falsely imply available rewards.
 
-Landmarks must be recognizable from a clear approach at 25–35m, without revealing camps through existing cover. No decorative camp enclosure or camp-safe implication. Chests use a domed lid, large front lock and brass corner brackets; avoid similarly shaped decorative crates. Available interaction adds a glyph/prompt within the existing interaction rules. Open/claimed appearance must follow actual chest state. The benchmark's test crate is a scale reference, not the final chest.
+Landmarks must be recognizable from a clear approach at 25–35m, without revealing camps through existing cover. No decorative camp enclosure or camp-safe implication. Chests use a domed lid, large front lock and brass corner brackets; avoid similarly shaped decorative crates. Available interaction adds a glyph/prompt within the existing interaction rules. Use personal eligibility and remaining loot for the local prompt. Another participant taking their own roll must not visually empty a chest that still holds the viewer’s rewards. See [M114](Milestone114.md).
 
 ## 12. Boss readability
 
-Retain the existing neutral Stone Warden, not a replacement dragon or bear. A broad stone-armored knight, broken crown and heavy upper-body mass create a unique silhouette. Ivory face/shoulder planes separate it from ruins; feet and weapon remain visible. No team banners. Scale and crown height must be checked against current boss bounds before production approval.
+Use the Stone Warden silhouette shown above. Separate dark basalt from fortress stone with angular planes, bronze restraints, the broken crown and sparse fissure light. Keep the hands and feet visible. Reserve team banners for the fortresses.
 
 The arena uses low-noise ground and no decorative circular marks resembling attacks. Keep warning outlines legible beneath the body, around walls and during all three existing attacks. Boss health bar includes name and a crown glyph. Do not alter attack parameters, HP, timers or arena access for visual reasons.
 
@@ -158,11 +227,11 @@ The arena uses low-noise ground and no decorative circular marks resembling atta
 
 Dark opaque or nearly opaque slate panels, warm ivory text, restrained brass framing, simple readable type and geometric icons. Medieval character comes from framing and icon silhouettes; avoid ornate body fonts, parchment noise and heavy filigree. Follow existing HUD locations and gameplay information architecture.
 
-Health, stamina, equipment, interaction and danger each have consistent icons/text in addition to hue. Team glyphs accompany names. Boss and camp tier markers use the same symbols as world presentation. Check at 1280×720 and 1920×1080; target at least 4.5:1 contrast for ordinary text and 3:1 for large symbols against their panel. Measure UI separately from shaded world materials. No UI assets or runtime layout are replaced in M54.
+Health, stamina, equipment, interaction and danger each have consistent icons/text in addition to hue. Team glyphs accompany names. Boss and camp tier markers use the same symbols as world presentation. Check at 1280×720 and 1920×1080; target at least 4.5:1 contrast for ordinary text and 3:1 for large symbols against their panel. Measure UI separately from shaded world materials. Keep the ten equipment icons distinct in the [scoreboard](Milestone115.md). Reserve the inner yellow ring for level progress and use a coin plus a numeric balance for [match gold](Milestone116.md). The [base shop](Milestone117.md) shares inventory art and comparison panels. Its service area is the team spawn. Avoid anvils, crafting prompts or set dressing suggesting extra services.
 
 ## 14. Lighting rules
 
-Use an overcast cool daylight baseline, broad directional key and soft ambient fill. Warm local lights identify architecture rather than outlining hidden players. Characters need visible head/torso/limb separation in shadow as well as sunlight. Keep exposure fixed for comparisons; no automatic adaptation that makes entering shade tactically unreadable. No team-dependent rim lights.
+Use Borderwood Dusk for gameplay comparisons. Check the same materials under neutral daylight to diagnose albedo and roughness, then return to the warm eclipse key and cool sky fill. Warm local lights identify architecture rather than outlining hidden players. Characters need visible head/torso/limb separation in shadow as well as sunlight. Keep exposure fixed for comparisons; no automatic adaptation that makes entering shade tactically unreadable. No team-dependent rim lights.
 
 Fog may soften the far background, never the current encounter range or camp approach landmark. Avoid crushed blacks, heavy vignette, depth of field, strong motion blur, lens dirt and bloom halos on combat views. Weather and decorative torches cannot erase attack boundaries. Review both fortress orientations under identical settings; do not solve one team's readability with different lighting. Establish performance cost in Unity before approving extra real-time lights or transparent layers.
 
@@ -182,14 +251,9 @@ The local tool is Blender 5.3.0 from Steam, which differs from the production ex
 
 Offline verification: the generator completed in Blender 5.3.0 with exit code 0, saved the approximately 214KB `.blend`, and produced the three named color/grayscale view pairs. Visual inspection of the overview and combat renders confirms source-mesh reuse, matched team plaques and distinct warning geometry. Initial distance inspection exposed a gate occluding the camp samples; those samples were moved to a separate clear sightline for the final fixture. This board intentionally retains T-pose mannequins and crude architectural blocks. It does not demonstrate finished character poses, environmental art, live hostile-state presentation or a passed distance-recognition test. Blender printed API deprecation notices and a denied user-extension-cache write; the benchmark and renders were saved inside the workspace.
 
-### Unity handoff — required, not yet completed
+### Unity benchmark status
 
-Unity is not installed on the current machine and Unity MCP is unavailable. No `.unity`, prefab, material YAML or gameplay scene is manually authored. The Blender fixture does **not** satisfy the requested saved Unity benchmark scene or prove URP readability. M54 is partial until the following is completed on the main computer:
-
-1. Through Unity MCP, create `Assets/Art/Environment/Scenes/VisualDirectionBenchmark.unity` as a separate scene, outside build scenes. Reuse `PV_PrototypeHumanoid`, `SM_TestCrate` and existing weapon visuals; create primitives for the same board layout. Use external placeholder URP Lit materials, preserving existing assets/metas.
-2. Keep all networking, damage and gameplay scripts out of this static fixture. Configure the 60° camera at the existing 5m distance and a separate 30m landmark view. Match both gate samples, lighting and character coverage.
-3. Review color, grayscale and common color-vision-deficiency simulations at 720p and 1080p. Review moving/overlapping hostile effects separately in the existing gameplay scene; static meshes cannot validate timing or remote state.
-4. Save the scene and new assets through MCP; inspect Console and fix errors. Verify references, imported scale and required renderers. Enter Play Mode and capture evidence. Return to the previous working scene without modifying it.
+The [Unity benchmark scene](../Assets/Art/Environment/Scenes/VisualDirectionBenchmark.unity) already exists outside the playable scene list. The [integration record](HomeIntegrationValidation.md) covers the initial overview and label corrections. Keep the original fixture for repeatable comparisons. Use the live battlefield for rig deformation, moving attacks, personal loot, fog and team readability. Timed recognition, grayscale, color-vision simulations and moving threats still require evidence.
 
 ### Acceptance gates
 
@@ -207,7 +271,6 @@ Targets are review criteria, not measured user-study results. Test local/remote 
 
 ## Risks and decisions
 
-- Missing DESIGN.md may contain conflicting direction. Reconcile when available before expensive art production.
 - Blender lighting and color management differ from URP. Approve materials only after the Unity handoff.
 - Red team cloth and orange danger may compete. Glyphs, dark-backed boundaries and restricted cloth coverage are mandatory.
 - Team crests and neutral/camp markers need later presentation integration; current tint alone does not meet this direction.
@@ -215,9 +278,9 @@ Targets are review criteria, not measured user-study results. Test local/remote 
 - Foliage, rubble, capes and decorative collision can change competitive visibility or imply false hitboxes. Review against existing footprints.
 - Static benchmarks cannot validate latency, motion, effect density or six-player performance. Do not authorize a large asset batch from these renders alone.
 
-## Asset priorities and first-biome inventory
+## Historical M54 first-biome plan
 
-Produce one representative asset per category and review it in-engine before expanding variants. Quantities below define a first-biome kit, not work completed in M54. Create only weapon and enemy families already used by the slice.
+This table records the original M54 scope. Check current models, prefabs and the reference galleries before planning new assets. The table is not a production backlog.
 
 | Priority | Asset set | Initial inventory / acceptance purpose |
 | --- | --- | --- |
@@ -233,4 +296,4 @@ Produce one representative asset per category and review it in-engine before exp
 | P2 | Accent kit | Corrupted stone variant, restrained crystal/root accent, torch/brazier, crate/barrel; decoration only after clarity passes |
 | P2 | Shared surfaces/UI | Stone/wood/metal trim sheet, cloth/leather set, crest atlas, panel/button frames and existing HUD icon set |
 
-All source models belong in `ArtSource/`; reviewed runtime exports go in `Assets/Art/` with Unity-generated metadata and follow ArtPipeline.md. Preserve current sources and GUIDs. No new runtime architecture, production asset library or gameplay changes are introduced by this milestone.
+All source models belong in `ArtSource/`; reviewed runtime exports go in `Assets/Art/` with Unity-generated metadata and follow ArtPipeline.md. Preserve current sources and GUIDs.
