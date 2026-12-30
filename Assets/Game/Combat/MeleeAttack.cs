@@ -44,6 +44,10 @@ namespace HeroesOfDragonland.Combat
         private WeaponMove committedMove;
         private WeaponMoveset committedMoveset;
         private readonly AttackChainState chain = new AttackChainState();
+        private CombatInputWindow restart;
+        private AttackInputKind restartKind;
+        private Vector3 restartFacing;
+        internal float DodgeWait => IsBusy ? chain.DodgeWait(elapsed, SwingDuration, RecoveryDuration) : 0;
         public int MoveIndex { get; private set; }
         public bool HasBufferedAttack => chain.HasBufferedAttack;
         public float RestartRemaining => chain.RestartRemaining;
@@ -87,7 +91,7 @@ namespace HeroesOfDragonland.Combat
             stats.Died += Cancel;
         }
         private void EquipmentChanged(EquipmentSlot slot, string previous, string current)
-        { if (slot == EquipmentSlot.MainHand) chain.Invalidate(); }
+        { if (slot == EquipmentSlot.MainHand) { chain.Invalidate(); restart.Clear(); } }
 
         // Input/AI supply an intent. This component owns cost, timing and damage.
         public bool TryAttack(Vector3? facing = null)
@@ -106,7 +110,19 @@ namespace HeroesOfDragonland.Combat
             return TryBeginAttack(direction, 1, true, heavy: input == AttackInputKind.Heavy);
         }
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
-        internal void DiscardBufferedAttack() => chain.DiscardBuffer();
+        // Only player input may wait through the final part of the restart delay.
+        // Combo links keep their authored buffer rules and AI uses RequestAttack.
+        internal void PlayerAttack(AttackInputKind kind, Vector3 facing)
+        {
+            if (IsBusy || chain.CanStart) { RequestAttack(kind, facing); return; }
+            if (stats.IsDead || !stats.CanMutate || !isActiveAndEnabled ||
+                GetComponent<CombatDefense>() is { ActionsBlocked: true } ||
+                GetComponent<HeroesOfDragonland.Abilities.AbilityCaster>() is { IsCasting: true }) return;
+            restart.Tick(true, chain.RestartRemaining, 0);
+            restartKind = kind;
+            restartFacing = facing;
+        }
+        internal void DiscardBufferedAttack() { chain.DiscardBuffer(); restart.Clear(); }
         internal bool TryCancelForDodge()
         {
             if (!stats.CanMutate || stats.IsDead || !CanDodgeCancel) return false;
@@ -176,6 +192,7 @@ namespace HeroesOfDragonland.Combat
             elapsed = 0f;
             hitTargets.Clear();
             IsBusy = true;
+            restart.Clear();
             chain.Begin(moveset?.Combo, heavy, index, continuation, spendStamina);
             AttackStarted?.Invoke();
             return true;
@@ -190,7 +207,12 @@ namespace HeroesOfDragonland.Combat
             if (!stats.CanMutate || deltaTime <= 0f || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime)) return;
             chain.Advance(deltaTime);
             if (stats.IsDead) { Cancel(); return; }
-            if (!IsBusy) return;
+            if (!IsBusy)
+            {
+                if (restart.Tick(false, chain.RestartRemaining, deltaTime))
+                    RequestAttack(restartKind, restartFacing);
+                return;
+            }
             float previous = elapsed;
             elapsed += deltaTime;
             // Test even when a long frame crosses the entire active window.
@@ -263,6 +285,7 @@ namespace HeroesOfDragonland.Combat
         }
         internal void Cancel()
         {
+            restart.Clear();
             Finish();
         }
         private void Finish(bool completeChain = true)

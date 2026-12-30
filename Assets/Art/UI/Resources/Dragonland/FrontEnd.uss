@@ -33,6 +33,36 @@
 }
 .dl-menu-brand { margin-bottom: 32px; }
 .dl-menu-with-play { min-height: 654px; }
+.dl-menu-with-play .dl-menu-brand { margin-bottom: 14px; }
+.dl-rank-summary {
+    background-color: rgba(3, 17, 35, .76);
+    border-left-width: 3px;
+    border-left-color: #efbd67;
+    padding: 5px 12px 10px 12px;
+    margin: 0 4px 6px 4px;
+}
+.dl-menu-note.dl-rank-value {
+    color: #ffda91;
+    font-size: 20px;
+    -unity-font-style: bold;
+    margin: 0;
+}
+.dl-rank-record {
+    color: #d3ecf7;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+.dl-profile-track, .dl-record-track {
+    height: 4px;
+    margin-top: 6px;
+    border-radius: 2px;
+    overflow: hidden;
+    background-color: #213e56;
+}
+.dl-record-track { background-color: #c56c62; }
+.dl-profile-fill, .dl-record-fill { height: 100%; background-color: #6cd4ff; }
+.dl-record-fill { background-color: #48deae; }
 .dl-menu-title { height: 80px; }
 .dl-menu-overline, .dl-menu-subtitle {
     color: #ffda91;

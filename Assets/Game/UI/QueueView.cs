@@ -1,5 +1,6 @@
 using System;
 using HeroesOfDragonland.Multiplayer;
+using HeroesOfDragonland.Player;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,6 +11,10 @@ namespace HeroesOfDragonland.UI
         private readonly VisualElement veil, search, teams, countdown, progress, track, ring;
         private readonly Label heading, counter, clock, remaining, seconds;
         private readonly Button ready;
+        private readonly VisualElement readyBar;
+        private readonly Label tip, loadCount, percent;
+        private readonly Texture2D landscape;
+        private int lastTip = -1;
         private readonly Label[] names = new Label[QueueRoster.Size], status = new Label[QueueRoster.Size];
         private readonly VisualElement[] seats = new VisualElement[QueueRoster.Size];
         private int lastSecond = -1, lastSequence = -1;
@@ -34,6 +39,7 @@ namespace HeroesOfDragonland.UI
 
             string mode = kind == OnlineSessionKind.Ranked ? L.Tr("Ranked") : L.Tr("Unranked");
             search = Card(460);
+            landscape = Resources.Load<Texture2D>("Dragonland/BorderwoodDusk");
             var header = Row(search);
             Text(header, mode + "   ·   3 × 3", 16, HudGlass.Gold);
             clock = Text(header, "0:00", 17, HudGlass.Sky);
@@ -50,6 +56,10 @@ namespace HeroesOfDragonland.UI
                 slots.Add(slot);
             }
             counter = Text(search, "", 17, HudGlass.Mint);
+            readyBar = new VisualElement();
+            readyBar.style.height = 3;
+            readyBar.style.marginTop = 8;
+            search.Add(readyBar);
             var controls = Row(search);
             controls.style.marginTop = 12;
             ButtonFor(controls, L.Tr("Cancel"), cancel);
@@ -62,6 +72,7 @@ namespace HeroesOfDragonland.UI
             teams.style.display = DisplayStyle.None;
             var top = Row(teams);
             Text(top, mode + "   ·   3 × 3", 18, HudGlass.Gold);
+            loadCount = Text(top, "", 15, HudGlass.Mint);
             remaining = Text(top, "2:00", 24, Color.white);
             HudMetalwork.Inlay(teams);
             var columns = Row(teams);
@@ -97,6 +108,11 @@ namespace HeroesOfDragonland.UI
             progress.style.height = 5;
             progress.style.backgroundColor = HudGlass.Sky;
             track.Add(progress);
+            percent = Text(teams, "", 14, HudGlass.Sky);
+            tip = Text(teams, "", 15, Color.white);
+            tip.style.whiteSpace = WhiteSpace.Normal;
+            tip.style.marginTop = 8;
+            tip.style.minHeight = 38;
 
             countdown = Card(414);
             countdown.style.display = DisplayStyle.None;
@@ -128,16 +144,23 @@ namespace HeroesOfDragonland.UI
             pen.Stroke();
         }
 
-        internal void Search(QueueSnapshot state, bool submitted, double elapsed)
+        internal void Search(QueueSnapshot state, bool submitted, double elapsed, double readyLeft = 0)
         {
-            int time = (int)elapsed;
+            bool full = state?.Confirming == true;
+            int time = full ? Mathf.Max(0, Mathf.CeilToInt((float)readyLeft)) : (int)elapsed;
             if (time != lastSecond) clock.text = TimeLabel(lastSecond = time);
+            if (full)
+            {
+                clock.style.color = readyBar.style.backgroundColor = time <= 5 ? HudGlass.Coral : HudGlass.Gold;
+                readyBar.style.width = Length.Percent(100 * Mathf.Clamp01((float)readyLeft / QueueRoster.ReadySeconds));
+            }
             if (lastSequence == (state?.sequence ?? 0) && accepted == submitted) return;
             lastSequence = state?.sequence ?? 0;
             accepted = submitted;
             int count = state?.members.Length ?? 0;
-            bool full = count == QueueRoster.Size;
-            heading.text = full ? L.Tr("Match found") : L.Tr("Searching for players…");
+            if (!full) clock.style.color = HudGlass.Sky;
+            readyBar.style.display = full ? DisplayStyle.Flex : DisplayStyle.None;
+            heading.text = !full ? L.Tr("Searching for players…") : submitted ? L.Tr("Waiting for players…") : L.Tr("Match found");
             int active = full ? state.accepted : count;
             counter.text = full ? L.Format("Ready  {0} / 6", active) : count + " / 6";
             for (int i = 0; i < seats.Length; i++)
@@ -146,24 +169,32 @@ namespace HeroesOfDragonland.UI
             ready.SetEnabled(!submitted);
         }
 
-        internal void Load(QueueSnapshot state, double left, bool inScene, float fraction)
+        internal void Load(QueueSnapshot state, double left, bool inScene, float fraction, int localId)
         {
             if (lastSequence != state.sequence)
             {
                 if (!inScene)
                 {
                     veil.style.backgroundColor = HudMetalwork.Ink;
-                    veil.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>("Dragonland/TitleValley"));
+                    veil.style.backgroundImage = new StyleBackground(landscape);
+                    veil.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
+                    veil.style.justifyContent = Justify.FlexEnd;
+                    veil.style.paddingBottom = 36;
                 }
                 lastSequence = state.sequence;
                 search.style.display = DisplayStyle.None;
                 teams.style.display = DisplayStyle.Flex;
+                int loaded = 0;
                 for (int i = 0; i < names.Length; i++)
                 {
-                    names[i].text = state.names[i];
+                    bool local = state.members[i] == localId;
+                    names[i].text = local ? "◆  " + state.names[i] : state.names[i];
+                    names[i].style.color = local ? HudGlass.Gold : Color.white;
+                    if (state.loaded[i]) loaded++;
                     status[i].text = state.loaded[i] ? L.Tr("Ready") : L.Tr("Loading...");
                     status[i].style.color = state.loaded[i] ? HudGlass.Mint : HudGlass.Coral;
                 }
+                loadCount.text = L.Format("Ready  {0} / 6", loaded);
             }
             if (!flying && inScene)
             {
@@ -173,8 +204,26 @@ namespace HeroesOfDragonland.UI
                 veil.style.backgroundColor = Color.clear;
                 veil.style.backgroundImage = StyleKeyword.None;
                 track.style.display = DisplayStyle.None;
+                percent.style.display = DisplayStyle.None;
             }
-            if (!inScene) progress.style.width = Length.Percent(fraction * 100);
+            if (!inScene)
+            {
+                int value = Mathf.Clamp(Mathf.FloorToInt(fraction * 100), 0, 100);
+                progress.style.width = Length.Percent(value);
+                percent.text = L.Tr("Loading...") + "  " + value + "%";
+            }
+            int index = (state.generation + (int)(Math.Max(0, QueueRoster.LoadSeconds - left) / 6)) % 4;
+            if (index != lastTip)
+            {
+                lastTip = index;
+                tip.text = index switch
+                {
+                    0 => L.Tr("Attack the enemy gate to open a path to its King."),
+                    1 => L.Tr("Defeat the camp guard. Camps award XP and leave loot."),
+                    2 => L.Format("Approach the chest and press {0} to claim its loot.", PlayerBindings.Hint(PlayerControl.Interact)),
+                    _ => L.Format("Press {0} at your base to buy equipment.", PlayerBindings.Hint(PlayerControl.Shop))
+                };
+            }
             int time = Mathf.Max(0, Mathf.CeilToInt((float)left));
             remaining.text = state.Complete ? L.Tr("Ready") : TimeLabel(time);
             remaining.style.color = state.Complete ? HudGlass.Mint : time <= 15 ? HudGlass.Coral : Color.white;

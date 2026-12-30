@@ -9,6 +9,10 @@ namespace HeroesOfDragonland.Multiplayer
     {
         internal static OnlineSessionKind? Selection { get; private set; }
         internal static bool Stall { get; private set; }
+        internal static bool SkipReady { get; private set; }
+        internal static bool Decline { get; private set; }
+        private static bool readyTest;
+        private static double confirming;
         private static bool timeout, found, done;
         private static double loading, freeze;
 
@@ -17,7 +21,8 @@ namespace HeroesOfDragonland.Multiplayer
         {
             Selection = null;
             Stall = found = done = false;
-            loading = freeze = 0;
+            loading = freeze = confirming = 0;
+            SkipReady = Decline = readyTest = false;
             if (!Application.isBatchMode) return;
             var args = Environment.GetCommandLineArgs();
             int mode = Array.IndexOf(args, "-hodrMenuQueue");
@@ -27,6 +32,15 @@ namespace HeroesOfDragonland.Multiplayer
             Selection = args[mode + 1] == "ranked" ? OnlineSessionKind.Ranked : OnlineSessionKind.QuickPlay;
             timeout = Array.IndexOf(args, "-hodrQueueTimeout") >= 0;
             Stall = timeout && Array.IndexOf(args, "-hodrQueueStall") >= 0;
+            readyTest = Array.IndexOf(args, "-hodrReadyTest") >= 0;
+            SkipReady = readyTest && Array.IndexOf(args, "-hodrSkipReady") >= 0;
+            Decline = SkipReady && Array.IndexOf(args, "-hodrDecline") >= 0;
+        }
+
+        internal static void Exit(bool missed, bool cancelled)
+        {
+            if (SkipReady && !done) Finish(confirming > 0 && (Decline ? cancelled :
+                missed && Time.realtimeSinceStartupAsDouble - confirming >= 18), "left");
         }
 
         internal static void Observe(OnlineSessionKind kind, QueueSnapshot state, NetworkMatch match)
@@ -41,9 +55,13 @@ namespace HeroesOfDragonland.Multiplayer
             }
             if (!state.Loading)
             {
+                if (readyTest && state.Confirming && confirming == 0) confirming = now;
+                if (readyTest && !SkipReady && confirming > 0 && !state.Confirming)
+                    Finish(MenuSessionRoute.AtMenu && state.accepted == 0 && state.members.Length == 5, "searching");
                 if (loading > 0) Finish(timeout && MenuSessionRoute.AtMenu && now - loading >= 115, "requeued");
                 return;
             }
+            if (readyTest) { Finish(false, "loaded without all confirmations"); return; }
             if (loading == 0)
             {
                 loading = now;

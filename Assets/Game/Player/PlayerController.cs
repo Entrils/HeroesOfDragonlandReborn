@@ -96,7 +96,9 @@ namespace HeroesOfDragonland.Player
             bool usingBow = weapon != null && weapon.Archetype == WeaponArchetype.Bow;
             if (!LocalBow.Drawing && captured && wasCaptured && PlayerBindings.Pressed(PlayerControl.Parry))
                 GetComponent<ParryDefense>()?.TryStart(facing ?? transform.forward);
-            defense?.SetBlockIntent(!usingBow && captured && wasCaptured && PlayerBindings.Held(PlayerControl.Block),
+            bool guarding = !usingBow && captured && wasCaptured && PlayerBindings.Held(PlayerControl.Block);
+            if (guarding) meleeAttack?.DiscardBufferedAttack();
+            defense?.SetBlockIntent(guarding,
                 arts.Busy || LocalBow.Drawing || (meleeAttack != null && meleeAttack.IsBusy) || (dodge != null && dodge.IsBusy));
             if (captured && wasCaptured && !LocalBow.Drawing && !LocalBow.InFlight && LocalBow.ReleaseRemaining <= 0
                 && !(dodge?.IsBusy ?? false) && !dodgeAction.WasPressedThisFrame() && !PlayerBindings.Pressed(PlayerControl.Dodge))
@@ -133,20 +135,26 @@ namespace HeroesOfDragonland.Player
             LocalBow.Tick(Time.deltaTime, !captured || !usingBow || (defense?.ActionsBlocked ?? false));
             if (defense != null && defense.IsStaggered)
             {
+                dodge?.ClearIntent();
                 movement.Tick(Vector3.zero, false, Time.deltaTime, facing);
                 return;
             }
-            if (!usingBow && meleeAttack != null && captured && wasCaptured && PlayerBindings.Pressed(PlayerControl.Heavy))
-                meleeAttack.TryHeavyAttack(facing);
-            if (dodge != null && !LocalBow.Drawing && captured && wasCaptured && (dodgeAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Dodge)))
-                dodge.TryDodge(direction, facing);
+            if (!LocalBow.Drawing && !arts.Busy && captured && wasCaptured)
+                dodge?.ReadIntent(dodgeAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Dodge),
+                    direction, facing, Time.deltaTime);
+            else dodge?.ClearIntent();
             if (dodge != null && dodge.IsBusy)
             {
                 dodge.TickDodge(Time.deltaTime, facing);
                 return;
             }
-            if (!usingBow && meleeAttack != null && captured && wasCaptured && (attackAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Light)))
-                meleeAttack.TryAttack(facing);
+            if (!usingBow && !guarding && meleeAttack != null && !arts.Busy && captured && wasCaptured)
+            {
+                if (PlayerBindings.Pressed(PlayerControl.Heavy))
+                    meleeAttack.PlayerAttack(AttackInputKind.Heavy, facing ?? transform.forward);
+                else if (attackAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Light))
+                    meleeAttack.PlayerAttack(AttackInputKind.Light, facing ?? transform.forward);
+            }
             if (GetComponent<ParryDefense>() is { IsBusy: true } parry) facing = parry.Facing;
             bool attacking = meleeAttack != null && meleeAttack.IsBusy;
             if (interactor != null) interactor.Tick(captured && wasCaptured && !attacking && !(defense != null && defense.ActionsBlocked));

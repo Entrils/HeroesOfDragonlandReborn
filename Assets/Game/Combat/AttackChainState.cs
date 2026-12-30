@@ -46,6 +46,8 @@ namespace HeroesOfDragonland.Combat
         }
         public bool CanDodgeCancel(float elapsed, float swing, float recovery) => rule != null && rule.AllowDodgeCancel
             && elapsed >= swing + recovery * rule.DodgeCancelRecovery;
+        internal float DodgeWait(float elapsed, float swing, float recovery)
+            => Mathf.Max(0, swing + recovery * (rule != null && rule.AllowDodgeCancel ? rule.DodgeCancelRecovery : 1f) - elapsed);
         public void DiscardBuffer() => buffered = false;
         public void Finish()
         {

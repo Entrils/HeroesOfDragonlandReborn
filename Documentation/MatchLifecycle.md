@@ -2,9 +2,9 @@
 
 ## Public 3v3 from the main menu
 
-Quick Play and Ranked use separate Photon queues. The menu holds one Fusion runner through search, acceptance, asynchronous scene loading and the match. The `-ready` lobby suffix isolates these rooms from older development fixtures. Private and custom rooms retain their manual lobby.
+Quick Play and Ranked use separate Photon queues. The menu holds one Fusion runner through search, acceptance, asynchronous scene loading and the match. The `-ready2` lobby suffix isolates these rooms from builds without the ready deadline. Private and custom rooms retain their manual lobby.
 
-- The host counts six distinct connections. Membership changes invalidate previous confirmations. A player can cancel before loading. The host hides a full room and refuses replacements after acceptance.
+- The sixth distinct connection starts a 20-second host clock. A bell sounds once per full roster. Cancelling leaves the queue. At expiry the host removes unconfirmed peers. A changed roster clears all confirmations and continues searching. If the host leaves, remaining clients start the same search again. Only the current roster generation can confirm or acknowledge loading.
 - The sixth confirmation starts the host's 120-second real-time deadline. Each peer acknowledges the battlefield only after attaching the runner to the scene bootstrap. The loading table uses the same alternating team order as the server. No match or avatar is spawned until all six acknowledge.
 - A timeout or disconnect during loading closes the room and resumes the same queue in the menu. The camera keeps flying for three seconds after the last acknowledgement. The server then prepares the round automatically. The internal Lobby phase is hidden.
 - Starting lasts 30 seconds on the replicated phase timer. Gameplay remains gated until Playing. A disconnect during Starting aborts the round and resumes search. Once playing, normal reconnect and result rules apply. After results, public sessions return to the menu.
@@ -14,10 +14,18 @@ Run `Tools/CheckMenuQueue.ps1` for the offline rules. For a fresh Windows Develo
 ```powershell
 ./Tests/Standalone/RunMenuQueue.ps1 -Executable $player -Mode quick
 ./Tests/Standalone/RunMenuQueue.ps1 -Executable $player -Mode ranked
+./Tests/Standalone/RunMenuQueue.ps1 -Executable $player -Mode quick -Ready Decline
+./Tests/Standalone/RunMenuQueue.ps1 -Executable $player -Mode ranked -Ready Expire
 ./Tests/Standalone/RunMenuQueue.ps1 -Executable $player -Mode quick -Timeout
 ```
 
-In a rendered build at 1280×720 check the search panel, cancel and ready buttons, names and red/green statuses, moving camera, grey veil and circular countdown. Check movement, attacks, inventory and skills remain unavailable before the countdown ends. The headless fixture only checks networking and phase transitions.
+In a rendered build at 1280×720 check the bell with Master or Effects muted, the acceptance timer, cancellation and a replacement player. Check the landscape, scene progress, tips with remapped keys, local player marker, red/green statuses, moving camera, grey veil and circular countdown. Movement, attacks, inventory and skills must remain unavailable until Playing. The headless fixture only checks networking and phase transitions.
+
+### Connection and recovery checks
+
+- The queue cancels a connection attempt after 45 seconds. A missing first roster snapshot triggers a retry after 12 seconds. A stalled start after all acknowledgements has a 30-second limit. Starting has a 15-second margin beyond its 30-second timer.
+- During play, hold server updates for 3 seconds. Check that input pauses and recovers when the next tick arrives. Repeat for 12 seconds with the connection still open. The client should enter recovery. The server tick baseline resets on entry to play and after reconnect.
+- Reconnect attempts wait 2, 4 and 8 seconds, with a 16-second connection timeout each. Only an unexpired 90-second reservation during Playing can rejoin a public match. Verify character identity, team, health, inventory and equipment after reconnect. Confirm that held buttons do not repeat and a simultaneous second connection cannot take ownership. Try again after match completion and after expiry. Neither case should create a new avatar.
 
 ## Completion verification (2026-11-06)
 

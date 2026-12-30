@@ -91,6 +91,8 @@ namespace HeroesOfDragonland.Multiplayer
         private readonly AttackPressSequence presses = new AttackPressSequence();
         private readonly AttackPressSequence parryPresses = new AttackPressSequence();
         public bool CanDodgeCancel => melee != null && melee.CanDodgeCancel;
+        internal float DodgeWait => melee != null && melee.IsBusy ? melee.DodgeWait : IsBusy ? float.PositiveInfinity : 0;
+        internal void ReleaseGuard() => Defense?.SetBlockIntent(false, IsBusy);
         public bool ResolvingAttack { get; private set; }
         public MeleeAttackDefinition Definition => melee.Definition;
         public bool IsBusy => (arts != null && arts.Busy) || melee.IsBusy || (bow != null && (bow.Drawing || bow.ReleaseRemaining > 0));
@@ -155,6 +157,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (parryPressed && !dodgeBusy && !bow.Drawing && GetComponent<ParryDefense>() is { } parry && parry.TryStart(facing))
                 ParryStartTick = Runner.Tick.Raw;
             Defense?.SetBlockIntent(input.Block && !bowEquipped, dodgeBusy || IsBusy);
+            if (input.Block && !bowEquipped) melee.DiscardBufferedAttack();
             PublishDefense();
             if (dodgeBusy || ActionsBlocked) { bow.CancelDraw(); melee.DiscardBufferedAttack(); return; }
             if (arts.Busy) return;
@@ -195,7 +198,11 @@ namespace HeroesOfDragonland.Multiplayer
                     BowItemId = gear.GetItemId(EquipmentSlot.MainHand);
                 return;
             }
-            if (pressed) melee.RequestAttack(attack, facing);
+            if (pressed && !input.Block)
+            {
+                if (player.IsBot) melee.RequestAttack(attack, facing);
+                else melee.PlayerAttack(attack, facing);
+            }
         }
 
         private void PublishAcceptedAttack()
@@ -282,7 +289,11 @@ namespace HeroesOfDragonland.Multiplayer
             arts.Cancel(); melee.Cancel(); ResetBow(); Defense?.ResetState(); PublishDefense(); AttackBusy = false;
             ResetConnectionInput();
         }
-        internal void ResetConnectionInput() { presses.Reset(); parryPresses.Reset(); artPresses.Reset(); }
+        internal void ResetConnectionInput()
+        {
+            presses.Reset(); parryPresses.Reset(); artPresses.Reset();
+            melee?.DiscardBufferedAttack();
+        }
 
         internal void CancelForRespawn()
         {

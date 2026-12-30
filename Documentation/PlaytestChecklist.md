@@ -4,6 +4,8 @@ Windows x64 Development Build. Extract `Builds/HeroesOfDragonland-PlaytestAlpha-
 
 ## Session setup
 
+- [ ] Switch rapidly between Home, Settings, Play and Ranked at 1280×720 in Russian. Check focus, account level progress and provisional rating. Compare matches, wins and losses with the profile. For public 3v3 follow [the menu queue checks](MatchLifecycle.md#public-3v3-from-the-main-menu).
+
 - [ ] In the main menu, open Settings. Check Master, Music and Effects volume, mouse sensitivity, borderless fullscreen, VSync and 75% render scale. Close settings, restart the application and verify the values persisted.
 - [ ] The host enters a unique lobby name and selects **Create lobby**. Each tester enters the same name and selects **Join lobby**. Record host/client role, build date and map when reporting an issue.
 - [ ] Check alternating team assignment and three slots per side. Set Ready on every human. For fewer than six participants, enable **Allow short match** before readying up, or fill the open slots with bots. Both teams need avatars. The host starts when the lobby is ready.
@@ -15,7 +17,8 @@ Windows x64 Development Build. Extract `Builds/HeroesOfDragonland-PlaytestAlpha-
 - [ ] In the lobby check that I, K and the inventory/skill shortcuts cannot open gameplay windows. During play test both windows again. Verify volume changes through Settings → Audio and no standalone audio shortcut.
 - [ ] With default bindings, jump with Space and use left click for a light attack or bow shot. Check a short tap, held Space, repeat taps in the air, a low ceiling, a closed gate, death and reconnect on both peers. Verify a remapped jump in training and in a match.
 - [ ] Use R for heavy, Shift for dodge, right click for block and C for parry. Compare hit, stamina, stagger and recovery on host and client. Include an attempted hit through cover and an ally standing in reach.
-- [ ] Use middle mouse to acquire or release lock-on. Use Q/E to switch targets. Check camera and strafe direction, target loss on death or range, and acquisition around walls.
+- [ ] In training and online, tap attack in the final 120 ms of the restart delay. Tap roll shortly before recovery ends. Check that each action triggers once, costs stamina once and respects the recovery window. Release block and roll together. Open a menu or lose input before a buffered attack and check that it is discarded.
+- [ ] Use middle mouse to acquire or release lock-on. Use Q/E to acquire from idle and cycle in both directions past the last visible enemy. Check camera and strafe direction, target loss on death or range, and acquisition around walls.
 - [ ] Open the Skills panel with K. Learn and activate an available skill. Check resource cost, cooldown, target feedback and the effect from the other peer.
 - [ ] Clear an ordered set of camps, record XP and open a reward chest with F. Have two players try the same chest and verify a single valid claim. Open inventory with I, equip and remove loot, check stats and compare the visible weapon or armor on both peers. Allocate an earned progression point.
 - [ ] Fight the central boss after it appears. Observe targeting, attacks, phase change and reward. Verify the server owns enemy decisions, damage, loot and XP while remote clients display the outcomes.

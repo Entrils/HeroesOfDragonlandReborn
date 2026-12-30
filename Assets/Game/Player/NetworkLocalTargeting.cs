@@ -29,7 +29,7 @@ namespace HeroesOfDragonland.Multiplayer
         }
         private void Update()
         {
-            bool active = IsLocal && !stats.Dead && !Application.isBatchMode;
+            bool active = IsLocal && !stats.Dead && !Application.isBatchMode && NetworkMatch.AllowsGameplay(player.Runner);
             targetLock.enabled = active;
             if (!active) return;
             targetLock.SetViewCamera(Camera.main);

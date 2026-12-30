@@ -26,6 +26,11 @@ namespace HeroesOfDragonland.UI
         private readonly VisualElement screen, home, play, choices, frame;
         private readonly SettingsPage settingsPage;
         private readonly Label status, playerName, progress;
+        private readonly VisualElement xpFill;
+        private VisualElement entering, winTrack, winFill;
+        private float transitionStart;
+        private Label record;
+        private long shownMatches = -1;
         private long shownExperience = -1;
         private int shownLanguage = -1;
         private int shownRating, ratingLanguage = -1;
@@ -118,6 +123,10 @@ namespace HeroesOfDragonland.UI
             progress = Text("", "dl-menu-progress");
             identity.Add(playerName);
             identity.Add(progress);
+            var xpTrack = Element("dl-profile-track");
+            xpFill = Element("dl-profile-fill");
+            xpTrack.Add(xpFill);
+            identity.Add(xpTrack);
             profile.Add(identity);
             screen.Add(Text("v" + Application.version, "dl-menu-version"));
 
@@ -141,6 +150,8 @@ namespace HeroesOfDragonland.UI
         {
             bool wasVisible = screen.style.display.value != DisplayStyle.None;
             Display(screen, true);
+            if (!wasVisible) Reveal(showingPlay ? play : home);
+            AnimatePage();
             if (!wasVisible) (showingPlay ? tabs[mode] : playButton).schedule.Execute(() =>
             {
                 if (screen.style.display.value != DisplayStyle.None) (showingPlay ? tabs[mode] : playButton).Focus();
@@ -154,6 +165,7 @@ namespace HeroesOfDragonland.UI
                 shownExperience = account.Experience;
                 shownLanguage = L.Current;
                 var target = account.NextLevelExperience;
+                xpFill.style.width = Length.Percent(account.LevelFraction * 100);
                 progress.text = $"{L.Tr("Lvl")} {account.Level}   ·   {shownExperience}" +
                     (target.HasValue ? $" / {target.Value}" : "") + " XP";
             }
@@ -165,14 +177,40 @@ namespace HeroesOfDragonland.UI
             settings.SetEnabled(!busy);
             choices.SetEnabled(!busy);
             if (showingPlay && rating != null && (ratingLanguage != L.Current ||
-                shownRating != ranked.Rating || shownProvisional != ranked.Provisional))
+                shownRating != ranked.Rating || shownProvisional != ranked.Provisional || shownMatches != ranked.MatchesPlayed))
             {
                 ratingLanguage = L.Current;
                 shownRating = ranked.Rating;
                 shownProvisional = ranked.Provisional;
+                shownMatches = ranked.MatchesPlayed;
                 rating.text = L.Format("Rating {0}", ranked.Rating) +
                     (ranked.Provisional ? " · " + L.Tr("Provisional") : "");
+                record.text = L.Format("Matches {0} · Wins {1} · Losses {2}", ranked.MatchesPlayed, ranked.Wins, ranked.Losses);
+                Display(winTrack, ranked.MatchesPlayed > 0);
+                winFill.style.width = Length.Percent(100f * ranked.Wins / Math.Max(1L, ranked.MatchesPlayed));
             }
+        }
+
+        private void Reveal(VisualElement page)
+        {
+            if (entering != null)
+            {
+                entering.style.opacity = 1;
+                entering.style.translate = StyleKeyword.Null;
+            }
+            entering = page;
+            transitionStart = Time.unscaledTime;
+            AnimatePage();
+        }
+
+        private void AnimatePage()
+        {
+            if (entering == null) return;
+            float t = Mathf.Clamp01((Time.unscaledTime - transitionStart) / .18f);
+            float rest = (1 - t) * (1 - t) * (1 - t);
+            entering.style.opacity = 1 - .8f * rest;
+            entering.style.translate = new Translate(-14 * rest, 0);
+            if (t >= 1) entering = null;
         }
 
         private void ShowSettings(bool visible)
@@ -180,6 +218,7 @@ namespace HeroesOfDragonland.UI
             Display(home, !visible);
             Display(profile, !visible);
             Display(settingsPage, visible);
+            Reveal(visible ? settingsPage : home);
             PlayerBindings.SetSettingsOpen(visible);
             frame.EnableInClassList("dl-menu-with-settings", visible);
             if (visible) settingsPage.schedule.Execute(settingsPage.FocusTab);
@@ -193,6 +232,7 @@ namespace HeroesOfDragonland.UI
             Display(home, !value);
             Display(profile, !value);
             Display(play, value);
+            Reveal(value ? play : home);
             if (focus) (value ? tabs[mode] : playButton).Focus();
         }
 
@@ -204,10 +244,12 @@ namespace HeroesOfDragonland.UI
             rating = null;
             mode = index;
             choices.Clear();
+            if (focus) Reveal(choices);
             for (int i = 0; i < tabs.Length; i++) tabs[i].EnableInClassList("dl-menu-selected", i == mode);
             switch (mode)
             {
                 case 0:
+                    AddNote(L.Source("Defeat the enemy King"));
                     AddButton(choices, L.Source("Find match · 3v3"), actions.PlayUnranked, true);
 #if UNITY_EDITOR
                     if (actions.PlayLocal != null)
@@ -217,7 +259,16 @@ namespace HeroesOfDragonland.UI
                 case 1:
                     ratingLanguage = -1;
                     rating = Text("", "dl-menu-note");
-                    choices.Add(rating);
+                    var summary = Element("dl-rank-summary");
+                    rating.AddToClassList("dl-rank-value");
+                    summary.Add(rating);
+                    record = Text("", "dl-rank-record");
+                    summary.Add(record);
+                    winTrack = Element("dl-record-track");
+                    winFill = Element("dl-record-fill");
+                    winTrack.Add(winFill);
+                    summary.Add(winTrack);
+                    choices.Add(summary);
                     AddButton(choices, L.Source("Find ranked match · 3v3"), actions.PlayRanked, true);
                     AddNote(L.Source("Requires six human players"));
                     break;

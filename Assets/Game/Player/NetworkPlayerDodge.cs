@@ -28,6 +28,8 @@ namespace HeroesOfDragonland.Multiplayer
         private CharacterStats stats;
         private NetworkPlayerCombat combat;
         private readonly AttackPressSequence presses = new();
+        private CombatInputWindow roll;
+        private Vector3 pendingDirection;
         public DodgeDefinition Definition => definition;
         public float ActiveDuration => RollDuration;
         public float InvulnerabilityStartTime => definition.InvulnerabilityStartTime / definition.Duration * RollDuration;
@@ -47,10 +49,15 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (combat == null || !combat.IsAdmitted()) return;
             bool pressed = sampled && presses.TryRead(input.DodgePress, 0, out _);
-            if (!NetworkMatch.AllowsGameplay(Runner)) { Busy = false; return; }
-            if (!isActiveAndEnabled || stats.IsDead) { Busy = false; return; }
+            if (!NetworkMatch.AllowsGameplay(Runner) || !isActiveAndEnabled || stats.IsDead || definition == null)
+            { Busy = false; roll.Clear(); return; }
             if (Busy && Elapsed >= RollDuration + RollRecovery) Busy = false;
-            if (airborne || Busy || input.SuppressAttacks || (!pressed && !input.Dodge) || (combat.IsBusy && !combat.CanDodgeCancel) || combat.ActionsBlocked || definition == null) return;
+            if (airborne || input.SuppressAttacks || combat.ActionsBlocked) { roll.Clear(); return; }
+            bool request = pressed || (sampled && input.Dodge);
+            if (request) pendingDirection = move.sqrMagnitude > .0001f ? move.normalized
+                : (input.Facing.sqrMagnitude > .0001f ? -facing : facing);
+            float wait = Busy ? RollDuration + RollRecovery - Elapsed : combat.DodgeWait;
+            if (!roll.Tick(request, wait, Runner.DeltaTime) || Busy || (combat.IsBusy && !combat.CanDodgeCancel)) return;
             var rollModifiers = GetComponent<Equipment>()?.DodgeModifiers ?? WeightDodgeModifiers.Light;
             if (!stats.TrySpendStamina(definition.StaminaCost * Mathf.Max(0.01f, rollModifiers.stamina)
                 * stats.SkillCostMultiplier(SkillEffect.DodgeEfficiency))) return;
@@ -58,8 +65,7 @@ namespace HeroesOfDragonland.Multiplayer
             DistanceMultiplier = rollModifiers.distance;
             DurationMultiplier = rollModifiers.duration;
             RecoveryMultiplier = rollModifiers.recovery;
-            Direction = move.sqrMagnitude > 0.0001f ? move.normalized
-                : (input.Facing.sqrMagnitude > 0.0001f ? -facing : facing);
+            Direction = pendingDirection;
             Facing = facing;
             StartTick = Runner.Tick.Raw;
             DodgeSequence++;
@@ -67,12 +73,12 @@ namespace HeroesOfDragonland.Multiplayer
             GetComponent<AbilityCaster>()?.InterruptIf(CastInterruption.Dodge);
         }
 
-        internal void ResetConnectionInput() => presses.Reset();
+        internal void ResetConnectionInput() { presses.Reset(); roll.Clear(); }
 
-        internal void SuspendConnection() { if (Runner.IsServer && HasStateAuthority) Busy = false; }
+        internal void SuspendConnection() { if (Runner.IsServer && HasStateAuthority) { Busy = false; roll.Clear(); } }
         internal void CancelForRespawn()
         {
-            if (combat != null && combat.IsAdmitted()) Busy = false;
+            if (combat != null && combat.IsAdmitted()) { Busy = false; roll.Clear(); }
         }
 
         internal Vector3 StepDisplacement()

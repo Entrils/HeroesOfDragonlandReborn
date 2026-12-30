@@ -75,6 +75,14 @@ namespace HeroesOfDragonland.Profiles
             return currentLevel < levels.Length ? levels[currentLevel].TotalExperience : null;
         }
 
+        internal float LevelFraction(long experience)
+        {
+            int current = LevelFor(experience);
+            if (current >= levels.Length) return 1f;
+            long start = levels[current - 1].TotalExperience;
+            return Mathf.Clamp01((float)(experience - start) / (levels[current].TotalExperience - start));
+        }
+
         public int UnlockLevel(string cosmeticId)
         {
             for (int i = 0; i < levels.Length; i++)
@@ -110,6 +118,7 @@ namespace HeroesOfDragonland.Profiles
         public long Experience => data.experience;
         public int Level => definition != null ? definition.LevelFor(Experience) : 1;
         public long? NextLevelExperience => definition?.NextLevelExperience(Experience);
+        internal float LevelFraction => definition != null ? definition.LevelFraction(Experience) : 0f;
         public int UnlockLevel(string id) => definition != null ? definition.UnlockLevel(id) : 0;
         public IEnumerable<CosmeticDefinition> NextUnlocks => definition != null
             ? definition.UnlocksAt(Level + 1) : Array.Empty<CosmeticDefinition>();

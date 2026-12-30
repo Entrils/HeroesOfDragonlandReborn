@@ -460,6 +460,7 @@ Power Strike	Мощный удар	Wuchtschlag	Coup puissant	重击	Colpo potent
 Preparing lobby...	Подготовка лобби…	Lobby wird vorbereitet…	Préparation du salon…	正在准备大厅…	Preparazione della lobby…	로비 준비 중…
 Press a key or mouse button. Click this keycap again for LMB. Esc cancels.	Нажмите клавишу или кнопку мыши. Для ЛКМ нажмите на плашку ещё раз. Esc — отмена.	Drücke eine Taste oder Maustaste. Klicke erneut für die linke Maustaste. Esc bricht ab.	Appuyez sur une touche ou un bouton de la souris. Recliquez pour le clic gauche. Échap annule.	按下键盘键或鼠标键。再次点击此键帽可绑定左键，Esc 取消。	Premi un tasto o un pulsante del mouse. Fai di nuovo clic per assegnare il sinistro. Esc annulla.	키나 마우스 버튼을 누르세요. 다시 클릭하면 왼쪽 버튼이 지정됩니다. Esc로 취소합니다.
 Press {0} and spend one point on Vitality.	Нажмите {0} и потратьте одно очко на живучесть.	Drücke {0} und investiere einen Punkt in Vitalität.	Appuyez sur {0} et investissez un point en vitalité.	按下 {0}，分配 1 点到活力。	Premi {0} e investi un punto in Vitalità.	{0} 키를 누르고 활력에 포인트 1점을 투자하세요.
+Press {0} at your base to buy equipment.	На своей базе нажмите {0}, чтобы купить снаряжение.	Drücke in deiner Basis {0}, um Ausrüstung zu kaufen.	À votre base, appuyez sur {0} pour acheter de l’équipement.	在己方基地按 {0} 购买装备。	Alla tua base, premi {0} per acquistare equipaggiamento.	아군 기지에서 {0} 키를 눌러 장비를 구매하세요.
 Press {0} to open the bag and inspect the sword.	Нажмите {0}, откройте сумку и осмотрите меч.	Drücke {0}, öffne die Tasche und prüfe das Schwert.	Appuyez sur {0} pour ouvrir le sac et examiner l’épée.	按下 {0} 打开背包并查看剑。	Premi {0} per aprire la borsa ed esaminare la spada.	{0} 키로 가방을 열고 검을 확인하세요.
 Press {0}, learn Fire Projectile, then cast it.	Нажмите {0}, изучите «Огненный снаряд» и примените его.	Drücke {0}, lerne Feuerprojektil und setze es ein.	Appuyez sur {0}, apprenez Projectile de feu puis lancez-le.	按下 {0}，学习火焰弹并施放。	Premi {0}, apprendi Proiettile di fuoco e lancialo.	{0} 키를 눌러 화염 투사체를 배우고 시전하세요.
 Press {0}. Heavy attacks hit harder and use more stamina.	Нажмите {0}. Тяжёлые атаки наносят больше урона и расходуют больше выносливости.	Drücke {0}. Schwere Angriffe verursachen mehr Schaden und kosten mehr Ausdauer.	Appuyez sur {0}. Les attaques lourdes sont plus fortes et consomment plus d’endurance.	按下 {0}。重攻击伤害更高，也消耗更多耐力。	Premi {0}. Gli attacchi pesanti infliggono più danni e consumano più vigore.	{0} 키를 누르세요. 강공격은 피해량과 기력 소모가 높습니다.
@@ -503,6 +504,7 @@ Raven	Вороной	Rabenschwarz	Corbeau	鸦黑	Corvino	흑단
 Reach	Дальность	Reichweite	Portée	攻击距离	Portata	사거리
 Ready	Готов	Bereit	Prêt	就绪	Pronto	준비 완료
 Ready  {0} / 6	Готовы  {0} / 6	Bereit  {0} / 6	Prêts  {0} / 6	已就绪  {0} / 6	Pronti  {0} / 6	준비 완료  {0} / 6
+Ready check expired.	Время на подтверждение истекло.	Die Bereitschaftsabfrage ist abgelaufen.	Le délai de confirmation a expiré.	确认时间已过。	Tempo di conferma scaduto.	준비 확인 시간이 지났습니다.
 Reconnect to previous match	Вернуться в предыдущий матч	Erneut mit der letzten Partie verbinden	Se reconnecter à la partie précédente	重新连接上一局	Riconnettiti alla partita precedente	이전 경기 다시 연결
 Record playtest diagnostics	Записывать диагностику теста	Testdiagnose aufzeichnen	Enregistrer le diagnostic de test	记录测试诊断	Registra diagnostica del test	플레이 테스트 진단 기록
 Recover stamina	Восстановите выносливость	Erhole deine Ausdauer	Récupérer de l’endurance	恢复耐力	Recupera vigore	기력을 회복하세요
@@ -710,6 +712,7 @@ Voice is saved for future use.	Выбор голоса сохранится дл
 Voice language	Язык озвучки	Sprachausgabe	Langue des voix	配音语言	Lingua del doppiaggio	음성 언어
 Voice language is saved for future voice-over.	Язык озвучки сохраняется на будущее.	Die Sprache wird für die spätere Vertonung gespeichert.	La langue est enregistrée pour le futur doublage.	语音语言设置将保留，供将来推出配音时使用。	La lingua viene salvata per il doppiaggio futuro.	선택한 언어는 향후 음성 더빙을 위해 저장됩니다.
 Waiting for host to start.	Ожидание запуска организатором.	Warten, bis der Host startet.	En attente du lancement par l’hôte.	等待房主开始。	In attesa che l’host avvii la partita.	호스트가 시작할 때까지 기다리는 중입니다.
+Waiting for players…	Ждём остальных игроков…	Warten auf Mitspieler…	En attente des autres joueurs…	正在等待其他玩家…	In attesa degli altri giocatori…	다른 플레이어를 기다리는 중…
 Waiting for server...	Ждём ответа сервера…	Warte auf Server…	En attente du serveur…	等待服务器…	Attesa del server…	서버 응답 대기 중…
 War Banner	Знамя войны	Kriegsbanner	Bannière de guerre	战旗	Stendardo di guerra	전쟁 깃발
 Ward of White Ash	Щит Белого пепла	Schild der Weißen Asche	Bouclier des Cendres blanches	白烬盾牌	Scudo della Cenere Bianca	백색 재의 방패

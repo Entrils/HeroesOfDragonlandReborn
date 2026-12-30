@@ -104,7 +104,8 @@ namespace HeroesOfDragonland.Multiplayer
             Vector3 facing = input.Facing.sqrMagnitude > 0.0001f
                 ? new Vector3(input.Facing.x, 0, input.Facing.y).normalized
                 : direction.sqrMagnitude > 0.0001f ? direction.normalized : transform.forward;
-            // Dodge wins simultaneous idle requests; neither action interrupts the other.
+            // A guard release and a roll can arrive in the same input sample.
+            if (input.HasSample && !input.Block && combat.Blocking) combat.ReleaseGuard();
             if (dodge != null) dodge.TickIntent(input, direction, facing, input.HasSample, jump.Airborne);
             // Consume attack press counters even while dead/paused, so rejected input cannot replay after revival.
             combat.TickIntent(input, facing, dodge != null && dodge.Busy, input.HasSample);

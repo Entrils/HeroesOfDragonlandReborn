@@ -31,7 +31,7 @@ namespace HeroesOfDragonland.Player
             if (!isActiveAndEnabled) return;
             if (!ReferenceEquals(CurrentTarget, null) && !InRange(CurrentTarget)) Unlock();
             if (!acceptInput) return;
-            if (PlayerBindings.Pressed(PlayerControl.Lock)) Toggle();
+            if (PlayerBindings.Pressed(PlayerControl.Lock)) { Toggle(); return; }
             if (PlayerBindings.Pressed(PlayerControl.TargetLeft)) Switch(-1);
             else if (PlayerBindings.Pressed(PlayerControl.TargetRight)) Switch(1);
         }
@@ -54,7 +54,8 @@ namespace HeroesOfDragonland.Player
 
         public void Switch(int direction)
         {
-            if (!InRange(CurrentTarget) || viewCamera == null || direction == 0) return;
+            if (viewCamera == null || direction == 0) return;
+            if (!InRange(CurrentTarget)) { Unlock(); Toggle(); return; }
             Vector3 current = viewCamera.WorldToViewportPoint(CurrentTarget.AimPosition);
             float currentBearing = Bearing(CurrentTarget);
             float sign = Mathf.Sign(direction);
@@ -65,7 +66,8 @@ namespace HeroesOfDragonland.Player
                 if (candidate == CurrentTarget || !TryVisiblePoint(candidate, out var visible)) continue;
                 Vector3 point = viewCamera.WorldToViewportPoint(visible);
                 float horizontal = Mathf.DeltaAngle(currentBearing, Bearing(candidate)) * sign;
-                if (horizontal <= .5f) continue;
+                // Continue from the far edge when no visible target remains on this side.
+                if (horizontal <= .5f) horizontal += 360f;
                 float vertical = Mathf.Abs(Mathf.Clamp01(point.y) - Mathf.Clamp01(current.y));
                 float score = horizontal + vertical * 20f;
                 if (best == null || score < bestScore || (Mathf.Approximately(score, bestScore) && EntityId.ToULong(candidate.GetEntityId()) < EntityId.ToULong(best.GetEntityId())))

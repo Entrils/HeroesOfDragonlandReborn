@@ -71,7 +71,7 @@ def stride(name,t,s):
     phase=(t-(.04 if s<0 else .54))%1
     duration=FRAMES[name]/FPS
     speed=V((vx,vy,0))*duration
-    pos=V((s*(.298 if vx else .106 if running else .128),-s*.04 if vx else -.052 if running else -.024 if vy>0 else 0,.12))
+    pos=V((s*(.298 if vx else .097 if running else .128),-s*.04 if vx else -.034 if running else -.024 if vy>0 else 0,.12))
     if phase<stance:
         travel=stance*.5-phase
         lift=0
@@ -88,9 +88,10 @@ def stride(name,t,s):
         if vx:
             travel+=.027*sin(tau*u)*sin(tau/2*u)
         if running:
-            travel-=.078*sin(tau/2*u)**2
-            lift*=.79+.16*sin(tau*u)
-        pitch=0 if vx else curve(u,[(0,-22 if running else -13),(.30,-57 if running else -26),
+            # Recover heel quickly behind the thigh, drive knee, then reach for contact.
+            travel+=curve(u,[(0,0),(.25,-.067),(.51,-.034),(.78,.018),(1,0)])[0]
+            lift=curve(u,[(0,0),(.16,.131),(.34,.284),(.54,.229),(.83,.065),(1,0)])[0]
+        pitch=0 if vx else curve(u,[(0,-22 if running else -13),(.30,-65 if running else -26),
                                     (.82,10),(1,7)])[0]*(1 if vy>0 else -1)
     pos+=speed*travel
     # Pivot about the boot sole, including heel strike and toe-off.
@@ -116,19 +117,19 @@ def body(name,t):
         p=w-tau*(.04+stance*.5)
         beat=cos(2*p-.28)
         swing=sin(p)
-        hip=V((-(.026 if run else .018 if side else .047)*cos(p-.13),0,
-               (.826-.039*beat if run else .85+.022*beat if not side else .814-.017*beat)))
+        hip=V((-(.033 if run else .018 if side else .047)*cos(p-.13),0,
+               (.846-.042*beat if run else .85+.022*beat if not side else .814-.017*beat)))
         feet={s:stride(name,t,s) for _,s in SIDES}
         drive=swing*(1 if vy>=0 else -1)
-        pelvis_yaw=(11 if run else 7)*drive if not side else -vx*3
-        twist=(-13 if run else -8)*drive if not side else vx*5+4*swing
-        lean=(19+3*beat if run else 9+1.6*beat if vy>0 else 6+1.5*beat)
+        pelvis_yaw=(13 if run else 7)*drive if not side else -vx*3
+        twist=-16*sin(p-.18) if run else -8*drive if not side else vx*5+4*swing
+        lean=(15+2.7*cos(2*p-.56) if run else 9+1.6*beat if vy>0 else 6+1.5*beat)
         roll=(3 if run else 4)*cos(p-.4)+vx*2
         swing_arm=sin(p-.32)*(1 if vy>=0 else -1)
-        raise_r=-10-(32 if run else 10 if side else 22)*swing_arm
-        raise_l=-6+(39 if run else 13 if side else 27)*swing_arm
-        bend=(74 if run else 46 if side else 32)-12*swing_arm
-        elbow_l=(88 if run else 54 if side else 37)+14*swing_arm
+        raise_r=-10-(38 if run else 10 if side else 22)*swing_arm
+        raise_l=-6+(42 if run else 13 if side else 27)*swing_arm
+        bend=(78-17*sin(p-.59)) if run else (46 if side else 32)-12*swing_arm
+        elbow_l=(84+17*sin(p-.59)) if run else (54 if side else 37)+14*swing_arm
         spread=17+3*cos(2*p-.68)
         wrist=-7+5*sin(p-.65)
     elif name in ('Idle','Block'):
@@ -159,9 +160,12 @@ def body(name,t):
     elif name in ('Jump','Fall','Land','HitReaction','Stagger'):
         # Hip drop, forward hinge, shoulder turn, lateral load, arm drive.
         keys={
-            'Jump':[(0,0,0,0,0,0),(.22,.115,18,-6,-.02,-29),(.56,-.025,-4,4,0,42),(1,.04,7,9,.01,26)],
-            'Land':[(0,.05,8,4,0,21),(.36,.175,30,0,-.02,-25),(.71,.06,14,-4,0,-14),(1,0,0,0,0,0)],
-            'HitReaction':[(0,0,0,0,0,0),(.23,.016,-23,-16,.03,14),(.56,.055,-7,-9,.02,4),(1,0,0,0,0,0)],
+            'Jump':[(0,.055,12,-7,-.015,-19),(.17,-.018,3,-4,-.01,8),
+                    (.45,-.04,-6,9,0,46),(.76,.032,5,12,.013,32),(1,.04,7,9,.01,26)],
+            'Land':[(0,.04,7,9,.01,26),(.25,.189,24,-3,-.03,-9),
+                    (.42,.196,29,-7,-.035,-24),(.77,.035,8,-2,-.01,-16),(1,0,0,0,0,0)],
+            'HitReaction':[(0,0,0,0,0,0),(.13,.01,-12,-12,.014,7),(.27,.025,-24,-23,.041,17),
+                           (.48,.061,-10,-14,.02,6),(.72,.033,6,5,-.009,-7),(1,0,0,0,0,0)],
             'Stagger':[(0,0,0,0,0,0),(.14,.05,-25,18,-.035,29),(.37,.164,18,7,.036,-24),
                        (.54,.19,31,-8,.065,-20),(.80,.083,15,-5,.015,2),(1,0,0,0,0,0)]}
         drop,hinge,twist,shift,drive=(.04,7+2*breath,9,.01,26+4*breath) if name=='Fall' else curve(t,keys[name])
@@ -174,9 +178,19 @@ def body(name,t):
         left_spread+=abs(drive)*.75
         bend+=abs(hinge)*.7
         if name in ('Fall','Jump','Land'):
-            f=1 if name=='Fall' else ease(t,.37,.94) if name=='Jump' else 1-ease(t,0,.32)
+            f=1 if name=='Fall' else ease(t,.06,.64) if name=='Jump' else 1-ease(t,0,.24)
+            drive_knee=sin(t*tau/2)**2 if name=='Jump' else 0
+            raise_r+=17*drive_knee
+            raise_l-=31*drive_knee
+            bend+=23*drive_knee
             for s in (-1,1):
-                feet[s]=(feet[s][0]+V((0,-s*.138*f,(.21 if s<0 else .138)*f)),-24*f)
+                step=-s*(.15*f+.107*drive_knee)
+                lift=(.18 if s<0 else .114)*f+(.15 if s<0 else .10)*drive_knee
+                feet[s]=(feet[s][0]+V((0,step,lift)),-18*f-(5 if s<0 else 29)*drive_knee)
+        if name=='HitReaction':
+            raise_l+=18*ease(t,.04,.24)*(1-ease(t,.31,.8))
+            elbow_l+=27*ease(t,.08,.32)*(1-ease(t,.35,.85))
+            wrist-=12*ease(t,.12,.34)*(1-ease(t,.37,.87))
         if name=='Stagger':
             for s in (-1,1):
                 a,b=(.17,.68) if s<0 else (.28,.89)
@@ -323,10 +337,13 @@ def bake(rig,name):
         bone.rotation_mode='QUATERNION'
         q=[frame[1][bone.name] for frame in frames]
         for i in range(1,len(q)):
-            q[i].make_compatible(q[i-1])
+            # Flip sign only. Repeated make_compatible calls can accumulate
+            # conversion error on the small rotations of a breathing loop.
+            if q[i].dot(q[i-1])<0:
+                q[i].negate()
             max_step=max(max_step,(q[i].rotation_difference(q[i-1]).angle*360/tau,bone.name,i))
         if name in LOOPS:
-            assert abs(q[-1].dot(q[0]))>.99999
+            assert abs(q[-1].dot(q[0]))>.99999,(name,bone.name,q[-1],q[0])
         curves[bone.path_from_id('rotation_quaternion')]=q
     hips=rig.data.bones['Hips']
     loc=[hips.matrix_local.to_quaternion().inverted()@(pos-hips.head_local) for pos,_ in frames]
@@ -355,7 +372,10 @@ def main():
     track=rig.animation_data_create()
     for p in rig.pose.bones:
         p.matrix_basis=Matrix.Identity(4)
-    selected=['Dodge'] if '--dodge-only' in sys.argv else list(FRAMES)
+    selected=[name for name in FRAMES if '--only' in sys.argv and name in sys.argv[sys.argv.index('--only')+1:]]
+    if '--only' in sys.argv and not selected:
+        raise ValueError('Specify at least one motion name after --only')
+    selected=selected or (['Dodge'] if '--dodge-only' in sys.argv else list(FRAMES))
     actions={name:bake(rig,name) for name in selected}
     def activate(name):
         track.action=actions[name]
@@ -369,7 +389,7 @@ def main():
     OUT.mkdir(parents=True,exist_ok=True)
     # Store a compact editable action library. The original .blend remains untouched.
     library=OUT/'BorderScout60.blend'
-    if '--dodge-only' in sys.argv:
+    if len(selected)<len(FRAMES):
         with bpy.data.libraries.load(str(library)) as (src,dst):
             dst.actions=['AN_BorderScout60_'+name for name in FRAMES if name not in selected]
         assert all(dst.actions)

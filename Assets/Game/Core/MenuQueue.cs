@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Fusion;
 using Fusion.Sockets;
+using HeroesOfDragonland.Audio;
 using HeroesOfDragonland.Platform;
 using HeroesOfDragonland.Player;
 using HeroesOfDragonland.UI;
@@ -16,7 +17,7 @@ namespace HeroesOfDragonland.Multiplayer
     // sender can accept its slot and later acknowledge its local scene.
     internal sealed class MenuQueue : MonoBehaviour, INetworkRunnerCallbacks
     {
-        internal const string Suffix = "-ready";
+        internal const string Suffix = "-ready2";
         private const int Channel = 0x48445251;
         private readonly QueueRoster roster = new();
         private readonly byte[] token = new byte[32];
@@ -31,7 +32,11 @@ namespace HeroesOfDragonland.Multiplayer
         private Action<string, bool> onExit;
         private bool connecting, stopping, lost, dirty, started, acknowledged, retryJoin;
         private int sequence, submitted = -1;
-        private double began, deadline, completed;
+        private double began, deadline, completed, readyUntil, freezeStarted, connectedAt;
+        private AudioSource bell;
+        private AudioClip chime;
+        private bool notifyFound, joinTimedOut;
+        private int evictedGeneration = -1;
         private static double Now => Time.realtimeSinceStartupAsDouble;
 
         internal static MenuQueue Begin(OnlineSessionKind kind, UnityEngine.UIElements.PanelSettings panel,
@@ -42,7 +47,14 @@ namespace HeroesOfDragonland.Multiplayer
             var queue = root.AddComponent<MenuQueue>();
             queue.kind = kind;
             queue.onExit = onExit;
-            queue.view = new QueueView(root, panel, kind, queue.Accept, queue.Cancel);
+            if (!Application.isBatchMode)
+            {
+                queue.bell = root.AddComponent<AudioSource>();
+                queue.bell.playOnAwake = false;
+                queue.bell.spatialBlend = 0;
+                queue.bell.clip = queue.chime = QueueChime.Create();
+                queue.view = new QueueView(root, panel, kind, queue.Accept, queue.Cancel);
+            }
             queue.began = Now;
             _ = queue.Connect();
             return queue;
@@ -78,6 +90,7 @@ namespace HeroesOfDragonland.Multiplayer
                         or ShutdownReason.GameNotFound or ShutdownReason.ConnectionRefused;
                 }
                 lost |= !result.Ok;
+                connectedAt = Now;
             }
             catch (Exception e)
             {
@@ -95,7 +108,7 @@ namespace HeroesOfDragonland.Multiplayer
 
         private void Accept()
         {
-            if (state == null || state.members.Length != QueueRoster.Size || state.Loading ||
+            if (state == null || !state.Confirming || Now >= readyUntil ||
                 submitted == state.generation || stopping || lost || runner == null || !runner.IsRunning) return;
             submitted = state.generation;
             string name = ScoreboardRules.Nickname(GamePlatform.DisplayName);
@@ -149,6 +162,14 @@ namespace HeroesOfDragonland.Multiplayer
 
         private void Apply(QueueSnapshot next)
         {
+            if (next.Confirming)
+            {
+                bool fresh = state == null || state.generation != next.generation;
+                double limit = runner.IsServer ? roster.Deadline : Now + next.remaining;
+                readyUntil = fresh ? limit : Math.Min(readyUntil, limit);
+                notifyFound |= fresh;
+            }
+            else notifyFound = false;
             if (next.Loading)
             {
                 double limit = Now + next.remaining;
@@ -167,21 +188,68 @@ namespace HeroesOfDragonland.Multiplayer
 
         private void Advance()
         {
-            if (connecting) { view.Search(null, false, Now - began); return; }
+            if (connecting)
+            {
+                view?.Search(null, false, Now - began);
+                if (Now - began > 45 && !cancellation.IsCancellationRequested)
+                {
+                    joinTimedOut = true;
+                    cancellation.Cancel();
+                }
+                return;
+            }
             if (cancellation.IsCancellationRequested) { _ = Stop(false); return; }
-            if (lost || runner == null || !runner.IsRunning) { _ = Stop(retryJoin || state != null); return; }
+            if (lost || runner == null || !runner.IsRunning)
+            {
+                bool missed = state?.Confirming == true && submitted != state.generation && Now >= readyUntil - 1;
+                _ = Stop(!missed && (retryJoin || state != null), missed);
+                return;
+            }
             if (runner.IsServer && dirty) Publish();
+            if (state == null && Now - connectedAt > 12) { _ = Stop(true); return; }
+            if (state?.Confirming == true)
+            {
+                if (notifyFound && bell != null) QueueChime.Play(bell);
+                notifyFound = false;
+                bool responded = submitted == state.generation;
+                // Only the host expires the roster. A client that has already
+                // accepted waits for the final snapshot even at the deadline.
+                if (runner.IsServer && roster.ReadyExpired(Now) && responded && evictedGeneration != state.generation)
+                {
+                    // Keep the five remaining peers together, even if a silent
+                    // client never calls Cancel. Never mutate ActivePlayers in place.
+                    evictedGeneration = state.generation;
+                    var missing = new List<PlayerRef>();
+                    foreach (var peer in runner.ActivePlayers)
+                    {
+                        int index = Array.IndexOf(state.members, peer.RawEncoded);
+                        if (peer != runner.LocalPlayer && index >= 0 && string.IsNullOrEmpty(state.names[index]))
+                            missing.Add(peer);
+                    }
+                    foreach (var peer in missing) runner.Disconnect(peer);
+                    return;
+                }
+                if (Now >= readyUntil + (responded ? 3 : 0))
+                {
+                    _ = Stop(responded, !responded);
+                    return;
+                }
+            }
             var match = battlefield != null ? battlefield.GetComponent<NetworkFortressSpawner>()?.Match : null;
 #if UNITY_EDITOR || DEBUG
             if (MenuQueueProbe.Selection != null && state != null)
             {
                 MenuQueueProbe.Observe(kind, state, match);
-                if (state.members.Length == QueueRoster.Size && !state.Loading) Accept();
+                if (state.Confirming)
+                {
+                    if (MenuQueueProbe.Decline && state.accepted == QueueRoster.Size - 1) Cancel();
+                    else if (!MenuQueueProbe.SkipReady) Accept();
+                }
             }
 #endif
             if (state == null || !state.Loading)
             {
-                view.Search(state, state != null && submitted == state.generation, Now - began);
+                view?.Search(state, state != null && submitted == state.generation, Now - began, readyUntil - Now);
                 return;
             }
 
@@ -189,7 +257,7 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 if (match.State == MatchPhase.Playing)
                 {
-                    battlefield.QueueIntro = false;
+                    battlefield.EnterQueueGameplay();
                     gate?.SetBlocked(this, false);
                     runner.RemoveCallbacks(this);
                     stopping = true;
@@ -200,7 +268,9 @@ namespace HeroesOfDragonland.Multiplayer
                 { _ = Stop(true); return; }
                 if (match.State == MatchPhase.Starting)
                 {
-                    view.Freeze(match.SecondsRemaining);
+                    if (freezeStarted == 0) freezeStarted = Now;
+                    if (Now - freezeStarted > QueueRoster.FreezeSeconds + 15) { _ = Stop(true); return; }
+                    view?.Freeze(match.SecondsRemaining);
                     return;
                 }
             }
@@ -212,12 +282,12 @@ namespace HeroesOfDragonland.Multiplayer
 
             if (scene == null)
             {
-                view.Load(state, deadline - Now, false, 0);
+                view?.Load(state, deadline - Now, false, 0, runner.LocalPlayer.RawEncoded);
                 scene = MenuSessionRoute.EnterQueue(Attach);
                 if (scene == null) _ = Stop(true);
                 return;
             }
-            view.Load(state, deadline - Now, battlefield != null, scene.progress);
+            view?.Load(state, deadline - Now, battlefield != null, scene.progress, runner.LocalPlayer.RawEncoded);
             if (battlefield == null) return;
             if (!acknowledged)
             {
@@ -248,7 +318,7 @@ namespace HeroesOfDragonland.Multiplayer
             return Task.CompletedTask;
         }
 
-        private async Task Stop(bool retry)
+        private async Task Stop(bool retry, bool missed = false)
         {
             if (stopping) return;
             stopping = true;
@@ -263,17 +333,27 @@ namespace HeroesOfDragonland.Multiplayer
             while (MenuSessionRoute.Loading && Application.isPlaying) await Task.Yield();
             if (this == null || !Application.isPlaying) return;
             if (MenuSessionRoute.AtMenu)
-                onExit?.Invoke(!retry && !cancellation.IsCancellationRequested ? L.Tr("Could not connect to Photon. Check your internet connection and DNS, then retry.") : "", retry);
+            {
+#if UNITY_EDITOR || DEBUG
+                MenuQueueProbe.Exit(missed, cancellation.IsCancellationRequested);
+#endif
+                onExit?.Invoke(missed ? L.Tr("Ready check expired.") :
+                    !retry && (joinTimedOut || !cancellation.IsCancellationRequested) ? L.Tr("Could not connect to Photon. Check your internet connection and DNS, then retry.") : "", retry);
+            }
             else MenuSessionRoute.RestartQueue(kind);
             Destroy(gameObject);
         }
 
-        private void OnDestroy() => cancellation.Dispose();
+        private void OnDestroy()
+        {
+            if (chime != null) Destroy(chime);
+            cancellation.Dispose();
+        }
 
         public void OnPlayerJoined(NetworkRunner source, PlayerRef player)
         {
             if (source != runner || !source.IsServer || stopping) return;
-            dirty |= roster.Change(player.RawEncoded, true);
+            dirty |= roster.Change(player.RawEncoded, true, Now);
         }
         public void OnPlayerLeft(NetworkRunner source, PlayerRef player)
         {
@@ -284,7 +364,7 @@ namespace HeroesOfDragonland.Multiplayer
                 if (match == null || match.Object == null || !match.Object.IsValid || match.State != MatchPhase.Playing)
                     lost = true;
             }
-            else dirty |= roster.Change(player.RawEncoded, false);
+            else dirty |= roster.Change(player.RawEncoded, false, Now);
         }
         public void OnConnectRequest(NetworkRunner source, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token)
         {

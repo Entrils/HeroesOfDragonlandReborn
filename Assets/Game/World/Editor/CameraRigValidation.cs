@@ -109,6 +109,10 @@ namespace HeroesOfDragonland.World.Editor
                 Check(lockOn.CurrentTarget == center, "switch right returns to nearest target");
                 lockOn.Switch(1);
                 Check(lockOn.CurrentTarget == right, "switch right reaches the next target");
+                lockOn.Switch(1);
+                Check(lockOn.CurrentTarget == left, "switch right wraps to the leftmost visible target");
+                lockOn.Switch(-1);
+                Check(lockOn.CurrentTarget == right, "switch left wraps to the rightmost visible target");
                 lockOn.Unlock();
                 center.gameObject.SetActive(false);
                 left.gameObject.SetActive(false);

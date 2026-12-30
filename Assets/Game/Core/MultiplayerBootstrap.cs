@@ -24,8 +24,8 @@ namespace HeroesOfDragonland.Multiplayer
         private byte[] connectionToken;
         private bool clientSession, everConnected, intentionalDisconnect, cancelRequested, reconnectLoop;
         private bool reconnectEligible = true, lobbyAdvertised;
-        private int reconnectEpoch, observedServerTick;
-        private float lastServerProgress;
+        private int reconnectEpoch;
+        private ServerTickWatchdog serverTicks;
         private TaskCompletionSource<bool> leaveAcknowledged;
         private System.Threading.CancellationTokenSource joinCancellation;
         internal void ConfirmLeave() => leaveAcknowledged?.TrySetResult(true);
@@ -214,12 +214,15 @@ namespace HeroesOfDragonland.Multiplayer
             busy = true;
             joinCancellation?.Dispose();
             joinCancellation = new System.Threading.CancellationTokenSource();
+            // Three attempts plus their backoff must fit the 90s reservation.
+            if (resuming) joinCancellation.CancelAfter(TimeSpan.FromSeconds(16));
             cancelRequested = false;
             intentionalDisconnect = false;
             clientSession = mode == GameMode.Client || searching;
             SessionKind = kind;
             if (!resuming)
             {
+                MenuMatch = QueueIntro = false;
                 everConnected = false;
                 reconnectEligible = GetComponent<NetworkFortressSpawner>() == null;
                 lobbyAdvertised = searching;
@@ -279,8 +282,7 @@ namespace HeroesOfDragonland.Multiplayer
                     clientSession = !runner.IsServer && (mode == GameMode.Client || searching);
                     if (clientSession) SessionId = null;
                     everConnected = true;
-                    lastServerProgress = Time.realtimeSinceStartup;
-                    observedServerTick = runner.LatestServerTick;
+                    serverTicks.Reset(runner.LatestServerTick, Time.realtimeSinceStartupAsDouble);
                     if (SessionStarted != null) foreach (Action<NetworkRunner> handler in SessionStarted.GetInvocationList())
                         try { handler(runner); } catch (Exception e) { Debug.LogException(e, this); throw; }
                     SetConnectionState(NetworkConnectionState.Connected, resuming ? "Reconnected to the match."
@@ -323,10 +325,16 @@ namespace HeroesOfDragonland.Multiplayer
             connectionToken = token;
             everConnected = true;
             reconnectEligible = false;
-            lastServerProgress = Time.realtimeSinceStartup;
-            observedServerTick = runner.LatestServerTick;
+            serverTicks.Reset(runner.LatestServerTick, Time.realtimeSinceStartupAsDouble);
             SetConnectionState(NetworkConnectionState.Connected);
             if (clientSession) SessionStarted?.Invoke(runner);
+        }
+
+        internal void EnterQueueGameplay()
+        {
+            QueueIntro = false;
+            reconnectEligible = clientSession;
+            serverTicks.Reset(runner.LatestServerTick, Time.realtimeSinceStartupAsDouble);
         }
 
         internal void StartQueueWorld(int[] members)
@@ -433,24 +441,29 @@ namespace HeroesOfDragonland.Multiplayer
                     else _ = ReleaseDisconnectedLobby();
                 }
             }
-            if (Running && clientSession && !busy && !connectionLost && !reconnectLoop)
+            if (Running && clientSession && !busy && !connectionLost && !reconnectLoop && !QueueIntro)
             {
                 var match = GetComponent<NetworkFortressSpawner>()?.Match;
                 if (match != null && match.Object != null && match.Object.IsValid)
                     reconnectEligible = match.State == MatchPhase.Playing;
-                int tick = runner.LatestServerTick;
-                if (tick != observedServerTick)
+                var signal = serverTicks.Observe(runner.LatestServerTick, Time.realtimeSinceStartupAsDouble);
+                if (signal == NetworkConnectionState.Connected && ConnectionState == NetworkConnectionState.Interrupted)
+                    SetConnectionState(NetworkConnectionState.Connected, "Connection restored.");
+                else if (signal == NetworkConnectionState.ConnectionLost && !intentionalDisconnect)
                 {
-                    observedServerTick = tick; lastServerProgress = Time.realtimeSinceStartup;
-                    if (ConnectionState == NetworkConnectionState.Interrupted) SetConnectionState(NetworkConnectionState.Connected, "Connection restored.");
+                    // The transport can stay open while simulation snapshots stop.
+                    // Use the ordinary recovery path outside Fusion callbacks.
+                    connectionLost = true;
+                    SetConnectionState(NetworkConnectionState.ConnectionLost);
                 }
-                else if (Time.realtimeSinceStartup - lastServerProgress > 3 && ConnectionState == NetworkConnectionState.Connected)
+                else if (signal == NetworkConnectionState.Interrupted && ConnectionState == NetworkConnectionState.Connected)
                     SetConnectionState(NetworkConnectionState.Interrupted);
             }
             if (Running && runner.IsServer && OnlineMatchmaking.IsQueue(SessionKind) && runner.SessionInfo.IsValid
                 && runner.SessionInfo.IsVisible != lobbyAdvertised) runner.SessionInfo.IsVisible = lobbyAdvertised;
             GetComponent<HeroesOfDragonland.Player.LocalGameplayInputGate>()?.SetBlocked(this,
-                ConnectionState == NetworkConnectionState.Interrupted || ConnectionState == NetworkConnectionState.Reconnecting);
+                connectionLost || reconnectLoop || ConnectionState == NetworkConnectionState.Interrupted ||
+                ConnectionState == NetworkConnectionState.Reconnecting);
             if (Running && runner.IsServer) reconnects.Expire(runner, roster);
             CaptureAttackPresses();
             if (runner == null || !runner.IsServer || pendingSpawns.Count == 0 || Time.unscaledTime < nextSpawnRetry) return;
@@ -501,6 +514,8 @@ namespace HeroesOfDragonland.Multiplayer
         public void OnPlayerJoined(NetworkRunner source, PlayerRef player)
         {
             if (source != runner || !source.IsServer || players.ContainsKey(player)) return;
+            // AttachQueue can receive callbacks before StartQueueWorld seeds the teams.
+            if (MenuMatch && QueueIntro && roster.Count == 0) return;
 #if UNITY_EDITOR || DEBUG
             if (SimulationSpectator && player == source.LocalPlayer) { pendingSpawns.Remove(player); return; }
 #endif
@@ -509,7 +524,8 @@ namespace HeroesOfDragonland.Multiplayer
             if (!active) { pendingSpawns.Remove(player); return; }
             byte[] token = source.GetPlayerConnectionToken(player);
             if (reconnects.IsDuplicate(token, player)) { source.Disconnect(player); return; }
-            if (reconnects.TryResume(token, player, out var previousOwner, out var resumed))
+            if (GetComponent<NetworkFortressSpawner>()?.Match is { Object: { IsValid: true }, State: MatchPhase.Playing }
+                && reconnects.TryResume(token, player, out var previousOwner, out var resumed))
             {
                 if (!roster.Transfer(previousOwner.RawEncoded, player.RawEncoded))
                 { reconnects.Forget(player); roster.Remove(previousOwner.RawEncoded); source.Despawn(resumed); source.Disconnect(player); return; }
@@ -525,6 +541,8 @@ namespace HeroesOfDragonland.Multiplayer
                 Debug.Log("[Resilience] Resumed reserved avatar " + resumed.Id + " owner=" + player);
                 return;
             }
+            if (MenuMatch && !roster.TryGetTeam(player.RawEncoded, out _))
+            { source.Disconnect(player); return; }
             if (!pendingSpawns.Contains(player) && GetComponent<NetworkFortressSpawner>()?.Match is { } activeMatch
                 && activeMatch.State != MatchPhase.Lobby && activeMatch.State != MatchPhase.Boot)
             { source.Disconnect(player); return; }
