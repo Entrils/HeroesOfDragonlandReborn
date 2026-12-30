@@ -27,7 +27,7 @@ namespace HeroesOfDragonland.UI
             amount.style.marginLeft = 6;
             gain.style.marginLeft = 10;
             amount.style.unityFontStyleAndWeight = gain.style.unityFontStyleAndWeight = FontStyle.Bold;
-            gain.style.color = new Color32(255, 219, 92, 255);
+            gain.style.color = (Color)new Color32(255, 219, 92, 255);
             Add(amount);
             Add(gain);
         }

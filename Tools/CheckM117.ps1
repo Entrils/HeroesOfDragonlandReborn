@@ -19,6 +19,7 @@ namespace HeroesOfDragonland.Items
     internal class ItemDefinition
     {
         internal int Enchantment, Value;
+        internal bool IsQuiver;
         internal ItemRarity Rarity;
         internal EquipmentSlot EquipmentSlot;
         internal ItemCategory Category;
@@ -51,17 +52,17 @@ namespace HeroesOfDragonland.InventorySystem
     {
         private static void Check(bool ok, string label)
         { if (!ok) throw new Exception(label); }
-        public static bool CheckItem(int category, int rarity, int slot, int value)
+        public static int CheckItem(int category, int rarity, int slot, int value, bool quiver)
         {
             var item = new ItemDefinition { Category = (ItemCategory)category, Rarity = (ItemRarity)rarity,
-                EquipmentSlot = (EquipmentSlot)slot, Value = value };
+                EquipmentSlot = (EquipmentSlot)slot, Value = value, IsQuiver = quiver };
             int price = BaseShop.Price(item);
-            Check(price > 0 && BaseShop.Resale(item) > 0 && BaseShop.Resale(item) == price / 2, "catalog price");
+            Check(price > 0 && BaseShop.Resale(item) > 0 && BaseShop.Resale(item) == Math.Min(100, price / 2), "catalog price");
             bool listed = BaseShop.Stocks(item);
             Check(listed == (category == 2 || category == 4 || (slot != 0 && rarity <= 1)), "stock limits");
             item.Enchantment = 1;
             Check(!BaseShop.Stocks(item), "no generated variants for purchase");
-            return listed;
+            return listed ? price : 0;
         }
         public static void Run()
         {
@@ -86,7 +87,7 @@ namespace HeroesOfDragonland.InventorySystem
             bag.Entry.Rarity = ItemRarity.Legendary;
             bag.Entry.Value = 1001;
             Check(BaseShop.Trade(bag, -1, "test", 5000, save) == TradeResult.NotForSale, "loot-only weapon");
-            Check(BaseShop.Trade(bag, 0, "test", gold, save) == TradeResult.Sold && gold == 570, "resale rounded down");
+            Check(BaseShop.Trade(bag, 0, "test", gold, save) == TradeResult.Sold && gold == 170, "loot resale cap");
             Check(BaseShop.Trade(bag, 0, "test", gold, save) == TradeResult.Stale && commits == 4, "cannot sell empty slot");
         }
     }
@@ -102,6 +103,7 @@ foreach ($entry in [regex]::Matches($catalog, '(?m)^  - \{fileID: 11400000, guid
 }
 $total = $ids.Count
 $listed = 0
+$offers = @{}
 foreach ($asset in Get-ChildItem (Join-Path $root 'Data') -Recurse -Filter '*.asset') {
     $data = Get-Content -Raw -Encoding UTF8 -LiteralPath $asset.FullName
     $id = [regex]::Match($data, '(?m)^  id: ([0-9a-f]{32})').Groups[1].Value
@@ -112,7 +114,8 @@ foreach ($asset in Get-ChildItem (Join-Path $root 'Data') -Recurse -Filter '*.as
         $fields[$number.Groups[1].Value] = [int]$number.Groups[2].Value
     }
     if ($fields.Count -ne 4) { throw "Missing item data $id" }
-    if ([HeroesOfDragonland.InventorySystem.ShopChecks]::CheckItem($fields.category, $fields.rarity, $fields.equipmentSlot, $fields.value)) { $listed++ }
+    $price = [HeroesOfDragonland.InventorySystem.ShopChecks]::CheckItem($fields.category, $fields.rarity, $fields.equipmentSlot, $fields.value, ($data -match '(?m)^  isQuiver: 1\r?$'))
+    if ($price -gt 0) { $listed++; $offers.Add($asset.BaseName, $price) }
     $ids.Remove($id)
 }
 if ($ids.Count -gt 0 -or $listed -eq 0) { throw "Missing catalog assets: $($ids.Keys)" }

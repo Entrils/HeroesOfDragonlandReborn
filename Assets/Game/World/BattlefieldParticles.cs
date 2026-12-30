@@ -7,14 +7,12 @@ namespace HeroesOfDragonland.World
     // One static batch. The shader handles wind, lifetime, flutter and distance fading.
     internal sealed class BattlefieldParticles : System.IDisposable
     {
-        private enum Kind { Pollen, Leaf, Dust, Ash, Spark, Mist, Wisp, Rook }
+        private enum Kind { Pollen, Leaf, Dust, Ash, Spark, Mist, Wisp, Rook, Butterfly, Firefly }
         private readonly Material material;
         private readonly Mesh mesh;
         private readonly RenderParams render;
 
         private const float LandscapeScale = 1.25f;
-        internal static Vector3 Gate(int i) => new((i < 2 ? -23.02f : 23.02f) * LandscapeScale, 2.45f,
-            (i % 2 == 0 ? 3.2f : -3.2f) * LandscapeScale);
 
         internal BattlefieldParticles(Camera camera)
         {
@@ -33,9 +31,11 @@ namespace HeroesOfDragonland.World
             };
         }
 
-        internal void Draw()
+        internal void Draw(BattlefieldWeather weather)
         {
-            if (mesh != null) Graphics.RenderMesh(render, mesh, 0, Matrix4x4.identity);
+            if (mesh == null) return;
+            material.SetVector("_WetWeather", new Vector4(weather.Rain, weather.Mist, weather.Daylight, 0));
+            Graphics.RenderMesh(render, mesh, 0, Matrix4x4.identity);
         }
 
         public void Dispose()
@@ -71,7 +71,7 @@ namespace HeroesOfDragonland.World
                 }
             }
 
-            // These mirrored patches use the original landscape coordinates. Gate() returns world coordinates.
+            // These mirrored patches use the original landscape coordinates.
             for (int sign = -1; sign <= 1; sign += 2)
             {
                 void Grove(float x, float z)
@@ -95,15 +95,33 @@ namespace HeroesOfDragonland.World
                 Patch(Kind.Spark, 22, 9*sign, -7*sign, 1.4f, .2f, 1.6f, .034f);
                 Patch(Kind.Dust, 42, 33*sign, 0, 7, .48f, 3, .026f);
             }
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < BorderwoodFires.Count; i++)
             {
-                var p = Gate(i);
+                var p = BorderwoodFires.Gate(i);
                 p.x /= LandscapeScale;
                 p.z /= LandscapeScale;
-                Patch(Kind.Wisp, 1, p.x, p.z, 0, p.y, p.y, .55f);
-                Patch(Kind.Spark, 32, p.x, p.z, .19f, p.y-.12f, p.y+.1f, .047f);
+                Patch(Kind.Wisp, 1, p.x, p.z, 0, p.y, p.y, 1.12f);
+                Patch(Kind.Spark, 20, p.x, p.z, .15f, p.y-.12f, p.y+.1f, .033f);
+            }
+            // Paired beacons over the stone pillars of the central ruins.
+            foreach (int side in new[] { -1, 1 })
+            {
+                foreach (var pier in new[] { new Vector2(8, 7), new Vector2(9, -7),
+                    new Vector2(19, -6), new Vector2(20, 7) })
+                {
+                    Patch(Kind.Wisp, 1, side * pier.x, side * pier.y, 0, 4.76f, 4.76f, 1.55f);
+                    Patch(Kind.Spark, 14, side * pier.x, side * pier.y, .21f, 4.68f, 4.9f, .042f);
+                }
             }
 
+            foreach (int side in new[] { -1, 1 })
+            foreach (var patch in new[] { new Vector2(26,5), new Vector2(12,-14), new Vector2(6,-6),
+                new Vector2(10,8), new Vector2(16,17), new Vector2(32,-22), new Vector2(22,25) })
+            {
+                var p = patch * (side / LandscapeScale);
+                Patch(Kind.Butterfly, 6, p.x, p.y, 1.65f, .52f, 1.45f, .081f);
+                Patch(Kind.Firefly, 14, p.x, p.y, 2.45f, .38f, 1.65f, .071f);
+            }
             var batch = new Mesh { name = "Borderwood wind", hideFlags = HideFlags.DontSave };
             for (int i = 0; i < vertices.Count; i++)
                 vertices[i] = Vector3.Scale(vertices[i], new Vector3(LandscapeScale, 1, LandscapeScale));

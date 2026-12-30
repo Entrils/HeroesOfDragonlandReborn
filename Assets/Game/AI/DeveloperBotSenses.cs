@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEBUG
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -48,4 +47,3 @@ namespace HeroesOfDragonland.Multiplayer
         }
     }
 }
-#endif

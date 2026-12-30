@@ -17,7 +17,7 @@ namespace HeroesOfDragonland.Presentation
     }
 
     // Owns presentation only. This component never moves the gameplay root or applies damage.
-    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(320), DisallowMultipleComponent]
     public sealed partial class CharacterVisual : MonoBehaviour
     {
         [SerializeField] private Animator animator;
@@ -75,6 +75,9 @@ namespace HeroesOfDragonland.Presentation
             { Debug.LogError("CharacterVisual needs a valid Humanoid Animator/Avatar.", this); enabled = false; return; }
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            BindCombatPose();
+            if (!Application.isBatchMode && !animator.GetComponentInChildren<Collider>(true))
+                grounding = new CharacterGrounding(transform, animator);
             foreach (var parameter in animator.parameters)
                 if (parameter.name == "StrideRate") hasStrideRate = true;
         }

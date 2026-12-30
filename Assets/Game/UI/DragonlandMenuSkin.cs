@@ -45,13 +45,13 @@ namespace HeroesOfDragonland.UI
             skin = UnityEngine.Object.Instantiate(GUI.skin);
             skin.hideFlags = HideFlags.HideAndDontSave;
             valley = Resources.Load<Texture2D>("Dragonland/TitleValley");
-            var ivory = new Color32(246, 235, 211, 255);
-            var brass = new Color32(218, 183, 122, 255);
-            var plate = Surface(new Color32(18, 16, 15, 249), new Color32(129, 111, 77, 255));
-            var inset = Surface(new Color32(34, 28, 22, 255), new Color32(107, 86, 56, 255));
-            var lit = Surface(new Color32(83, 59, 34, 255), brass);
-            var gold = Surface(new Color32(185, 148, 88, 255), new Color32(247, 215, 159, 255));
-            var brightGold = Surface(new Color32(222, 186, 123, 255), ivory);
+            var ivory = new Color32(234, 247, 255, 255);
+            var brass = HudGlass.Gold;
+            var plate = Surface(new Color32(6, 21, 40, 222), new Color32(126, 187, 214, 218));
+            var inset = Surface(new Color32(27, 74, 106, 188), new Color32(108, 175, 206, 210));
+            var lit = Surface(new Color32(34, 108, 147, 226), HudGlass.Sky);
+            var gold = Surface(new Color32(247, 177, 69, 245), brass);
+            var brightGold = Surface(brass, ivory);
             skin.box = Frame(skin.box, plate, 12);
             skin.label.normal.textColor = ivory;
             skin.label.fontSize = 14;
@@ -109,6 +109,7 @@ namespace HeroesOfDragonland.UI
                 int dx = Mathf.Min(x, size - x - 1), dy = Mathf.Min(y, size - y - 1);
                 int depth = Mathf.Min(dx, dy);
                 var color = Color.Lerp(fill, Color.black, .18f * (1f - y / (size - 1f)));
+                if (y >= size / 2) color = Color.Lerp(color, Color.white, .11f * (2f * y / size - 1));
                 if (depth == 0 || dx + dy == 3) color = edge;
                 if (depth == 2 && dx + dy < 10) color = Color.Lerp(fill, edge, .65f);
                 if (dx + dy < 3) color = Color.clear;
@@ -116,6 +117,11 @@ namespace HeroesOfDragonland.UI
             }
             texture.SetPixels32(pixels); texture.Apply(false, true); surfaces.Add(texture);
             return texture;
+        }
+
+        internal static void Backdrop()
+        {
+            if (valley) GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), valley, ScaleMode.ScaleAndCrop);
         }
 
         internal static void Banner(string title)

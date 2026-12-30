@@ -27,6 +27,13 @@ namespace HeroesOfDragonland.Art.Editor
                 foreach (var model in torso) model.sharedMesh = BuildMorphMesh(model.name, AddTrim);
                 var face = Find("HeadNeck");
                 face.sharedMesh = BuildMorphMesh(face.name, AddFacePresets);
+                var hair = Find("Hair");
+                hair.sharedMesh = BuildMorphMesh(hair.name, AddHairPresets);
+                var eyes = Find("Eyes");
+                eyes.sharedMesh = BuildMorphMesh(eyes.name, PrepareEyes);
+                var materials = eyes.sharedMaterials;
+                materials[0] = IrisMaterial(materials[0]);
+                eyes.sharedMaterials = materials;
 
                 var appearance = root.GetComponent<CharacterAppearanceVisual>() ?? root.AddComponent<CharacterAppearanceVisual>();
                 var data = new SerializedObject(appearance);
@@ -51,11 +58,17 @@ namespace HeroesOfDragonland.Art.Editor
 
         internal static void RefreshImportedMeshes()
         {
-            foreach (var name in new[] { "Scout_TrunkCovered", "Scout_Shirt", "Scout_Jerkin", "Scout_HeadNeck" })
+            foreach (var name in new[] { "Scout_TrunkCovered", "Scout_Shirt", "Scout_Jerkin", "Scout_HeadNeck", "Scout_Hair", "Scout_Eyes" })
             {
                 // The prefab overrides these meshes to add cosmetic morphs.
                 // Retain the GUID so existing renderer and prefab references survive a model reimport.
-                var mesh = BuildMorphMesh(name, name == "Scout_HeadNeck" ? AddFacePresets : AddTrim);
+                var mesh = BuildMorphMesh(name, name switch
+                {
+                    "Scout_HeadNeck" => AddFacePresets,
+                    "Scout_Hair" => AddHairPresets,
+                    "Scout_Eyes" => PrepareEyes,
+                    _ => AddTrim
+                });
                 AssetDatabase.SaveAssetIfDirty(mesh);
             }
         }
@@ -84,7 +97,44 @@ namespace HeroesOfDragonland.Art.Editor
             return existing;
         }
 
-        private static void AddTrim(Mesh mesh) =>
+        private static Material IrisMaterial(Material original)
+        {
+            const string path = Folder + "/M_Scout_Iris.mat";
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(Folder + "/ScoutIris.shader");
+            if (!shader || ShaderUtil.ShaderHasError(shader)) throw new InvalidOperationException("Scout Iris shader unavailable.");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!material)
+            {
+                material = new Material(shader);
+                material.mainTexture = original.mainTexture;
+                AssetDatabase.CreateAsset(material, path);
+            }
+            return material;
+        }
+
+        private static void PrepareEyes(Mesh mesh)
+        {
+            // The FBX includes a second opaque shell sampling the black disk in the bottom-right
+            // of the atlas. Skip that UV island only. Keep the textured eyeball, lids and cornea.
+            var uv = mesh.uv;
+            bool Shell(int vertex) => uv[vertex].x > .86f && uv[vertex].y < .14f;
+            var triangles = mesh.GetTriangles(0);
+            int count = 0;
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                if (Shell(triangles[i]) && Shell(triangles[i + 1]) && Shell(triangles[i + 2])) continue;
+                Array.Copy(triangles, i, triangles, count, 3);
+                count += 3;
+            }
+            if (count == 0 || count == triangles.Length) return;
+            // Simplified eye surfaces let the eyelid lining show through at medium distance.
+            // Preserve only submesh 0 at full detail. Lashes, lids and cornea keep their LODs.
+            for (int lod = mesh.lodCount - 1; lod >= 0; lod--)
+                mesh.SetTriangles(triangles, 0, count, 0, lod, false, 0);
+        }
+
+        private static void AddTrim(Mesh mesh)
+        {
             AddShape(mesh, CharacterAppearanceVisual.BodyShape, vertex =>
             {
                 // Narrow the soft waist silhouette and taper back to the stock shoulders and hips.
@@ -93,11 +143,45 @@ namespace HeroesOfDragonland.Art.Editor
                 float center = Mathf.SmoothStep(0, 1, 1f - Mathf.Abs(vertex.x) / .39f);
                 return new Vector3(-vertex.x * waist * center * .24f, -vertex.y * waist * center * .08f, 0);
             });
+            AddShape(mesh, CharacterAppearanceVisual.BroadShape, v =>
+            {
+                // Add width at the flanks without pushing the tunic through either breastplate.
+                float core = Mathf.SmoothStep(0, 1, 1 - Mathf.Abs(-v.z - 1.21f) / .22f);
+                float center = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.16f, .32f, Mathf.Abs(v.x)));
+                float side = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.045f, .11f, Mathf.Abs(v.y)));
+                return Vector3.right * (v.x * .15f * core * center * side);
+            });
+        }
 
         private static void AddFacePresets(Mesh mesh)
         {
             AddShape(mesh, CharacterAppearanceVisual.NarrowFaceShape, vertex => FaceDelta(vertex, -.18f));
             AddShape(mesh, CharacterAppearanceVisual.SquareFaceShape, vertex => FaceDelta(vertex, .16f));
+            AddShape(mesh, CharacterAppearanceVisual.CheekShape, v =>
+            {
+                float cheek = Mathf.SmoothStep(0, 1, 1 - Mathf.Abs(-v.z - 1.662f) / .031f);
+                float front = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.052f, .095f, v.y));
+                float side = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.015f, .046f, Mathf.Abs(v.x)));
+                return new Vector3(.135f * v.x, .004f, 0) * (cheek * front * side) + FaceDelta(v, -.085f);
+            });
+        }
+
+        private static void AddHairPresets(Mesh mesh)
+        {
+            // Preserve the hairline and sideburns. The Scout FBX uses -Z for height and +Y for forward.
+            AddShape(mesh, CharacterAppearanceVisual.CropShape, v =>
+            {
+                float top = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.76f, 1.85f, -v.z));
+                float fringe = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.095f, .14f, v.y));
+                return new Vector3(-v.x * .065f * top, -.015f * fringe, .024f * top - .011f * fringe);
+            });
+            AddShape(mesh, CharacterAppearanceVisual.QuiffShape, v =>
+            {
+                float top = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.775f, 1.84f, -v.z));
+                float front = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.04f, .10f, v.y));
+                float crest = 1 - Mathf.SmoothStep(0, 1, Mathf.Abs(v.x - .014f) / .076f);
+                return new Vector3(.014f, -.024f, -.052f * crest) * (top * front);
+            });
         }
 
         private static Vector3 FaceDelta(Vector3 vertex, float width)

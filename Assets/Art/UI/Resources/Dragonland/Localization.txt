@@ -35,6 +35,7 @@ Arcane	Тайное	Arkan	Arcanique	奥秘	Arcano	비전
 Armor	Броня	Rüstung	Armure	护甲	Armatura	방어구
 Arrow Rain · Four volleys at the target	Дождь стрел · Четыре залпа по области	Pfeilregen · Vier Salven auf das Ziel	Pluie de flèches · Quatre salves sur la cible	箭雨 · 向目标区域齐射四次	Pioggia di frecce · Quattro salve sul bersaglio	화살비 · 목표 지점에 네 차례 일제 사격
 ArrowDamage	Урон стрел	Pfeilschaden	Dégâts des flèches	箭矢伤害	Danni delle frecce	화살 피해
+Ash	Пепельный	Aschgrau	Cendré	灰色	Cenere	잿빛
 Assign to quick slot	Назначить в быстрый слот	Schnellplatz zuweisen	Assigner à un emplacement rapide	分配到快捷栏	Assegna a uno slot rapido	빠른 슬롯에 지정
 Assign to quick slot [{0}]	В быстрый слот [{0}]	Schnellplatz zuweisen [{0}]	Assigner au raccourci [{0}]	分配到快捷栏 [{0}]	Assegna allo slot rapido [{0}]	빠른 슬롯에 지정 [{0}]
 Assign with {0}. Close the bag, aim at nearby ground and press {1}.	Назначьте клавишей {0}. Закройте сумку, наведите на землю рядом и нажмите {1}.	Mit {0} zuweisen. Tasche schließen, auf den Boden zielen und {1} drücken.	Assignez avec {0}. Fermez le sac, visez le sol et appuyez sur {1}.	用 {0} 分配。关闭背包，瞄准附近地面并按 {1}。	Assegna con {0}. Chiudi la borsa, mira a terra e premi {1}.	{0}로 지정 후 가방을 닫고 근처 땅을 조준해 {1} 키를 누르세요.
@@ -67,13 +68,20 @@ Blood Whirlwind · Spin and inflict bleeding	Кровавый вихрь · Кр
 Blood effects	Эффекты крови	Bluteffekte	Effets de sang	血液效果	Effetti del sangue	혈흔 효과
 Bloodletting · Three hits in 5 s deal {0} extra damage.	Кровопускание · Три удара за 5 с наносят ещё {0} урона.	Aderlass · Drei Treffer in 5 s verursachen {0} Extraschaden.	Saignée · Trois coups en 5 s infligent {0} dégâts supplémentaires.	放血 · 5秒内命中三次，额外造成{0}点伤害。	Salasso · Tre colpi in 5 s infliggono {0} danni extra.	출혈 · 5초 내 3회 적중 시 추가 피해 {0}.
 Bloodstone	Кровавик	Blutstein	Pierre de sang	血石	Pietra di sangue	혈석
+Blue	Голубой	Blau	Bleu	蓝色	Azzurro	파란색
+Body type	Телосложение	Körperbau	Corpulence	体型	Corporatura	체형
 Boots	Ботинки	Stiefel	Bottes	战靴	Stivali	장화
 Borderless fullscreen	Полноэкранный режим без рамки	Randloser Vollbildmodus	Plein écran sans bordure	无边框全屏	Schermo intero senza bordi	테두리 없는 전체 화면
+Borderwood Standard	Знамя Пограничного леса	Banner des Grenzwalds	Étendard du bois frontalier	边境森林战旗	Stendardo del Bosco di frontiera	변경의 숲 깃발
 Boss defeated · Chest ready	Босс повержен · Сундук доступен	Boss besiegt · Truhe bereit	Boss vaincu · Coffre disponible	首领已被击败 · 宝箱已就绪	Boss sconfitto · Forziere disponibile	우두머리 처치 · 상자 열기 가능
 Boss encounters joined	Бои с боссами	Bosskämpfe	Combats de boss	参与首领战	Scontri con i boss	보스전 참여
+Bosses killed	Боссов убито	Besiegte Bosse	Boss vaincus	击杀首领	Boss sconfitti	보스 처치
 Bot	Бот	Bot	Bot	机器人	Bot	봇
+Bots: {0}	Боты: {0}	Bots: {0}	Bots : {0}	机器人：{0}	Bot: {0}	봇: {0}
 Bow	Лук	Bogen	Arc	弓	Arco	활
 Breach the fortress	Прорвитесь в крепость	Durchbrich die Festung	Ouvrir une brèche	攻破要塞	Apri una breccia	요새를 돌파하세요
+Bright (placeholder)	Звонкий	Hell	Clair	清亮	Acuto	고음
+Broad	Крепкое	Kräftig	Robuste	魁梧	Robusto	건장함
 Burn enemies for 9 damage per second for 5 s.	Наносит противникам в зоне огня 9 урона в секунду в течение 5 с.	Fügt Gegnern im Feuer 5 s lang 9 Schaden pro Sekunde zu.	Inflige 9 dégâts par seconde aux ennemis dans les flammes pendant 5 s.	5秒内每秒对火焰中的敌人造成9点伤害。	Infligge 9 danni al secondo ai nemici nel fuoco per 5 s.	5초간 화염 속 적에게 매초 피해를 9 줍니다.
 Bursts for damage in an area.	Взрывается и наносит урон по площади.	Explodiert und verursacht Flächenschaden.	Explose et inflige des dégâts de zone.	爆炸造成范围伤害。	Esplode infliggendo danni ad area.	폭발하여 범위 피해를 줍니다.
 Buy  ·  {0}	Купить  ·  {0}	Kaufen  ·  {0}	Acheter  ·  {0}	购买  ·  {0}	Acquista  ·  {0}	구매  ·  {0}
@@ -99,22 +107,28 @@ Choose a keycap to change it.	Выберите клавишу, чтобы изм
 Choose clear walkable ground within placement range.	Выберите ровный свободный участок земли поблизости.	Wähle eine freie, begehbare Stelle in Reichweite.	Choisissez un terrain dégagé et accessible à portée.	请在范围内选择可通行的空地。	Scegli un terreno libero e calpestabile nel raggio d’azione.	사거리 안에서 이동 가능한 빈 땅을 선택하세요.
 Choose display language	Выберите язык интерфейса	Anzeigesprache wählen	Choisir la langue d’affichage	选择界面语言	Scegli la lingua dell’interfaccia	표시 언어 선택
 Cleansing Elixir	Очищающий эликсир	Elixier der Reinigung	Élixir de purification	净化灵药	Elisir di purificazione	정화의 영약
+Clear 10 Camps	Зачистить 10 лагерей	10 Lager räumen	Nettoyer 10 camps	清理 10 个营地	Libera 10 accampamenti	야영지 10곳 소탕
 Clear selected	Очистить выбранное	Auswahl entfernen	Effacer la sélection	清除所选绑定	Rimuovi selezione	선택한 키 해제
+Clear skies	Ясно	Klar	Ciel dégagé	晴朗	Sereno	맑음
 Clear the neutral camp	Зачистите нейтральный лагерь	Räume das neutrale Lager	Nettoyer le camp neutre	清理中立营地	Libera il campo neutrale	중립 캠프를 정리하세요
 Close	Закрыть	Schließen	Fermer	关闭	Chiudi	닫기
+Colors	Цвета	Farben	Couleurs	颜色	Colori	색상
 Combat	Бой	Kampf	Combat	战斗	Combattimento	전투
 Common	Обычное	Gewöhnlich	Ordinaire	普通	Comune	일반
+Compare	Сравнить	Vergleichen	Comparer	对比	Confronta	비교
 Confirm discard	Подтвердить выброс	Wegwerfen bestätigen	Confirmer l’abandon	确认丢弃	Conferma scarto	버리기 확인
 Confirm sale  ·  +{0}	Подтвердить продажу  ·  +{0}	Verkauf bestätigen  ·  +{0}	Confirmer la vente  ·  +{0}	确认出售  ·  +{0}	Conferma vendita  ·  +{0}	판매 확인  ·  +{0}
 Connection	Подключение	Verbindung	Connexion	连接	Connessione	연결
 Consumable	Расходник	Verbrauchsgegenstand	Consommable	消耗品	Consumabile	소모품
 Continue training	Продолжить тренировку	Training fortsetzen	Reprendre l’entraînement	继续训练	Continua l’allenamento	훈련 계속
 Controls	Управление	Steuerung	Commandes	操作	Comandi	조작
+Copper	Медный	Kupfer	Cuivre	铜色	Rame	구리색
 Copy room code	Копировать код	Raumcode kopieren	Copier le code	复制房间码	Copia codice	방 코드 복사
 Cosmetic collection	Коллекция обликов	Kosmetiksammlung	Collection cosmétique	外观收藏	Collezione estetica	꾸미기 컬렉션
 Could not connect to Photon. Check your internet connection and DNS, then retry.	Не удалось подключиться к Photon. Проверьте подключение к интернету и DNS, затем повторите попытку.	Verbindung zu Photon fehlgeschlagen. Prüfe Internet und DNS und versuche es erneut.	Impossible de se connecter à Photon. Vérifiez la connexion Internet et le DNS, puis réessayez.	无法连接 Photon。请检查网络连接和 DNS，然后重试。	Connessione a Photon non riuscita. Controlla la rete e il DNS, poi riprova.	Photon에 연결할 수 없습니다. 인터넷 연결과 DNS를 확인한 후 다시 시도하세요.
 Create custom lobby	Создать своё лобби	Eigene Lobby erstellen	Créer un salon personnalisé	创建自定义大厅	Crea lobby personalizzata	사용자 지정 로비 생성
 Create private match	Создать закрытый матч	Privates Spiel erstellen	Créer une partie privée	创建私人对局	Crea partita privata	비공개 경기 생성
+Cropped	Короткая	Kurz	Court	短发	Corto	짧은 머리
 Crozier of White Ash	Посох Белого пепла	Stab der Weißen Asche	Crosse des Cendres blanches	白烬法杖	Bastone della Cenere Bianca	백색 재의 지팡이
 Crozier of the Last Vigil	Посох Последнего дозора	Stab der Letzten Wache	Crosse de la Dernière Veille	终夜守望法杖	Bastone dell’Ultima Veglia	마지막 파수의 지팡이
 Crozier of the Thorn King	Посох Тернового короля	Stab des Dornenkönigs	Crosse du Roi des épines	荆棘王法杖	Bastone del Re delle Spine	가시왕의 지팡이
@@ -127,7 +141,10 @@ Damage potion	Зелье урона	Schadenstrank	Potion de dégâts	伤害药�
 Damage taken	Полученный урон	Erhaltener Schaden	Dégâts subis	承受伤害	Danni subiti	받은 피해
 Deals damage and briefly stops movement.	Наносит урон и ненадолго обездвиживает.	Verursacht Schaden und hält kurz fest.	Inflige des dégâts et immobilise brièvement.	造成伤害并短暂定身。	Infligge danni e immobilizza brevemente.	피해를 주고 잠시 이동을 막습니다.
 Deaths	Смерти	Tode	Morts	死亡	Morti	사망
+Deep	Смуглый	Dunkel	Foncé	深色	Scuro	어두운색
+Default	Обычный	Standard	Par défaut	默认	Predefinito	기본
 Defeat	Поражение	Niederlage	Défaite	战败	Sconfitta	패배
+Defeat a Neutral Boss	Победить нейтрального босса	Einen neutralen Boss besiegen	Vaincre un boss neutre	击败中立首领	Sconfiggi un boss neutrale	중립 보스 처치
 Defeat the camp guard. Camps award XP and leave loot.	Победите стража лагеря, чтобы получить опыт и добычу.	Besiege die Lagerwache für EP und Beute.	Battez le gardien du camp pour gagner de l’XP et du butin.	击败营地守卫可获得经验与战利品。	Sconfiggi la guardia del campo per ottenere PE e bottino.	캠프 경비를 처치해 경험치와 전리품을 얻으세요.
 Defeat the enemy King	Победите вражеского Короля	Besiege den feindlichen König	Vaincre le roi ennemi	击败敌方国王	Sconfiggi il re nemico	적 왕을 처치하세요
 Defense potion	Зелье защиты	Verteidigungstrank	Potion de défense	防御药水	Pozione di difesa	방어력 물약
@@ -143,6 +160,7 @@ Display	Экран	Anzeige	Affichage	显示	Schermo	화면
 Display name	Отображаемое имя	Anzeigename	Nom affiché	显示名称	Nome visualizzato	표시 이름
 Dodge	Уклонение	Ausweichen	Esquiver	闪避	Schivata	회피
 Dodge if the bar is full, then pause to recover stamina.	Если шкала полная, уклонитесь. Затем дождитесь восстановления.	Weiche bei voller Leiste aus und warte auf die Erholung.	Si la jauge est pleine, esquivez puis attendez pour récupérer.	耐力满时先闪避，再等待耐力恢复。	Se la barra è piena, schiva e poi attendi il recupero.	게이지가 가득 차면 회피한 뒤 기력이 회복될 때까지 기다리세요.
+Drag to rotate  ·  Scroll to zoom	Мышь — поворот  ·  Колесо — масштаб	Ziehen zum Drehen  ·  Scrollen zum Zoomen	Glisser pour tourner  ·  Molette pour zoomer	拖动旋转  ·  滚轮缩放	Trascina per ruotare  ·  Scorri per lo zoom	드래그로 회전  ·  휠로 확대
 Dragon Scale	Чешуя дракона	Drachenschuppe	Écaille de dragon	龙鳞	Scaglia di drago	용의 비늘
 Dragonblade	Клинок дракона	Drachenklinge	Lame du dragon	龙刃	Lama del drago	용의 검
 EQUIPMENT	Экипировка	Ausrüstung	Équipement	装备	Equipaggiamento	장비
@@ -167,22 +185,30 @@ Equip sword · Main hand	Экипировать меч · Основная ру�
 Equip your sword	Экипируйте меч	Rüste dein Schwert aus	Équiper votre épée	装备你的剑	Equipaggia la spada	검을 장착하세요
 Equipment updated.	Экипировка обновлена.	Ausrüstung aktualisiert.	Équipement mis à jour.	装备已更新。	Equipaggiamento aggiornato.	장비가 변경되었습니다.
 Equipped weight	Вес снаряжения	Ausrüstungsgewicht	Poids équipé	装备重量	Peso equipaggiato	장비 무게
+Eye color	Цвет глаз	Augenfarbe	Couleur des yeux	瞳色	Colore degli occhi	눈 색
 FRENZIED CLEAVE - step aside	Яростное рассечение — уйдите в сторону	Wilder Hieb – ausweichen	Frappe furieuse – écartez-vous	狂乱劈砍 — 侧闪	Fendente furioso – spostati di lato	광란의 가르기 — 옆으로
+Face	Лицо	Gesicht	Visage	面部	Viso	얼굴
 Face the guard and hold {0}.	Повернитесь к стражу и удерживайте {0}.	Wende dich der Wache zu und halte {0} gedrückt.	Faites face au garde et maintenez {0}.	面向守卫并按住 {0}。	Voltati verso la guardia e tieni premuto {0}.	경비를 마주 보고 {0} 키를 누르고 계세요.
 Face the guard and press {0} just before impact.	Повернитесь к стражу и нажмите {0} прямо перед ударом.	Wende dich der Wache zu und drücke {0} kurz vor dem Treffer.	Faites face au garde et appuyez sur {0} juste avant l’impact.	面向守卫，在被击中前按下 {0}。	Voltati verso la guardia e premi {0} prima dell’impatto.	경비를 마주 보고 공격이 닿기 직전에 {0} 키를 누르세요.
+Fair	Светлый	Hell	Clair	白皙	Chiaro	밝은색
 Fang	Клык	Fangzahn	Croc	獠牙	Zanna	송곳니
 Favorites	Избранное	Favoriten	Favoris	收藏	Preferiti	즐겨찾기
+Features	Черты	Merkmale	Traits	特征	Tratti	특징
 Feedback	Отзыв	Feedback	Avis	反馈	Feedback	피드백
 Field Bandage	Полевой бинт	Feldverband	Bandage de campagne	战地绷带	Benda da campo	야전 붕대
+Fill 3v3	Заполнить 3×3	3v3 auffüllen	Compléter le 3v3	补满 3 对 3	Completa 3v3	3대3 채우기
 Find match · 3v3	Найти матч · 3 на 3	Partie suchen · 3 gegen 3	Trouver une partie · 3c3	查找对局 · 3 对 3	Cerca partita · 3 contro 3	경기 찾기 · 3대3
 Find ranked match · 3v3	Найти рейтинговый матч · 3 на 3	Ranglistenspiel suchen · 3 gegen 3	Trouver une partie classée · 3c3	查找排位赛 · 3 对 3	Cerca partita classificata · 3 contro 3	랭크 경기 찾기 · 3대3
 Finish your current action first.	Дождитесь завершения действия.	Erst die Aktion beenden.	Terminez votre action.	请先完成当前动作。	Completa prima l’azione.	현재 동작을 먼저 끝내세요.
 Fire Bomb	Огненная бомба	Feuerbombe	Bombe incendiaire	火焰弹	Bomba incendiaria	화염 폭탄
+First Victory	Первая победа	Erster Sieg	Première victoire	首场胜利	Prima vittoria	첫 승리
 Flank camp	Фланговый лагерь	Flankenlager	Camp de flanc	侧翼营地	Campo laterale	측면 야영지
 Flash Bomb	Световая бомба	Blendbombe	Bombe aveuglante	闪光弹	Bomba accecante	섬광탄
 Fleetfoot Potion	Зелье скорости	Trank der Flinkheit	Potion de célérité	疾行药水	Pozione di velocità	신속의 물약
 Free slots {0}/{1}	Свободно ячеек {0}/{1}	Freie Plätze {0}/{1}	Places libres {0}/{1}	空位 {0}/{1}	Spazi liberi {0}/{1}	빈칸 {0}/{1}
+Front view	Анфас	Vorne	De face	正面	Di fronte	정면
 Frost Bomb	Ледяная бомба	Frostbombe	Bombe de givre	冰霜弹	Bomba di gelo	냉기 폭탄
+Full body	В полный рост	Ganzkörper	En pied	全身	Figura intera	전신
 Gain 20% attack speed for 8 s.	Ускоряет атаки на 20% на 8 с.	Erhöht das Angriffstempo 8 s lang um 20%.	Augmente la vitesse d’attaque de 20% pendant 8 s.	攻击速度提高20%，持续8秒。	Aumenta la velocità di attacco del 20% per 8 s.	8초간 공격 속도가 20% 증가합니다.
 Gale	Шквал	Sturm	Bourrasque	疾风	Burrasca	돌풍
 Gauntlets of White Ash	Перчатки Белого пепла	Panzerhandschuhe der Weißen Asche	Gantelets des Cendres blanches	白烬护手	Guanti d’arme della Cenere Bianca	백색 재의 건틀릿
@@ -202,9 +228,13 @@ Greatsword of the Thorn King	Двуручник Тернового короля	
 Greaves of White Ash	Поножи Белого пепла	Beinschienen der Weißen Asche	Grèves des Cendres blanches	白烬护胫	Schinieri della Cenere Bianca	백색 재의 각반
 Greaves of the Last Vigil	Поножи Последнего дозора	Beinschienen der Letzten Wache	Grèves de la Dernière Veille	终夜守望护胫	Schinieri dell’Ultima Veglia	마지막 파수의 각반
 Greaves of the Thorn King	Поножи Тернового короля	Beinschienen des Dornenkönigs	Grèves du Roi des épines	荆棘王护胫	Schinieri del Re delle Spine	가시왕의 각반
+Green	Зелёный	Grün	Vert	绿色	Verde	녹색
 Guards killed	Убито стражей	Getötete Wachen	Gardes tués	击杀守卫	Guardie uccise	경비병 처치
 HEAVY SWEEP - get behind	Размашистый удар — зайдите за спину	Rundschlag – hinter ihn stellen	Balayage lourd – passez derrière	横扫 — 绕到背后	Spazzata – passa alle spalle	휩쓸기 — 뒤로 이동
+Hair color	Цвет волос	Haarfarbe	Couleur des cheveux	发色	Colore dei capelli	머리카락 색
+Hairstyle	Причёска	Frisur	Coiffure	发型	Acconciatura	헤어스타일
 Hands	Перчатки	Handschuhe	Gantelets	手套	Guanti	장갑
+Hazel	Ореховый	Haselnuss	Noisette	榛色	Nocciola	헤이즐
 Head	Шлем	Helm	Casque	头盔	Elmo	투구
 Heal nearby allies for 5 health per second for 10 s.	В течение 10 с восстанавливает союзникам поблизости по 5 ОЗ в секунду.	Heilt nahe Verbündete 10 s lang um 5 LP pro Sekunde.	Rend 5 PV par seconde aux alliés proches pendant 10 s.	10秒内每秒为附近友军恢复5点生命。	Ripristina 5 PV al secondo agli alleati vicini per 10 s.	10초간 주변 아군의 체력을 매초 5 회복합니다.
 Healing	Исцеление	Heilung	Soins	治疗	Cure	치유
@@ -217,6 +247,7 @@ Helm of White Ash	Шлем Белого пепла	Helm der Weißen Asche	Heaume
 Helm of the Last Vigil	Шлем Последнего дозора	Helm der Letzten Wache	Heaume de la Dernière Veille	终夜守望头盔	Elmo dell’Ultima Veglia	마지막 파수의 투구
 Helm of the Thorn King	Шлем Тернового короля	Helm des Dornenkönigs	Heaume du Roi des épines	荆棘王头盔	Elmo del Re delle Spine	가시왕의 투구
 Hide host tools	Скрыть инструменты хоста	Host-Werkzeuge ausblenden	Masquer les outils de l’hôte	隐藏房主工具	Nascondi strumenti host	호스트 도구 숨기기
+High cheekbones	Высокие скулы	Hohe Wangenknochen	Pommettes hautes	高颧骨	Zigomi alti	높은 광대
 Highest level	Высший уровень	Höchste Stufe	Niveau maximal	最高等级	Livello massimo	최고 레벨
 Hold for match statistics	Статистика матча (удерживать)	Für Spielstatistik gedrückt halten	Maintenir pour les statistiques	按住显示对局统计	Tieni premuto per le statistiche	길게 눌러 경기 통계 보기
 Hold the secondary button to aim. Press attack to draw and loose a basic arrow.	Удерживайте вторую кнопку для прицеливания. Нажмите атаку, чтобы выпустить стрелу.	Zweite Taste zum Zielen halten. Angriff zum Schießen drücken.	Maintenez la touche secondaire pour viser. Attaquez pour tirer.	按住副键瞄准，按攻击射箭。	Tieni premuto il tasto secondario per mirare. Attacca per scoccare.	보조 버튼으로 조준하고 공격 버튼으로 발사합니다.
@@ -224,6 +255,7 @@ Home camp	Домашний лагерь	Heimatlager	Camp de départ	己方营地
 Host tools	Инструменты хоста	Host-Werkzeuge	Outils de l’hôte	房主工具	Strumenti host	호스트 도구
 Hunting Bow	Охотничий лук	Jagdbogen	Arc de chasse	猎弓	Arco da caccia	사냥꾼의 활
 ITEM DETAILS	Предмет	Gegenstandsdetails	Détails de l’objet	物品详情	Dettagli oggetto	아이템 상세
+Identity	Профиль	Profil	Profil	个人资料	Profilo	프로필
 Impale · Lunge through a line of enemies	Пронзающий выпад · Пробивает врагов на одной линии	Durchbohren · Durchstößt Gegner in einer Reihe	Empalement · Transperce les ennemis en ligne	贯穿突刺 · 穿透直线上的敌人	Affondo · Trafigge i nemici in linea	관통 찌르기 · 일직선으로 적을 꿰뚫는다
 Individual statistics	Личная статистика	Einzelstatistik	Statistiques individuelles	个人数据	Statistiche individuali	개인 통계
 Inspect your inventory	Осмотрите инвентарь	Prüfe dein Inventar	Examiner l’inventaire	查看物品栏	Controlla l’inventario	인벤토리를 확인하세요
@@ -251,8 +283,11 @@ Join custom lobby	Войти в своё лобби	Eigener Lobby beitreten	Rejo
 Join with code	Войти по коду	Mit Code beitreten	Rejoindre avec un code	使用代码加入	Entra con codice	코드로 참가
 Jump (training)	Прыжок (тренировка)	Springen (Training)	Sauter (entraînement)	跳跃（训练）	Salta (allenamento)	점프(훈련)
 Keep at least one key for this action.	Оставьте хотя бы одну клавишу для этого действия.	Behalte mindestens eine Taste für diese Aktion.	Gardez au moins une touche pour cette action.	请为此操作保留至少一个按键。	Mantieni almeno un tasto per questa azione.	이 동작에 키를 하나 이상 남겨 두세요.
+Kill an Enemy Player	Убить вражеского игрока	Einen Gegner töten	Éliminer un joueur adverse	击杀一名敌方玩家	Elimina un giocatore nemico	적 플레이어 처치
+Kill the Enemy King	Убить вражеского короля	Den feindlichen König töten	Tuer le roi adverse	击杀敌方国王	Uccidi il re nemico	적 왕 처치
 Kills	Убийства	Kills	Éliminations	击杀	Uccisioni	처치
 King damage	Урон королю	Schaden am König	Dégâts au roi	对国王伤害	Danni al re	왕에게 준 피해
+Kings killed	Королей убито	Getötete Könige	Rois tués	击杀国王	Re uccisi	왕 처치
 Land a heavy attack	Попадите тяжёлой атакой	Triff mit einem schweren Angriff	Réussir une attaque lourde	命中一次重攻击	Colpisci con un attacco pesante	강공격을 적중시키세요
 Land a light attack	Попадите лёгкой атакой	Triff mit einem leichten Angriff	Réussir une attaque légère	命中一次轻攻击	Colpisci con un attacco leggero	약공격을 적중시키세요
 Language	Язык	Sprache	Langue	语言	Lingua	언어
@@ -271,9 +306,11 @@ Light	Лёгкая	Leicht	Léger	轻	Leggero	가벼움
 Light armor favored by scouts.	Лёгкая броня, которую предпочитают разведчики.	Leichte Rüstung der Späher.	Armure légère des éclaireurs.	斥候青睐的轻甲。	Armatura leggera degli esploratori.	정찰병이 선호하는 가벼운 갑옷.
 Light attack / fire bow	Лёгкая атака / выстрел из лука	Leichter Angriff / Bogenschuss	Attaque légère / tirer à l’arc	轻攻击／射箭	Attacco leggero / scocca una freccia	약공격 / 활 발사
 Loading...	Загрузка…	Wird geladen…	Chargement…	加载中…	Caricamento…	불러오는 중…
+Lobby emblem	Эмблема в лобби	Lobby-Emblem	Emblème du salon	大厅徽记	Emblema della sala	로비 문장
 Lobby name	Название лобби	Lobbyname	Nom du salon	大厅名称	Nome della lobby	로비 이름
 Local test with bots	Локальный тест с ботами	Lokaler Test mit Bots	Test local avec des bots	本地机器人测试	Test locale con bot	봇과 로컬 테스트
 Lock onto the dummy	Захватите манекен в цель	Erfasse die Trainingspuppe	Verrouiller le mannequin	锁定训练假人	Aggancia il manichino	훈련용 인형을 고정하세요
+Locked	Закрыто	Gesperrt	Verrouillé	未解锁	Bloccato	잠김
 Longbow of White Ash	Длинный лук Белого пепла	Langbogen der Weißen Asche	Arc long des Cendres blanches	白烬长弓	Arco lungo della Cenere Bianca	백색 재의 장궁
 Longbow of the Last Vigil	Длинный лук Последнего дозора	Langbogen der Letzten Wache	Arc long de la Dernière Veille	终夜守望长弓	Arco lungo dell’Ultima Veglia	마지막 파수의 장궁
 Longbow of the Thorn King	Длинный лук Тернового короля	Langbogen des Dornenkönigs	Arc long du Roi des épines	荆棘王长弓	Arco lungo del Re delle Spine	가시왕의 장궁
@@ -282,6 +319,7 @@ Loot added to inventory.	Добыча в инвентаре.	Beute im Inventar.	
 Loot changed. Select again.	Добыча изменилась. Выберите предмет заново.	Beute geändert. Erneut auswählen.	Butin modifié. Sélectionnez à nouveau.	战利品已变化，请重新选择。	Bottino cambiato. Seleziona di nuovo.	전리품이 변경되었습니다. 다시 선택하세요.
 Loot chest	Сундук с добычей	Beutetruhe	Coffre de butin	战利品箱	Forziere del bottino	전리품 상자
 Loot the camp chest	Заберите добычу из сундука лагеря	Plündere die Lagertruhe	Piller le coffre du camp	拾取营地宝箱的战利品	Raccogli il bottino del forziere	캠프 상자의 전리품을 획득하세요
+Low (placeholder)	Низкий	Tief	Grave	低沉	Grave	저음
 Lvl	Ур.	St.	Niv.	等级	Liv.	레벨
 MISSING	НЕ ХВАТАЕТ	FEHLT	MANQUE	不足	MANCA	부족
 Magic	Магия	Magie	Magie	魔法	Magia	마법
@@ -297,13 +335,16 @@ Match duration	Длительность матча	Spieldauer	Durée de la parti
 Match menu	Меню матча	Spielmenü	Menu de la partie	对局菜单	Menu partita	경기 메뉴
 Match results	Результаты матча	Spielergebnis	Résultats de la partie	对局结果	Risultati della partita	경기 결과
 Match statistics	Статистика матча	Spielstatistik	Statistiques du match	对局统计	Statistiche partita	경기 통계
+Matches {0} · Wins {1} · Losses {2}	Матчи {0} · Победы {1} · Поражения {2}	Partien {0} · Siege {1} · Niederlagen {2}	Parties {0} · Victoires {1} · Défaites {2}	对局 {0} · 胜 {1} · 负 {2}	Partite {0} · Vittorie {1} · Sconfitte {2}	경기 {0} · 승리 {1} · 패배 {2}
 MaxHealth	Макс. здоровье	Max. Leben	PV max.	生命上限	PS massimi	최대 체력
 MaxMana	Макс. мана	Max. Mana	Mana max.	法力上限	Mana massimo	최대 마나
 MaxStamina	Макс. выносливость	Max. Ausdauer	Endurance max.	耐力上限	Vigore massimo	최대 기력
 Medium	Средняя	Mittel	Moyen	中	Medio	보통
 Mirror · Return {0}% of magic damage taken.	Зеркало · Отражает {0}% полученного магического урона.	Spiegel · Wirft {0}% des erlittenen Magieschadens zurück.	Miroir · Renvoie {0}% des dégâts magiques subis.	镜返 · 反弹所受魔法伤害的{0}%。	Specchio · Riflette il {0}% dei danni magici subiti.	거울 · 받은 마법 피해의 {0}% 반사.
 Misc	Прочее	Sonstiges	Divers	杂项	Altro	기타
+Mist	Туман	Nebel	Brume	薄雾	Nebbia	안개
 Moonwell	Лунный источник	Mondbrunnen	Puits de lune	月井	Pozzo lunare	달샘
+Mountain	Гора	Berg	Montagne	山峰	Montagna	산
 Mouse sensitivity	Чувствительность мыши	Mausempfindlichkeit	Sensibilité de la souris	鼠标灵敏度	Sensibilità del mouse	마우스 감도
 Move 20% faster for 6 s.	Ускоряет передвижение на 20% на 6 с.	Erhöht das Lauftempo 6 s lang um 20%.	Augmente la vitesse de déplacement de 20% pendant 6 s.	移动速度提高20%，持续6秒。	Aumenta la velocità di movimento del 20% per 6 s.	6초간 이동 속도가 20% 증가합니다.
 Move backward	Движение назад	Rückwärts bewegen	Reculer	后退	Indietreggia	뒤로 이동
@@ -319,23 +360,29 @@ Music volume	Громкость музыки	Musiklautstärke	Volume de la musiq
 Mythic	Мифическое	Mythisch	Mythique	神话	Mitico	신화
 NEW	НОВ.	NEU	NOUV.	新	NUOVO	신규
 Name	Название	Name	Nom	名称	Nome	이름
+Narrow jaw	Узкая челюсть	Schmaler Kiefer	Mâchoire fine	窄下颌	Mascella fine	좁은 턱
 Nearby allies deal 12% more damage for 12 s.	На 12 с повышает урон союзников поблизости на 12%.	Nahe Verbündete verursachen 12 s lang 12% mehr Schaden.	Les alliés proches infligent 12% de dégâts supplémentaires pendant 12 s.	附近友军伤害提高12%，持续12秒。	Gli alleati vicini infliggono il 12% di danni in più per 12 s.	12초간 주변 아군의 피해량이 12% 증가합니다.
 Next quick slot	Следующий быстрый слот	Nächster Schnellplatz	Emplacement rapide suivant	下一个快捷栏位	Slot rapido successivo	다음 빠른 슬롯
 Next target	Следующая цель	Nächstes Ziel	Cible suivante	下一个目标	Bersaglio successivo	다음 대상
+Next unlock · {0}	Следующая награда · {0}	Nächste Freischaltung · {0}	Prochain déblocage · {0}	下次解锁 · {0}	Prossimo sblocco · {0}	다음 해제 · {0}
 Nickname	Ник	Spieler	Pseudo	昵称	Nome	닉네임
 No chest response. Try again.	Сундук не отвечает. Попробуйте ещё раз.	Keine Antwort von der Truhe. Erneut versuchen.	Le coffre ne répond pas. Réessayez.	宝箱无响应，请重试。	Il forziere non risponde. Riprova.	상자가 응답하지 않습니다. 다시 시도하세요.
 No matching items	Ничего не найдено	Keine Treffer	Aucun résultat	无符合条件的物品	Nessun risultato	검색 결과 없음
 No personal loot here.	В этом сундуке для вас нет добычи.	Hier gibt es keine Beute für dich.	Aucun butin pour vous ici.	这里没有你的战利品。	Qui non c’è bottino per te.	획득할 전리품이 없습니다.
 No response yet. Check the current slots before retrying.	Сервер пока не ответил. Проверьте ячейки перед повторной попыткой.	Noch keine Antwort. Prüfe die Plätze vor dem nächsten Versuch.	Aucune réponse. Vérifiez les emplacements avant de réessayer.	暂未收到回复。请检查物品栏后再试。	Nessuna risposta. Controlla gli spazi prima di riprovare.	아직 응답이 없습니다. 슬롯을 확인하고 다시 시도하세요.
 None	Нет	Keine	Aucun	无	Nessuno	없음
+Normal	Обычный	Normal	Normal	普通	Normale	보통
 Not enough gold.	Недостаточно золота.	Nicht genug Gold.	Pas assez d’or.	金币不足。	Oro insufficiente.	골드가 부족합니다.
 Not enough inventory space.	В инвентаре не хватает места.	Nicht genug Platz im Inventar.	Inventaire trop plein.	背包空间不足。	Spazio insufficiente nell’inventario.	소지품 공간이 부족합니다.
 Not ready	Не готов	Nicht bereit	Pas prêt	未就绪	Non pronto	준비 안 됨
+Oak	Дуб	Eiche	Chêne	橡树	Quercia	참나무
 OffHand	Вторая рука	Nebenhand	Main secondaire	副手	Mano secondaria	보조 무기
 Open a chest	Откройте сундук	Öffne eine Truhe	Ouvrir un coffre	打开宝箱	Apri un forziere	상자를 여세요
 Open pause menu	Открыть меню паузы	Pausenmenü öffnen	Ouvrir le menu de pause	打开暂停菜单	Apri menu di pausa	일시 정지 메뉴 열기
 Open slot	Свободное место	Freier Platz	Place libre	空位	Posto libero	빈 자리
 Opening chest…	Открываем сундук…	Truhe wird geöffnet…	Ouverture du coffre…	正在开启宝箱…	Apertura del forziere…	상자 여는 중…
+Original	Исходный	Original	Original	原始	Originale	기본
+Overcast	Пасмурно	Bedeckt	Couvert	阴天	Coperto	흐림
 Overlapping plates turn a descending blade aside. Black thorns pierce the metal.	Пластины внахлёст отводят рубящий удар. Металл пронзают чёрные шипы.	Überlappende Platten lenken Hiebe ab. Schwarze Dornen durchbohren das Metall.	Des plaques superposées dévient les coups. Des épines noires percent le métal.	重叠的甲片能拨开劈砍。黑刺穿透金属。	Le piastre sovrapposte deviano i fendenti. Spine nere trafiggono il metallo.	겹친 판금이 내려치는 칼을 흘린다. 검은 가시가 금속을 꿰뚫는다.
 Overlapping plates turn a descending blade aside. Cast from a chapel bell.	Пластины внахлёст отводят рубящий удар. Отлито из колокола часовни.	Überlappende Platten lenken Hiebe ab. Aus einer Kapellenglocke gegossen.	Des plaques superposées dévient les coups. Métal issu d’une cloche de chapelle.	重叠的甲片能拨开劈砍。由小教堂的钟熔铸而成。	Le piastre sovrapposte deviano i fendenti. Metallo di una campana di cappella.	겹친 판금이 내려치는 칼을 흘린다. 예배당 종을 녹여 만들었다.
 Overlapping plates turn a descending blade aside. Tempered in glacial water.	Пластины внахлёст отводят рубящий удар. Закалено в ледниковой воде.	Überlappende Platten lenken Hiebe ab. In Gletscherwasser gehärtet.	Des plaques superposées dévient les coups. Métal trempé dans l’eau d’un glacier.	重叠的甲片能拨开劈砍。以冰川之水淬炼。	Le piastre sovrapposte deviano i fendenti. Tempra in acqua glaciale.	겹친 판금이 내려치는 칼을 흘린다. 빙하수에 담금질했다.
@@ -375,6 +422,7 @@ Protected spawn area.	Защищённая зона возрождения.	Gesc
 Prototype greatsword.	Опытный образец двуручного меча.	Großschwertprototyp.	Prototype d’espadon.	大剑原型。	Prototipo di spadone.	대검 시제품.
 Prototype spear.	Опытный образец копья.	Speerprototyp.	Prototype de lance.	长矛原型。	Prototipo di lancia.	창 시제품.
 Prototype staff.	Опытный образец посоха.	Stabprototyp.	Prototype de bâton.	法杖原型。	Prototipo di bastone.	지팡이 시제품.
+Provisional	Калибровка	Vorläufig	Provisoire	定级中	Provvisorio	배치 중
 Quantity	Количество	Anzahl	Quantité	数量	Quantità	수량
 Quick audio settings	Быстрая настройка звука	Audio-Schnelleinstellungen	Réglages audio rapides	快速音频设置	Impostazioni audio rapide	빠른 오디오 설정
 Quick skill 1	Быстрый навык 1	Schnellfertigkeit 1	Compétence rapide 1	快捷技能 1	Abilità rapida 1	빠른 스킬 1
@@ -382,6 +430,7 @@ Quick skill 2	Быстрый навык 2	Schnellfertigkeit 2	Compétence rapide
 Quick skill 3	Быстрый навык 3	Schnellfertigkeit 3	Compétence rapide 3	快捷技能 3	Abilità rapida 3	빠른 스킬 3
 Quick skill 4	Быстрый навык 4	Schnellfertigkeit 4	Compétence rapide 4	快捷技能 4	Abilità rapida 4	빠른 스킬 4
 Quick skill 5	Быстрый навык 5	Schnellfertigkeit 5	Compétence rapide 5	快捷技能 5	Abilità rapida 5	빠른 스킬 5
+Quiff	Высокий зачёс	Tolle	Banane	上梳	Ciuffo alto	올린 앞머리
 Quit	Выход	Beenden	Quitter	退出	Esci	종료
 Quit game	Выйти из игры	Spiel beenden	Quitter le jeu	退出游戏	Esci dal gioco	게임 종료
 Quiver	Колчан	Köcher	Carquois	箭袋	Faretra	화살통
@@ -389,20 +438,26 @@ Quiver of White Ash	Колчан Белого пепла	Köcher der Weißen Asc
 Quiver of the Last Vigil	Колчан Последнего дозора	Köcher der Letzten Wache	Carquois de la Dernière Veille	终夜守望箭袋	Faretra dell’Ultima Veglia	마지막 파수의 화살통
 Quiver of the Thorn King	Колчан Тернового короля	Köcher des Dornenkönigs	Carquois du Roi des épines	荆棘王箭袋	Faretra del Re delle Spine	가시왕의 화살통
 RESETTING	ВОЗВРАЩАЕТСЯ	RÜCKKEHR	RETOUR	正在返回	RITORNO	복귀 중
+Rain	Дождь	Regen	Pluie	雨天	Pioggia	비
+Randomize	Случайный образ	Zufällig	Aléatoire	随机外观	Casuale	무작위
 Rank up	Повысить ранг	Rang erhöhen	Augmenter le rang	提升等级	Aumenta grado	등급 올리기
 Ranked	Рейтинговый	Rangliste	Classé	排位赛	Classificata	랭크
 Ranked result	Результат рейтингового матча	Ranglistenergebnis	Résultat classé	排位赛结果	Risultato classificato	랭크 경기 결과
 Rare	Редкое	Selten	Rare	稀有	Raro	희귀
 Rarity	Редкость	Seltenheit	Rareté	稀有度	Rarità	희귀도
+Rating {0}	Рейтинг {0}	Wertung {0}	Classement {0}	评分 {0}	Valutazione {0}	평점 {0}
+Raven	Вороной	Rabenschwarz	Corbeau	鸦黑	Corvino	흑단
 Reach	Дальность	Reichweite	Portée	攻击距离	Portata	사거리
 Ready	Готов	Bereit	Prêt	就绪	Pronto	준비 완료
 Reconnect to previous match	Вернуться в предыдущий матч	Erneut mit der letzten Partie verbinden	Se reconnecter à la partie précédente	重新连接上一局	Riconnettiti alla partita precedente	이전 경기 다시 연결
 Record playtest diagnostics	Записывать диагностику теста	Testdiagnose aufzeichnen	Enregistrer le diagnostic de test	记录测试诊断	Registra diagnostica del test	플레이 테스트 진단 기록
 Recover stamina	Восстановите выносливость	Erhole deine Ausdauer	Récupérer de l’endurance	恢复耐力	Recupera vigore	기력을 회복하세요
+Recruit	Новичок	Rekrut	Recrue	新手	Recluta	신병
 Reduce 3D render scale to 75%	Снизить разрешение 3D до 75%	3D-Renderskalierung auf 75 % senken	Réduire le rendu 3D à 75 %	将 3D 渲染比例降至 75%	Riduci il rendering 3D al 75%	3D 렌더링 비율을 75%로 낮추기
 Reduce poise damage and stun duration by 50% for 8 s.	На 8 с вдвое снижает урон по стойкости и длительность оглушения.	Halbiert 8 s lang Haltungsschaden und Betäubungsdauer.	Réduit de moitié les dégâts d’équilibre et la durée des étourdissements pendant 8 s.	8秒内受到的韧性伤害和眩晕时间减半。	Dimezza i danni alla stabilità e la durata dello stordimento per 8 s.	8초간 강인도 피해와 기절 지속 시간이 절반으로 감소합니다.
 Reduces movement speed temporarily.	На время снижает скорость передвижения.	Verlangsamt die Bewegung vorübergehend.	Ralentit temporairement les déplacements.	暂时降低移动速度。	Riduce temporaneamente la velocità.	일시적으로 이동 속도가 감소합니다.
 Regeneration Draught	Зелье регенерации	Regenerationstrank	Potion de régénération	再生药水	Pozione di rigenerazione	재생의 물약
+Remove bots	Убрать ботов	Bots entfernen	Retirer les bots	移除机器人	Rimuovi bot	봇 제거
 Remove burning, bleeding and movement slows.	Снимает горение, кровотечение и замедление.	Entfernt Brennen, Blutung und Verlangsamung.	Dissipe brûlures, saignements et ralentissements.	解除燃烧、流血和减速。	Rimuove ustioni, sanguinamento e rallentamenti.	화상, 출혈, 둔화를 제거합니다.
 Remove from favorites to sell.	Для продажи уберите предмет из избранного.	Zum Verkaufen aus den Favoriten entfernen.	Retirez cet objet des favoris pour le vendre.	请先取消收藏再出售。	Rimuovi dai preferiti per vendere.	판매하려면 즐겨찾기에서 해제하세요.
 Remove the quiver first.	Сначала сними колчан.	Lege zuerst den Köcher ab.	Retirez d’abord le carquois.	请先卸下箭袋。	Prima togli la faretra.	먼저 화살통을 해제하세요.
@@ -411,6 +466,7 @@ Replacing	Вместо	Ersetzt	Remplace	替换	Sostituisce	교체 대상
 Replay training	Повторить тренировку	Training wiederholen	Rejouer l’entraînement	重玩训练	Ripeti allenamento	훈련 다시 하기
 Requirements (base + allocated):	Требования (база + вложенные очки)	Voraussetzungen (Basis + Punkte)	Prérequis (base + points)	需求（基础 + 加点）	Requisiti (base + punti)	요구 사항 (기본 + 배분)
 Requires six human players	Требуется шесть игроков	Sechs menschliche Spieler erforderlich	Six joueurs humains requis	需要六名真人玩家	Richiede sei giocatori umani	실제 플레이어 6명 필요
+Reset draft	Сбросить	Zurücksetzen	Réinitialiser	重置	Ripristina	초기화
 Reset filters	Сбросить фильтры	Filter zurücksetzen	Réinitialiser	重置筛选	Azzera filtri	필터 초기화
 Restore	Восстановить	Wiederherstellen	Rétablir	恢复	Ripristina	복원
 Restore 30 health, stamina and mana over 6 s.	За 6 с восстанавливает по 30 ед. здоровья, выносливости и маны.	Stellt in 6 s je 30 Leben, Ausdauer und Mana wieder her.	Rend 30 points de vie, d’endurance et de mana en 6 s.	6秒内分别恢复30点生命、耐力和法力。	Ripristina 30 punti di vita, vigore e mana in 6 s.	6초간 체력, 기력, 마나를 각각 30 회복합니다.
@@ -430,13 +486,16 @@ Ring	Кольцо	Ring	Anneau	戒指	Anello	반지
 Ring1	Кольцо I	Ring I	Anneau I	戒指 I	Anello I	반지 I
 Ring2	Кольцо II	Ring II	Anneau II	戒指 II	Anello II	반지 II
 Room code	Код комнаты	Raumcode	Code du salon	房间码	Codice stanza	방 코드
+Round	Раунд	Runde	Manche	回合	Round	라운드
 SEISMIC STOMP - move out	Сотрясение — отойдите	Erdbeben – zurück	Séisme – éloignez-vous	地震践踏 — 远离	Sisma – allontanati	지진 — 멀리 이동
 SHOCKWAVE - escape the ring	Ударная волна — покиньте круг	Schockwelle – Ring verlassen	Onde de choc – sortez du cercle	冲击波 — 离开圆环	Onda d’urto – esci dal cerchio	충격파 — 원 밖으로
 STOMP - move out	Топот — отойдите	Stampfer – zurück	Piétinement – éloignez-vous	践踏 — 远离	Pestone – allontanati	짓밟기 — 멀리 이동
 Sabatons of White Ash	Сабатоны Белого пепла	Eisenschuhe der Weißen Asche	Solerets des Cendres blanches	白烬铁靴	Calzari della Cenere Bianca	백색 재의 철화
 Sabatons of the Last Vigil	Сабатоны Последнего дозора	Eisenschuhe der Letzten Wache	Solerets de la Dernière Veille	终夜守望铁靴	Calzari dell’Ultima Veglia	마지막 파수의 철화
 Sabatons of the Thorn King	Сабатоны Тернового короля	Eisenschuhe des Dornenkönigs	Solerets du Roi des épines	荆棘王铁靴	Calzari del Re delle Spine	가시왕의 철화
+Save appearance	Сохранить образ	Aussehen speichern	Enregistrer l’apparence	保存外观	Salva aspetto	외형 저장
 Save name	Сохранить имя	Namen speichern	Enregistrer le nom	保存名称	Salva nome	이름 저장
+Saved look	Сохранённый образ	Gespeichertes Aussehen	Apparence enregistrée	已保存的外观	Aspetto salvato	저장된 외형
 Scoreboard	Таблица	Spielstand	Scores	记分板	Tabellone	점수판
 Scout Armor	Доспех разведчика	Späherrüstung	Armure d’éclaireur	斥候护甲	Armatura da esploratore	정찰병 갑옷
 Scout Totem	Разведывательный тотем	Spähtotem	Totem de reconnaissance	侦察图腾	Totem di ricognizione	정찰 토템
@@ -454,6 +513,7 @@ Session skills	Навыки матча	Partiefertigkeiten	Compétences de partie
 Set Not Ready	Снять готовность	Bereitschaft aufheben	Annuler la disponibilité	取消就绪	Annulla pronto	준비 취소
 Set Ready	Готов к матчу	Bereit melden	Se déclarer prêt	准备就绪	Dichiara pronto	준비하기
 Settings	Настройки	Einstellungen	Paramètres	设置	Impostazioni	설정
+Shaved	Наголо	Rasiert	Rasé	光头	Rasato	삭발
 Shield art	Приём щита	Schildkunst	Art du bouclier	盾技	Arte dello scudo	방패 기술
 Shockwave incoming	Сейчас ударная волна	Schockwelle im Anflug	Onde de choc imminente	冲击波来袭	Onda d’urto imminente	충격파 임박
 Shortsword of White Ash	Меч Белого пепла	Kurzschwert der Weißen Asche	Épée courte des Cendres blanches	白烬短剑	Spada corta della Cenere Bianca	백색 재의 한손검
@@ -461,6 +521,7 @@ Shortsword of the Last Vigil	Меч Последнего дозора	Kurzschwer
 Shortsword of the Thorn King	Меч Тернового короля	Kurzschwert des Dornenkönigs	Épée courte du Roi des épines	荆棘王短剑	Spada corta del Re delle Spine	가시왕의 한손검
 Shoulders	Наплечники	Schultern	Épaules	肩部	Spalle	어깨
 Show HUD details	Показать подробности HUD	HUD-Details anzeigen	Afficher les détails du HUD	显示 HUD 详情	Mostra dettagli HUD	HUD 세부 정보 보기
+Show draft	К изменениям	Zum Entwurf	Voir le brouillon	查看草稿	Mostra bozza	초안 보기
 Signet of White Ash	Перстень Белого пепла	Siegelring der Weißen Asche	Sceau des Cendres blanches	白烬印戒	Sigillo della Cenere Bianca	백색 재의 인장 반지
 Signet of the Last Vigil	Перстень Последнего дозора	Siegelring der Letzten Wache	Sceau de la Dernière Veille	终夜守望印戒	Sigillo dell’Ultima Veglia	마지막 파수의 인장 반지
 Signet of the Thorn King	Перстень Тернового короля	Siegelring des Dornenkönigs	Sceau du Roi des épines	荆棘王印戒	Sigillo del Re delle Spine	가시왕의 인장 반지
@@ -468,6 +529,8 @@ Skill is on cooldown.	Навык восстанавливается.	Fertigkeit 
 Skills	Навыки	Fertigkeiten	Compétences	技能	Abilità	스킬
 Skills & progression	Навыки и развитие	Fertigkeiten und Fortschritt	Compétences et progression	技能与成长	Abilità e progressione	스킬과 성장
 Skills and skill points reset each session. Requirements use base + allocated attributes.	Навыки и очки сбрасываются после матча. Требования учитывают базовые и вложенные характеристики.	Fertigkeiten und Punkte werden zurückgesetzt. Voraussetzungen nutzen Basiswerte und verteilte Punkte.	Les compétences et points sont réinitialisés à chaque partie. Les prérequis incluent les attributs de base et attribués.	技能与技能点每局重置。要求按基础与已分配属性计算。	Abilità e punti si azzerano a ogni sessione. I requisiti includono attributi base e assegnati.	스킬과 포인트는 경기마다 초기화됩니다. 요구 조건은 기본 및 배분 능력치를 합산합니다.
+Skin tone	Тон кожи	Hautton	Teint	肤色	Carnagione	피부색
+Slender	Стройное	Schlank	Mince	纤细	Snello	날씬함
 Slot	Ячейка	Platz	Emplacement	栏位	Slot	슬롯
 Slot order	По ячейкам	Platzfolge	Par emplacement	按槽位	Ordine degli spazi	슬롯 순서
 Slot {0} · Assign [{1}]	Слот {0} · Назначить [{1}]	Platz {0} · Zuweisen [{1}]	Case {0} · Assigner [{1}]	槽位 {0} · 分配 [{1}]	Spazio {0} · Assegna [{1}]	슬롯 {0} · 지정 [{1}]
@@ -482,6 +545,7 @@ Spectate next ally	Наблюдать за следующим союзником
 Spectate previous ally	Наблюдать за предыдущим союзником	Vorherigen Verbündeten beobachten	Observer l’allié précédent	观战上一名队友	Osserva l’alleato precedente	이전 아군 관전
 Spend a level-up point	Потратьте очко уровня	Verteile einen Stufenpunkt	Dépenser un point de niveau	分配升级点	Spendi un punto livello	레벨업 포인트를 사용하세요
 Spend mana	Потратьте ману	Verbrauche Mana	Dépenser du mana	消耗法力	Consuma mana	마나를 사용하세요
+Square jaw	Квадратная челюсть	Kantiger Kiefer	Mâchoire carrée	方下颌	Mascella squadrata	각진 턱
 Stack discarded.	Стопка выброшена.	Stapel weggeworfen.	Pile jetée.	已丢弃整组。	Pila scartata.	묶음을 버렸습니다.
 Stacks remaining: {0}	В сундуке осталось стопок — {0}	Übrige Stapel: {0}	Piles restantes : {0}	剩余 {0} 组	Pile rimaste: {0}	남은 묶음 {0}개
 Staff	Посох	Stab	Bâton	法杖	Bastone	지팡이
@@ -489,13 +553,16 @@ Stamina	Выносливость	Ausdauer	Endurance	耐力	Vigore	기력
 Stamina Potion	Зелье выносливости	Ausdauertrank	Potion d’endurance	耐力药水	Pozione di vigore	기력 물약
 Stamina cost	Затраты выносливости	Ausdauerkosten	Coût en endurance	耐力消耗	Costo in vigore	기력 소모
 Stamina potion	Зелье выносливости	Ausdauertrank	Potion d’endurance	耐力药水	Pozione di vigore	기력 물약
+Standard	Обычное	Normal	Standard	标准	Normale	보통
 Start match	Начать матч	Partie starten	Lancer la partie	开始对局	Avvia partita	경기 시작
 Stone Skin	Каменная кожа	Steinhaut	Peau de pierre	石肤药水	Pelle di pietra	돌가죽
 Stone Warden	Каменный страж	Steinwächter	Gardien de pierre	岩石守卫	Guardiano di pietra	돌 수호자
 Stormcall · Lightning jumps to {0} nearby enemies within 5 m.	Зов грозы · Молния бьёт по соседним врагам в радиусе 5 м. Целей до {0}.	Sturmruf · Der Blitz trifft bis zu {0} weitere Gegner in 5 m.	Orage · La foudre frappe jusqu’à {0} autres cibles à 5 m.	唤雷 · 闪电跳向5米内至多{0}个敌人。	Tempesta · Il fulmine colpisce fino a {0} altri nemici entro 5 m.	폭풍 · 5m 내 다른 적 최대 {0}명에게 번개 전이.
 Strength	Сила	Stärke	Force	力量	Forza	힘
 Strong camp	Сильный лагерь	Starkes Lager	Camp puissant	强敌营地	Campo forte	강적 야영지
+Sun	Солнце	Sonne	Soleil	太阳	Sole	태양
 Survival	Выживание	Überleben	Survie	生存	Sopravvivenza	생존
+Swept	Зачёс	Seitenscheitel	Mèche de côté	侧分	Ciuffo laterale	옆가르마
 Sword	Меч	Schwert	Épée	剑	Spada	검
 TEAM A	КОМАНДА А	TEAM A	ÉQUIPE A	A 队	SQUADRA A	A팀
 TEAM B	КОМАНДА Б	TEAM B	ÉQUIPE B	B 队	SQUADRA B	B팀
@@ -537,20 +604,28 @@ This key is reserved. Choose another key.	Эта клавиша зарезерв
 This weapon requires both hands.	Это оружие занимает обе руки.	Diese Waffe erfordert beide Hände.	Cette arme nécessite les deux mains.	此武器需要双手使用。	Questa arma richiede entrambe le mani.	이 무기는 양손으로 사용해야 합니다.
 Thorn King	Терновый король	Dornenkönig	Roi des épines	荆棘之王	Re di spine	가시왕
 Three items are already active.	Уже действуют три предмета.	Drei Gegenstände sind bereits aktiv.	Trois objets sont déjà actifs.	已有三个物品生效。	Tre oggetti sono già attivi.	이미 아이템 3개가 활성화되어 있습니다.
+Time played · {0}	Время в игре · {0}	Spielzeit · {0}	Temps de jeu · {0}	游戏时长 · {0}	Tempo di gioco · {0}	플레이 시간 · {0}
 Toggle target lock	Захватить или отпустить цель	Zielerfassung umschalten	Activer ou désactiver le verrouillage	切换目标锁定	Attiva o disattiva il puntamento	대상 고정 전환
 Trade unavailable.	Торговля недоступна.	Handel nicht möglich.	Échange indisponible.	暂时无法交易。	Scambio non disponibile.	거래할 수 없습니다.
+Training available	Тренировка доступна	Training verfügbar	Entraînement disponible	可进行训练	Allenamento disponibile	훈련 가능
 Training complete	Тренировка завершена	Training abgeschlossen	Entraînement terminé	训练完成	Allenamento completato	훈련 완료
 Training grounds	Тренировочная площадка	Trainingsplatz	Terrain d’entraînement	训练场	Campo di addestramento	훈련장
 Training paused	Тренировка на паузе	Training pausiert	Entraînement en pause	训练已暂停	Allenamento in pausa	훈련 일시 정지
 Trap placed.	Ловушка установлена.	Falle aufgestellt.	Piège posé.	陷阱已放置。	Trappola piazzata.	덫을 설치했습니다.
+Trim	Подтянутое	Sportlich	Athlétique	精干	Atletico	탄탄함
 Unassigned	Не назначено	Nicht belegt	Non attribué	未分配	Non assegnato	미지정
 Uncommon	Необычное	Ungewöhnlich	Inhabituel	优秀	Non comune	고급
+Undo	Шаг назад	Rückgängig	Annuler l’action	撤销	Annulla modifica	실행 취소
 Unequip	Снять	Ablegen	Déséquiper	卸下	Rimuovi	해제
+Unlocked	Открыто	Freigeschaltet	Débloqué	已解锁	Sbloccato	잠금 해제
 Unranked	Обычный	Ohne Rang	Non classé	普通对局	Non classificata	일반
 Use	Применить	Einsetzen	Utiliser	使用	Usa	사용
 Use selected item	Использовать выбранный предмет	Gewählten Gegenstand verwenden	Utiliser l’objet sélectionné	使用所选物品	Usa oggetto selezionato	선택한 아이템 사용
 VSync	Вертикальная синхронизация	VSync	Synchronisation verticale	垂直同步	Sincronizzazione verticale	수직 동기화
+Veteran	Ветеран	Veteran	Vétéran	老兵	Veterano	베테랑
 Victory	Победа	Sieg	Victoire	胜利	Vittoria	승리
+Voice	Голос	Stimme	Voix	声音	Voce	목소리
+Voice is saved for future use.	Выбор голоса сохранится для будущей озвучки.	Die Stimme wird für später gespeichert.	La voix est enregistrée pour une future mise à jour.	所选语音将保存以供日后使用。	La voce viene salvata per un uso futuro.	향후 사용할 목소리를 저장합니다.
 Voice language	Язык озвучки	Sprachausgabe	Langue des voix	配音语言	Lingua del doppiaggio	음성 언어
 Voice language is saved for future voice-over.	Язык озвучки сохраняется на будущее.	Die Sprache wird für die spätere Vertonung gespeichert.	La langue est enregistrée pour le futur doublage.	语音语言设置将保留，供将来推出配音时使用。	La lingua viene salvata per il doppiaggio futuro.	선택한 언어는 향후 음성 더빙을 위해 저장됩니다.
 Waiting for host to start.	Ожидание запуска организатором.	Warten, bis der Host startet.	En attente du lancement par l’hôte.	等待房主开始。	In attesa che l’host avvii la partita.	호스트가 시작할 때까지 기다리는 중입니다.
@@ -559,18 +634,21 @@ War Banner	Знамя войны	Kriegsbanner	Bannière de guerre	战旗	Stendar
 Ward of White Ash	Щит Белого пепла	Schild der Weißen Asche	Bouclier des Cendres blanches	白烬盾牌	Scudo della Cenere Bianca	백색 재의 방패
 Ward of the Last Vigil	Щит Последнего дозора	Schild der Letzten Wache	Bouclier de la Dernière Veille	终夜守望盾牌	Scudo dell’Ultima Veglia	마지막 파수의 방패
 Ward of the Thorn King	Щит Тернового короля	Schild des Dornenkönigs	Bouclier du Roi des épines	荆棘王盾牌	Scudo del Re delle Spine	가시왕의 방패
+Warm	Тёплый	Warm	Chaud	暖色	Caldo	따뜻한 색
 Warrior	Воин	Krieger	Guerrier	战士	Guerriero	전사
 Weapon	Оружие	Waffe	Arme	武器	Arma	무기
 Weapon art	Приём оружия	Waffenkunst	Art de l’arme	武器战技	Arte dell’arma	무기 기술
 Weapons & off-hand	Оружие, щиты и колчаны	Waffen und Nebenhand	Armes et main secondaire	武器与副手	Armi e mano secondaria	무기 및 보조 장비
 Weight	Вес	Gewicht	Poids	重量	Peso	무게
 White Ash	Белый пепел	Weiße Asche	Cendre blanche	白烬	Cenere bianca	흰 재
+Win Without Dying	Победить без смертей	Siegen, ohne zu sterben	Gagner sans mourir	零死亡获胜	Vinci senza morire	죽지 않고 승리
 Winterbind · Three hits in 5 s freeze for {0:0.0} s.	Оковы зимы · Три удара за 5 с замораживают цель на {0:0.0} с.	Winterbann · Drei Treffer in 5 s frieren das Ziel für {0:0.0} s ein.	Entrave d’hiver · Trois coups en 5 s gèlent la cible pendant {0:0.0} s.	冬缚 · 5秒内命中三次，冻结目标{0:0.0}秒。	Gelo · Tre colpi in 5 s congelano il bersaglio per {0:0.0} s.	겨울의 속박 · 5초 내 3회 적중 시 {0:0.0}초 동안 빙결.
 XP earned	Получено опыта	Verdiente EP	EXP gagnée	获得经验	PE guadagnati	획득 경험치
 [{0}] Finish	[{0}] Добить	[{0}] Hinrichten	[{0}] Achever	[{0}] 处决	[{0}] Finisci	[{0}] 처형
 [{0}] Open chest	[{0}] Открыть сундук	[{0}] Truhe öffnen	[{0}] Ouvrir le coffre	[{0}] 打开宝箱	[{0}] Apri forziere	[{0}] 상자 열기
 [{0}] Take all	[{0}] Забрать всё	[{0}] Alles nehmen	[{0}] Tout prendre	[{0}] 全部拾取	[{0}] Prendi tutto	[{0}] 모두 획득
 need +{0}	нужно ещё {0}	weitere {0} nötig	encore {0} requis	还需 {0}	servono altri {0}	{0} 더 필요
+{0:N0} XP to level {1}	До уровня {1} осталось {0:N0} XP	{0:N0} EP bis Stufe {1}	{0:N0} EXP avant le niveau {1}	距离 {1} 级还需 {0:N0} 经验值	{0:N0} PE al livello {1}	레벨 {1}까지 경험치 {0:N0} 필요
 {0} (preset)	{0} (сборка)	{0} (Vorlage)	{0} (préréglage)	{0}（预设）	{0} (configurazione)	{0}(프리셋)
 {0} (primary)	{0} (основная)	{0} (primär)	{0} (principale)	{0}（主要）	{0} (principale)	{0}(기본)
 {0} (secondary)	{0} (дополнительная)	{0} (sekundär)	{0} (secondaire)	{0}（备用）	{0} (secondario)	{0}(보조)

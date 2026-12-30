@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEBUG
 using System.Collections.Generic;
 using Fusion;
 using HeroesOfDragonland.AI;
@@ -20,6 +19,8 @@ namespace HeroesOfDragonland.Multiplayer
         private Vector3 ownFortress;
         private bool hasOwnFortress;
         private float goalUntil;
+        private bool soughtCover;
+        private float lastKingHealth, defendKingUntil;
         public int VisibleAllies => allies.Count;
         public int VisibleEnemies => enemies.Count;
         public int Level => progression?.Level ?? 1;
@@ -49,7 +50,8 @@ namespace HeroesOfDragonland.Multiplayer
 
         private void SelectGoal()
         {
-            if (HasOrder && NetworkMatchPacing.MatchFor(player.Runner)?.RoundNumber != order.Round) order = default;
+            var match = NetworkMatchPacing.MatchFor(player.Runner);
+            if (HasOrder && match?.RoundNumber != order.Round) order = default;
             if (HasOrder && order.Kind == TeamPingKind.Boss && !BotTeamRules.ReadyForBoss(Health, Stamina)) order = default;
             allies.Clear();
             enemies.Clear();
@@ -60,23 +62,34 @@ namespace HeroesOfDragonland.Multiplayer
                 else if (other.Team is TeamId.TeamA or TeamId.TeamB &&
                     (spawnService == null || spawnService.AllowsSpawn(player.Team, other.transform.position))) enemies.Add(other);
             }
+            ReadOpposition();
 
             hasOwnFortress = false;
             NetworkKingObjective enemyKing = null;
             foreach (var king in Object.FindObjectsByType<NetworkKingObjective>())
             {
                 if (!SameWorld(king.Object)) continue;
-                if (king.Team == player.Team) { ownFortress = king.transform.position; hasOwnFortress = true; }
+                if (king.Team == player.Team)
+                {
+                    ownFortress = king.transform.position;
+                    hasOwnFortress = true;
+                    // The defender reacts to public objective damage, never to unseen attackers.
+                    float hp = king.Stats.CurrentHealth;
+                    if (hp < lastKingHealth) defendKingUntil = age + 25;
+                    lastKingHealth = hp;
+                }
                 else enemyKing = king;
             }
 
             hasGate = false;
             NetworkFortressGate defendingGate = null;
+            NetworkFortressGate breachedGate = null;
             foreach (var gate in Object.FindObjectsByType<NetworkFortressGate>())
             {
                 if (!SameWorld(gate.Object)) continue;
                 if (gate.Team == player.Team) { ownGate = gate.transform.position; hasGate = true; }
                 else if (!gate.IsOpen) defendingGate = gate;
+                else breachedGate = gate;
             }
 
             visibleCreatures.Clear();
@@ -99,18 +112,26 @@ namespace HeroesOfDragonland.Multiplayer
                 if (Distance(creature.transform.position) <= creature.Definition.AttackRange + 3)
                     SenseThreat(creature.transform);
             bool withdraw = HasOrder && order.Kind == TeamPingKind.Retreat;
+            if (!withdraw && TryRegroup(nearbyDanger)) return;
             bool recovering = Goal == DeveloperBotGoal.Retreat && age < goalUntil && Health < Tuning.retreatHealth + .18f;
-            if (withdraw || recovering || Health < Tuning.retreatHealth && nearbyDanger < 9 || Health < .14f
+            // Retreat once per critical-health episode even when no heal is available.
+            if (Health >= Tuning.retreatHealth) soughtCover = false;
+            bool seekCover = Health < .14f && !soughtCover;
+            if (withdraw || recovering || Health < Tuning.retreatHealth && nearbyDanger < 9 || seekCover
                 || nearbyDanger < 5 && Stamina < .13f && enemies.Count > allies.Count + 1)
             {
                 foreach (var enemy in enemies)
                     if (NearHome(enemy.transform.position)) { Report(TeamPingKind.Danger, enemy.transform.position); break; }
                 if (!recovering)
                 {
-                    Vector3 cover = hasOwnFortress ? ownFortress : home;
+                    if (seekCover) soughtCover = true;
+                    // The King's guards can pin a wounded ally against the throne.
+                    // Return to the team's protected, shop-enabled spawn instead.
+                    Vector3 cover = home;
                     if (Distance(cover) < 5 && closestThreat != null)
                         cover = player.transform.position + Planar(player.transform.position - closestThreat.position).normalized * 6;
                     Navigate(DeveloperBotGoal.Retreat, cover);
+                    nextLoadout = 0;
                     goalUntil = age + 4;
                     seenTarget = default;
                 }
@@ -138,7 +159,7 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 bool defend = NearHome(enemy.transform.position);
                 bool assist = allies.Exists(ally => Planar(ally.transform.position - enemy.transform.position).sqrMagnitude < 7 * 7);
-                float score = 65 - Distance(enemy.transform.position) * 2
+                float score = 78 - Distance(enemy.transform.position) * 2
                     + (defend ? 42 : assist ? 13 : 0) + (SiegeReady ? 3 : 0) - (enemies.Count > allies.Count + 1 ? 7 : 0);
                 Consider(enemy.Object, defend ? DeveloperBotGoal.DefendFortress : assist ? DeveloperBotGoal.AssistAlly : DeveloperBotGoal.EnemyPlayer, score);
             }
@@ -152,7 +173,9 @@ namespace HeroesOfDragonland.Multiplayer
                     Consider(chest.Object, contested ? DeveloperBotGoal.ContestChest : DeveloperBotGoal.Chest, score);
                 }
 
-            bool push = SiegeReady || age > 80 + player.SpawnLane * 12;
+            float elapsed = match != null ? match.PlayingSeconds : age;
+            float mid = match != null && match.Balance ? match.Balance.MidMatchStartsAtSeconds : 240;
+            bool push = elapsed >= mid + (SiegeReady ? 30 : 75) + player.SpawnLane * 8;
             NetworkEnemy rallyBoss = null;
             foreach (var enemy in visibleCreatures)
             {
@@ -184,7 +207,28 @@ namespace HeroesOfDragonland.Multiplayer
             if (!HasOrder && rallyBoss != null && enemies.Count == 0 && nearbyDanger >= 4 &&
                 (choice == null || goal == DeveloperBotGoal.NeutralCamp && best < 59))
                 Report(TeamPingKind.Boss, rallyBoss.transform.position, true);
-            if (FollowOrder(nearbyDanger, matchingTarget, goal, best, defendingGate)) return;
+            if (player.SpawnLane == 2 && hasOwnFortress && age < defendKingUntil && !(HasOrder && playerOrder))
+            {
+                if (goal != DeveloperBotGoal.DefendFortress)
+                {
+                    // Meet attackers on the approach, leaving room for the King and his guards.
+                    Vector3 rally = hasGate ? Vector3.MoveTowards(ownFortress, ownGate, 4) : ownFortress;
+                    if (breachedGate && hasGate)
+                    {
+                        // Leave through the breach before planning the long return.
+                        // A direct cross-map path can lead into the narrow rear sally port.
+                        Vector3 exit = breachedGate.transform.position;
+                        Vector3 towardHome = Planar(ownGate - exit).normalized;
+                        if (Vector3.Dot(Planar(player.transform.position - exit), towardHome) < 0)
+                            rally = exit + towardHome * 3;
+                    }
+                    Navigate(DeveloperBotGoal.DefendFortress, rally);
+                    return;
+                }
+            }
+            else if (FollowOrder(nearbyDanger, matchingTarget, goal, best, defendingGate)) return;
+            if (!push && !HasOrder && nearbyDanger > 12 && goal is DeveloperBotGoal.Roam or DeveloperBotGoal.NeutralCamp
+                && TryRestock(elapsed)) return;
             if (choice != null && best > 3)
             {
                 target = choice;
@@ -200,9 +244,17 @@ namespace HeroesOfDragonland.Multiplayer
                 return;
             }
 
-            if (!push && TryScoutCamp(out var camp))
+            if (!push && (elapsed < 55 || elapsed > 150) && TryScoutCamp(out var camp))
             {
                 Navigate(DeveloperBotGoal.ScoutCamp, camp);
+                return;
+            }
+            if (!push && hasGate && defendingGate != null)
+            {
+                // Both teams scout the same central crossing between camp rotations.
+                Vector3 crossing = (ownGate + defendingGate.transform.position) * .5f;
+                float sweep = Distance(crossing) < 12 ? Mathf.Sin(elapsed * .12f) * 6 : 0;
+                Navigate(DeveloperBotGoal.Roam, crossing + Vector3.forward * sweep);
                 return;
             }
             if (enemyKing != null)
@@ -240,4 +292,3 @@ namespace HeroesOfDragonland.Multiplayer
         }
     }
 }
-#endif

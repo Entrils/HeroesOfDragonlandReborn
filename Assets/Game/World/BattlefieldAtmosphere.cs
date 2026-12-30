@@ -9,18 +9,21 @@ namespace HeroesOfDragonland.World
     {
         private readonly Camera camera;
         private readonly BattlefieldParticles particles;
-        private readonly Light[] gateLights = new Light[4];
+        private readonly BattlefieldRain rain;
+        private readonly Light[] gateLights = new Light[BorderwoodFires.Count];
         private Material sky, originalSky;
         private Light sun;
         private Quaternion rotation;
         private Color sunlight, zenith, horizon, ground, fog;
         private float intensity, shadowStrength, fogEnd;
         private bool applied;
+        private float lastSeconds = -1;
 
-        internal BattlefieldAtmosphere(Camera camera)
+        internal BattlefieldAtmosphere(Camera camera, Audio.GameAudioService audio)
         {
             this.camera = camera;
             particles = new BattlefieldParticles(camera);
+            rain = new BattlefieldRain(camera, audio);
             if (camera.gameObject.scene == SceneManager.GetActiveScene()) Apply();
         }
 
@@ -43,10 +46,6 @@ namespace HeroesOfDragonland.World
                 sunlight = sun.color;
                 intensity = sun.intensity;
                 shadowStrength = sun.shadowStrength;
-                sun.transform.rotation = Quaternion.Euler(22, -107, 0);
-                sun.color = new Color(1f, .85f, .61f);
-                sun.intensity = 1.65f;
-                sun.shadowStrength = .78f;
             }
 
             // The authored battlefield uses trilight and linear fog starting at 24 metres.
@@ -55,31 +54,59 @@ namespace HeroesOfDragonland.World
             ground = RenderSettings.ambientGroundColor;
             fog = RenderSettings.fogColor;
             fogEnd = RenderSettings.fogEndDistance;
-            RenderSettings.ambientSkyColor = new Color(.40f, .49f, .56f);
-            RenderSettings.ambientEquatorColor = new Color(.315f, .35f, .35f);
-            RenderSettings.ambientGroundColor = new Color(.21f, .18f, .15f);
-            RenderSettings.fogColor = new Color(.46f, .497f, .491f);
-            RenderSettings.fogEndDistance = 117.5f;
+            Illuminate(new BattlefieldWeather(0, 0));
 
             for (int i = 0; i < gateLights.Length; i++)
             {
                 var obj = new GameObject("Gate firelight") { hideFlags = HideFlags.DontSave };
                 SceneManager.MoveGameObjectToScene(obj, camera.gameObject.scene);
-                obj.transform.position = BattlefieldParticles.Gate(i) + Vector3.up * .15f;
+                obj.transform.position = BorderwoodFires.Gate(i) + Vector3.up * .12f;
                 var light = gateLights[i] = obj.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.shadows = LightShadows.None;
-                light.range = 4.2f;
-                light.color = new Color(1f, .59f, .22f);
-                light.intensity = 2.4f;
+                light.range = 5.4f;
+                light.color = new Color(1f, .56f, .22f);
+                light.enabled = false;
             }
             applied = true;
         }
 
-        internal void Draw()
+        private void Illuminate(BattlefieldWeather weather)
         {
-            if (camera.gameObject.scene != SceneManager.GetActiveScene()) return;
+            if (lastSeconds == weather.Seconds) return;
+            lastSeconds = weather.Seconds;
+            float day = weather.Daylight, warmth = weather.Twilight * (1 - weather.Cloud);
+            float cover = weather.Cloud * .68f + weather.Mist * .28f;
+            var haze = Color.Lerp(new Color(.16f, .235f, .36f), new Color(.55f, .66f, .77f), day);
+            haze = Color.Lerp(haze, new Color(.9f, .54f, .37f), warmth * .65f);
+            haze = Color.Lerp(haze, new Color(.45f, .54f, .61f), cover * .62f);
+            var mistColor = Color.Lerp(new Color(.48f, .56f, .66f), new Color(.77f, .81f, .83f), day);
+            haze = Color.Lerp(haze, mistColor, weather.Mist * .82f);
+            if (sun != null)
+            {
+                sun.transform.rotation = weather.LightRotation;
+                var key = Color.Lerp(new Color(.54f, .70f, 1f), new Color(1f, .95f, .84f), day);
+                sun.color = Color.Lerp(key, new Color(1f, .60f, .32f), warmth);
+                sun.intensity = Mathf.Lerp(.85f, 2.15f, day) * (1 - cover * .65f);
+                sun.shadowStrength = (.48f + .3f * day) * (1 - cover * .8f);
+            }
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(.34f, .43f, .62f), new Color(.57f, .68f, .81f), day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(.26f, .32f, .47f), new Color(.46f, .54f, .61f), day);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(.20f, .20f, .28f), new Color(.34f, .29f, .25f), day);
+            RenderSettings.fogColor = haze;
+            RenderSettings.fogEndDistance = 110 - 27 * weather.Mist - 20 * weather.Rain - 5 * weather.Cloud;
+            if (sky == null) return;
+            sky.SetColor("_Haze", haze);
+            var direction = weather.LightRotation * Vector3.back;
+            sky.SetVector("_KeyDirection", new Vector4(direction.x, direction.y, direction.z, weather.Mist));
+            sky.SetVector("_Weather", new Vector4(day, warmth, weather.Cloud, weather.Seconds));
+        }
+
+        internal void Draw(BattlefieldWeather weather)
+        {
+            if (camera.gameObject.scene != SceneManager.GetActiveScene()) { rain.Silence(); return; }
             if (!applied) Apply();
+            Illuminate(weather);
             bool visible = camera.isActiveAndEnabled;
             for (int i = 0; i < gateLights.Length; i++)
             {
@@ -89,14 +116,20 @@ namespace HeroesOfDragonland.World
                 float fade = visible ? Mathf.Clamp01((22f - distance) / 6f) : 0f;
                 light.enabled = fade > 0;
                 if (light.enabled)
-                    light.intensity = fade * (2.4f + .38f * Mathf.Sin(Time.time * 6f + i) + .17f * Mathf.Sin(Time.time * 15f + i));
+                    light.intensity = fade * (Mathf.Lerp(8.4f, 4.2f, weather.Daylight) + .51f * Mathf.Sin(Time.time * 6f + i) + .24f * Mathf.Sin(Time.time * 15f + i));
             }
-            if (visible) particles.Draw();
+            if (visible)
+            {
+                particles.Draw(weather);
+                rain.Draw(weather);
+            }
+            else rain.Silence();
         }
 
         public void Dispose()
         {
             particles.Dispose();
+            rain.Dispose();
             foreach (var light in gateLights)
                 if (light != null) { light.enabled = false; Object.Destroy(light.gameObject); }
             if (sun != null)

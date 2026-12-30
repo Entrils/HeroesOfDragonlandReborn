@@ -47,8 +47,8 @@ $update
         {
             var rules = new MatchGoldRules();
             Check(rules.IsValid && rules.Starting == 100, "round start");
-            Check(rules.PlayerKill == 200 && rules.PlayerAssist == 75, "individual PvP awards");
-            int[] amounts = { 40, 80, 150, 300 };
+            Check(rules.PlayerKill == 100 && rules.PlayerAssist == 40, "individual PvP awards");
+            int[] amounts = { 50, 80, 120, 180 };
             foreach (CampDifficulty tier in Enum.GetValues(typeof(CampDifficulty)))
             {
                 var rights = new CampLootRights<int>();

@@ -69,9 +69,9 @@ namespace HeroesOfDragonland.Art.Editor
             mat.SetFloat("_Detail", details ? 1 : 0);
             if (details) mat.EnableKeyword("_DETAIL");
             else mat.DisableKeyword("_DETAIL");
-            void Bind(string key, string texture)
+            void Bind(string key, string texture, string suffix = "BaseColor")
             {
-                string name = "T_" + texture + "_BaseColor";
+                string name = "T_" + texture + "_" + suffix;
                 string source = AssetDatabase.FindAssets(name + " t:Texture2D", new[]{"Assets/Art"})
                     .Select(AssetDatabase.GUIDToAssetPath).Single(x => x.EndsWith("/" + name + ".png"));
                 mat.SetTexture(key, AssetDatabase.LoadAssetAtPath<Texture2D>(source));
@@ -83,9 +83,32 @@ namespace HeroesOfDragonland.Art.Editor
                 Bind("_Forest", "AF_ForestFloor");
                 Bind("_Earth", "AF_DirtPath");
                 Bind("_Ash", "BS_CorruptedAsh");
+                Bind("_DirtNormal", "AF_DirtPath", "Normal");
+                Bind("_StoneNormal", "BS_BattlefieldPaving", "Normal");
             }
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        [MenuItem("Heroes of Dragonland/Map/Refresh Borderwood dressing")]
+        public static void RefreshDressing()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (Application.isPlaying || scene.path != "Assets/Scenes/DragonlandBattlefield.unity" || scene.isDirty)
+                throw new InvalidOperationException("Open the saved DragonlandBattlefield in Edit Mode.");
+            var terrain = scene.GetRootGameObjects().Single(x => x.name.StartsWith("Battlefield | Borderwood"));
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(Folder + "BorderwoodSurface.shader");
+            var map = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "BorderwoodRoutes.asset");
+            if (!map || !map.isReadable || !shader || ShaderUtil.ShaderHasError(shader))
+                throw new InvalidOperationException("Check the track mask and BorderwoodSurface shader.");
+            var root = terrain.transform.Find(Root);
+            if (!root || root.GetComponentsInChildren<MeshFilter>().Count(f => f.name.StartsWith("BW_")) != 7)
+                throw new InvalidOperationException("Expected the existing seven Borderwood meshes.");
+            var ground = Surface(shader, false);
+            ground.SetTexture("_Track", map);
+            AssetDatabase.SaveAssetIfDirty(ground);
+            var details = AssetDatabase.LoadAssetAtPath<Material>(Folder + "BorderwoodAccents.mat");
+            BorderwoodLandmarks.Generate(root, terrain.GetComponentsInChildren<MeshRenderer>(true), map, details, true);
         }
 
         [MenuItem("Heroes of Dragonland/Map/Rebuild Borderwood landscape")]

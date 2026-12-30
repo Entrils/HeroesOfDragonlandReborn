@@ -54,7 +54,8 @@ namespace HeroesOfDragonland.Skills
             CharacterAppearance appearance = default;
             foreach (var slot in CharacterAppearance.Slots)
                 appearance = appearance.With(slot, host ? 1 : CharacterAppearance.Count(slot) - 1);
-            return host ? appearance : appearance.With(AppearanceSlot.Hairstyle, 0);
+            return host ? appearance.With(AppearanceSlot.Body, 3).With(AppearanceSlot.Face, 3)
+                .With(AppearanceSlot.Hairstyle, 3) : appearance.With(AppearanceSlot.Hairstyle, 0);
         }
 
         private static string[] FixtureCosmetics(bool host) => host
@@ -85,6 +86,8 @@ namespace HeroesOfDragonland.Skills
                 if (view.AppliedCode != expected.Code) return false;
                 var hair = view.GetComponentsInChildren<SkinnedMeshRenderer>().Single(mesh => mesh.name == "Scout_Hair");
                 Check(hair.forceRenderingOff == (expected.Get(AppearanceSlot.Hairstyle) == 1), "replicated hairstyle visible state matches selection");
+                int quiff = hair.sharedMesh.GetBlendShapeIndex(CharacterAppearanceVisual.QuiffShape);
+                Check(quiff >= 0 && hair.GetBlendShapeWeight(quiff) == (host ? 100f : 0f), "replicated hair morph");
             }
             Check(LocalPlayerProfile.Current.Appearance.Code == FixtureAppearance(runner.IsServer).Code, "profile choice survives round changes");
             return true;
@@ -204,10 +207,20 @@ namespace HeroesOfDragonland.Skills
             sawSkins = true;
         }
 
-        private void ObserveHit(float amount, GameObject source)
-        { if (source == attacker.gameObject) { Check(Mathf.Approximately(amount, 60), "strike-damage-is-two-times-base-plus-passive"); hitObserved = true; } }
-        private void ObserveNormalHit(float amount, GameObject source)
-        { if (source == attacker.gameObject) { Check(Mathf.Approximately(amount, 30), "normal-melee-includes-passive-once"); hitObserved = true; } }
+        private void ObserveHit(float amount, GameObject source) =>
+            CheckMeleeHit(amount, source, 2, "strike-damage-is-two-times-base-plus-passive");
+        private void ObserveNormalHit(float amount, GameObject source) =>
+            CheckMeleeHit(amount, source, 1, "normal-melee-includes-passive-once");
+
+        private void CheckMeleeHit(float amount, GameObject source, int multiplier, string label)
+        {
+            if (source != attacker.gameObject) return;
+            // Both actors are unarmed for these swings. DamageTaken reports post-PvP damage.
+            var match = NetworkMatchPacing.MatchFor(attacker.Runner);
+            float expected = (25 + 5) * multiplier * match.Balance.Combat.Duel(ImpactWeapon.Unarmed);
+            Check(Mathf.Approximately(amount, expected), $"{label} expected={expected} actual={amount}");
+            hitObserved = true;
+        }
         private void LateUpdate()
         {
             if (!active || complete) return;

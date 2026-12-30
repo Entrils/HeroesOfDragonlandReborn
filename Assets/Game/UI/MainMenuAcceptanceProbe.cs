@@ -4,6 +4,7 @@ using System;
 using System.Linq;
 using HeroesOfDragonland.Multiplayer;
 using HeroesOfDragonland.Presentation;
+using HeroesOfDragonland.Profiles;
 using HeroesOfDragonland.World;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -40,6 +41,14 @@ namespace HeroesOfDragonland.UI
 
         [UnityEditor.MenuItem("Dragonland/UI/Capture menu review", true)]
         private static bool CanReview() => Application.isPlaying && MenuSessionRoute.AtMenu;
+
+        [UnityEditor.MenuItem("Dragonland/UI/Review M126 character editor")]
+        private static async void ReviewAppearance()
+        {
+            if (!CanReview()) throw new InvalidOperationException("Run the MainMenu scene in Play Mode.");
+            await CheckEditor("Builds/M126");
+            await CheckAppearancePreview();
+        }
 #endif
 
         private static async void CheckLanguages()
@@ -87,7 +96,12 @@ namespace HeroesOfDragonland.UI
                 await Until(() => MenuSessionRoute.AtMenu && Home()?.Query<Button>().ToList().Count > 0);
                 if (Object.FindAnyObjectByType<MultiplayerBootstrap>() != null) throw new Exception("Battlefield loaded on startup");
                 var root = Home();
-                if (!Application.isBatchMode) await CheckAppearancePreview();
+                if (!Application.isBatchMode)
+                {
+                    await CheckMenuLayout(root, screenshots);
+                    await CheckEditor(screenshots);
+                    await CheckAppearancePreview();
+                }
                 Submit(root, "Settings");
                 var settings = root.Q("SettingsPage");
                 await Until(() => settings.resolvedStyle.display == DisplayStyle.Flex);
@@ -197,6 +211,40 @@ namespace HeroesOfDragonland.UI
             }
         }
 
+        private static async Awaitable CheckMenuLayout(VisualElement root, string screenshots)
+        {
+            var profile = root.Q<Button>("Profile");
+            var play = root.Q<Button>("Play");
+            await Until(() => play.worldBound.width > 0 && profile.worldBound.width > 0);
+            if (root.Q("Dragonland").worldBound.width <= 0 || play.worldBound.Overlaps(profile.worldBound)
+                || string.IsNullOrEmpty(profile.Q<Label>(className: "dl-menu-name").text)
+                || !profile.Q<Label>(className: "dl-menu-progress").text.Contains(L.Tr("Lvl")))
+                throw new Exception("Missing title or player data, or profile obscures Play.");
+            await Capture(screenshots, "Home");
+            Submit(play);
+            var tab = root.Q<Button>("Private");
+            await Until(() => tab.worldBound.width > 0);
+            float tabY = tab.worldBound.y;
+            Submit(tab);
+            var field = root.Q<TextField>(className: "dl-menu-field");
+            field.value = "ABC";
+            await Awaitable.NextFrameAsync();
+            await Awaitable.NextFrameAsync();
+            if (Mathf.Abs(tab.worldBound.y - tabY) > 2)
+                throw new Exception("Mode tabs moved while switching to the private room form.");
+            Submit(root.Q<Button>("Ranked"));
+            string rating = L.Format("Rating {0}", HeroesOfDragonland.Profiles.LocalPlayerProfile.Current.Data.Ranked.Rating);
+            await Until(() => root.Q<Label>(className: "dl-menu-note").text.Contains(rating));
+            Submit(root.Q<Button>("Custom"));
+            Submit(tab);
+            field = root.Q<TextField>(className: "dl-menu-field");
+            if (field.value != "ABC") throw new Exception("Room code lost when switching modes.");
+            field.value = "";
+            Submit(root.Q<Button>("Unranked"));
+            Submit(root.Q<Button>("Back"));
+            Debug.Log("[MenuCheck] Verified title, profile, stable mode tabs, rating and room code.");
+        }
+
         private static async Awaitable CheckSpectatorReturn(MultiplayerBootstrap session)
         {
             var actor = session.Runner.GetPlayerObject(session.Runner.LocalPlayer);
@@ -208,6 +256,60 @@ namespace HeroesOfDragonland.UI
             await Until(() => spectator.Active && spectator.Viewed != null && !camera.enabled);
             await Until(() => !respawn.WaitingForRespawn && !spectator.Active && camera.enabled);
             Debug.Log("[MenuCheck] PASS allied spectator view and gameplay camera after respawn.");
+        }
+
+        private sealed class AppearanceStore : IProfileStore
+        {
+            private string saved;
+            public ProfileData Load() => saved == null ? null : JsonUtility.FromJson<ProfileData>(saved);
+            public void Save(ProfileData data) => saved = JsonUtility.ToJson(data);
+        }
+
+        private static async Awaitable CheckEditor(string directory)
+        {
+            var store = new AppearanceStore();
+            var profile = new PlayerProfile(store);
+            using (var draft = new CharacterCustomizationMenu(profile, null))
+            {
+                draft.Choose(AppearanceSlot.Emblem, 2);
+                draft.Choose(AppearanceSlot.Voice, 1);
+                draft.Choose(AppearanceSlot.Hairstyle, 2);
+                var before = draft.Draft;
+                draft.Shuffle();
+                if (draft.Draft.Get(AppearanceSlot.Emblem) != 2 || draft.Draft.Get(AppearanceSlot.Voice) != 1)
+                    throw new Exception("Randomization changed identity.");
+                if (draft.Draft.Code != before.Code) draft.Undo();
+                if (draft.Draft.Code != before.Code || profile.Appearance.Code != 0) throw new Exception("Draft isolation or undo failed.");
+                draft.Choose(AppearanceSlot.Body, 3);
+                draft.Choose(AppearanceSlot.Face, 3);
+                draft.Choose(AppearanceSlot.Hairstyle, 3);
+                draft.Save();
+                if (new PlayerProfile(store).Appearance.Code != draft.Draft.Code || (draft.Draft.Code & 63) != 63)
+                    throw new Exception("New presets failed to round-trip through the profile.");
+            }
+            var original = LocalPlayerProfile.Current.EffectiveAppearance.Code;
+            var profilePage = Object.FindAnyObjectByType<MainMenuController>().ProfilePage;
+            profilePage.Open();
+            try
+            {
+                var editor = profilePage.EditAppearance();
+                editor.Choose(AppearanceSlot.Hairstyle, 0);
+                editor.Choose(AppearanceSlot.Body, 3);
+                await Awaitable.NextFrameAsync();
+                await Capture(directory, "Body");
+                editor.Choose(AppearanceSlot.Face, 3);
+                editor.Choose(AppearanceSlot.Hairstyle, 3);
+                editor.Choose(AppearanceSlot.HairColor, 2);
+                await Awaitable.NextFrameAsync();
+                await Capture(directory, "Face");
+                editor.SelectPage(1);
+                await Capture(directory, "Colors");
+                await Awaitable.NextFrameAsync();
+            }
+            finally { profilePage.Close(); }
+            if (LocalPlayerProfile.Current.EffectiveAppearance.Code != original)
+                throw new Exception("Cancelling modified the local character.");
+            Debug.Log("[MenuCheck] PASS M126 draft, undo, randomize, profile round-trip and cancel.");
         }
 
         private static async Awaitable CheckAppearancePreview()
@@ -239,7 +341,33 @@ namespace HeroesOfDragonland.UI
                             throw new Exception($"No visible preview change for {slot} option {option}.");
                     }
                 }
-                Debug.Log("[MenuCheck] PASS rendered changes for all visual appearance options.");
+                var model = preview.PreviewModel;
+                var strands = model.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                    .Where(part => part.name.EndsWith("_Hair", StringComparison.Ordinal)).ToArray();
+                if (!strands.Any(part => part.name == "Scout_Hair")) throw new Exception("Missing Scout hair.");
+                bool HairVisible() => strands.Any(part => part.gameObject.activeInHierarchy && part.enabled && !part.forceRenderingOff);
+                for (int faction = 0; faction < 2; faction++)
+                {
+                    for (int hair = 0; hair < CharacterAppearance.Count(AppearanceSlot.Hairstyle); hair++)
+                    {
+                        var appearance = default(CharacterAppearance).With(AppearanceSlot.Hairstyle, hair);
+                        preview.ShowCharacter(appearance, 1, 25, faction == 1);
+                        await Awaitable.NextFrameAsync();
+                        await Awaitable.EndOfFrameAsync();
+                        bool visible = HairVisible();
+                        var before = ReadPixels();
+                        model.SetHelmet(true);
+                        await Awaitable.NextFrameAsync();
+                        await Awaitable.EndOfFrameAsync();
+                        // Temporal rendering can change pixels even on a shaved head. Check the
+                        // renderers directly, and require a change in the image for visible hair.
+                        if (visible != (hair != 1) || HairVisible() || (visible && before.SequenceEqual(ReadPixels())))
+                            throw new Exception($"Helmet visibility mismatch for faction {faction} hairstyle {hair}.");
+                        model.SetHelmet(false);
+                        if (HairVisible() != visible) throw new Exception("Removing helmet changed hairstyle.");
+                    }
+                }
+                Debug.Log("[MenuCheck] PASS rendered changes for all visual appearance options and both teams under helmets.");
             }
             finally { Object.Destroy(image); }
 

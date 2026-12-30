@@ -15,10 +15,10 @@ namespace HeroesOfDragonland.Art.Editor
             Violet = new(.235f,.082f,.54f,.17f), Slate = new(.22f,.235f,.25f,0);
         private static Color Shade(Color c, float k) => new(c.r*k,c.g*k,c.b*k,c.a);
 
-        internal static void Generate(Transform root, MeshRenderer[] models, Texture2D map, Material mat)
+        internal static void Generate(Transform root, MeshRenderer[] models, Texture2D map, Material mat, bool dressingOnly = false)
         {
             var art = new BorderwoodLandmarks();
-            art.Pines(root,models.First(x=>x.name=="SM_AF_DistantTreeline_LOD1"));
+            art.Pines(root,models.First(x=>x.name=="SM_AF_DistantTreeline_LOD1"), dressingOnly);
             var center = new BorderwoodGeometry();
             foreach (var r in models.Where(x=>x.name=="SM_FR_Pillar_LOD0"))
             {
@@ -42,19 +42,21 @@ namespace HeroesOfDragonland.Art.Editor
                     case CampDifficulty.Contested: Seal(center, pos); break;
                 }
             }
-            center.Save(root,"BW_SunCourt",mat);
+            if (!dressingOnly) center.Save(root,"BW_SunCourt",mat);
             foreach (int side in new[]{-1,1})
             {
                 var keep = new BorderwoodGeometry();
                 foreach (var tower in models.Where(x=>x.name=="SM_FR_Tower_LOD0" && x.bounds.center.x*side>0))
                     Turret(keep, tower.bounds, side);
-                keep.Save(root,side<0?"BW_WestKeep":"BW_EastKeep",mat);
+                BorderwoodDressing.Gatehouse(keep, side);
+                keep.Save(root,side<0?"BW_WestKeep":"BW_EastKeep",mat, dressingOnly);
                 foreach (int z in new[]{-1,1})
                 {
                     var sector = new BorderwoodGeometry();
                     art.Verge(sector,map,side,z);
                     art.Ridge(sector,side,z);
-                    sector.Save(root,"BW_"+(side<0?"West":"East")+(z<0?"South":"North"),mat);
+                    BorderwoodDressing.Meadow(sector, map, side, z);
+                    sector.Save(root,"BW_"+(side<0?"West":"East")+(z<0?"South":"North"),mat, dressingOnly);
                 }
             }
         }
@@ -123,7 +125,7 @@ namespace HeroesOfDragonland.Art.Editor
             }
         }
 
-        private static void Beacon(BorderwoodGeometry g,Vector3 p,float size,Color flame)
+        internal static void Beacon(BorderwoodGeometry g,Vector3 p,float size,Color flame)
         {
             var h=up*size;
             // Reserve the highest emission values for the flickering flame tips.
@@ -273,12 +275,17 @@ namespace HeroesOfDragonland.Art.Editor
             }
         }
 
-        private void Pines(Transform root,MeshRenderer source)
+        private void Pines(Transform root,MeshRenderer source,bool dressingOnly)
         {
             var mesh=source.GetComponent<MeshFilter>().sharedMesh;
             for(int i=0;i<4;i++)
             for(int j=0;j<9;j++)
             {
+                var rotation=Quaternion.Euler(0,90*i,0);
+                var position=rotation*new Vector3((j-4)*16,Range(-1.3f,.6f),Range(65,72));
+                var facing=rotation*Quaternion.Euler(0,Range(-13,13),0);
+                var scale=new Vector3(Range(1.13f,1.65f),Range(1.39f,2.1f),1.6f);
+                if (dressingOnly) continue;
                 string name="SM_AF_DistantTreeline | ridge "+i+"-"+j;
                 Transform child=root.Find(name);
                 if(!child)
@@ -286,10 +293,9 @@ namespace HeroesOfDragonland.Art.Editor
                     child=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer)).transform;
                     child.SetParent(root,false);
                 }
-                var rotation=Quaternion.Euler(0,90*i,0);
-                child.localPosition=rotation*new Vector3((j-4)*16,Range(-1.3f,.6f),Range(65,72));
-                child.localRotation=rotation*Quaternion.Euler(0,Range(-13,13),0);
-                child.localScale=new Vector3(Range(1.13f,1.65f),Range(1.39f,2.1f),1.6f);
+                child.localPosition=position;
+                child.localRotation=facing;
+                child.localScale=scale;
                 child.GetComponent<MeshFilter>().sharedMesh=mesh;
                 var renderer=child.GetComponent<MeshRenderer>();
                 renderer.sharedMaterials=source.sharedMaterials;

@@ -16,10 +16,12 @@ namespace HeroesOfDragonland.Combat
         public readonly Vector3 Point, Direction;
         public readonly bool Heavy;
         public readonly ItemDefinition Relic;
+        public readonly float Power;
         public readonly ContactFlags Flags;
         public bool Execution => (Flags & ContactFlags.Execution) != 0;
-        public DamageImpact(ImpactWeapon weapon, Vector3 point, Vector3 direction, bool heavy = false, ItemDefinition relic = null, ContactFlags flags = ContactFlags.None)
-        { Weapon = weapon; Point = point; Direction = direction; Heavy = heavy; Relic = relic; Flags = flags; }
+        public DamageImpact(ImpactWeapon weapon, Vector3 point, Vector3 direction, bool heavy = false, ItemDefinition relic = null,
+            ContactFlags flags = ContactFlags.None, float power = 0)
+        { Weapon = weapon; Point = point; Direction = direction; Heavy = heavy; Relic = relic; Flags = flags; Power = power; }
     }
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterStats), typeof(CombatDefense))]
@@ -152,6 +154,7 @@ namespace HeroesOfDragonland.Combat
             // Validate the actual area source above. Credit its owner without adding weapon procs.
             var credited = source && source.TryGetComponent<NetworkDeployable>(out var trap)
                 && trap.DamageOwner is { } owner ? owner : source;
+            amount *= MatchCombatBalance.Scale(gameObject, credited, contact);
             float applied = stats.ApplyDamage(amount, credited, action, contact?.Weapon ?? ImpactWeapon.Unarmed, execute);
             if (direct && applied > 0)
             {
@@ -167,7 +170,7 @@ namespace HeroesOfDragonland.Combat
                 var hit = contact.Value;
                 // Only the receiver determines surface and lethality.
                 flags |= hit.Flags & ContactFlags.Greataxe;
-                contact = new DamageImpact(hit.Weapon, hit.Point, hit.Direction, hit.Heavy, hit.Relic, flags);
+                contact = new DamageImpact(hit.Weapon, hit.Point, hit.Direction, hit.Heavy, hit.Relic, flags, hit.Power);
             }
             if (applied > 0 && !blocked && defense != null)
             {

@@ -1,6 +1,6 @@
 ﻿# Demo known issues
 
-- Multiplayer requires six players and a live Photon connection. An empty Quick Play queue can create a lobby that waits for more players. Arrange a six-player group for a scheduled playtest.
+- Multiplayer requires a live Photon connection. Quick Play and Ranked need six human players. For smaller groups, create a Private Match or Custom Lobby and use Host tools to allow a short match or fill open seats with bots.
 - Reconnect depends on the original host and a live slot reservation. After host loss or reservation expiry, create or join a new room. Private room codes resolve within the configured EU region.
 - Profile totals are stored locally. They are unsuitable as proof of competitive results.
 - Earlier playtests observed AI stalls near fortress routes and intermittent pathing around flank exit corners. Capture a screenshot, map position and target when reporting a recurrence.

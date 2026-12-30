@@ -21,10 +21,8 @@ namespace HeroesOfDragonland.Multiplayer
         private Renderer[] suspendedRenderers;
         private bool[] colliderStates, rendererStates;
         [Networked] public NetworkBool IsBot { get; private set; }
-#if UNITY_EDITOR || DEBUG
         private DeveloperBotBrain botBrain;
         public DeveloperBotBrain BotBrain => botBrain;
-#endif
         private NetworkCharacterStats networkStats;
         private NetworkPlayerCombat combat;
         private NetworkPlayerDodge dodge;
@@ -54,10 +52,12 @@ namespace HeroesOfDragonland.Multiplayer
             MatchGold = NetworkMatchPacing.BalanceFor(Runner)?.Gold.Starting ?? 0;
         }
 
-        internal void AwardGold(int amount)
+        internal void AwardGold(int amount, string source)
         {
             if (!HasStateAuthority || !Runner.IsServer || NetworkMatchPacing.MatchFor(Runner) is not { CanPlay: true }) return;
-            MatchGold = MatchGoldRules.Credit(MatchGold, amount);
+            int before = MatchGold;
+            MatchGold = MatchGoldRules.Credit(before, amount);
+            NetworkMatch.TrackFrequency(this, TelemetryFrequency.GoldEarned, source, MatchGold - before);
         }
 
         public override void Spawned()
@@ -65,9 +65,7 @@ namespace HeroesOfDragonland.Multiplayer
             sentAppearance = false;
             Object.ForceRemoteRenderTimeframe = !HasStateAuthority;
             name = (IsBot ? "Bot " : "Player ") + ParticipantNumber + " (" + Team + ")";
-#if UNITY_EDITOR || DEBUG
             if (Runner.IsServer && IsBot) botBrain = new DeveloperBotBrain(this);
-#endif
             Debug.Log("[Multiplayer] spawned participant=" + ParticipantNumber
                 + " object=" + Object.Id + " inputOwner=" + Object.InputAuthority
                 + " team=" + Team + " local=" + HasInputAuthority, this);
@@ -78,14 +76,12 @@ namespace HeroesOfDragonland.Multiplayer
             // Foundation only: server motion, interpolated clients. Prediction is a later milestone.
             if (!Runner.IsServer || !HasStateAuthority || combat == null || !combat.IsAdmitted()) return;
             if (!GetInput(out NetworkPlayerInput input)) input = default;
-#if UNITY_EDITOR || DEBUG
             if (IsBot)
             {
                 input = botBrain != null ? botBrain.Tick(Runner.DeltaTime) : default;
                 input.HasSample = true;
             }
             else
-#endif
             {
                 if (input.HasSample && (!ValidDirection(input.Move) || !ValidDirection(input.Facing)))
                 {

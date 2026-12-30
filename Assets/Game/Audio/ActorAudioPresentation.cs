@@ -49,7 +49,9 @@ namespace HeroesOfDragonland.Audio
         {
             if (!Ready || !seeded || stats.Dead) return;
             if (cue == CharacterAnimationCue.Footstep) Play(AudioCue.Footstep);
-            if (cue == CharacterAnimationCue.Swing) Play(AudioCue.Attack);
+            if (cue == CharacterAnimationCue.Swing)
+                Service?.PlayImpact(AudioCue.Attack, transform.position + Vector3.up * .6f, this,
+                    visual.State.HeavyAttack ? .79f : 1.05f);
         }
         private void LateUpdate()
         {

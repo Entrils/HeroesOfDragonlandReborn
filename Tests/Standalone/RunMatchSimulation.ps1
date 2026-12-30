@@ -1,11 +1,13 @@
 param(
     [string]$Player = "Builds/M52/Player/Dragonland.exe",
     [int]$Matches = 3,
-    [int]$Seconds = 1800,
-    [int]$MatchTimeout = 900,
+    [int]$Seconds = 5700,
+    [int]$MatchTimeout = 1800,
     [int]$StuckSeconds = 30,
     [int]$Seed = 52,
-    [string]$Output = ""
+    [string]$Output = "",
+    [switch]$FastForward,
+    [ValidateRange(0, 64)] [int]$WorkerCount = 0
 )
 $ErrorActionPreference = "Stop"
 $playerPath = (Resolve-Path -LiteralPath $Player).Path
@@ -15,6 +17,9 @@ $reportPath = [IO.Path]::GetFullPath($Output)
 if (Test-Path -LiteralPath (Join-Path $reportPath "events.jsonl")) { throw "Choose a fresh output directory to preserve evidence" }
 New-Item -ItemType Directory -Path $reportPath -Force | Out-Null
 $arguments = @("-batchmode", "-nographics", "-hodrSoak", "-hodrSoakMatches", "$Matches", "-hodrSoakSeconds", "$Seconds", "-hodrSoakTimeout", "$MatchTimeout", "-hodrSoakStuck", "$StuckSeconds", "-hodrSoakSeed", "$Seed", "-hodrSoakOutput", ('"' + $reportPath + '"'), "-logFile", ('"' + (Join-Path $reportPath "Player.log") + '"'))
+if ($FastForward) { $arguments += "-hodrSoakFast" }
+$arguments += @('-hodrProfileTest', [Guid]::NewGuid().ToString())
+if ($WorkerCount) { $arguments += @('-job-worker-count', "$WorkerCount") }
 $process = Start-Process -FilePath $playerPath -ArgumentList $arguments -WindowStyle Hidden -PassThru
 $deadline = [DateTime]::UtcNow.AddSeconds($Seconds + 90)
 $summaryPath = Join-Path $reportPath "summary.json"

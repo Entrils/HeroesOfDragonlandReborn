@@ -106,13 +106,13 @@ namespace HeroesOfDragonland.Combat
             // suppress another player's eligible assist or shift the attribution.
             if (!pvp || AcceptPlayerReward(killer, victim, now, balance, false))
             {
-                if (pvp) killer.GetComponent<NetworkTestPlayer>().AwardGold(balance.Gold.PlayerKill);
+                if (pvp) killer.GetComponent<NetworkTestPlayer>().AwardGold(balance.Gold.PlayerKill, "Kill");
                 Grant(killer, killXp, id + ":kill");
             }
             if (pvp) assists = assists.FindAll(actor => AcceptPlayerReward(actor, victim, now, balance, true));
             for (int i = 0; i < assists.Count; i++)
             {
-                if (pvp) assists[i].GetComponent<NetworkTestPlayer>().AwardGold(balance.Gold.PlayerAssist);
+                if (pvp) assists[i].GetComponent<NetworkTestPlayer>().AwardGold(balance.Gold.PlayerAssist, "Assist");
                 Grant(assists[i], pool / assists.Count + (i < pool % assists.Count ? 1 : 0), id + ":assist");
             }
         }

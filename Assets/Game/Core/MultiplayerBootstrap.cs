@@ -60,6 +60,7 @@ namespace HeroesOfDragonland.Multiplayer
         public string RoomName { get; private set; }
         public OnlineSessionKind SessionKind { get; private set; }
         public bool IsRankedQueue => SessionKind == OnlineSessionKind.Ranked;
+        internal bool AllowsHostTools => SessionKind is OnlineSessionKind.PrivateMatch or OnlineSessionKind.CustomLobby;
         public string DisplayRoom => OnlineMatchmaking.DisplayName(SessionKind, RoomName ?? "");
         public string Region => Running && runner.SessionInfo.IsValid ? runner.SessionInfo.Region : "";
         internal void SetLobbyVisibility(bool inLobby) => lobbyAdvertised = inLobby;
@@ -68,7 +69,7 @@ namespace HeroesOfDragonland.Multiplayer
         internal bool ReserveBot(int key, out HeroesOfDragonland.Teams.TeamId team)
         {
             team = HeroesOfDragonland.Teams.TeamId.Unassigned;
-            return !IsRankedQueue && roster.TryAssign(key, out team);
+            return AllowsHostTools && Running && runner.IsServer && roster.TryAssign(key, out team);
         }
         internal void ReleaseBot(int key) => roster.Remove(key);
         public IEnumerable<NetworkObject> Avatars
@@ -76,10 +77,8 @@ namespace HeroesOfDragonland.Multiplayer
             get
             {
                 foreach (var actor in players.Values) if (actor != null && actor.IsValid) yield return actor;
-#if UNITY_EDITOR || DEBUG
                 var bots = GetComponent<DeveloperBotService>();
                 if (bots != null) foreach (var actor in bots.Avatars) yield return actor;
-#endif
             }
         }
 #if UNITY_EDITOR || DEBUG
@@ -245,6 +244,8 @@ namespace HeroesOfDragonland.Multiplayer
                     GameMode = mode,
 #if UNITY_EDITOR || DEBUG
                     Config = NetworkLatencyProfiles.FromCommandLine(),
+                    Updater = mode == GameMode.Single && SimulationSpectator && AutomatedMatchSimulation.Active?.FastForward == true
+                        ? runnerObject.AddComponent<MatchSimulationUpdater>() : null,
 #endif
                     SessionName = RoomName,
                     PlayerCount = NetworkTeamRoster.PlayerCapacity,
@@ -328,8 +329,8 @@ namespace HeroesOfDragonland.Multiplayer
         {
 #if UNITY_EDITOR || DEBUG
             GetComponent<NetworkFortressSpawner>()?.Match?.EndTelemetry(TelemetryEndReason.SessionClosed);
-            GetComponent<DeveloperBotService>()?.ReleaseSession();
 #endif
+            GetComponent<DeveloperBotService>()?.ReleaseSession();
             var previous = runner;
             if (previous != null && previous.IsServer) reconnects.Expire(previous, roster, true);
             reconnects.Clear();
@@ -437,9 +438,7 @@ namespace HeroesOfDragonland.Multiplayer
             reconnects.Expire(runner, roster, true);
             // A new identity also invalidates old reward IDs and delayed avatar RPCs.
             SessionId = Guid.NewGuid().ToString("N");
-#if UNITY_EDITOR || DEBUG
             GetComponent<DeveloperBotService>()?.ClearAvatars();
-#endif
             var previous = new List<NetworkObject>(players.Values);
             players.Clear(); pendingSpawns.Clear();
             foreach (var avatar in previous)
@@ -453,9 +452,7 @@ namespace HeroesOfDragonland.Multiplayer
             GetComponent<TeamSpawnService>()?.ResetReservations();
             foreach (var player in runner.ActivePlayers) pendingSpawns.Add(player);
             foreach (var player in runner.ActivePlayers) OnPlayerJoined(runner, player);
-#if UNITY_EDITOR || DEBUG
             GetComponent<DeveloperBotService>()?.SpawnPending();
-#endif
         }
 
         public void OnPlayerJoined(NetworkRunner source, PlayerRef player)
@@ -640,9 +637,7 @@ namespace HeroesOfDragonland.Multiplayer
         public void OnShutdown(NetworkRunner source, ShutdownReason reason)
         {
             if (source != runner) return;
-#if UNITY_EDITOR || DEBUG
             GetComponent<DeveloperBotService>()?.ReleaseSession();
-#endif
             players.Clear(); roster.Clear(); pendingSpawns.Clear(); reconnects.Clear();
             if (!intentionalDisconnect && clientSession && everConnected)
             { connectionLost = !reconnectLoop; SetConnectionState(reconnectEligible ? NetworkConnectionState.ConnectionLost : NetworkConnectionState.LobbyDisconnected); }

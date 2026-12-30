@@ -30,17 +30,23 @@ namespace HeroesOfDragonland.Multiplayer
         private MultiplayerBootstrap bootstrap;
         private NetworkMatch match;
         private NetworkObject attacker, victim, helper, freshHelper;
+        private GameObject lastDamageSource;
         private NetworkCamp camp;
         private CharacterStats target;
         private int stage, firstRound;
         private float started = -1, changed, nextCast;
         private long attackerXP, helperXP, victimXP, freshHelperXP;
         private bool initialized, complete, clientObserved, replicaDenied, checkedRecap;
-        private static readonly Vector3 Duel = new(0, 1, 22);
+        private static readonly Vector3 Duel = new(2, 1, -18);
         private static void Check(bool condition, string name) { if (!condition) throw new InvalidOperationException("[PacingNetwork] FAIL " + name); }
         private static void Place(NetworkObject actor, Vector3 position, Vector3 facing) => actor.GetComponent<NetworkTransform>().Teleport(position, Quaternion.LookRotation(facing));
         private void Awake() => bootstrap = GetComponent<MultiplayerBootstrap>();
-        private void Next(int next) { stage = next; changed = Time.realtimeSinceStartup; }
+        private void Next(int next)
+        {
+            stage = next;
+            changed = Time.realtimeSinceStartup;
+            Debug.Log($"[PacingNetwork] stage={stage} matchSeconds={match.PlayingSeconds:F1}");
+        }
         private void LateUpdate()
         {
             if (complete) return;
@@ -66,8 +72,14 @@ namespace HeroesOfDragonland.Multiplayer
                     { bot.GetComponent<NetworkTestPlayer>().enabled = false; Place(bot, new Vector3(-5, 1, -22), Vector3.forward); }
                     foreach (var actor in bootstrap.Avatars.Where(a => a.GetComponent<NetworkTestPlayer>().Team == TeamId.TeamB))
                         actor.GetComponent<NetworkSessionProgression>().TryGrantExperience(100, "pacing-level-seed");
+                    // A higher maximum after leveling is not proof of a melee hit.
+                    victim.GetComponent<CharacterStats>().ResetToFull();
+                    victim.GetComponent<DamageReceiver>().DamageTaken += ObserveHit;
                     Check(attacker.GetComponent<SessionSkills>().TryLearn(3, attacker.GetComponent<SessionSkills>().SessionId, out _), "learn normal projectile");
-                    Place(attacker, Duel - Vector3.forward * 4, Vector3.forward); Place(victim, Duel, Vector3.back); Place(helper, Duel - Vector3.forward * 1.5f, Vector3.forward);
+                    // Use the same clear firing lane as the two-player magic scenario.
+                    Place(attacker, Duel - Vector3.right * 4, Vector3.right);
+                    Place(victim, Duel, Vector3.left);
+                    Place(helper, Duel - Vector3.right * 1.5f, Vector3.right);
                     attackerXP = attacker.GetComponent<SessionProgression>().CurrentXP; helperXP = helper.GetComponent<SessionProgression>().CurrentXP; victimXP = victim.GetComponent<SessionProgression>().CurrentXP;
                 }
             }
@@ -77,7 +89,7 @@ namespace HeroesOfDragonland.Multiplayer
                 {
                     var replica = victim.GetComponent<NetworkTestPlayer>();
                     int before = replica.MatchGold;
-                    replica.AwardGold(999);
+                    replica.AwardGold(999, "Kill");
                     Check(replica.MatchGold == before, "replica gold mutation denied");
                     var progression = victim.GetComponent<SessionProgression>();
                     if (progression.IsInitialized) { Check(!progression.TryAddExperience(999, progression.SessionId, "forged", out _) && !progression.TryApplyDeathLoss(999, progression.SessionId, "forged-death", out _), "replica XP and death loss denied"); replicaDenied = true; }
@@ -86,7 +98,7 @@ namespace HeroesOfDragonland.Multiplayer
                 if (respawn != null && !checkedRecap && respawn.DeathSequence == 1 && respawn.TryGetDeathRecap(out string final, out string recent, out string assists))
                 {
                     Check(final.Contains("Fire Projectile") && final.Contains("10 damage") && recent.Contains("World damage")
-                        && assists.StartsWith("Assists: Player "), "owner sees real final spell, applied damage, recent sources and assistant");
+                        && assists.StartsWith("Assists: Player "), $"death recap: {final} / {recent} / {assists}");
                     Check(!attacker.GetComponent<NetworkPlayerRespawn>().TryGetDeathRecap(out _, out _, out _), "replica recap stays private");
                     checkedRecap = true;
                     Debug.Log("[PacingNetwork] Private death recap verified.");
@@ -107,7 +119,7 @@ namespace HeroesOfDragonland.Multiplayer
             else ServerTick();
             if (runner.TryGetPlayerObject(runner.LocalPlayer, out var local))
             {
-                bootstrap.TestInput = Vector2.zero; bootstrap.TestFacing = Vector2.up;
+                bootstrap.TestInput = Vector2.zero; bootstrap.TestFacing = Vector2.right;
                 bootstrap.TestAttack = bootstrap.TestHeavyAttack = bootstrap.TestBlock = bootstrap.TestParry = bootstrap.TestDodge = false;
                 bool cast = local == attacker && (stage == 2 || stage == 4);
                 var skills = local.GetComponent<SessionSkills>();
@@ -115,6 +127,8 @@ namespace HeroesOfDragonland.Multiplayer
                 { local.GetComponent<NetworkSessionSkills>().RequestActivate(3); nextCast = Time.realtimeSinceStartup + 1; }
             }
         }
+        private void ObserveHit(float damage, GameObject source) => lastDamageSource = source;
+
         private void ServerTick()
         {
             float age = Time.realtimeSinceStartup - changed;
@@ -124,10 +138,11 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 case 0 when age > 2:
                     Check(match.GetComponent<NetworkMatchPacing>().CampMultiplier(TeamId.TeamA) > 1, "behind team earns camp catch-up");
-                    helper.GetComponent<NetworkPlayerCombat>().TickIntent(new NetworkPlayerInput { LightAttackPress = 1 }, Vector3.forward, false); Next(1); break;
+                    helper.GetComponent<NetworkPlayerCombat>().TickIntent(new NetworkPlayerInput { LightAttackPress = 1 }, Vector3.right, false); Next(1); break;
                 case 1:
-                    if (victim.GetComponent<CharacterStats>().CurrentHealth >= victim.GetComponent<CharacterStats>().MaxHealth) break;
-                    Place(helper, Duel + Vector3.left * 6, Vector3.forward);
+                    Check(age < 5, "first assistant melee hit");
+                    if (lastDamageSource != helper.gameObject) break;
+                    Place(helper, Duel + Vector3.forward * 6, Vector3.forward);
                     var health = victim.GetComponent<CharacterStats>(); health.ApplyDamage(health.CurrentHealth - 10); Next(2); break;
                 case 2:
                     if (attacker.GetComponent<NetworkPlayerExperienceRewards>().Kills != 1) break;
@@ -143,13 +158,15 @@ namespace HeroesOfDragonland.Multiplayer
                     Next(3); break;
                 case 3:
                     if (victim.GetComponent<CharacterStats>().IsDead || victim.GetComponent<NetworkPlayerRespawn>().IsSpawnProtected) break;
-                    Place(victim, Duel, Vector3.back);
-                    Place(freshHelper, Duel - Vector3.forward * 1.5f, Vector3.forward);
-                    freshHelper.GetComponent<NetworkPlayerCombat>().TickIntent(new NetworkPlayerInput { LightAttackPress = 1 }, Vector3.forward, false);
+                    Place(victim, Duel, Vector3.left);
+                    Place(freshHelper, Duel - Vector3.right * 1.5f, Vector3.right);
+                    freshHelper.GetComponent<NetworkPlayerCombat>().TickIntent(new NetworkPlayerInput { LightAttackPress = 1 }, Vector3.right, false);
                     Next(8); break;
                 case 8:
                     var secondLife = victim.GetComponent<CharacterStats>();
-                    if (secondLife.CurrentHealth >= secondLife.MaxHealth) break;
+                    Check(age < 5, "second assistant melee hit");
+                    if (lastDamageSource != freshHelper.gameObject) break;
+                    victim.GetComponent<DamageReceiver>().DamageTaken -= ObserveHit;
                     Place(freshHelper, Duel + Vector3.right * 6, Vector3.forward);
                     secondLife.ApplyDamage(secondLife.CurrentHealth - 10); Next(4); break;
                 case 4:
@@ -198,6 +215,7 @@ namespace HeroesOfDragonland.Multiplayer
         private void Finish(bool server) { complete = true; Debug.Log("[PacingNetwork] PASS authoritative kill/assist XP, repeat victim denial, death retention, scaled respawn, contributor camp XP, visible catch-up, late opportunity and round reset; server=" + server); }
         private void OnDisable()
         {
+            if (victim != null) victim.GetComponent<DamageReceiver>().DamageTaken -= ObserveHit;
             if (bootstrap == null) return; bootstrap.TestInput = bootstrap.TestFacing = null;
             bootstrap.TestAttack = bootstrap.TestHeavyAttack = bootstrap.TestBlock = bootstrap.TestParry = bootstrap.TestDodge = null;
         }

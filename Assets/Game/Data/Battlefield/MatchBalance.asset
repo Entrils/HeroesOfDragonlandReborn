@@ -12,12 +12,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45bd936789530354f8a62c5e0957147b, type: 3}
   m_Name: MatchBalance
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Multiplayer.MatchBalanceConfig
+  combat:
+    physicalPvP: 0.45
+    magicPvP: 0.5
+    swordAndStaff: 13
+    twoHanded: 14.4
+    spear: 12
+    bow: 11
+    powerExponent: 0.45
+    gateEarly: 0.025
+    gateLate: 0.22
+    gateRampStart: 360
+    gateRampEnd: 660
+    kingEarly: 0.02
+    kingLate: 0.6
+    kingRampStart: 840
+    kingRampEnd: 1260
   progression: {fileID: 11400000, guid: c4289cad8b82c094483fc72e30536c0a, type: 2}
   rankedRating:
     startingRating: 1000
     winPoints: 25
     lossPoints: 25
     provisionalMatches: 5
+  gold:
+    starting: 100
+    tier1: 50
+    tier2: 80
+    tier3: 120
+    boss: 180
+    playerKill: 100
+    playerAssist: 40
   earlyRespawnSeconds: 5
   lateRespawnSeconds: 18
   respawnRampStartSeconds: 300

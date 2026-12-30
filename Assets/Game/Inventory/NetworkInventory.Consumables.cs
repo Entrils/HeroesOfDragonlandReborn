@@ -94,7 +94,6 @@ namespace HeroesOfDragonland.Multiplayer
             TryUseConsumableAt(index, expectedRevision);
         }
 
-#if UNITY_EDITOR || DEBUG
         internal bool TryUseBotConsumable(ConsumableEffect effect)
         {
             if (GetComponent<NetworkTestPlayer>() is not { } bot || !bot.IsBot || !CanMutateInventory) return false;
@@ -103,7 +102,6 @@ namespace HeroesOfDragonland.Multiplayer
                     return TryUseConsumableAt(i, SnapshotRevision);
             return false;
         }
-#endif
 
         private bool TryUseConsumableAt(int index, long expectedRevision)
         {

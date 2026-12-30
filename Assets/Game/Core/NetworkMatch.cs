@@ -113,17 +113,21 @@ namespace HeroesOfDragonland.Multiplayer
         [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
         private void RPC_LeaveAcknowledged([RpcTarget] PlayerRef player) => bootstrap.ConfirmLeave();
 
+        internal bool CanManageLobby => IsServerOwner && State == MatchPhase.Lobby && bootstrap.AllowsHostTools;
+
         public bool SetShortMatch(bool allow)
         {
-            if (!IsServerOwner || State != MatchPhase.Lobby || bootstrap.IsRankedQueue) return false;
+            bool permitted = CanManageLobby;
 #if UNITY_EDITOR || DEBUG
+            // RunOnlineMatchmaking exercises Quick Play with two automated clients.
+            permitted |= IsServerOwner && State == MatchPhase.Lobby && bootstrap.SessionKind == OnlineSessionKind.QuickPlay
+                && bootstrap.TryGetComponent<PlaytestLobbyAutomation>(out _);
+#endif
+            if (!permitted) return false;
             if (AllowShortMatch != allow) lobby.ClearReady();
             AllowShortMatch = allow;
-            RequiredPlayers = allow ? 2 : 6;
+            RequiredPlayers = allow ? 2 : NetworkTeamRoster.PlayerCapacity;
             return true;
-#else
-            return false;
-#endif
         }
         public bool TryStartLobby()
         {
@@ -160,6 +164,7 @@ namespace HeroesOfDragonland.Multiplayer
             bootstrap = Runner.GetComponentInParent<MultiplayerBootstrap>();
             reset = bootstrap.GetComponent<NetworkRoundReset>();
             Runner.GetComponentInParent<NetworkFortressSpawner>()?.Bind(this);
+            SpawnOutworks();
             if (IsServerOwner)
             {
                 State = MatchPhase.Boot;
@@ -241,11 +246,8 @@ namespace HeroesOfDragonland.Multiplayer
         }
         private void RefreshLobby()
         {
-            int botCount = 0;
-#if UNITY_EDITOR || DEBUG
-            botCount = bootstrap.GetComponent<DeveloperBotService>()?.SpawnedCount ?? 0;
-#endif
-            lobby.Observe(Runner.ActivePlayers, botCount);
+            var bots = bootstrap.GetComponent<DeveloperBotService>();
+            lobby.Observe(Runner.ActivePlayers, bots?.SpawnedCount ?? 0);
             int index = 0, a = 0, b = 0;
             foreach (var player in Runner.ActivePlayers)
             {
@@ -260,8 +262,6 @@ namespace HeroesOfDragonland.Multiplayer
                 if (ready && team == TeamId.TeamA) a++;
                 if (ready && team == TeamId.TeamB) b++;
             }
-#if UNITY_EDITOR || DEBUG
-            var bots = bootstrap.GetComponent<DeveloperBotService>();
             if (bots != null) foreach (var avatar in bots.Avatars)
             {
                 if (index >= NetworkTeamRoster.PlayerCapacity) break;
@@ -269,7 +269,6 @@ namespace HeroesOfDragonland.Multiplayer
                 LobbyPlayers.Set(index++, new NetworkLobbySlot { Player = PlayerRef.None, Team = bot.Team, HasAvatar = true, IsBot = true, Ready = true });
                 if (bot.Team == TeamId.TeamA) a++; else if (bot.Team == TeamId.TeamB) b++;
             }
-#endif
             while (index < NetworkTeamRoster.PlayerCapacity) LobbyPlayers.Set(index++, default);
             TeamACount = a; TeamBCount = b;
         }
@@ -291,6 +290,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (balance != null && !balance.TryValidate(out var balanceError))
             { PreparationError = balanceError; return; }
             PlayingSeconds = 0;
+            SyncOutworks(true);
             nextPingSample = 0;
             rankedStartHumans = 0;
             profileRound.Begin(Guid.NewGuid().ToString("N"));
@@ -503,9 +503,14 @@ namespace HeroesOfDragonland.Multiplayer
             if (Ended != null) foreach (Action<TeamId> handler in Ended.GetInvocationList())
                 try { handler(Winner); } catch (Exception exception) { Debug.LogException(exception, this); }
         }
-        public override void Render() => NotifyObservers();
+        public override void Render()
+        {
+            if (!HasStateAuthority) SyncOutworks(false);
+            NotifyObservers();
+        }
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
+            RemoveOutworks();
             EndTelemetry(TelemetryEndReason.SessionClosed);
             runner.GetComponentInParent<NetworkFortressSpawner>()?.Unbind(this);
         }

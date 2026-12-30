@@ -15,6 +15,7 @@ namespace HeroesOfDragonland.World
         private ThirdPersonCamera follow;
         private Camera view;
         private BattlefieldAtmosphere atmosphere;
+        private NetworkFortressSpawner fortress;
         private BattlefieldWind wind;
         private BattlefieldSpectator spectator;
         private Transform localTarget;
@@ -32,6 +33,7 @@ namespace HeroesOfDragonland.World
         {
             follow = GetComponent<ThirdPersonCamera>();
             view = GetComponent<Camera>();
+            fortress = bootstrap != null ? bootstrap.GetComponent<NetworkFortressSpawner>() : null;
             spectator = GetComponent<BattlefieldSpectator>();
             if (spectator == null) spectator = gameObject.AddComponent<BattlefieldSpectator>();
             view.orthographic = false;
@@ -44,12 +46,12 @@ namespace HeroesOfDragonland.World
                 SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
             {
                 wind = new BattlefieldWind(spectatorScenery);
-                atmosphere = new BattlefieldAtmosphere(view);
+                atmosphere = new BattlefieldAtmosphere(view, bootstrap != null ? bootstrap.GetComponent<Audio.GameAudioService>() : null);
             }
             spectator.Configure(view, spectatorScenery);
         }
 
-        private void LateUpdate() => atmosphere?.Draw();
+        private void LateUpdate() => atmosphere?.Draw(BattlefieldWeather.ForMatch(fortress != null ? fortress.Match : null));
 
         private void Update()
         {
@@ -64,7 +66,7 @@ namespace HeroesOfDragonland.World
                 follow.enabled = next != null;
                 follow.SetTarget(next, new Vector3(0, .6f, 0));
             }
-            var match = bootstrap != null ? bootstrap.GetComponent<NetworkFortressSpawner>()?.Match : null;
+            var match = fortress != null ? fortress.Match : null;
             bool activeMatch = localTarget != null && match != null && match.Object != null && match.Object.IsValid && match.CanPlay;
             bool spectating = activeMatch && localTarget.TryGetComponent<NetworkCharacterStats>(out var health) && health.Dead;
             if (spectating && !spectator.Active)

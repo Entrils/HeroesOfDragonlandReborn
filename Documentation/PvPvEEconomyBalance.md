@@ -1,6 +1,6 @@
 # Milestone 90 PvPvE Economy Balance
 
-[M116](Milestone116.md) adds round gold. Its flat rewards are independent of XP scaling. Camp gold follows personal chest eligibility.
+[M116](Milestone116.md) adds round gold. [M118](Milestone118.md) sets the current rewards and shop prices. Gold rewards are independent of XP scaling. Camp gold follows personal chest eligibility.
 
 [MatchBalance.asset](../Assets/Game/Data/Battlefield/MatchBalance.asset) owns the Battlefield economy. Early game runs until 4:00, mid game from 4:00 to 10:00, and late game from 10:00 onward. Base enemy stats and weighted item pools live in their existing enemy definitions and loot table assets.
 

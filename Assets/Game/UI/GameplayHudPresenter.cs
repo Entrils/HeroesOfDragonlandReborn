@@ -6,6 +6,7 @@ using HeroesOfDragonland.Progression;
 using HeroesOfDragonland.Stats;
 using HeroesOfDragonland.Targeting;
 using HeroesOfDragonland.Teams;
+using HeroesOfDragonland.World;
 using UnityEngine;
 
 namespace HeroesOfDragonland.UI
@@ -141,7 +142,7 @@ namespace HeroesOfDragonland.UI
         {
             if (actor == null || !actor.IsValid) return;
             ObserveLevel(progression != null ? progression.Level : 1);
-            view.SetIdentity(TeamName(localTeam) + "  ·  Level " + (progression != null ? progression.Level : 1));
+            view.SetIdentity(L.Tr(TeamName(localTeam)) + "  ·  " + L.Tr("Lvl") + " " + (progression != null ? progression.Level : 1));
             view.SetExperience(progression != null ? progression.CurrentXP : 0, progression != null ? progression.XPRequiredForNextLevel : 0, progression != null && progression.IsMaximumLevel);
         }
         private void OnCountdown(float _) => RefreshRespawn();
@@ -202,13 +203,21 @@ namespace HeroesOfDragonland.UI
         private void RefreshMatch()
         {
             bool valid = match != null && match.Object != null && match.Object.IsValid;
+            view.SetClock(valid && match.State == MatchPhase.Playing ? Mathf.FloorToInt(match.PlayingSeconds) : -1);
+            if (gameObject.scene.path == TutorialProgress.BattlefieldPath)
+            {
+                var weather = BattlefieldWeather.ForMatch(match);
+                string sky = weather.Rain > .08f ? L.Tr("Rain") : weather.Mist > .25f ? L.Tr("Mist")
+                    : weather.Cloud > .55f ? L.Tr("Overcast") : L.Tr("Clear skies");
+                view.SetWeather(weather.Active ? Mathf.FloorToInt(weather.Hour * 60) : -1, sky, weather.Daylight);
+            }
             view.SetMatchPanelVisible(valid && match.State != MatchPhase.Lobby);
             view.SetObjectives(valid && (match.State == MatchPhase.Playing || match.State == MatchPhase.Starting));
             if (!valid)
             { view.SetMatch("Not connected", "Join a match to see objectives.", ""); return; }
-            string state = "Round " + match.RoundNumber + " · " + match.State;
+            string state = L.Tr("Round") + " " + match.RoundNumber + " · " + match.State;
             string goal = "Kill the enemy King.";
-            if (match.State == MatchPhase.Playing) state = "Round " + match.RoundNumber;
+            if (match.State == MatchPhase.Playing) state = L.Tr("Round") + " " + match.RoundNumber;
             if (match.State == MatchPhase.Lobby) { state = "Lobby · " + (match.TeamACount + match.TeamBCount) + " / " + match.RequiredPlayers; goal = "Ready up. The host starts when both teams are ready."; }
             if (match.State == MatchPhase.Starting) state = match.SecondsRemaining > 0 ? "Starting in " + Mathf.CeilToInt(match.SecondsRemaining) + "s" : "Waiting for team spawn points…";
             if (match.State == MatchPhase.Finished) goal = "Returning to lobby in " + Mathf.CeilToInt(match.SecondsRemaining) + "s";

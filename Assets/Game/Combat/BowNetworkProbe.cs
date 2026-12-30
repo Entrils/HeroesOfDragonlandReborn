@@ -87,7 +87,9 @@ namespace HeroesOfDragonland.Combat
             if (age < 12 && !(!runner.IsServer && view.ImpactsPresented >= 3)) return;
             Check(drawing && release && projectile && freeHit && view.ImpactsPresented == 3,
                 $"presentation draw={drawing}, release={release}, projectile={projectile}, freeHit={freeHit}, impacts={view.ImpactsPresented}");
-            Check(Mathf.Abs(health.Health - (baseline - 52)) < .05f, "two accepted hits and the wall stopped the third");
+            const float huntingBow = 26;
+            float arrow = huntingBow * match.Balance.Combat.Duel(ImpactWeapon.Bow, huntingBow);
+            Check(arrow > 0 && Mathf.Abs(health.Health - (baseline - 2 * arrow)) < .05f, "two accepted hits and the wall stopped the third");
             Check(!combat.ArrowInFlight && !view.ProjectileVisible, "flight stopped");
             passed = true;
             Debug.Log("[BowNetwork] PASS equipment requirements, free aim, assisted launch, wall hit, replicated draw/release/arrow and impact; server=" + runner.IsServer);

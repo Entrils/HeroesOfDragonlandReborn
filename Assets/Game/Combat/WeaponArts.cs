@@ -20,7 +20,7 @@ namespace HeroesOfDragonland.Combat
         private ItemDefinition item;
         private int pulse;
         private bool rimeRecovered;
-        private float damage, mainCooldown, shieldCooldown;
+        private float power, damage, mainCooldown, shieldCooldown;
         internal WeaponArtRules Rules { get; private set; }
         internal Vector3 Center { get; private set; }
         internal Vector3 Facing { get; private set; }
@@ -112,7 +112,7 @@ namespace HeroesOfDragonland.Combat
             Elapsed = 0;
             pulse = 0;
             rimeRecovered = false;
-            float power = shield ? 12 + gear.PhysicalDefense * .35f :
+            power = shield ? 12 + gear.PhysicalDefense * .35f :
                 gear.GetModifiedStat(ItemStat.AttackDamage, source.Weapon.BaseDamage);
             if (rules.Art == WeaponArt.ArrowRain) power += gear.GetModifiedStat(ItemStat.ArrowDamage, 0);
             damage = Mathf.Max(1, power * rules.Damage);
@@ -166,7 +166,7 @@ namespace HeroesOfDragonland.Combat
                 (point - (rules.Ranged ? Center : ImpactOrigin)).normalized;
             var contact = new DamageImpact(kind, point, direction, rules.Art is WeaponArt.Earthsplitter or WeaponArt.Bastion,
                 pulse == 1 || rules.Art == WeaponArt.Earthsplitter ? item : null,
-                rules.Art == WeaponArt.Whirlwind ? ContactFlags.Greataxe : ContactFlags.None);
+                rules.Art == WeaponArt.Whirlwind ? ContactFlags.Greataxe : ContactFlags.None, power);
             float applied;
             Resolving = true;
             try { applied = victim.TakeDamage(damage, gameObject, rules.Art.ToString(), contact); }

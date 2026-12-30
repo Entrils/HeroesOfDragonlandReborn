@@ -1,0 +1,93 @@
+/* Only gameplay documents opt into this sheet. */
+.forge-window.glass-window {
+    color: #e5f3ff;
+    background-color: rgba(0, 0, 0, 0);
+}
+.forge-window.glass-window .dl-window-title {
+    color: #fff0cb;
+    letter-spacing: 0.6px;
+}
+.forge-window.glass-window .dl-section-title {
+    color: #9de8ff;
+    border-bottom-color: rgba(133, 216, 251, 0.38);
+}
+.forge-window.glass-window .dl-points, .forge-window.glass-window .dl-rank { color: #ffda8c; }
+.forge-window.glass-window .dl-skill-card {
+    border-radius: 12px;
+    background-color: rgba(12, 31, 51, 0.64);
+    border-color: rgba(145, 211, 240, 0.36);
+}
+.forge-window.glass-window .dl-skill-name { color: #fff2cc; }
+.glass-shortcut, .forge-window.glass-window .dl-action, .forge-window.glass-window .dl-branch,
+.forge-window.glass-window .forge-node, .forge-window.glass-window .forge-slot {
+    background-image: none;
+    background-color: rgba(36, 79, 106, 0.65);
+    color: #edfbff;
+    border-radius: 8px;
+    border-width: 1px;
+    border-bottom-width: 3px;
+    border-color: rgba(136, 206, 232, 0.53);
+    border-top-color: rgba(212, 246, 255, 0.83);
+    border-bottom-color: rgba(6, 18, 38, 0.86);
+    transition-property: background-color, border-color, translate;
+    transition-duration: 110ms;
+}
+.glass-shortcut {
+    background-color: rgba(10, 36, 57, 0.76);
+    -unity-font-style: bold;
+    font-size: 15px;
+}
+.forge-window.glass-window .forge-slot, .forge-window.glass-window .forge-node {
+    border-radius: 9px;
+    border-bottom-width: 2px;
+    background-color: rgba(17, 42, 66, 0.59);
+    border-color: rgba(119, 191, 224, 0.34);
+    border-top-color: rgba(141, 215, 241, 0.55);
+}
+.forge-window.glass-window .dl-branch-selected, .forge-window.glass-window .dl-learn,
+.forge-window.glass-window .forge-picked {
+    color: #fff3cc;
+    border-color: #e5ae59;
+    border-top-color: #ffe6aa;
+    border-bottom-color: #835731;
+    background-color: rgba(145, 91, 39, 0.65);
+}
+.forge-window.glass-window .forge-node.dl-learned { border-bottom-color: #47d9ba; }
+.glass-shortcut:hover, .glass-shortcut:focus,
+.forge-window.glass-window Button:hover, .forge-window.glass-window Button:focus,
+.forge-window.glass-window .forge-slot:hover, .forge-window.glass-window .forge-node:hover {
+    color: white;
+    background-color: rgba(37, 130, 162, 0.81);
+    border-color: #8feaff;
+    border-bottom-color: #277391;
+}
+.glass-shortcut:active, .forge-window.glass-window Button:active {
+    translate: 0 2px;
+    background-color: rgba(12, 54, 80, 0.84);
+    border-top-color: #193751;
+    border-bottom-color: #aadff9;
+}
+.forge-window.glass-window .dl-action:disabled {
+    background-color: rgba(20, 33, 48, 0.66);
+    color: #93a6b5;
+    border-color: rgba(135, 174, 193, 0.23);
+}
+.forge-window.glass-window .unity-text-field__input,
+.forge-window.glass-window .unity-popup-field__input {
+    background-image: none;
+    background-color: rgba(4, 19, 34, 0.74);
+    color: #ebf8ff;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgba(135, 207, 232, 0.46);
+    border-bottom-color: rgba(159, 223, 247, 0.67);
+}
+.glass-window .unity-text-field__input:focus { border-color: #91eaff; }
+.glass-window .unity-base-text-field__input { --unity-cursor-color: #a3eeff; }
+.glass-window .unity-base-slider__tracker { background-color: rgba(5, 16, 29, 0.55); }
+.glass-window .unity-base-slider__dragger {
+    background-color: rgba(110, 183, 210, 0.64);
+    border-color: #9edff1;
+    border-radius: 6px;
+}
+.glass-window .unity-scroller .unity-repeat-button { background-color: rgba(26, 61, 86, 0.63); }

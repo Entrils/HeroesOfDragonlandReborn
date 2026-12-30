@@ -9,7 +9,11 @@ Unity 6, URP, Photon Fusion, C#. The user directs design and playtests. Respond 
 3. For a numbered milestone, read the matching `Documentation/MilestoneNNN.md` and related checks. Use current code, assets and later decisions when older notes conflict. Keep the requested milestone number, update its documentation and tests, and record meaningful changes to this guide.
 4. Implement a small working slice, reuse existing systems and run the relevant checks. Report verified results separately from pending work.
 
-**Handoff at M117** — `10b6b2a` covers M109–M112 and `3b56dd5` on `main` includes M113–M117. M109–M117 offline checks and localization passed at that checkpoint. Unity import, Fusion weaving, Play Mode and fresh multiplayer builds still need verification for these changes. M118 economy tuning was proposed only. Use the user's latest request to determine scope.
+**M126** — [Character editor improvements](Documentation/Milestone126.md), originally M131. Keep all [26 plan positions](Documentation/DevelopmentTrack125-150.md) in order. Closed alpha preparation at plan position M126 remains open.
+
+**M125** — [Procedural locomotion and foot IK](Documentation/Milestone125.md). Keep [M125–M150 plan positions](Documentation/DevelopmentTrack125-150.md) separate from implementation numbers. The requested animation work at plan position M132 shipped under M125. Solo mode remains open at its original plan position.
+
+**M124** — [Combat feedback and character reactions](Documentation/Milestone124.md). The [development track](Documentation/DevelopmentTrack.md) keeps solo matches at M125 and closed alpha preparation at M126. See [M123](Documentation/Milestone123.md) for bot progression and economy, [M122](Documentation/Milestone122.md) for the menu, [M121](Documentation/Milestone121.md) for the battlefield environment, [M120](Documentation/Milestone120.md) for the HUD, [M119](Documentation/Milestone119.md) for combat pacing and [M118](Documentation/Milestone118.md) for prices and rewards. M109–M117 integration checks are recorded in [M116](Documentation/Milestone116.md#проверка-интеграции-m109m117).
 
 ## Project map
 
@@ -20,12 +24,13 @@ Paths below are relative to `Assets/Game/` unless stated otherwise.
 | Area | Start with |
 | --- | --- |
 | Live battlefield | `Data/Battlefield/BattlefieldPlayer.prefab`, `BattlefieldMatch.prefab` and `MatchBalance.asset` in the same folder. Verify scene references before modifying older multiplayer test prefabs. |
+| Battlefield scenery | `Art/Editor/BorderwoodSurface.cs`, `BorderwoodDressing.cs`, `World/BattlefieldAtmosphere.cs`, `BorderwoodFires.cs` and `Assets/Art/Borderwood/BorderwoodSurface.shader`. Use Refresh Borderwood dressing for the existing meshes. In Play Mode run `BorderwoodDressingValidation.Run()` and check open gates with `BattlefieldModelPlayValidation.Start()` in a temporary local match. |
 | Match and connection | `Core/MultiplayerBootstrap.cs`, `NetworkMatch.cs` and its partials, `NetworkTeamRoster.cs`, `NetworkParticipant.cs`, `NetworkRoundReset.cs`, `MatchSessionData.cs`. See `Documentation/MatchLifecycle.md`. |
 | Combat, AI, movement | `Player/NetworkTestPlayer*.cs`, `Combat/MatchCombatAttribution.cs`, `Abilities/`, `AI/DeveloperBotBrain*.cs`, `World/BattlefieldCamera.cs`. M106–109 cover combat, motion, enemy warnings and effects. M110 covers bot coordination. |
 | Items and skills | `Data/Items/TestItemCatalog.asset` is the live catalog. See `Items/ItemDefinition.cs`, `Items/RelicRules.cs`, `Inventory/NetworkInventory*.cs`, `Equipment/NetworkEquipment.cs`, `Skills/`, `Progression/`, `UI/SessionSkillsPanel.cs`. M111 covers balance, M112 tactical items. |
 | Camps and chests | `World/Camps/NetworkCamp.cs`, `CampLootRights.cs`, `World/NetworkLootChest*.cs`, `Interaction/NetworkChestInteractor.cs`, `Inventory/PersonalLoot.cs`, `UI/LootRibbon.cs`. Read M113 and M114 together. |
 | Inventory 2.0 and shop | `UI/InventoryEquipmentPresenter*.cs` and `InventoryEquipmentView*.cs` include Browser, Chest and Shop partials. M117 rules in `Inventory/BaseShop.cs`, RPCs in `Player/NetworkTestPlayer.Shop.cs`. |
-| HUD and score | `UI/GameplayHudPresenter*.cs`, `GameplayHudView.cs`, `BossHealthPresenter.cs`, `Minimap/`, `MatchScoreboard.cs`, `HudGold.cs`. See M115–116, `Core/ScoreboardRules.cs`, `Core/MatchGoldRules.cs` and `Player/NetworkTestPlayer.Scoreboard.cs`. |
+| HUD and score | `UI/GameplayHudPresenter*.cs`, `GameplayHudView.cs`, `BossHealthPresenter.cs`, `Minimap/`, `MatchScoreboard.cs`, `HudGold.cs`. M120 visuals use `UI/HudGlass.cs` and `Assets/Art/UI/Resources/Dragonland/HudGlass.uss`. See M115–116, `Core/ScoreboardRules.cs`, `Core/MatchGoldRules.cs` and `Player/NetworkTestPlayer.Scoreboard.cs`. |
 | Menu, profile, results | `UI/MainMenuController.cs`, `MultiplayerLobbyPanel.cs`, `MatchResultsScreen.cs`, `Core/AccountProgressionDefinition.cs`. Gameplay UI uses UI Toolkit, results use IMGUI. Extend existing screens. |
 | Art and animation | Game art in `Assets/Art/`, third-party assets in `Assets/ThirdParty/`. Resolve the prefab's Avatar and Animator Controller before importing. Clips in `Assets/Art/Animations/`, export tools in `Tools/ArtPipeline/`, sources in `ArtSource/Animations/` when available. Verify rig and clips in Unity. |
 
@@ -39,8 +44,8 @@ For new models, equipment, environment art or visual reviews, start with [ArtDir
 - **Camps** — the last enemy's credited killing blow determines the winning team. Only contributors on that team, including bots, receive individual loot and gold. A leash reset clears that enemy's contributions. No credited finisher means no public fallback. Camp XP uses separate damage, time, distance and life rules. Never derive loot eligibility from XP recipients.
 - **Inventory** — preserve stable IDs, enum values, physical slot indices and snapshot revisions. Sorting and filters affect presentation only. Reopening retains the personal roll and remainder. Taking one stack or all remaining loot is atomic. Keep bow and quiver separate. Current bag has 16 slots, network capacity 32, equipment has 10 slots.
 - **Scoreboard** — hold Tab for both teams' names, levels with clockwise XP rings, K/D/A, gold, equipped icons and ping. Read replicated state. Keep the bag private and the board usable during respawn. Maximum level shows a full ring.
-- **Gold** — M116 defaults are 100 starting, 40/80/150 per regular camp tier, 300 per boss camp, 200 per PvP kill and 75 per eligible assist. Pay each winner once at clear, including the boss. Chest retries and pickup grant no gold. Respect the per-recipient repeated-victim cooldown. Death retains gold.
-- **Shop** — check `TeamSpawnService.GetArea(team)` and `TeamSpawnArea.Contains` on the server. Sell common/uncommon gear, consumables and tactical items. Higher-rarity gear and enchanted variants stay loot-only for acquisition. Use item value with a 20 fallback for zero. Buyback pays half rounded down. Sell one bag unit after confirmation. Favorites are protected in the UI. Commit inventory and wallet together before notifying observers.
+- **Gold** — M118 defaults are 100 starting, 50/80/120 per regular camp tier, 180 per boss camp, 100 per PvP kill and 40 per eligible assist. Pay each winner once at clear, including the boss. Chest retries and pickup grant no gold. Respect the per-recipient repeated-victim cooldown. Death retains gold.
+- **Shop** — check `TeamSpawnService.GetArea(team)` and `TeamSpawnArea.Contains` on the server. Sell common/uncommon gear, consumables and tactical items. Higher-rarity gear and enchanted variants stay loot-only for acquisition. Use `BaseShop.Price` and `BaseShop.Resale` for all quotes and transactions. Resale pays half rounded down, capped at 100 per unit. Sell one bag unit after confirmation. Favorites are protected in the UI. Commit inventory and wallet together before notifying observers.
 - **Data** — M117 had 118 offers from 300 items. Recalculate after catalog changes. `Documentation/Предметы M112.xlsx` and `Documentation/Каталог предметов.html` are reference snapshots. Use live assets for current prices, stats and drops.
 
 ### When changing balance or networking
@@ -65,7 +70,7 @@ Run from the repository root. Without Unity, complete all feasible source and as
 Windows PowerShell example for all recent milestones. Narrow the range for a focused change. Separate processes avoid duplicate C# types loaded by `Add-Type`.
 
 ```powershell
-foreach ($n in 109..117) {
+foreach ($n in 109..119) {
     powershell -NoProfile -ExecutionPolicy Bypass -File "Tools/CheckM$n.ps1"
     if ($LASTEXITCODE -ne 0) { throw "CheckM$n failed" }
 }
@@ -102,7 +107,10 @@ For a timeout, check the first exception and the last successful probe in both p
 | --- | --- |
 | Camps, chest, inventory and shop | `RunMultiplayerCamps.ps1`, `RunMultiplayerLoot.ps1`, `RunInventoryUi.ps1` |
 | HUD, scoreboard, gold and reset | `RunGameplayHud.ps1`, `RunGameplayHudRespawn.ps1`, `RunMatchLifecycle.ps1`, `RunPlaytestFeature.ps1 -Feature Pacing` and `-Feature Boss` |
-| Combat, bots and tactics | `RunMultiplayerCombat.ps1`, `RunMatchSimulation.ps1`, `RunPlaytestFeature.ps1` with the relevant feature such as Tactics or TeamPing |
+| Character editor | Start at `MenuProfilePage`, `CharacterCustomizationMenu`, `CharacterAppearanceVisual` and `CharacterAppearanceSetup`. Preserve the two-bit option indices. In MainMenu Play Mode run `Dragonland/UI/Review M126 character editor`. Use `RunMainMenu.ps1` and `RunSessionSkills.ps1 -VerifyAppearance` on a fresh build. |
+| Foot IK | In DragonlandBattlefield Play Mode run `Heroes of Dragonland/Characters/Validate M125 Grounding` and check `CharacterGroundingValidation.Status`. Repeat Scout animation and M124 contact checks after pose order changes. Use `RunPlaytestFeature.ps1 -Feature Humanoid` for two graphical Windows peers. |
+| Melee reactions | In idle DragonlandBattlefield Play Mode run `Heroes of Dragonland/Combat/Validate M124 Local Network Impacts` and check `CombatFeedbackNetworkValidation.Status`. Run Duel and Defense on a fresh Windows player for host/client coverage. |
+| Combat, bots and tactics | For Battlefield use `RunPlaytestFeature.ps1 -Feature Duel`, Bow, Magic, Defense, Fortress, Tactics or TeamPing as appropriate. For bot pacing use `RunMatchSimulation.ps1 -FastForward` and `Tools/CheckM119.ps1 -Simulation <report-directory>`. For ten rounds of server bot builds and shop activity run `python Tools/CheckM123.py <report-directories>`. The original `RunMultiplayerCombat.ps1` targets the earlier combat arena. |
 | Menu, skills and bases | `RunMainMenu.ps1`, `RunSessionSkills.ps1`, `RunTeamSpawns.ps1` |
 
 For changes spanning M113–M117, test a contested camp with two allied contributors, one opposing contributor and a bystander. Check independent pickup, full bag, reopen, duplicate requests, one gold payout, HUD/Tab agreement, own-base trading, death, reconnect and next-round reset. Check Russian layout at 1280×720.

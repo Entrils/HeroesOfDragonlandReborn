@@ -32,6 +32,9 @@ try {
     WaitLog 'host' '\[InventoryUiComplete\] server=True'
     WaitLog 'client' '\[InventoryUiComplete\] server=False'
     foreach ($mode in 'host','client') {
+        WaitLog $mode '\[InventoryUiCheck\] PASS starting-bow-and-quiver'
+        WaitLog $mode '\[InventoryUiCheck\] PASS insufficient-gold-after-kit'
+        WaitLog $mode '\[InventoryUiCheck\] PASS separate-bow-quiver-resale'
         WaitLog $mode '\[InventoryUiCheck\] PASS shop-purchase-replicated'
         WaitLog $mode '\[InventoryUiCheck\] PASS shop-sale-replicated'
     }

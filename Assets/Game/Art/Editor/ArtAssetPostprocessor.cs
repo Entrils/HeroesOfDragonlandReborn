@@ -12,6 +12,14 @@ namespace HeroesOfDragonland.Art.Editor
 
         private void OnPostprocessModel(GameObject model)
         {
+            if (assetPath == "Assets/Art/Borderwood/SM_EclipseGatehouse.fbx")
+            {
+                // The study includes a fixed pitch-black centre post. The live gate is destructible.
+                context.DependsOnSourceAsset("Assets/Game/Art/Editor/BorderwoodDressing.cs");
+                foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
+                    BorderwoodDressing.ClearGateInsert(filter.sharedMesh);
+                return;
+            }
             string beast = assetPath switch
             {
                 "Assets/Art/Borderwood/SK_BrownBear_Dusk.fbx" or "Assets/Art/Borderwood/SK_BrownBear_DuskLarge.fbx" => "BrownBear",

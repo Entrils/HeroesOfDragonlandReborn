@@ -10,6 +10,12 @@
 
 An active Quick Play match is withdrawn from random discovery. The server's existing admission gate still guards against stale joins and only grants an active-match reconnect to a reserved connection. An interrupted pre-match lobby is released and the menu offers another search or code. Full, missing, closed, refused and failed joins have separate player-facing states.
 
+## Host tools
+
+The host of a Private Match or Custom Lobby can open **Host tools** before starting. Invite friends first. Bots take real roster slots, so remove a bot if a friend needs a seat. Use **Fill 3v3** to fill all empty slots or adjust the number and difficulty manually. Quick Play and Ranked do not offer these controls.
+
+**Allow short match** permits a start with at least one participant per team. Bots are ready automatically. After changing the roster or the short match option, all humans must ready up again before the host selects **Start match**.
+
 ## Ownership boundaries
 
 | Boundary | Owner |

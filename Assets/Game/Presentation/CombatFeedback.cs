@@ -46,7 +46,11 @@ namespace HeroesOfDragonland.Presentation
                 direction: impact.Direction, scale: scale);
             if (profile == null || Application.isBatchMode) return;
 
-            audio?.PlayImpact(profile.sound, impact.Point, target, impact.Execution ? .73f : profile.pitch);
+            float pitch = impact.Execution ? .73f : profile.pitch * (impact.Heavy ? .90f : 1);
+            if (cue == DamageImpactCue.Blocked) pitch *= .88f;
+            if (cue == DamageImpactCue.Parried) pitch = profile.pitch * 1.12f;
+            audio?.PlayImpact(profile.sound, impact.Point, target, pitch);
+            if (cue == DamageImpactCue.GuardBreak) audio?.PlayImpact(AudioCue.Hit, impact.Point, target, .72f);
             GameObject local = null;
             if (runner != null && runner.LocalPlayer != PlayerRef.None && runner.TryGetPlayerObject(runner.LocalPlayer, out var player) && player != null)
                 local = player.gameObject;
@@ -57,22 +61,26 @@ namespace HeroesOfDragonland.Presentation
             if (impact.Execution && source) source.GetComponentInChildren<CharacterVisual>()?.PresentFinisher();
             if ((impact.Flags & ContactFlags.Fatal) != 0 && target.TryGetComponent<EnemyModelAnimation>(out var defeated))
                 defeated.PresentFall(impact.Direction, impact.Execution);
-            var reacting = cue == DamageImpactCue.Parried && source != null ? source : target;
-            var direction = cue == DamageImpactCue.Parried ? -impact.Direction : impact.Direction;
             float pause = local != null && (local == source || local == target) ? profile.hitStop * weight : 0;
-            if (reacting.GetComponentInChildren<CharacterVisual>() is { } humanoid)
-                humanoid.PresentContact(direction, profile.recoil * weight, pause);
-            else if (reacting.GetComponent<EnemyModelAnimation>() is { } enemy)
-                enemy.PresentContact(direction, profile.recoil * weight, pause, cue == DamageImpactCue.Blocked);
+            float recoil = profile.recoil * weight;
+            if (target.GetComponentInChildren<CharacterVisual>() is { } defender)
+                defender.Respond(cue, impact.Direction, recoil, pause, false);
+            else if (cue != DamageImpactCue.Parried && target.GetComponent<EnemyModelAnimation>() is { } enemy)
+                enemy.PresentContact(impact.Direction, recoil, pause, cue == DamageImpactCue.Blocked);
+            if (!ranged && source && source != target)
+            {
+                if (source.GetComponentInChildren<CharacterVisual>() is { } striker)
+                    striker.PresentStrike(cue, impact, recoil, impact.Execution && local == source ? .085f : pause);
+                else if (cue == DamageImpactCue.Parried && source.GetComponent<EnemyModelAnimation>() is { } repelled)
+                    repelled.PresentContact(-impact.Direction, recoil, pause, false);
+            }
             if (local == null || (local != source && local != target)) return;
-            if (local == source && source != reacting && !ranged)
-                source.GetComponentInChildren<CharacterVisual>()?.PresentContact(Vector3.zero, 0, impact.Execution ? .085f : pause);
 
             if (localView == null && Camera.main != null) localView = Camera.main.GetComponent<ThirdPersonCamera>();
             if (localView == null || !localView.isActiveAndEnabled || localView.Target == null
                 || (localView.Target != local.transform && !localView.Target.IsChildOf(local.transform))) return;
-            CombatViewFeedback.Pulse(localView, reacting == target ? direction : -impact.Direction,
-                profile.shake * weight, profile.rumble * weight, local == target || (cue == DamageImpactCue.Parried && local == source));
+            CombatViewFeedback.Pulse(localView, cue == DamageImpactCue.Parried && local == source ? -impact.Direction : impact.Direction,
+                profile.shake * weight, profile.rumble * weight, local == target || (cue == DamageImpactCue.Parried && local == source), cue);
         }
     }
 }

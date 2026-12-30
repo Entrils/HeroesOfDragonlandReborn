@@ -51,10 +51,8 @@ namespace HeroesOfDragonland.Multiplayer
                 || !TeamPings.TryResolve(this, intent, point, target, out var kind, out var position)) return;
             int expires = now + Mathf.CeilToInt(Mathf.Clamp(pingLifetime, 2, 15) / Runner.DeltaTime);
             pingExpirations.Enqueue(expires);
-#if UNITY_EDITOR || DEBUG
             Runner.GetComponentInParent<DeveloperBotService>()?.Share(this,
                 new TeamPing(round, Team, ParticipantNumber, kind, position, expires));
-#endif
             foreach (var member in Runner.ActivePlayers)
             {
                 if (!Runner.TryGetPlayerObject(member, out var actor) || !NetworkParticipant.IsAdmitted(actor)

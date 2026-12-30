@@ -10,6 +10,9 @@ namespace HeroesOfDragonland.Multiplayer
     {
         public enum Phase { Early, Mid, Late }
 
+        [SerializeField] private MatchCombatBalance combat = new();
+        public MatchCombatBalance Combat => combat;
+
         [Serializable]
         public struct EconomyPhase
         {
@@ -140,6 +143,7 @@ namespace HeroesOfDragonland.Multiplayer
         {
             reason = "Invalid match balance configuration.";
             if (progression == null || !progression.TryValidate(out _) || gold == null || !gold.IsValid
+                || combat == null || !combat.IsValid
                 || !Valid(earlyRespawnSeconds) || !Valid(lateRespawnSeconds) || !Valid(respawnRampStartSeconds)
                 || !Valid(respawnRampEndSeconds) || respawnRampEndSeconds <= respawnRampStartSeconds
                 || !Valid(respawnSecondsPerLevel) || !Valid(maximumRespawnSeconds) || maximumRespawnSeconds < lateRespawnSeconds

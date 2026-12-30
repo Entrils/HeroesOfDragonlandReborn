@@ -15,6 +15,9 @@ namespace HeroesOfDragonland.UI
         internal NetworkObject PreviewPlayer => previewPlayer;
         private DragonlandMenuView menu;
         private MenuProfilePage profile;
+#if UNITY_EDITOR || DEBUG
+        internal MenuProfilePage ProfilePage => profile;
+#endif
         private PlaytestSettings settings;
         private IGamePlatform platform;
         private Vector2 profileScroll;
@@ -70,7 +73,8 @@ namespace HeroesOfDragonland.UI
             ) { menu.Hide(); return; }
             menu.Refresh(MenuSessionRoute.Loading, Application.CanStreamedLevelBeLoaded(TutorialProgress.ScenePath),
                 TutorialProgress.TutorialCompleted, Results.HasResult, GamePlatform.DisplayName,
-                MenuSessionRoute.Loading ? L.Tr("Loading...") : notice, LocalPlayerProfile.Current.Data.Ranked);
+                MenuSessionRoute.Loading ? L.Tr("Loading...") : notice, LocalPlayerProfile.Current.Data.Ranked,
+                LocalPlayerProfile.Current.Account);
         }
 
         private void JoinPrivate(string code)
@@ -93,10 +97,11 @@ namespace HeroesOfDragonland.UI
 #endif
             if (!Results.IsOpen && !profile.IsOpen) return;
             using var theme = DragonlandMenuSkin.Use();
+            DragonlandMenuSkin.Backdrop();
             if (Results.IsOpen) { Results.Draw(); return; }
             bool editing = profile.EditingAppearance;
-            float width = Mathf.Min(editing && Screen.width >= 820 ? 960 : 520, Screen.width - 24);
-            float height = editing ? Mathf.Min(760, Screen.height - 48) : Screen.height - 48;
+            float width = Mathf.Min(editing ? 1100 : 520, Screen.width - 24);
+            float height = editing ? Mathf.Min(760, Screen.height - 24) : Screen.height - 48;
             GUILayout.BeginArea(new Rect((Screen.width - width) / 2, (Screen.height - height) / 2, width, height), GUI.skin.box);
             if (!editing) profileScroll = GUILayout.BeginScrollView(profileScroll);
             profile.Draw();

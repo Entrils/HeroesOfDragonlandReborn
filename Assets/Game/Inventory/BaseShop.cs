@@ -16,9 +16,20 @@ namespace HeroesOfDragonland.InventorySystem
             return item.EquipmentSlot != EquipmentSlot.None && item.Rarity <= ItemRarity.Uncommon;
         }
 
-        // Some starter potions have a legacy value of zero.
-        internal static int Price(ItemDefinition item) { return item.Value > 0 ? item.Value : 20; }
-        internal static int Resale(ItemDefinition item) { return Price(item) / 2; }
+        // Keep the catalog's equipment scores independent of shop prices.
+        internal static int Price(ItemDefinition item)
+        {
+            int value = item.Value > 0 ? item.Value : 20;
+            if (item.Category == ItemCategory.Consumable || item.Category == ItemCategory.Deployable)
+                return Math.Max(20, value - value / 5);
+            // A common bow and its separately equipped quiver fit the starting wallet.
+            if (item.IsQuiver && item.Rarity == ItemRarity.Common) return Math.Max(1, value / 2);
+            if (item.EquipmentSlot != EquipmentSlot.None && item.Rarity == ItemRarity.Uncommon)
+                return Math.Min(int.MaxValue - 50, value) + 50;
+            return value;
+        }
+
+        internal static int Resale(ItemDefinition item) { return Math.Min(100, Price(item) / 2); }
 
         // One unit per request. Commit the wallet in the inventory transaction,
         // before any Changed observer sees the new slots.

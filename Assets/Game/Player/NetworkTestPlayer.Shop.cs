@@ -33,12 +33,25 @@ namespace HeroesOfDragonland.Multiplayer
             RPC_TradeResult(request, ResolveTrade(network, slot, itemId.ToString(), revision));
         }
 
+        internal TradeResult TradeForBot(int slot, string id)
+        {
+            if (!HasStateAuthority || !Runner.IsServer || !IsBot) return TradeResult.Unavailable;
+            var network = GetComponent<NetworkInventory>();
+            return ResolveTrade(network, slot, id, network.SnapshotRevision);
+        }
+
         private TradeResult ResolveTrade(NetworkInventory network, int slot, string id, long revision)
         {
             if (!network.CanMutateInventory || !AtBaseShop || combat.IsBusy || combat.ActionsBlocked || (dodge != null && dodge.Busy))
                 return TradeResult.Unavailable;
             if (revision != network.SnapshotRevision) return TradeResult.Stale;
-            return BaseShop.Trade(GetComponent<Inventory>(), slot, id, MatchGold, value => MatchGold = value);
+            int before = MatchGold;
+            var result = BaseShop.Trade(GetComponent<Inventory>(), slot, id, before, value => MatchGold = value);
+            if (result == TradeResult.Bought)
+                NetworkMatch.TrackFrequency(this, TelemetryFrequency.GoldSpent, id, before - MatchGold);
+            else if (result == TradeResult.Sold)
+                NetworkMatch.TrackFrequency(this, TelemetryFrequency.GoldResold, id, MatchGold - before);
+            return result;
         }
 
         [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]

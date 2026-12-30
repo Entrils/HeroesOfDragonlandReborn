@@ -9,8 +9,8 @@ namespace HeroesOfDragonland.Multiplayer
     public sealed class MatchSimulationOptions
     {
         public int matches = 3;
-        public float durationSeconds = 1800;
-        public float matchTimeoutSeconds = 900;
+        public float durationSeconds = 5700;
+        public float matchTimeoutSeconds = 1800;
         public float stuckSeconds = 30;
         public int seed = 52;
         public string outputDirectory;
@@ -40,6 +40,8 @@ namespace HeroesOfDragonland.Multiplayer
         public int round = -1;
         public double seconds;
         public float playingSeconds;
+        public int gold, equippedSlots;
+        public long bagResale;
         public MatchSimulationCounters counters;
     }
 

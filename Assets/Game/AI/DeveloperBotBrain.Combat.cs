@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEBUG
 using Fusion;
 using HeroesOfDragonland.AI;
 using HeroesOfDragonland.Abilities;
@@ -113,42 +112,44 @@ namespace HeroesOfDragonland.Multiplayer
 
         private void ImproveLoadout()
         {
-            if (AutomatedMatchSimulation.Active == null) MatchSimulationBotLoadout.Improve(player);
+            Loadout.Plan.UpdateCounters(age);
+            Loadout.Plan.Allocate(progression, skills);
+            Loadout.Improve(age);
             EquipmentQuality = 0;
             if (equipment != null)
                 for (var slot = EquipmentSlot.MainHand; EquipmentSlots.IsValid(slot); slot++)
                     if (equipment.GetItem(slot) is { } item)
                         EquipmentQuality += item.Rarity == ItemRarity.Common ? .07f : .16f;
             EquipmentQuality = Mathf.Clamp01(EquipmentQuality);
-            if (skills == null || skills.SkillPoints <= 0) return;
-            // Learn a usable ability or its prerequisites before spending spare points on more ranks.
-            int selected = -1, best = -1;
-            for (int i = 0; i < skills.NodeCount; i++)
-            {
-                var skill = skills.GetDefinition(i);
-                if (skill == null || !skills.CanLearn(i, out _)) continue;
-                int priority = skill.Effect == SkillEffect.Ability ? 5 : skills.GetRank(i) == 0 ? 3 : 1;
-                if (priority > best) { selected = i; best = priority; }
-            }
-            if (selected >= 0) skills.TryLearn(selected, skills.SessionId, out _);
         }
 
-        private void TryConsumable(bool fighting)
+        private void TryConsumable(bool fighting, float distance)
         {
             if (inventory == null) return;
-            if (Health < .55f && inventory.TryUseBotConsumable(ConsumableEffect.Health)
+            bool retreat = Goal == DeveloperBotGoal.Retreat || Goal == DeveloperBotGoal.Rally;
+            bool engaged = fighting && distance <= AttackDistance(equipment?.EquippedWeapon?.Archetype == WeaponArchetype.Bow) + 2;
+            if (Health < (retreat ? .75f : .55f) && inventory.TryUseBotConsumable(ConsumableEffect.Health)
                 || inventory.TryUseBotConsumable(ConsumableEffect.Cleanse)
                 || !fighting && Health < .75f && inventory.TryUseBotConsumable(ConsumableEffect.Bandage)
                 || Health < .6f && inventory.TryUseBotConsumable(ConsumableEffect.Regeneration)
-                || fighting && Stamina < .29f && inventory.TryUseBotConsumable(ConsumableEffect.Stamina)
+                || (fighting || retreat) && Stamina < .29f && inventory.TryUseBotConsumable(ConsumableEffect.Stamina)
                 || Mana < .32f && inventory.TryUseBotConsumable(ConsumableEffect.Mana)
                 || fighting && Health < .67f && inventory.TryUseBotConsumable(ConsumableEffect.Defense)
                 || fighting && Health < .67f && inventory.TryUseBotConsumable(ConsumableEffect.StoneSkin)
-                || fighting && inventory.TryBotTactic(target, Health < .45f)
-                || fighting && inventory.TryUseBotConsumable(ConsumableEffect.Damage)
-                || fighting && inventory.TryUseBotConsumable(ConsumableEffect.Fury)
-                || fighting && inventory.TryUseBotConsumable(ConsumableEffect.Haste))
+                || engaged && inventory.TryUseBotConsumable(ConsumableEffect.Damage)
+                || engaged && inventory.TryUseBotConsumable(ConsumableEffect.Fury)
+                || engaged && inventory.TryUseBotConsumable(ConsumableEffect.Haste))
+            {
                 ConsumablesUsed++;
+                return;
+            }
+            var threat = retreat ? retreatThreat : fighting ? target : null;
+            if (VisibleLiving(threat) && Distance(threat.transform.position) <= 10 &&
+                inventory.TryBotTactic(threat, retreat || Health < .45f))
+            {
+                TacticsUsed++;
+                ConsumablesUsed++;
+            }
         }
 
         private bool TryAbility(bool fighting, float distance, Vector3 facing)
@@ -187,4 +188,3 @@ namespace HeroesOfDragonland.Multiplayer
         }
     }
 }
-#endif

@@ -54,7 +54,7 @@ namespace HeroesOfDragonland.UI
             window = new VisualElement { name = "InventoryEquipmentWindow" };
             window.style.width = Length.Percent(94); window.style.maxWidth = 1280;
             window.style.height = Length.Percent(89); window.style.maxHeight = 820;
-            HudMetalwork.StyleWindow(window);
+            HudMetalwork.StyleWindow(window, true);
             window.style.paddingLeft = window.style.paddingRight = 16;
             window.style.paddingTop = window.style.paddingBottom = 12;
             root.Add(window);
@@ -63,6 +63,7 @@ namespace HeroesOfDragonland.UI
             BuildShopToggle(header);
             var close = new Button(() => CloseRequested?.Invoke()) { name = "Close" };
             L.Bind(close, L.Source("Close"));
+            HudGlass.Gloss(close);
             close.AddToClassList("dl-action"); header.Add(close);
             window.Add(header);
             HudMetalwork.Inlay(window);
@@ -71,7 +72,9 @@ namespace HeroesOfDragonland.UI
             window.Add(columns);
             var bag = Column(columns, L.Source("BAG"), 30);
             capacity = new Label(); bag.Add(capacity);
-            var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.style.flexGrow = 1; bag.Add(scroll);
+            var scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            scroll.style.flexGrow = 1;
+            bag.Add(scroll);
             grid = new VisualElement(); grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; scroll.Add(grid);
             gear = Column(columns, L.Source("EQUIPMENT"), 40);
             BuildChest(columns);
@@ -151,7 +154,11 @@ namespace HeroesOfDragonland.UI
             discard = new Button(() => DiscardRequested?.Invoke()) { text = L.Tr("Discard stack") };
             discard.style.display = DisplayStyle.None;
             info.Add(discard);
-            foreach (var action in new[] { equip, unequip, consume, discard }) action.AddToClassList("dl-action");
+            foreach (var action in new[] { equip, unequip, consume, discard })
+            {
+                HudGlass.Gloss(action);
+                action.AddToClassList("dl-action");
+            }
             status = new Label(""); status.style.whiteSpace = WhiteSpace.Normal; status.style.minHeight = 40; status.style.marginTop = 10; window.Add(status);
             tooltip = new Label(); tooltip.pickingMode = PickingMode.Ignore;
             tooltip.style.position = Position.Absolute; tooltip.style.width = 300; tooltip.style.maxHeight = Length.Percent(85);
@@ -195,8 +202,10 @@ namespace HeroesOfDragonland.UI
         public void SetAvailable(bool value) { toggle.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; if (!value) SetOpen(false); }
         public void SetOpen(bool value)
         {
+            bool changed = IsOpen != value;
             document.sortingOrder = value ? Mathf.Max(100, originalOrder) : originalOrder;
             backdrop.style.display = window.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+            if (changed) HudGlass.RefreshUnderlay(transform.parent);
             toggle.tooltip = value ? "Close inventory" : "Inventory";
             HideTooltip();
         }
@@ -270,6 +279,7 @@ namespace HeroesOfDragonland.UI
             {
                 this.slot = slot;
                 AddToClassList("forge-slot");
+                HudGlass.Gloss(this);
                 style.alignItems = Align.Center;
                 style.justifyContent = Justify.Center;
                 style.paddingLeft = style.paddingRight = 3;
@@ -283,6 +293,7 @@ namespace HeroesOfDragonland.UI
                 else icon.style.width = icon.style.height = 62;
                 icon.style.maxWidth = Length.Percent(100);
                 icon.style.flexShrink = 0;
+                HudGlass.Round(icon, 8);
                 image = new Image { scaleMode = ScaleMode.ScaleToFit }; image.StretchToParentSize(); icon.Add(image);
                 fallback = new PlaceholderIcon(); fallback.StretchToParentSize(); icon.Add(fallback); Add(icon);
                 nameLabel = new Label(); nameLabel.style.fontSize = 13; nameLabel.style.whiteSpace = WhiteSpace.Normal; Add(nameLabel);
@@ -319,12 +330,12 @@ namespace HeroesOfDragonland.UI
                 nameLabel.text = HasItem ? RelicText.Name(item) : L.Tr(emptyName);
                 nameLabel.style.display = !IsGear && HasItem && !illustrated ? DisplayStyle.Flex : DisplayStyle.None;
                 amountLabel.text = HasItem && !IsGear && amount > 1 ? amount.ToString() : "";
-                Color rarity = item == null ? (Color)new Color32(65, 56, 45, 255) : RarityColor(item.Rarity);
-                Color edge = selected ? HudMetalwork.Brass : IsGear && !HasItem ? new Color(.51f, .4f, .25f) : Color.Lerp(HudMetalwork.Ink, rarity, .55f);
+                Color rarity = item != null ? RarityColor(item.Rarity) : new Color(.74f, .77f, .72f);
+                StyleColor edge = selected ? HudGlass.Gold : item == null ? new StyleColor(StyleKeyword.Null) : rarity;
                 style.borderLeftColor = style.borderRightColor = style.borderTopColor = style.borderBottomColor = edge;
                 style.borderLeftWidth = style.borderRightWidth = style.borderTopWidth = style.borderBottomWidth = selected ? 2 : 1;
                 EnableInClassList("forge-picked", selected);
-                nameLabel.style.color = item != null ? rarity : new Color(.74f, .77f, .72f);
+                nameLabel.style.color = rarity;
             }
         }
         public static Color RarityColor(ItemRarity rarity) => rarity switch

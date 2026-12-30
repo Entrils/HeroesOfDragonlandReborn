@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEBUG
 using Fusion;
 using HeroesOfDragonland.Abilities;
 using HeroesOfDragonland.Combat;
@@ -15,7 +14,7 @@ namespace HeroesOfDragonland.Multiplayer
     public enum DeveloperBotGoal
     {
         Roam, EnemyPlayer, NeutralCamp, Chest, FortressGuard, King, FortressGate, NeutralBoss,
-        Retreat, AssistAlly, ContestChest, DefendFortress, PushFortress, ScoutCamp, Search, Rally
+        Retreat, AssistAlly, ContestChest, DefendFortress, PushFortress, ScoutCamp, Search, Rally, Restock
     }
 
     public sealed partial class DeveloperBotBrain
@@ -24,6 +23,8 @@ namespace HeroesOfDragonland.Multiplayer
         private static readonly DeveloperBotTuning Defaults = new();
         private readonly NetworkTestPlayer player;
         private readonly DeveloperBotNavigation navigation = new();
+        internal readonly MatchSimulationBotLoadout Loadout;
+        internal int TacticsUsed, Regroups;
         private readonly DeveloperBotSenses senses;
         private readonly DeveloperBotService service;
         private readonly TeamSpawnService spawnService;
@@ -58,6 +59,7 @@ namespace HeroesOfDragonland.Multiplayer
         public DeveloperBotBrain(NetworkTestPlayer owner)
         {
             player = owner;
+            Loadout = new MatchSimulationBotLoadout(owner);
             stats = owner.GetComponent<CharacterStats>();
             combat = owner.GetComponent<NetworkPlayerCombat>();
             roll = owner.GetComponent<NetworkPlayerDodge>();
@@ -89,6 +91,8 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 order = default;
                 nextReport = 0;
+                nextLoadout = 0;
+                regroupUntil = restockUntil = 0;
                 navigation.Stop();
                 target = null; seenTarget = default; goalUntil = 0; think = 0;
                 previousPosition = player.transform.position;
@@ -133,7 +137,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (age >= nextItem && !defending)
             {
                 nextItem = age + .65f;
-                TryConsumable(targetAttackable);
+                TryConsumable(targetAttackable, distance);
             }
             bool activated = !defending && TryAbility(targetAttackable, distance, facing);
             bool holding = defending || activated || caster != null && caster.IsCasting;
@@ -196,4 +200,3 @@ namespace HeroesOfDragonland.Multiplayer
         private bool Chance(float chance) => random.NextDouble() < Mathf.Clamp01(chance);
     }
 }
-#endif

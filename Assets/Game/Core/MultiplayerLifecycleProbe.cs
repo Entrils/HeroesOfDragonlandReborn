@@ -200,6 +200,15 @@ namespace HeroesOfDragonland.Multiplayer
             finalCastStarted = true;
             foreach (var enemy in InSession<NetworkEnemy>(runner)) enemy.GetComponent<EnemyBrain>().enabled = false;
             var king = InSession<NetworkKingObjective>(runner).First(k => k.Team == TeamId.TeamB);
+            // The live battlefield protects the King until his team's gate falls.
+            if (!king.ExposedToAttack)
+            {
+                var gate = InSession<NetworkFortressGate>(runner)
+                    .Single(g => g.MatchId == king.MatchId && g.Team == king.Team);
+                var health = gate.GetComponent<CharacterStats>();
+                Check(health.ApplyDamage(health.CurrentHealth) > 0 && gate.IsOpen && king.ExposedToAttack,
+                    "breach-before-king-finisher");
+            }
             var attacker = players.First(player => player.GetComponent<NetworkTestPlayer>().Team == TeamId.TeamA);
             var target = king.GetComponentInChildren<CapsuleCollider>().bounds.center;
             var direction = new[] { king.transform.forward, -king.transform.forward, Vector3.left, Vector3.right }
@@ -208,7 +217,7 @@ namespace HeroesOfDragonland.Multiplayer
             Check(direction != Vector3.zero, "unobstructed-finisher-approach");
             var position = target + direction * 2f - Vector3.up;
             attacker.GetComponent<NetworkTransform>().Teleport(position, Quaternion.LookRotation(-direction));
-            Check(king.Stats.ApplyDamage(king.Stats.CurrentHealth - 1f) > 0, "seed-king-health-for-real-finisher");
+            Check(king.Stats.ApplyDamage(king.Stats.CurrentHealth - .5f) > 0, "seed-king-health-for-real-finisher");
             var skills = attacker.GetComponent<SessionSkills>();
             Check(skills.TryLearn(3, skills.SessionId, out _) && skills.TryActivate(3, skills.SessionId, out _),
                 "cast-confirmed-projectile-at-king");
@@ -234,7 +243,7 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 Check(result.Players.All(row => row.Statistics.ExperienceEarned == 0 && row.Statistics.ItemsAcquired == 0
                     && row.Statistics.ChestsOpened == 0 && row.Statistics.HighestLevel == 1), "new-round-counters-reset");
-                Check(Mathf.Approximately(result.TeamA.KingDamage, 1f) && result.TeamA.KingsKilled == 1
+                Check(Mathf.Approximately(result.TeamA.KingDamage, .5f) && result.TeamA.KingsKilled == 1
                     && result.TeamB.KingDamage == 0, "real-fatal-king-hit-included-in-result");
             }
         }

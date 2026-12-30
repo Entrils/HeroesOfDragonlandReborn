@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEBUG
 namespace HeroesOfDragonland.Multiplayer
 {
     // Shared by the server AI and the offline decision tests. Distances are planar metres.
@@ -83,4 +82,3 @@ namespace HeroesOfDragonland.Multiplayer
         }
     }
 }
-#endif

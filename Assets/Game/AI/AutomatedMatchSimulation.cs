@@ -3,6 +3,9 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Fusion;
+using HeroesOfDragonland.EquipmentSystem;
+using HeroesOfDragonland.InventorySystem;
+using HeroesOfDragonland.Items;
 using UnityEngine;
 
 namespace HeroesOfDragonland.Multiplayer
@@ -27,6 +30,7 @@ namespace HeroesOfDragonland.Multiplayer
         public string ReportPath => report?.DirectoryPath;
         public MatchSimulationCounters Counters => diagnostics?.Total;
         public static AutomatedMatchSimulation Active { get; private set; }
+        internal bool FastForward { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void FromCommandLine() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
@@ -45,7 +49,9 @@ namespace HeroesOfDragonland.Multiplayer
                 if (args[i] == "-hodrSoakSeed") settings.seed = int.Parse(args[i + 1]);
                 if (args[i] == "-hodrSoakOutput") settings.outputDirectory = args[i + 1];
             }
-            StartRun(settings).quitOnStop = !Application.isEditor;
+            var simulation = StartRun(settings);
+            simulation.quitOnStop = !Application.isEditor;
+            simulation.FastForward = !Application.isEditor && Application.isBatchMode && Array.IndexOf(args, "-hodrSoakFast") >= 0;
         }
         public static AutomatedMatchSimulation StartRun(MatchSimulationOptions settings)
         {
@@ -106,15 +112,16 @@ namespace HeroesOfDragonland.Multiplayer
                 }
                 if (!match.CanStartLobby) { Status = "Waiting for balanced six-bot lobby"; return; }
                 diagnostics.BeginRound(); round = match.RoundNumber + 1; roundBegan = now; playingSeconds = 0;
+                if (FastForward) nextSample = 0;
                 inRound = true; recordedFinish = false; startupBegan = now;
                 if (!match.TryStartLobby()) { _ = StopRun("lobby start rejected: " + match.PreparationError); return; }
                 Emit("round-start", "Six bots; teamA=" + match.TeamACount + " teamB=" + match.TeamBCount, null);
             }
-            if (now >= nextSample)
+            double sampleTime = FastForward ? playingSeconds : now;
+            if (sampleTime >= nextSample)
             {
-                nextSample = now + 1;
-                if (match.CanPlay) foreach (var actor in bootstrap.Avatars) MatchSimulationBotLoadout.Improve(actor.GetComponent<NetworkTestPlayer>());
-                diagnostics.Sample(now, options.stuckSeconds, match.CanPlay);
+                nextSample = sampleTime + 1;
+                diagnostics.Sample(sampleTime, options.stuckSeconds, match.CanPlay);
                 Status = "round=" + match.RoundNumber + " " + match.State + " bots=" + bots.SpawnedCount + " seconds=" + match.PlayingSeconds.ToString("F0");
                 if (inRound) foreach (var actor in bootstrap.Avatars)
                 {
@@ -127,10 +134,22 @@ namespace HeroesOfDragonland.Multiplayer
             if (inRound && match.MatchEnded && !recordedFinish)
             {
                 recordedFinish = true; finishedAt = now; diagnostics.Finished(true);
-                Emit("round-completed", "winner=" + match.Winner + " duration=" + (now - roundBegan), null);
+                foreach (var actor in bootstrap.Avatars)
+                {
+                    var player = actor.GetComponent<NetworkTestPlayer>();
+                    var brain = player.BotBrain;
+                    if (brain == null) continue;
+                    var kit = brain.Loadout;
+                    var plan = kit.Plan;
+                    var weapon = actor.GetComponent<Equipment>().EquippedWeapon;
+                    Emit("bot-build", $"role={plan.Role} weapon={weapon?.Archetype} purchases={kit.Purchases} sales={kit.Sales} " +
+                        $"attributes={plan.Attributes} skills={plan.Skills} adaptations={plan.Adaptations} counters={kit.CounterPurchases} " +
+                        $"potions={brain.ConsumablesUsed - brain.TacticsUsed} tactics={brain.TacticsUsed} regroups={brain.Regroups}", player);
+                }
+                Emit("round-completed", "winner=" + match.Winner + " duration=" + playingSeconds, null);
                 WriteRound(match.Winner.ToString());
             }
-            if (inRound && !recordedFinish && now - roundBegan >= options.matchTimeoutSeconds)
+            if (inRound && !recordedFinish && (FastForward ? playingSeconds : now - roundBegan) >= options.matchTimeoutSeconds)
             {
                 recordedFinish = true; diagnostics.Finished(false); Emit("round-timeout", "No natural King victory", null); WriteRound("match timeout");
                 _ = RestartAfterFailure();
@@ -191,10 +210,25 @@ namespace HeroesOfDragonland.Multiplayer
         }
         private void Emit(string kind, string message, NetworkTestPlayer actor)
         {
-            report?.Write(new MatchSimulationRecord { kind = kind, message = message, round = round,
+            var record = new MatchSimulationRecord { kind = kind, message = message, round = round, playingSeconds = playingSeconds,
                 seconds = Time.realtimeSinceStartupAsDouble - began, actor = actor != null ? actor.Object.Id.ToString() : null,
                 team = actor != null ? actor.Team.ToString() : null, position = actor != null ? actor.transform.position.ToString() : null,
-                goal = actor?.BotBrain?.Goal.ToString() });
+                goal = actor?.BotBrain?.Goal.ToString() };
+            if (kind == "actor-sample" && actor != null)
+            {
+                record.gold = actor.MatchGold;
+                var gear = actor.GetComponent<Equipment>();
+                for (int i = 1; i <= EquipmentSlots.Count; i++)
+                    if (!string.IsNullOrEmpty(gear.GetItemId((EquipmentSlot)i))) record.equippedSlots++;
+                var bag = actor.GetComponent<Inventory>();
+                for (int i = 0; i < bag.SlotCount; i++)
+                {
+                    var slot = bag.GetSlot(i);
+                    if (!slot.IsEmpty && bag.TryResolveItem(slot.ItemId, out var item))
+                        record.bagResale += (long)BaseShop.Resale(item) * slot.Amount;
+                }
+            }
+            report?.Write(record);
         }
         private void Dispose()
         {

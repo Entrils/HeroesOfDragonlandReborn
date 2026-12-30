@@ -22,15 +22,22 @@ namespace HeroesOfDragonland.Multiplayer
         private float baseline;
         private float walkDistance;
         private bool dodged, hit, complete;
+        private bool duel;
+        private float firstHit = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install() => HeroesOfDragonland.Multiplayer.MenuSessionRoute.WhenSessionSceneLoaded(InstallInSession);
 
         private static void InstallInSession()
         {
-            if (!Environment.GetCommandLineArgs().Contains("-hodrLatencyCheck")) return;
+            var args = Environment.GetCommandLineArgs();
+            bool duel = args.Contains("-hodrDuelCheck");
+            if (!duel && !args.Contains("-hodrLatencyCheck")) return;
             var owner = FindAnyObjectByType<MultiplayerBootstrap>();
-            if (owner != null) owner.gameObject.AddComponent<NetworkLatencyProbe>().bootstrap = owner;
+            if (owner == null) return;
+            var probe = owner.gameObject.AddComponent<NetworkLatencyProbe>();
+            probe.bootstrap = owner;
+            probe.duel = duel;
         }
 
         private void LateUpdate()
@@ -46,7 +53,7 @@ namespace HeroesOfDragonland.Multiplayer
             var health = defender.GetComponent<NetworkCharacterStats>();
             if (health.MaxHealth <= 0) return;
             float age = match.PlayingSeconds;
-            int phase = age < 6 ? 0 : 1;
+            int phase = duel || age < 6 ? 0 : 1;
             if (stage != phase)
             {
                 if (stage < 0) baseline = health.MaxHealth;
@@ -56,6 +63,11 @@ namespace HeroesOfDragonland.Multiplayer
 
             bool ownsStriker = striker.HasInputAuthority;
             bootstrap.TestFacing = ownsStriker ? Vector2.left : Vector2.right;
+            if (duel)
+            {
+                MeasureDuel(age, ownsStriker, health, runner.IsServer);
+                return;
+            }
             bootstrap.TestInput = ownsStriker && age is > 1 and < 2 ? Vector2.right : Vector2.zero;
             bootstrap.TestDodge = ownsStriker && (age is > 2.4f and < 2.7f || age is > 3.6f and < 3.9f);
             bootstrap.TestAttack = ownsStriker && (age is > 7 and < 7.25f || age is > 8.4f and < 8.65f || age is > 9.8f and < 10.05f);
@@ -77,6 +89,21 @@ namespace HeroesOfDragonland.Multiplayer
             var remote = runner.ActivePlayers.First(p => p != runner.LocalPlayer);
             var rtt = runner.GetPlayerRtt(runner.IsServer ? remote : PlayerRef.None) * 1000;
             Debug.Log($"[LatencyNetwork] PASS movement={walkDistance:F2}m, dodge, authoritative melee and client mutation check, measured RTT={rtt:F0}ms server={runner.IsServer}");
+        }
+
+        private void MeasureDuel(float age, bool striker, NetworkCharacterStats health, bool server)
+        {
+            bootstrap.TestInput = Vector2.zero;
+            bootstrap.TestDodge = bootstrap.TestBlock = bootstrap.TestParry = bootstrap.TestHeavyAttack = false;
+            bootstrap.TestAttack = striker && age >= 2 && age % .25f < .125f;
+            if (health.Health < baseline && firstHit < 0) firstHit = age;
+            if (!health.Dead && age < 30) return;
+            complete = true;
+            bootstrap.TestAttack = false;
+            float seconds = age - firstHit;
+            if (!health.Dead || firstHit < 0 || seconds < 8 || seconds > 15)
+                throw new InvalidOperationException($"[DuelNetwork] FAIL first={firstHit:F2} elapsed={seconds:F2} hp={health.Health}");
+            Debug.Log($"[DuelNetwork] PASS IronSword first contact to death={seconds:F2}s server={server}");
         }
 
         private static void Prepare(NetworkTestPlayer[] humans)

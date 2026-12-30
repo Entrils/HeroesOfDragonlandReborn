@@ -40,7 +40,7 @@ namespace HeroesOfDragonland.UI
             style.paddingLeft = style.paddingRight = 16;
             style.paddingTop = style.paddingBottom = 12;
             style.backgroundColor = new Color(.025f, .024f, .035f, .8f);
-            HudMetalwork.Plate(this);
+            HudGlass.Panel(this, true);
 
             var header = Strip(this, 40);
             var emblem = ForgeIcons.Create(31);

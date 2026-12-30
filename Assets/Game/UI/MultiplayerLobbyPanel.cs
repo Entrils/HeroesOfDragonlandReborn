@@ -25,9 +25,7 @@ namespace HeroesOfDragonland.Multiplayer
         private UIDocument settingsDocument;
         private SettingsPage settingsPage;
         private MatchResultsScreen results => MatchResultsScreen.Current;
-#if UNITY_EDITOR || DEBUG
         private bool showHostTools;
-#endif
         private void Awake()
         {
             bootstrap = GetComponent<MultiplayerBootstrap>();
@@ -231,16 +229,14 @@ namespace HeroesOfDragonland.Multiplayer
                     if (GUILayout.Button(match.LocalReady ? L.Tr("Set Not Ready") : L.Tr("Set Ready"), match.LocalReady ? GUI.skin.button : DragonlandMenuSkin.Primary)) match.RPC_SetReady(!match.LocalReady);
                     if (match.IsServerOwner)
                     {
-#if UNITY_EDITOR || DEBUG
-                        if (!bootstrap.IsRankedQueue && GUILayout.Button(showHostTools ? L.Tr("Hide host tools") : L.Tr("Host tools")))
+                        if (match.CanManageLobby && GUILayout.Button(showHostTools ? L.Tr("Hide host tools") : L.Tr("Host tools")))
                             showHostTools = !showHostTools;
-                        if (!bootstrap.IsRankedQueue && showHostTools)
+                        if (match.CanManageLobby && showHostTools)
                         {
                             bool shortMatch = GUILayout.Toggle(match.AllowShortMatch, L.Tr("Allow short match (ready players on both teams)"));
                             if (shortMatch != match.AllowShortMatch) match.SetShortMatch(shortMatch);
                             GetComponent<DeveloperBotService>()?.DrawControls();
                         }
-#endif
                         GUILayout.Label(L.Tr("All humans must be ready. Both teams must have an avatar."));
                         GUI.enabled = !bootstrap.Busy && match.CanStartLobby;
                         if (GUILayout.Button(L.Tr("Start match"), DragonlandMenuSkin.Primary)) match.TryStartLobby();

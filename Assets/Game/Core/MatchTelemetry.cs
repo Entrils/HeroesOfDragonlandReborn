@@ -8,7 +8,11 @@ using HeroesOfDragonland.World.Camps;
 
 namespace HeroesOfDragonland.Multiplayer
 {
-    internal enum TelemetryFrequency { ItemAcquired, ItemEquipped, ConsumableUsed, SkillPicked, SkillActivated, AbilityStarted, AbilityReleased }
+    internal enum TelemetryFrequency
+    {
+        ItemAcquired, ItemEquipped, ConsumableUsed, SkillPicked, SkillActivated, AbilityStarted, AbilityReleased,
+        GoldEarned, GoldSpent, GoldResold
+    }
     internal enum TelemetryEndReason { KingDefeated, EmptyMatch, InsufficientPlayers, PreparationFailed, SessionClosed }
 
     internal sealed class MatchTelemetry
@@ -51,6 +55,10 @@ namespace HeroesOfDragonland.Multiplayer
         }
 
         internal float Seconds { get; set; }
+        internal void PlayerHit()
+        {
+            if (report.firstPlayerHitSeconds < 0) report.firstPlayerHitSeconds = Seconds;
+        }
         internal TeamId Winner { get; set; }
 
         private MatchTelemetryPlayer Player(int participant)
@@ -87,7 +95,11 @@ namespace HeroesOfDragonland.Multiplayer
             }
             frequency.Row.actions++;
             frequency.Row.units += units;
-            frequency.Players.Add(Player(participant).player);
+            var player = Player(participant);
+            frequency.Players.Add(player.player);
+            if (kind == TelemetryFrequency.GoldEarned) player.goldEarned += units;
+            if (kind == TelemetryFrequency.GoldSpent) player.goldSpent += units;
+            if (kind == TelemetryFrequency.GoldResold) player.goldFromSales += units;
         }
 
         internal void Deposit(int participant, InventorySlot[] rewards, InventorySlot[] remainder)
@@ -133,6 +145,8 @@ namespace HeroesOfDragonland.Multiplayer
 
         internal void CampSpawned(NetworkId id, CampDifficulty tier, int cycle)
         {
+            if (tier == CampDifficulty.Contested && report.firstContestedSpawnSeconds < 0)
+                report.firstContestedSpawnSeconds = Seconds;
             if (!camps.TryGetValue(id, out var camp)) camps.Add(id, camp = new Camp { Site = camps.Count + 1 });
             camp.Tier = tier.ToString();
             camp.Cycle = cycle;

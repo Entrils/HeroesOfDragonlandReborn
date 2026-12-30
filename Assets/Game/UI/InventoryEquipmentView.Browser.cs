@@ -26,6 +26,7 @@ namespace HeroesOfDragonland.UI
         private static Button ActionButton(VisualElement parent, Action action)
         {
             var button = new Button(action);
+            HudGlass.Gloss(button);
             button.AddToClassList("dl-action");
             parent.Add(button);
             return button;

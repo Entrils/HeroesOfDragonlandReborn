@@ -23,8 +23,7 @@ namespace HeroesOfDragonland.Presentation
         private const string Flag = "-hodrModelPackCheck";
         private const string DragonbladeFlag = "-hodrModelPackDragonblade";
         private const string LateFlag = "-hodrModelPackLate";
-        // Staff uses the legacy Intelligence gate. A normal match has no way to
-        // allocate that stat, so it is covered by the separate visual fixture.
+        // The separate visual fixture covers the staff without spending Mind here.
         private static readonly string[] StandardItems = { "IronSword", "Greatsword", "Spear" };
         private static readonly string[] SwordItems = { "IronSword", "Dragonblade" };
         private static readonly string[] Models = { "IronSword", "Dragonblade", "Greatsword", "Spear", "PlayerStaff" };

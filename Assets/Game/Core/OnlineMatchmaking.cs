@@ -17,12 +17,12 @@ namespace HeroesOfDragonland.Multiplayer
 
     internal static class OnlineMatchmaking
     {
-        private const string PrivatePrefix = "pm69-";
-        private const string CustomPrefix = "custom69-";
+        private const string PrivatePrefix = "pm128-";
+        private const string CustomPrefix = "custom128-";
         private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         private const int CodeLength = 10;
         // Change the compatibility revision whenever builds cannot play together.
-        internal const int CompatibilityRevision = 3;
+        internal const int CompatibilityRevision = 4;
         internal static bool IsQueue(OnlineSessionKind kind) => kind is OnlineSessionKind.QuickPlay or OnlineSessionKind.Ranked;
 
         internal static string QueueName(OnlineSessionKind kind)

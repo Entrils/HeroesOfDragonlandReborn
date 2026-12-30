@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEBUG
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -68,6 +67,14 @@ namespace HeroesOfDragonland.Multiplayer
                 progressAnchor = position;
                 var heading = desired.sqrMagnitude > .04f ? desired : Planar(goal - position);
                 if (TryDetour(player, position, heading)) return Planar(detour - position).normalized;
+                // A dodge or pull can leave the actor just outside the walkable surface.
+                // Walk back to its edge using the same motor and collision checks.
+                if (NavMesh.SamplePosition(position, out var nearest, 2, areaMask))
+                {
+                    var recovery = Planar(nearest.position - position);
+                    if (recovery.sqrMagnitude > .01f && Clear(player, recovery))
+                        return recovery.normalized;
+                }
             }
             return hasPath && CanStep(player, position, desired) ? desired.normalized : Vector3.zero;
         }
@@ -87,6 +94,18 @@ namespace HeroesOfDragonland.Multiplayer
                     || !Clear(player, Planar(anchor.position - position), 1.2f)) continue;
                 detour = anchor.position;
                 detourRemaining = 1.25f;
+                return true;
+            }
+            // Near a crowd or a wall the full detour can be blocked on both sides.
+            // Take a short step into free space before recalculating the route.
+            foreach (float angle in DetourAngles)
+            {
+                var direction = Quaternion.Euler(0, angle * sign, 0) * heading.normalized;
+                if (!CanStep(player, position, direction) || !Clear(player, direction, .55f)
+                    || !NavMesh.SamplePosition(position + direction * .7f, out var step, .25f, areaMask)
+                    || NavMesh.Raycast(position, step.position, out _, areaMask)) continue;
+                detour = step.position;
+                detourRemaining = .6f;
                 return true;
             }
             return false;
@@ -123,4 +142,3 @@ namespace HeroesOfDragonland.Multiplayer
         private static Vector3 Planar(Vector3 value) { value.y = 0; return value; }
     }
 }
-#endif

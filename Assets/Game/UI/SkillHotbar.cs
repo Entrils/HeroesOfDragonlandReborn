@@ -114,8 +114,9 @@ namespace HeroesOfDragonland.UI
                 var frame = new VisualElement();
                 frame.style.paddingLeft = frame.style.paddingRight = 6;
                 frame.style.paddingTop = frame.style.paddingBottom = 6;
-                HudMetalwork.Plate(frame);
+                HudGlass.Panel(frame);
                 Add(frame);
+                HudGlass.Round(icon, 8);
                 frame.Add(icon);
                 shade.style.position = Position.Absolute;
                 shade.style.left = shade.style.right = shade.style.bottom = 6;
@@ -133,7 +134,9 @@ namespace HeroesOfDragonland.UI
                 key.style.height = 21;
                 key.style.fontSize = 14;
                 key.style.unityTextAlign = TextAnchor.MiddleCenter;
-                key.style.backgroundColor = HudMetalwork.Ink;
+                key.style.backgroundColor = (Color)new Color32(6, 21, 37, 214);
+                HudGlass.Round(key, 5);
+                key.style.unityFontStyleAndWeight = FontStyle.Bold;
                 key.style.borderBottomWidth = 1;
                 Add(key);
             }
@@ -156,7 +159,7 @@ namespace HeroesOfDragonland.UI
                 var hint = PlayerBindings.Hint(action);
                 key.text = hint == L.Tr("Unassigned") ? "—" : hint;
                 key.style.fontSize = key.text.Length > 6 ? 10 : 14;
-                key.style.color = key.style.borderBottomColor = learned ? HudMetalwork.Brass : Color.gray;
+                key.style.color = key.style.borderBottomColor = learned ? (left > 0 ? HudGlass.Gold : HudGlass.Mint) : (Color)new Color32(172, 190, 208, 255);
                 icon.style.opacity = learned ? 1f : .27f;
                 shade.style.display = left > 0 ? DisplayStyle.Flex : DisplayStyle.None;
                 if (left > 0) shade.style.height = 52 * Mathf.Clamp01(left / Mathf.Max(.01f, duration));

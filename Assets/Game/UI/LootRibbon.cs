@@ -64,7 +64,7 @@ namespace HeroesOfDragonland.UI
             style.right = Length.Percent(3);
             style.width = 352;
             style.maxWidth = Length.Percent(37);
-            HudMetalwork.Plate(this);
+            HudGlass.Panel(this);
             style.paddingLeft = style.paddingRight = 12;
             style.paddingTop = style.paddingBottom = 9;
             heading.style.color = HudMetalwork.Brass;

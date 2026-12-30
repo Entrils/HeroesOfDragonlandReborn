@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)] [ValidateSet('Defense','Magic','Boss','Ranged','Fortress','TeamPing','Bow','Traps','Tactics','Pacing','Latency')] [string]$Feature,
+    [Parameter(Mandatory)] [ValidateSet('Defense','Magic','Boss','Ranged','Fortress','TeamPing','Bow','Traps','Tactics','Pacing','Latency','Duel','Humanoid')] [string]$Feature,
     [string]$Executable = 'Builds/PlaytestAlpha/Dragonland.exe',
     [ValidateSet('30','80','150','jitter','burst')] [string]$Latency
 )
@@ -15,6 +15,8 @@ $profiles = @{
     Traps = @('-hodrTrapsCheck', 'TrapsNetwork')
     Tactics = @('-hodrTacticsCheck', 'TacticsNetwork')
     Latency = @('-hodrLatencyCheck', 'LatencyNetwork')
+    Duel = @('-hodrDuelCheck', 'DuelNetwork')
+    Humanoid = @('-hodrHumanoidCheck', 'HumanoidNetwork')
     Pacing = @('-hodrPacingCheck', 'PacingNetwork')
 }
 $flag, $tag = $profiles[$Feature]
@@ -29,7 +31,11 @@ $peerCount = switch ($Feature) { 'Traps' { 4 } 'TeamPing' { 3 } default { 2 } }
 function Start-FeaturePeer([string]$role, [string]$label = $role) {
     $log = Join-Path $directory.FullName "$label.log"
     $readyCount = if ($Feature -eq 'Pacing') { 6 } else { $peerCount }
-    $arguments = @('-batchmode', '-nographics', '-hodrMode', $role, '-hodrRoom', $room,
+    # The procedural pose is active only in a graphical player.
+    $arguments = if ($Feature -eq 'Humanoid') {
+        @('-screen-fullscreen', '0', '-screen-width', '960', '-screen-height', '540')
+    } else { @('-batchmode', '-nographics') }
+    $arguments += @('-hodrMode', $role, '-hodrRoom', $room,
         '-hodrPlaytestReady', "$readyCount", $flag, '-logFile', ('"' + $log + '"'))
     if ($Latency) { $arguments += @('-hodrLatency', $Latency) }
     if ($Feature -eq 'Pacing' -and $role -eq 'host') { $arguments += @('-hodrBots', '4') }

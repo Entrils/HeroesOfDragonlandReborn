@@ -24,7 +24,7 @@ namespace HeroesOfDragonland.Presentation.Vfx
             public Vector3 Point, Forward;
             public Color Tint;
             public float Force, Start;
-            public bool Parry, Execution, Pierce, Chop;
+            public bool Parry, Execution, Pierce, Chop, Block, Broken;
         }
 
         private struct Spot
@@ -35,6 +35,8 @@ namespace HeroesOfDragonland.Presentation.Vfx
 
         private readonly Flying[] flying = new Flying[768];
         private readonly Flash[] flashes = new Flash[18];
+        private readonly (Vector3 point, float weight, bool heavy)[] windups = new (Vector3, float, bool)[12];
+        private int windupFrame = -1, windupCount;
         private readonly Spot[] spots = new Spot[48];
         private readonly RaycastHit[] groundHits = new RaycastHit[12];
         private int nextParticle, nextFlash, nextSpot;
@@ -54,6 +56,20 @@ namespace HeroesOfDragonland.Presentation.Vfx
         private Material material;
         private float liveUntil, airUntil;
         private static bool Blood => !LocalPlayerProfile.Current.Data.Settings.HideBlood;
+
+        internal static void Windup(Vector3 tip, float weight, bool heavy)
+        {
+            if (weight < .2f || !Camera.main || (Camera.main.transform.position - tip).sqrMagnitude > 25 * 25) return;
+            var display = DisplayAt(tip);
+            if (!display) return;
+            if (display.windupFrame != Time.frameCount)
+            {
+                display.windupCount = 0;
+                display.windupFrame = Time.frameCount;
+            }
+            if (display.windupCount < display.windups.Length)
+                display.windups[display.windupCount++] = (tip, weight, heavy);
+        }
 
         internal static bool Play(GameObject target, DamageImpactCue cue, DamageImpact impact)
         {
@@ -108,12 +124,15 @@ namespace HeroesOfDragonland.Presentation.Vfx
             var side = Vector3.Cross(Vector3.up, forward);
             var point = hit.Point;
             float now = Time.time;
-            var tint = arcane && !guard ? new Color(.22f,.62f,1) : parry ? new Color(1,.88f,.58f) :
+            var tint = cue == DamageImpactCue.Blocked ? new Color(.32f,.78f,1) :
+                cue == DamageImpactCue.GuardBreak ? new Color(1,.26f,.075f) :
+                arcane && !guard ? new Color(.22f,.62f,1) : parry ? new Color(1,.88f,.58f) :
                 hit.Execution ? new Color(1,.22f,.045f) : new Color(1,.51f,.11f);
             flashes[nextFlash++ % flashes.Length] = new Flash
             {
                 Point = point, Forward = forward, Force = force, Start = now, Tint = tint,
                 Execution = hit.Execution, Parry = parry, Pierce = pierce,
+                Block = cue == DamageImpactCue.Blocked, Broken = cue == DamageImpactCue.GuardBreak,
                 Chop = (hit.Flags & ContactFlags.Greataxe) != 0
             };
             float floor = float.NegativeInfinity;
@@ -169,8 +188,18 @@ namespace HeroesOfDragonland.Presentation.Vfx
         private void LateUpdate()
         {
             float now = Time.time;
-            if (!view.isActiveAndEnabled || !material || now >= liveUntil && (elements == null || !elements.Active)) return;
+            if (!view.isActiveAndEnabled || !material ||
+                windupFrame != Time.frameCount && now >= liveUntil && (elements == null || !elements.Active)) return;
             vertices.Clear(); colors.Clear(); coords.Clear(); indices.Clear();
+            if (windupFrame == Time.frameCount)
+                for (int i = 0; i < windupCount; i++)
+                {
+                    var (tip, weight, heavy) = windups[i];
+                    float radius = (heavy ? .18f : .092f) * weight;
+                    var color = heavy ? new Color(1, .52f, .13f, weight * .88f) : new Color(1, .9f, .64f, weight * .62f);
+                    Quad(tip, transform.right * radius, transform.up * radius, color, 2);
+                    if (heavy) Quad(tip, transform.right * radius * 1.35f, transform.up * .016f, color, 1);
+                }
             bool blood = Blood;
             if (blood)
                 foreach (var spot in spots)
@@ -227,6 +256,22 @@ namespace HeroesOfDragonland.Presentation.Vfx
                 gold.a = Mathf.Pow(1 - t, 3);
                 float size = (.29f + t * .18f) * flash.Force;
                 Quad(flash.Point, transform.right * size, transform.up * size, gold, 2);
+                if (flash.Block || flash.Broken)
+                {
+                    // A short shield arc stays intact on block and splits apart on guard break.
+                    float split = flash.Broken ? t * .46f : 0;
+                    float radius = .16f + .18f * (1 - (1 - t) * (1 - t));
+                    for (int i = -10; i <= 10; i++)
+                    {
+                        if (flash.Broken && i == 0) continue;
+                        float angle = i * .115f;
+                        var normal = transform.up * Mathf.Cos(angle) + transform.right * Mathf.Sin(angle);
+                        var center = flash.Point + (normal - transform.up * .75f) * radius
+                            + transform.right * (Mathf.Sign(i) * split) - transform.up * (split * t);
+                        Quad(center, Vector3.Cross(transform.forward, normal) * radius * .105f,
+                            normal * (.025f * (1 - t)), gold, 1);
+                    }
+                }
                 if (flash.Parry || flash.Execution)
                 {
                     var across = Vector3.Cross(Vector3.up, flash.Forward);

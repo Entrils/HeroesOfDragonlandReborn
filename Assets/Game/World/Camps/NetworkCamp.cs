@@ -252,7 +252,7 @@ namespace HeroesOfDragonland.Multiplayer
             foreach (var id in winners)
                 if (Runner.TryFindObject(id, out var actor) && actor != null
                     && actor.TryGetComponent<NetworkTestPlayer>(out var player) && player.Team == lootRights.FinishingTeam)
-                    player.AwardGold(amount);
+                    player.AwardGold(amount, definition.Difficulty.ToString());
         }
         private void RewardContributors(MatchBalanceConfig balance, string rewardId)
         {

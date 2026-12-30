@@ -12,9 +12,9 @@ namespace HeroesOfDragonland.Presentation
         private const int MaximumCode = ushort.MaxValue;
         private static readonly string[][] Names =
         {
-            new[] { "Standard", "Trim", "Slender" },
-            new[] { "Original", "Narrow jaw", "Square jaw" },
-            new[] { "Swept", "Shaved" },
+            new[] { "Standard", "Trim", "Slender", "Broad" },
+            new[] { "Original", "Narrow jaw", "Square jaw", "High cheekbones" },
+            new[] { "Swept", "Shaved", "Cropped", "Quiff" },
             new[] { "Original", "Raven", "Copper", "Ash" },
             new[] { "Original", "Fair", "Warm", "Deep" },
             new[] { "Original", "Hazel", "Green", "Blue" },

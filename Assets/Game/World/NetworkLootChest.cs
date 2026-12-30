@@ -84,7 +84,6 @@ namespace HeroesOfDragonland.Multiplayer
             }
             return accepted;
         }
-#if UNITY_EDITOR || DEBUG
         internal bool TryOpenForBot(NetworkObject actor, out string message)
         {
             message = "Chest is unavailable.";
@@ -100,7 +99,6 @@ namespace HeroesOfDragonland.Multiplayer
             }
             return accepted;
         }
-#endif
         [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
         private void RPC_OpenResult([RpcTarget] PlayerRef recipient, bool accepted, string message, int missing)
         {

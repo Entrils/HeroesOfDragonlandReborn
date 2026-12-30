@@ -25,7 +25,7 @@ namespace HeroesOfDragonland.Combat
         private float remaining;
         private float distance;
         private float speed;
-        private float damage;
+        private float damage, releasedPower;
         private string releasedFrom;
         private ItemDefinition releasedItem;
         private bool inFlight;
@@ -112,7 +112,13 @@ namespace HeroesOfDragonland.Combat
                 if (target != null)
                 {
                     ResolvingHit = true;
-                    try { target.TakeDamage(damage, owner, releasedFrom, new DamageImpact(ImpactWeapon.Bow, hit.point, Direction, relic: releasedItem), out confirmed); }
+                    try { target.TakeDamage(damage, owner, releasedFrom, new DamageImpact(ImpactWeapon.Bow, hit.point, Direction, relic: releasedItem, power: releasedPower), out confirmed); }
+                    finally { ResolvingHit = false; }
+                }
+                else if (hit.collider.TryGetComponent<HeroesOfDragonland.Multiplayer.BreakableCover>(out var cover))
+                {
+                    ResolvingHit = true;
+                    try { cover.TakeDamage(damage, owner); }
                     finally { ResolvingHit = false; }
                 }
                 Impact?.Invoke(hit.point, confirmed && (!owner.TryGetComponent<Fusion.NetworkObject>(out var net)
@@ -144,7 +150,8 @@ namespace HeroesOfDragonland.Combat
             distance = weapon.Range;
             speed = Profile.ProjectileSpeed * arrow.SpeedMultiplier;
             float arrowBonus = gear.GetModifiedStat(ItemStat.ArrowDamage, 0);
-            damage = (gear.GetModifiedStat(ItemStat.AttackDamage, weapon.BaseDamage) + arrowBonus) * arrow.DamageMultiplier;
+            releasedPower = gear.GetModifiedStat(ItemStat.AttackDamage, weapon.BaseDamage) + arrowBonus;
+            damage = releasedPower * arrow.DamageMultiplier;
             inFlight = float.IsFinite(speed) && float.IsFinite(damage);
             CancelDraw();
         }

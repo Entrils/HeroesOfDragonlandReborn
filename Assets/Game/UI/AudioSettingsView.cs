@@ -20,18 +20,20 @@ namespace HeroesOfDragonland.UI
         {
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear(); root.pickingMode = PickingMode.Ignore;
-            var button = new Button(() => SetOpen(!open)) { text = "Audio" };
+            var button = new Button(() => SetOpen(!open)) { text = L.Tr("Audio") };
             button.style.position = Position.Absolute; button.style.left = 18; button.style.bottom = 58;
             var sheet = Resources.Load<StyleSheet>("Dragonland/FrontEnd");
             if (sheet != null) root.styleSheets.Add(sheet);
-            button.AddToClassList("dl-action");
+            button.style.height = 34;
+            button.style.paddingLeft = button.style.paddingRight = 12;
+            HudGlass.Shortcut(button);
             root.Add(button);
-            button.schedule.Execute(() => button.text = "Audio [" + PlayerBindings.Hint(PlayerControl.Audio) + "]").Every(160);
+            button.schedule.Execute(() => button.text = L.Tr("Audio") + " [" + PlayerBindings.Hint(PlayerControl.Audio) + "]").Every(160);
             panel = new VisualElement(); panel.name = "AudioSettings";
             panel.style.position = Position.Absolute; panel.style.left = 18; panel.style.bottom = 98;
             panel.style.width = 300; panel.style.maxWidth = Length.Percent(90);
             panel.style.paddingLeft = panel.style.paddingRight = 16; panel.style.paddingTop = panel.style.paddingBottom = 12;
-            HudMetalwork.StyleWindow(panel);
+            HudMetalwork.StyleWindow(panel, true);
             panel.AddToClassList("dl-settings");
             panel.Add(HudMetalwork.WindowHeader("Audio"));
             string[] labels = { "Master", "Music", "SFX" };
@@ -42,7 +44,8 @@ namespace HeroesOfDragonland.UI
                 slider.RegisterValueChangedCallback(change => preferences?.Set(index, change.newValue));
                 slider.style.marginTop = 12; sliders[i] = slider; panel.Add(slider);
             }
-            var close = new Button(() => SetOpen(false)) { text = "Close" };
+            var close = new Button(() => SetOpen(false)) { text = L.Tr("Close") };
+            HudGlass.Gloss(close);
             close.AddToClassList("dl-action");
             panel.Add(close); root.Add(panel);
             if (preferences != null) preferences.Changed += Refresh;

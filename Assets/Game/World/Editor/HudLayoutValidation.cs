@@ -83,6 +83,14 @@ namespace HeroesOfDragonland.World.Editor
                     Check(viewport.width >= 1279 && viewport.height >= 719, "Fit scaling keeps reference layout visible " + size + " actual=" + viewport);
                     foreach (string name in new[] { "Player", "Match", "Target", "Notice", "Controls" }) Bounds(root.Q(name), viewport);
                     Check(!root.Q("Player").worldBound.Overlaps(root.Q("Match").worldBound), "Player and match overlap");
+                    if (view.HasLocalPlayer)
+                    {
+                        foreach (var id in new[] { "ManaValue", "StaminaValue", "ExperienceValue", "MatchGold" })
+                            Bounds(root.Q(id) ?? throw new Exception("Missing " + id), root.Q("Player").worldBound);
+                        Check(!root.Q("ExperienceValue").worldBound.Overlaps(root.Q("MatchGold").worldBound), "XP and gold overlap");
+                    }
+                    foreach (var id in new[] { "MatchClock", "KingAValue", "KingBValue" })
+                        Bounds(match.Q(id) ?? throw new Exception("Missing " + id), match.worldBound);
                     Check(!root.Q("Target").worldBound.Overlaps(root.Q("Controls").worldBound), "Target and controls overlap");
                     foreach (var doc in documents)
                     {

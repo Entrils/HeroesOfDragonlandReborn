@@ -17,8 +17,11 @@ namespace HeroesOfDragonland.Multiplayer
         private void BeginTelemetry()
         {
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-no-match-telemetry") >= 0) return;
-            telemetry = new MatchTelemetry(
-                new LocalMatchTelemetrySink(Path.Combine(Application.persistentDataPath, "MatchTelemetry")), RoundNumber);
+            string root = Application.persistentDataPath;
+#if UNITY_EDITOR || DEBUG
+            if (AutomatedMatchSimulation.Active is { FastForward: true } simulation) root = simulation.ReportPath;
+#endif
+            telemetry = new MatchTelemetry(new LocalMatchTelemetrySink(Path.Combine(root, "MatchTelemetry")), RoundNumber);
         }
 
         [Conditional("UNITY_EDITOR"), Conditional("DEBUG")]
@@ -71,6 +74,9 @@ namespace HeroesOfDragonland.Multiplayer
             if (active == null || source == null || !source.TryGetComponent<NetworkObject>(out var attacker)
                 || !TryTelemetryPlayer(attacker, out var participant)) return;
             active.Damage(participant, amount);
+            if (victim.TryGetComponent<NetworkTestPlayer>(out var defender)
+                && attacker.TryGetComponent<NetworkTestPlayer>(out var player) && player.Team != defender.Team)
+                active.PlayerHit();
             if (victim.TryGetComponent<NetworkFortressGate>(out var gate))
                 active.FortressDamage(gate.Team, amount, gate: true, king: false);
             else if (victim.TryGetComponent<NetworkKingObjective>(out var king))

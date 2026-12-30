@@ -27,6 +27,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: d7d69344f941ead4da1fb7ead7c13dc8, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _DirtNormal:
+        m_Texture: {fileID: 2800000, guid: 87c6d2a6f5ada484e99d72746bd68aba, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Earth:
         m_Texture: {fileID: 2800000, guid: 830b7d69dc5d1424eaa3ab5a704f7bc1, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -41,6 +45,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _Rock:
         m_Texture: {fileID: 2800000, guid: 3d319c33004027c4bac92c12a8488d23, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StoneNormal:
+        m_Texture: {fileID: 2800000, guid: 0603b411d47d84e42ae977cb258c9c36, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Track:

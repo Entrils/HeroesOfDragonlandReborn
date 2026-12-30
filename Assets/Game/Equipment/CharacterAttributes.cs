@@ -78,7 +78,9 @@ namespace HeroesOfDragonland.EquipmentSystem
         public bool TryGetBaseValue(ItemStat stat, out float value)
         {
             if (!TryGetUnallocatedBaseValue(stat, out value)) return false;
-            value += GetAllocatedPoints(stat);
+            // Legacy staves retain their authored Intelligence base. Mind is the
+            // spendable caster attribute in a session, including on replicated avatars.
+            value += GetAllocatedPoints(stat == ItemStat.Intelligence ? ItemStat.Mind : stat);
             return true;
         }
         public bool TryGetValue(ItemStat stat, out float value)

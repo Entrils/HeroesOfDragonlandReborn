@@ -7,8 +7,8 @@ namespace HeroesOfDragonland.Multiplayer
     internal sealed class MatchGoldRules
     {
         [SerializeField, Min(0)] private int starting = 100;
-        [SerializeField, Min(0)] private int tier1 = 40, tier2 = 80, tier3 = 150, boss = 300;
-        [SerializeField, Min(0)] private int playerKill = 200, playerAssist = 75;
+        [SerializeField, Min(0)] private int tier1 = 50, tier2 = 80, tier3 = 120, boss = 180;
+        [SerializeField, Min(0)] private int playerKill = 100, playerAssist = 40;
 
         internal int Starting { get { return starting; } }
         internal int PlayerKill { get { return playerKill; } }

@@ -14,6 +14,8 @@ namespace HeroesOfDragonland.Audio
         private AudioVoiceBudget budget;
         private int[] generations;
         private AudioSource music, musicB, ambience;
+        private AudioSource rain;
+        private AudioClip rainClip;
         private readonly MusicDecks<AudioClip> musicDecks = new MusicDecks<AudioClip>();
         private readonly int[] musicRevisions = { -1, -1 };
         private float musicGain = .35f;
@@ -131,6 +133,29 @@ namespace HeroesOfDragonland.Audio
             }
         }
         public void SetAmbienceGain(float gain) { if (ambience != null) ambience.volume = catalog.Find(ambienceCue).volume * Mathf.Clamp01(gain); }
+        internal void SetRain(float gain)
+        {
+            if (!isActiveAndEnabled || ambience == null) return;
+            if (gain <= 0)
+            {
+                if (rain != null && rain.isPlaying) rain.Stop();
+                return;
+            }
+            if (rain == null)
+            {
+                rain = Source("Rain");
+                rain.outputAudioMixerGroup = catalog.Group(AudioCategory.Ambience);
+                if (rainClip == null) rainClip = RainAmbience.Create();
+                rain.clip = rainClip;
+                rain.loop = true;
+            }
+            rain.volume = .32f * Mathf.Clamp01(gain);
+            if (!rain.isPlaying) rain.Play();
+        }
+        private void OnDestroy()
+        {
+            if (rainClip != null) Destroy(rainClip);
+        }
         private void OnDisable()
         {
             if (voices != null) for (int i = 0; i < voices.Length; i++) { if (voices[i] != null) voices[i].Stop(); budget.Release(i, generations[i]); }
@@ -138,6 +163,7 @@ namespace HeroesOfDragonland.Audio
             if (music != null) { music.Stop(); music.clip = null; }
             if (musicB != null) { musicB.Stop(); musicB.clip = null; }
             if (ambience != null) ambience.Stop();
+            if (rain != null) rain.Stop();
         }
     }
 }

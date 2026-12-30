@@ -10,6 +10,8 @@ namespace HeroesOfDragonland.Multiplayer
         public int schemaVersion = 1;
         public int roundNumber;
         public float durationSeconds;
+        public float firstPlayerHitSeconds = -1;
+        public float firstContestedSpawnSeconds = -1;
         public string outcome, endReason, winningTeam;
         public MatchTelemetryPlayer[] players;
         public MatchTelemetryWorld world;
@@ -26,6 +28,7 @@ namespace HeroesOfDragonland.Multiplayer
         public string team;
         public bool bot;
         public long experienceEarned, itemsAcquired;
+        public long goldEarned, goldSpent, goldFromSales;
         public double damageDealt;
         public float playerDamage, damageTaken, healing;
     }

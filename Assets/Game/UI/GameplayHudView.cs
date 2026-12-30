@@ -16,6 +16,9 @@ namespace HeroesOfDragonland.UI
         public bool HasBoss => bossPanel != null && bossPanel.style.display.value != DisplayStyle.None;
         public float BossHealthValue => bossHealth?.Fraction ?? 0;
         private Label controlHints, executionHint;
+        private Label weatherLine;
+        private int lastWorldMinute;
+        private string lastWeather;
         private VisualElement root, personal, matchPanel, targetPanel, marker, notice, context;
         private Label identity, phase, objective, matchNotice, respawn, result, targetName, pacing;
         private Label recapHeadline, recapRecent, recapAssists;
@@ -51,6 +54,8 @@ namespace HeroesOfDragonland.UI
         private bool expanded;
         private VisualElement details;
         private Label vitalsReadout, healthNumber, helpKey;
+        private Label manaNumber, staminaNumber, experienceNumber, kingAPercent, kingBPercent, clock;
+        private int lastSecond;
         private Label secondaryObjectives, staminaWarning, kingWarning, prompt, feedback, respawnDetails;
         public bool HasObjectiveSummary => details != null && details.style.display.value == DisplayStyle.Flex
             && secondaryObjectives.style.display.value == DisplayStyle.Flex;
@@ -92,6 +97,7 @@ namespace HeroesOfDragonland.UI
             seal.style.left = 9;
             seal.style.top = 22;
             ForgeIcons.Emblem(seal);
+            HudGlass.Round(seal, 26);
             personal.Add(seal);
             var playerHeader = new VisualElement();
             playerHeader.style.flexDirection = FlexDirection.Row;
@@ -100,19 +106,24 @@ namespace HeroesOfDragonland.UI
             identity = Label(playerHeader, "");
             Heading(identity);
             healthNumber = Label(playerHeader, "");
-            health = new HudMeter(personal, new Color32(193, 57, 45, 255), 16, true);
-            mana = new HudMeter(personal, new Color32(70, 127, 178, 255), 11);
-            mana.style.width = Length.Percent(81);
-            stamina = new HudMeter(personal, new Color32(117, 153, 85, 255), 11);
-            stamina.style.width = Length.Percent(92);
+            healthNumber.style.unityFontStyleAndWeight = FontStyle.Bold;
+            healthNumber.style.color = Color.white;
+            health = new HudMeter(personal, new Color32(247, 73, 94, 255), 16, true);
+            mana = ResourceMeter("ManaValue", HudGlass.Sky, out manaNumber);
+            stamina = ResourceMeter("StaminaValue", HudGlass.Mint, out staminaNumber);
             HudMetalwork.Sigil(health, new Vector2(6, 12), new Vector2(0, 5), new Vector2(2, 1),
                 new Vector2(6, 3), new Vector2(10, 1), new Vector2(12, 5));
             HudMetalwork.Sigil(mana, new Vector2(6, 0), new Vector2(11, 6), new Vector2(6, 12), new Vector2(1, 6));
             HudMetalwork.Sigil(stamina, new Vector2(8, 0), new Vector2(2, 7), new Vector2(6, 7),
                 new Vector2(4, 12), new Vector2(11, 5), new Vector2(7, 5));
-            xp = new HudMeter(personal, HudMetalwork.Brass, 5);
+            xp = new HudMeter(personal, HudGlass.Gold, 6);
+            var rewards = Row(personal);
+            rewards.style.justifyContent = Justify.SpaceBetween;
+            rewards.style.flexWrap = Wrap.Wrap;
             Gold = new HudGold();
-            personal.Add(Gold);
+            rewards.Add(Gold);
+            experienceNumber = Number(rewards, "ExperienceValue", HudGlass.Gold);
+            experienceNumber.style.marginTop = 3;
             staminaWarning = Label(personal, "");
             loadout = new HudLoadout();
             root.Add(loadout);
@@ -125,20 +136,28 @@ namespace HeroesOfDragonland.UI
             root.Add(hotbar);
             hotbar.RegisterCallback<GeometryChangedEvent>(_ => PositionLowerHud());
             SetQuickItem(0, 0, null, 0);
-            var match = Panel("Match", null, 14, null, null, 234);
+            var match = Panel("Match", null, 14, null, null, 286);
             matchPanel = match;
             match.style.maxWidth = Length.Percent(28);
             Center(match);
-            phase = Label(match, "Not connected");
+            var round = Row(match);
+            round.style.justifyContent = Justify.Center;
+            phase = Label(round, "Not connected");
             Heading(phase);
             phase.style.unityTextAlign = TextAnchor.MiddleCenter;
-            var kings = new VisualElement();
-            kings.style.flexDirection = FlexDirection.Row;
-            kings.style.alignItems = Align.Center;
-            match.Add(kings);
-            kingA = new HudMeter(kings, new Color32(87, 142, 180, 255), 8);
+            clock = Number(round, "MatchClock", Color.white);
+            clock.style.fontSize = 16;
+            clock.style.marginLeft = 14;
+            lastSecond = -2;
+            SetClock(-1);
+            var kings = Row(match);
+            kingAPercent = Number(kings, "KingAValue", HudGlass.Sky);
+            kingAPercent.style.marginRight = 5;
+            kingA = new HudMeter(kings, HudGlass.Sky, 10);
             kings.Add(HudMetalwork.Crown());
-            kingB = new HudMeter(kings, new Color32(174, 67, 71, 255), 8);
+            kingB = new HudMeter(kings, HudGlass.Coral, 10);
+            kingBPercent = Number(kings, "KingBValue", HudGlass.Coral);
+            kingBPercent.style.marginLeft = 5;
             kingA.style.flexBasis = kingB.style.flexBasis = 0;
             kingA.style.flexGrow = kingB.style.flexGrow = 1;
             matchNotice = Label(match, "");
@@ -146,6 +165,10 @@ namespace HeroesOfDragonland.UI
             personal.RegisterCallback<GeometryChangedEvent>(_ => details.style.top = personal.layout.yMax + 8);
             objective = Label(details, "");
             Heading(objective);
+            weatherLine = Label(details, "");
+            weatherLine.name = "BattlefieldWeather";
+            weatherLine.style.display = DisplayStyle.None;
+            lastWorldMinute = -1;
             vitalsReadout = Label(details, "");
             secondaryObjectives = Label(details, "Clear camps for equipment. Contest the boss and breach the fortress.");
             secondaryObjectives.style.fontSize = 12;
@@ -219,9 +242,10 @@ namespace HeroesOfDragonland.UI
             prompt.style.unityFontStyleAndWeight = FontStyle.Bold;
             helpKey = Label(root, "H · HUD");
             helpKey.name = "Controls";
-            helpKey.style.position = Position.Absolute; helpKey.style.right = 22; helpKey.style.bottom = 63;
+            helpKey.style.position = Position.Absolute; helpKey.style.right = 22; helpKey.style.bottom = 70;
             helpKey.style.fontSize = 11;
-            helpKey.style.backgroundColor = HudMetalwork.Ink;
+            helpKey.style.backgroundColor = (Color)new Color32(5, 16, 33, 176);
+            HudGlass.Round(helpKey, 5);
             helpKey.style.paddingLeft = helpKey.style.paddingRight = 6;
             marker = new Label("◇");
             marker.style.position = Position.Absolute;
@@ -235,6 +259,9 @@ namespace HeroesOfDragonland.UI
             root.Add(loot);
             Scoreboard = new MatchScoreboard();
             root.Add(Scoreboard);
+            foreach (var child in root.Children())
+                if (child != flashVeil && child != notice && child != Scoreboard)
+                    child.AddToClassList(HudGlass.Underlay);
             IgnorePicking(root);
             SetLocal(false); SetTarget(false); SetKing(true, 0, 0); SetKing(false, 0, 0);
             SetMatch("Not connected", "Join a match to see objectives.", "");
@@ -249,16 +276,68 @@ namespace HeroesOfDragonland.UI
             element.style.translate = new Translate(Length.Percent(-50), 0);
         }
 
+        private static VisualElement Row(VisualElement parent)
+        {
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            parent.Add(row);
+            return row;
+        }
+
+        private static Label Number(VisualElement parent, string id, Color tint)
+        {
+            var label = new Label { name = id };
+            label.style.fontSize = 13;
+            label.style.marginTop = label.style.marginBottom = 0;
+            label.style.paddingTop = label.style.paddingBottom = 0;
+            label.style.color = tint;
+            label.style.unityFontStyleAndWeight = FontStyle.Bold;
+            label.style.unityTextAlign = TextAnchor.MiddleRight;
+            parent.Add(label);
+            return label;
+        }
+
+        private HudMeter ResourceMeter(string id, Color tint, out Label number)
+        {
+            var row = Row(personal);
+            var meter = new HudMeter(row, tint, 11);
+            meter.style.flexBasis = meter.style.marginTop = 0;
+            meter.style.flexGrow = 1;
+            row.style.marginTop = 2;
+            number = Number(row, id, tint);
+            number.style.width = 38;
+            return meter;
+        }
+
+        internal void SetClock(int seconds)
+        {
+            if (lastSecond == seconds) return;
+            lastSecond = seconds;
+            clock.style.display = seconds < 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            clock.text = seconds < 0 ? "" : $"{seconds / 60:00}:{seconds % 60:00}";
+        }
+
+        internal void SetWeather(int minute, string sky, float daylight)
+        {
+            if (minute == lastWorldMinute && sky == lastWeather) return;
+            lastWeather = sky;
+            lastWorldMinute = minute;
+            weatherLine.style.display = minute < 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            weatherLine.style.color = Color.Lerp(HudGlass.Sky, HudGlass.Gold, daylight);
+            weatherLine.text = minute < 0 ? "" : $"{minute / 60:00}:{minute % 60:00}  ·  {sky}";
+        }
+
         private static void Heading(Label label)
         {
             label.style.fontSize = 15;
-            label.style.color = new Color(.92f, .8f, .61f);
+            label.style.color = HudGlass.Gold;
             label.style.unityFontStyleAndWeight = FontStyle.Bold;
         }
 
         internal static void StyleSurface(VisualElement panel)
         {
-            HudMetalwork.Plate(panel);
+            HudGlass.Panel(panel);
         }
 
         private VisualElement Panel(string name, float? left, float? top, float? right, float? bottom, float width)
@@ -380,11 +459,20 @@ namespace HeroesOfDragonland.UI
             Value(health, "Health", value, maximum);
             healthNumber.text = $"{Mathf.CeilToInt(value)} / {Mathf.CeilToInt(maximum)}";
         }
-        public void SetStamina(float value, float maximum) => Value(stamina, "Stamina", value, maximum);
-        public void SetMana(float value, float maximum) => Value(mana, "Mana", value, maximum);
+        public void SetStamina(float value, float maximum)
+        {
+            Value(stamina, "Stamina", value, maximum);
+            staminaNumber.text = Mathf.CeilToInt(value).ToString();
+        }
+        public void SetMana(float value, float maximum)
+        {
+            Value(mana, "Mana", value, maximum);
+            manaNumber.text = Mathf.CeilToInt(value).ToString();
+        }
         public void SetExperience(long value, int required, bool maximum)
         {
             xp.Set(maximum ? 1 : value, maximum ? 1 : required, maximum ? "XP  MAX" : $"XP  {value}/{required}");
+            experienceNumber.text = xp.Readout;
         }
         public void SetTarget(bool visible)
         {
@@ -407,7 +495,13 @@ namespace HeroesOfDragonland.UI
         }
         public void SetTargetName(string value) => targetName.text = value;
         public void SetTargetHealth(float value, float maximum) => Value(targetHealth, "Health", value, maximum);
-        public void SetKing(bool teamA, float value, float maximum) => Value(teamA ? kingA : kingB, "Team " + (teamA ? "A" : "B") + " King" + (maximum > 0 && value <= 0 ? " · DEFEATED" : ""), value, maximum);
+        public void SetKing(bool teamA, float value, float maximum)
+        {
+            var meter = teamA ? kingA : kingB;
+            var percent = teamA ? kingAPercent : kingBPercent;
+            Value(meter, "Team " + (teamA ? "A" : "B") + " King" + (maximum > 0 && value <= 0 ? " · DEFEATED" : ""), value, maximum);
+            percent.text = maximum > 0 ? Mathf.Clamp(Mathf.RoundToInt(meter.Fraction * 100), value > 0 ? 1 : 0, 100) + "%" : "";
+        }
         public void SetMatch(string state, string goal, string outcome, bool announceGoal = false)
         {
             phase.text = state;

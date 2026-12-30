@@ -23,7 +23,7 @@ namespace HeroesOfDragonland.UI
         private bool active, preview, completed;
         private InventoryEquipmentPresenter presenter;
         private readonly Dictionary<NetworkObject, int> fixtures = new();
-        private int step = -3;
+        private int step = -7;
         private int beforeShop;
         private float nextAction;
         private void Awake() { active = Environment.GetCommandLineArgs().Contains("-hodrInventoryUi"); presenter = GetComponent<InventoryEquipmentPresenter>(); }
@@ -85,11 +85,45 @@ namespace HeroesOfDragonland.UI
             nextAction = Time.unscaledTime + .4f;
             switch (step)
             {
-                case -3:
+                case -7:
                     var player = actor.GetComponent<NetworkTestPlayer>();
                     Check(player.AtBaseShop, "shop-at-own-spawn");
                     beforeShop = player.MatchGold;
                     presenter.ToggleShop();
+                    presenter.SelectOffer(Item(inventory, "VigilBowCommon"));
+                    presenter.RequestTrade();
+                    step++;
+                    break;
+                case -6:
+                    if (Find(inventory, Item(inventory, "VigilBowCommon")) < 0) return;
+                    presenter.SelectOffer(Item(inventory, "VigilQuiverCommon"));
+                    presenter.RequestTrade();
+                    step++;
+                    break;
+                case -5:
+                    int quiver = Find(inventory, Item(inventory, "VigilQuiverCommon"));
+                    if (quiver < 0) return;
+                    Check(actor.GetComponent<NetworkTestPlayer>().MatchGold == beforeShop - 97, "starting-bow-and-quiver");
+                    presenter.SelectOffer(potion);
+                    Check(!presenter.View.GetComponent<UIDocument>().rootVisualElement.Q<Button>("Trade").enabledSelf,
+                        "insufficient-gold-after-kit");
+                    presenter.SelectInventory(quiver);
+                    presenter.RequestTrade();
+                    presenter.RequestTrade();
+                    step++;
+                    break;
+                case -4:
+                    if (Find(inventory, Item(inventory, "VigilQuiverCommon")) >= 0) return;
+                    presenter.SelectInventory(Find(inventory, Item(inventory, "VigilBowCommon")));
+                    presenter.RequestTrade();
+                    presenter.RequestTrade();
+                    step++;
+                    break;
+                case -3:
+                    if (Find(inventory, Item(inventory, "VigilBowCommon")) >= 0) return;
+                    Check(actor.GetComponent<NetworkTestPlayer>().MatchGold == beforeShop - 97 + 12 + 36,
+                        "separate-bow-quiver-resale");
+                    beforeShop = actor.GetComponent<NetworkTestPlayer>().MatchGold;
                     var shop = presenter.View.GetComponent<UIDocument>().rootVisualElement;
                     Check(shop.Q<Button>("Offer" + potion.Id) != null && shop.Q<Button>("Offer" + dragon.Id) == null,
                         "shop-stock-excludes-legendary");

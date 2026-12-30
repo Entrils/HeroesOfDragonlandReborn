@@ -56,13 +56,14 @@ namespace HeroesOfDragonland.UI
             window = new VisualElement { name = "SessionSkillsWindow" };
             window.style.width = Length.Percent(94); window.style.maxWidth = 1180;
             window.style.height = Length.Percent(89); window.style.maxHeight = 840;
-            HudMetalwork.StyleWindow(window);
+            HudMetalwork.StyleWindow(window, true);
             window.style.paddingLeft = window.style.paddingRight = 16;
             window.style.paddingTop = window.style.paddingBottom = 12; root.Add(window);
             var header = HudMetalwork.WindowHeader(L.Source("Session skills"));
             points = new Label(); points.AddToClassList("dl-points"); header.Add(points);
             var close = new Button(() => SetOpen(false)) { name = "Close" };
             L.Bind(close, L.Source("Close"));
+            HudGlass.Gloss(close);
             close.AddToClassList("dl-action"); header.Add(close); window.Add(header);
             window.Add(L.Label("Skills and skill points reset each session. Requirements use base + allocated attributes."));
             presetPicker = new BuildPresetPicker(LocalPlayerProfile.Current, Refresh);
@@ -75,6 +76,7 @@ namespace HeroesOfDragonland.UI
             {
                 var selected = (SkillBranch)i;
                 branches[i] = new Button(() => { branch = selected; Refresh(); });
+                HudGlass.Gloss(branches[i]);
                 branches[i].AddToClassList("dl-branch");
                 tabs.Add(branches[i]);
             }
@@ -96,6 +98,7 @@ namespace HeroesOfDragonland.UI
             scroll.style.width = Length.Percent(52);
             body.Add(scroll);
             selectedIcon = ForgeIcons.Create(105);
+            HudGlass.Round(selectedIcon, 52);
             selectedIcon.style.alignSelf = Align.Center;
             scroll.Add(selectedIcon);
             for (int i = 0; i < SessionSkills.Capacity; i++)
@@ -115,6 +118,8 @@ namespace HeroesOfDragonland.UI
                 use[i] = new Button(() => Request(index, false)) { text = L.Tr("Use") };
                 learn[i].AddToClassList("dl-action"); learn[i].AddToClassList("dl-learn");
                 use[i].AddToClassList("dl-action");
+                HudGlass.Gloss(learn[i]);
+                HudGlass.Gloss(use[i]);
                 buttons.Add(learn[i]); buttons.Add(use[i]); card.Add(buttons); scroll.Add(card);
             }
             scroll.Add(presetPicker);
@@ -180,7 +185,9 @@ namespace HeroesOfDragonland.UI
 #endif
         private void SetOpen(bool value)
         {
+            bool wasOpen = open;
             open = value && skills != null && gate != null;
+            if (wasOpen != open) HudGlass.RefreshUnderlay(transform.parent);
             if (document != null) document.sortingOrder = open ? Mathf.Max(100, originalOrder) : originalOrder;
             if (backdrop != null) backdrop.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
             if (window != null) window.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;

@@ -49,7 +49,6 @@ namespace HeroesOfDragonland.Multiplayer
             return float.IsFinite(distance);
         }
 
-#if UNITY_EDITOR || DEBUG
         internal bool TryBotTactic(NetworkObject visibleEnemy, bool retreat)
         {
             if (!CanMutateInventory || !GetComponent<NetworkTestPlayer>().IsBot
@@ -69,7 +68,6 @@ namespace HeroesOfDragonland.Multiplayer
             }
             return false;
         }
-#endif
 
         public bool RequestPlaceDeployable(int index, Vector3 point)
         {

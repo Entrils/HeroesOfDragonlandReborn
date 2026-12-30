@@ -24,7 +24,8 @@ namespace HeroesOfDragonland.UI.Minimap
             worldLayer = new VisualElement(); Fill(worldLayer); root.Add(worldLayer);
             panel = new VisualElement { name = "TacticalMinimap" }; panel.pickingMode = PickingMode.Ignore;
             panel.style.position = Position.Absolute; panel.style.right = 22; panel.style.top = 22;
-            panel.style.color = HudMetalwork.Brass;
+            panel.style.color = HudGlass.Gold;
+            panel.AddToClassList(HudGlass.Underlay);
             GameplayHudView.StyleSurface(panel);
             panel.style.paddingLeft = panel.style.paddingRight = 8; panel.style.paddingTop = panel.style.paddingBottom = 8;
             compass = new Label("N ↑"); compass.style.fontSize = 13;

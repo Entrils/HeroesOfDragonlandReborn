@@ -134,6 +134,7 @@ namespace HeroesOfDragonland.Art.Editor
                     }
                 }
                 material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Textures + "/T_" + stem + "_BaseColor.png"));
+                if (name == "M_BS_BattlefieldPaving") material.SetTextureScale("_BaseMap", Vector2.one * 3);
                 material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Textures + "/T_" + stem + "_Normal.png"));
                 material.SetFloat("_BumpScale", .45f);
                 material.EnableKeyword("_NORMALMAP");

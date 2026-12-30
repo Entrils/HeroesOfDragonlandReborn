@@ -41,7 +41,7 @@ namespace HeroesOfDragonland.UI
         private static float Ratio(float current, float max) => max > 0 ? Mathf.Clamp01(current / max) : 0;
         private void LateUpdate()
         {
-            if (screenshotPath != null && presenter.LocalActor is { IsValid: true } viewer
+            if (!string.IsNullOrWhiteSpace(screenshotPath) && presenter.LocalActor is { IsValid: true } viewer
                 && NetworkMatchPacing.MatchFor(viewer.Runner) is { State: MatchPhase.Playing })
             {
                 ScreenCapture.CaptureScreenshot(screenshotPath);
@@ -63,14 +63,21 @@ namespace HeroesOfDragonland.UI
             Check(view.HasLocalPlayer && Mathf.Approximately(view.HealthValue, Ratio(stats.CurrentHealth, stats.MaxHealth)), "health-event-value");
             Check(Mathf.Approximately(view.StaminaValue, Ratio(stats.CurrentStamina, stats.MaxStamina)), "private-stamina-event-value");
             Check(Mathf.Approximately(view.ManaValue, Ratio(stats.CurrentMana, stats.MaxMana)), "private-mana-event-value");
-            Check(view.IdentityText.Contains("Level " + progression.Level), "level-event-value");
+            Check(view.IdentityText.Contains(L.Tr("Lvl") + " " + progression.Level), "level-event-value");
             Check(Mathf.Approximately(view.ExperienceValue, progression.IsMaximumLevel ? 1 : Ratio(progression.CurrentXP, progression.XPRequiredForNextLevel)), "xp-event-value");
+            var hud = view.GetComponent<UIDocument>().rootVisualElement;
+            Check(hud.Q<Label>("ManaValue").text == Mathf.CeilToInt(stats.CurrentMana).ToString(), "mana-readout");
+            Check(hud.Q<Label>("StaminaValue").text == Mathf.CeilToInt(stats.CurrentStamina).ToString(), "stamina-readout");
+            Check(hud.Q<Label>("ExperienceValue").text == (progression.IsMaximumLevel ? "XP  MAX" :
+                $"XP  {progression.CurrentXP}/{progression.XPRequiredForNextLevel}"), "xp-readout");
             if (progression.Level > 1) sawProgress = true;
             if (stats.CurrentMana < stats.MaxMana && stats.CurrentStamina < stats.MaxStamina) sawResources = true;
             var match = bootstrap.GetComponent<NetworkFortressSpawner>().Match;
             if (match == null || !match.Object.IsValid) return;
             if (match.State == MatchPhase.Playing)
             {
+                int seconds = Mathf.FloorToInt(match.PlayingSeconds);
+                Check(hud.Q<Label>("MatchClock").text == $"{seconds / 60:00}:{seconds % 60:00}", "round-clock");
                 if (playingAt < 0) playingAt = Time.realtimeSinceStartup;
                 if (scoreboardRound != match.RoundNumber && Time.realtimeSinceStartup - readyAt > 1.25f)
                 {

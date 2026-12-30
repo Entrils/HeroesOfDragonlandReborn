@@ -44,9 +44,9 @@ namespace HeroesOfDragonland.World.Editor
             var config = Asset<FortressAssaultDefinition>("FortressAssault");
             var gateStats = Asset<CharacterStatsConfig>("GateStats");
             Edit(gateStats, s => { s.FindProperty("maxHealth").floatValue = 600; s.FindProperty("maxStamina").floatValue = 0; s.FindProperty("maxMana").floatValue = 0; s.FindProperty("poise").floatValue = 10000; });
-            var outer = GuardDefinition("OuterGuard", 140, 8, 6.5f);
-            var flank = GuardDefinition("FlankGuard", 140, 6, 5);
-            var royal = GuardDefinition("RoyalGuard", 200, 6, 5.5f);
+            var outer = GuardDefinition("OuterGuard", 210, 8, 6.5f);
+            var flank = GuardDefinition("FlankGuard", 180, 6, 5);
+            var royal = GuardDefinition("RoyalGuard", 300, 6, 5.5f);
             var gates = new NetworkFortressGate[2]; var outerPrefabs = new NetworkEnemy[2];
             var posts = new NetworkEnemy[2, 2];
             var map = Object.FindAnyObjectByType<NavMeshSurface>()?.gameObject;

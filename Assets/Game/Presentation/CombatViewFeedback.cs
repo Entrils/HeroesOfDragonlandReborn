@@ -1,4 +1,5 @@
 using HeroesOfDragonland.Player;
+using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.Profiles;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,11 +19,12 @@ namespace HeroesOfDragonland.Presentation
         private float shake, rumble, duration = .12f;
         private Vector3 kick;
         private float Envelope => Mathf.Clamp01((float)(until - Time.unscaledTimeAsDouble) / duration);
-        private double until, nextPulse, indicatorUntil;
-        private Vector3 incoming;
+        private double until, nextPulse;
+        private readonly (Vector3 incoming, Color tint, double until)[] indicators = new (Vector3, Color, double)[3];
         private bool shifted;
 
-        internal static void Pulse(ThirdPersonCamera camera, Vector3 direction, float shake, float rumble, bool received)
+        internal static void Pulse(ThirdPersonCamera camera, Vector3 direction, float shake, float rumble, bool received,
+            DamageImpactCue cue)
         {
             var feedback = camera.GetComponent<CombatViewFeedback>();
             if (feedback == null) feedback = camera.gameObject.AddComponent<CombatViewFeedback>();
@@ -30,7 +32,7 @@ namespace HeroesOfDragonland.Presentation
             var now = Time.unscaledTimeAsDouble;
             if (feedback.observedTarget != camera.Target)
             {
-                feedback.until = feedback.nextPulse = feedback.indicatorUntil = 0;
+                feedback.ResetPulses();
                 feedback.follow = camera;
                 feedback.observedTarget = camera.Target;
             }
@@ -49,8 +51,22 @@ namespace HeroesOfDragonland.Presentation
             }
             if (received && direction.sqrMagnitude > .01f)
             {
-                feedback.incoming = -direction;
-                feedback.indicatorUntil = now + .22;
+                var tint = cue switch
+                {
+                    DamageImpactCue.Blocked => new Color(.32f, .78f, 1),
+                    DamageImpactCue.Parried => new Color(1, .88f, .58f),
+                    DamageImpactCue.GuardBreak => new Color(1, .26f, .075f),
+                    _ => new Color(1, .47f, .24f)
+                };
+                int slot = 0;
+                Vector3 incoming = -direction.normalized;
+                for (int i = 0; i < feedback.indicators.Length; i++)
+                {
+                    var mark = feedback.indicators[i];
+                    if (mark.until > now && Vector3.Dot(mark.incoming, incoming) > .94f) { slot = i; break; }
+                    if (mark.until < feedback.indicators[slot].until) slot = i;
+                }
+                feedback.indicators[slot] = (incoming, tint, now + .25);
             }
         }
 
@@ -96,7 +112,12 @@ namespace HeroesOfDragonland.Presentation
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || !HasView || !Application.isFocused) return;
-            float alpha = Mathf.Clamp01((float)(indicatorUntil - Time.unscaledTimeAsDouble) / .22f);
+            foreach (var mark in indicators)
+                DrawDirection(mark.incoming, mark.tint, (float)(mark.until - Time.unscaledTimeAsDouble) / .25f);
+        }
+
+        private void DrawDirection(Vector3 incoming, Color tint, float alpha)
+        {
             if (alpha <= 0) return;
             Vector3 relative = view.transform.InverseTransformDirection(incoming);
             var direction = new Vector2(relative.x, -relative.z).normalized;
@@ -105,9 +126,13 @@ namespace HeroesOfDragonland.Presentation
             var point = center + direction * Mathf.Min(Screen.width, Screen.height) * .16f;
             var oldColor = GUI.color;
             var oldMatrix = GUI.matrix;
-            GUI.color = new Color(1, .47f, .24f, alpha * .8f);
-            GUIUtility.RotateAroundPivot(Vector2.SignedAngle(Vector2.up, direction), point);
-            GUI.DrawTexture(new Rect(point.x - 12, point.y - 2, 24, 4), Texture2D.whiteTexture);
+            GUIUtility.RotateAroundPivot(Vector2.SignedAngle(Vector2.down, direction), point);
+            GUI.color = new Color(.02f, .04f, .07f, alpha * .76f);
+            GUI.DrawTexture(new Rect(point.x - 15, point.y - 3, 30, 6), Texture2D.whiteTexture);
+            tint.a = alpha;
+            GUI.color = tint;
+            GUI.DrawTexture(new Rect(point.x - 14, point.y - 2, 28, 4), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(point.x - 3, point.y - 5, 6, 3), Texture2D.whiteTexture);
             GUI.matrix = oldMatrix;
             GUI.color = oldColor;
         }
@@ -118,10 +143,16 @@ namespace HeroesOfDragonland.Presentation
             pad = null;
         }
 
+        private void ResetPulses()
+        {
+            until = nextPulse = 0;
+            System.Array.Clear(indicators, 0, indicators.Length);
+        }
+
         private void OnApplicationFocus(bool focused)
         {
             if (focused) return;
-            until = nextPulse = indicatorUntil = 0;
+            ResetPulses();
             StopRumble();
         }
 
@@ -131,7 +162,7 @@ namespace HeroesOfDragonland.Presentation
             RenderPipelineManager.endCameraRendering -= EndCamera;
             End();
             StopRumble();
-            until = nextPulse = indicatorUntil = 0;
+            ResetPulses();
         }
     }
 }

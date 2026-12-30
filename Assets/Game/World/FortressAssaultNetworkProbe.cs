@@ -83,7 +83,8 @@ namespace HeroesOfDragonland.World
             if (runner.IsServer && !seedA && age > 7)
             {
                 var health = aGate.GetComponent<CharacterStats>(); Check(health.CurrentHealth < 600 && health.CurrentHealth > 0, "Team B damages Team A gate");
-                health.ApplyDamage(health.CurrentHealth - 20); seedA = true;
+                // Leave less than one early siege projectile after proving real damage.
+                health.ApplyDamage(health.CurrentHealth - .25f); seedA = true;
             }
             if (aGate.IsOpen && secondBegan < 0)
             {
@@ -101,7 +102,7 @@ namespace HeroesOfDragonland.World
             if (runner.IsServer && !seedB && secondAge > 11.5f)
             {
                 var health = bGate.GetComponent<CharacterStats>(); Check(health.CurrentHealth < 600 && health.CurrentHealth > 0, "Team A damages Team B gate");
-                health.ApplyDamage(health.CurrentHealth - 20); seedB = true;
+                health.ApplyDamage(health.CurrentHealth - .25f); seedB = true;
             }
             if (runner.TryGetPlayerObject(runner.LocalPlayer, out var local))
             {

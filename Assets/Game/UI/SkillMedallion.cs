@@ -16,6 +16,8 @@ namespace HeroesOfDragonland.UI
         internal SkillMedallion(Action clicked) : base(clicked)
         {
             AddToClassList("forge-node");
+            HudGlass.Gloss(this);
+            HudGlass.Round(emblem, 34);
             Add(emblem);
             Add(caption);
             marks.style.height = 15;

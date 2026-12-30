@@ -76,7 +76,7 @@ namespace HeroesOfDragonland.Presentation
                         var progression = human.GetComponent<SessionProgression>();
                         progression.TryAddExperience(1000000, progression.SessionId, "moveset-fixture", out _);
                         var attributes = human.GetComponent<CharacterAttributes>();
-                        // Intelligence has no allocation path yet; configure only this server test actor's innate values.
+                        // This fixture switches all movesets on one actor without spending session points.
                         JsonUtility.FromJsonOverwrite("{\"baseAttributes\":[{\"stat\":3,\"value\":25},{\"stat\":4,\"value\":25},{\"stat\":5,\"value\":25},{\"stat\":8,\"value\":1}]}", attributes);
                         foreach (var stat in new[] { ItemStat.Strength, ItemStat.Dexterity, ItemStat.Intelligence })
                             for (int i = 0; i < 20 && attributes.TryGetBaseValue(stat, out float value) && value < (stat == ItemStat.Strength ? 16 : 12); i++)

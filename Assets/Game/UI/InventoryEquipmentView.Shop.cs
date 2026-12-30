@@ -95,6 +95,7 @@ namespace HeroesOfDragonland.UI
             {
                 var row = new Button(() => OfferSelected?.Invoke(item)) { name = "Offer" + item.Id };
                 row.AddToClassList("forge-slot");
+                HudGlass.Gloss(row);
                 row.style.flexDirection = FlexDirection.Row;
                 row.style.alignItems = Align.Center;
                 row.style.flexShrink = 0;
@@ -104,6 +105,7 @@ namespace HeroesOfDragonland.UI
                 row.style.borderLeftColor = RarityColor(item.Rarity);
                 var icon = ForgeIcons.Create(42);
                 ForgeIcons.Item(icon, item);
+                HudGlass.Round(icon, 9);
                 row.Add(icon);
                 var title = new Label(RelicText.Name(item)) { pickingMode = PickingMode.Ignore };
                 title.style.color = RarityColor(item.Rarity);

@@ -6,21 +6,29 @@ Development soak for Dragonland Battlefield. It uses ordinary combat, the existi
 
 Development/Editor only. `AutomatedMatchSimulation.StartRun(new MatchSimulationOptions { ... })` requires Play Mode and an idle configured battlefield bootstrap. It installs a runtime-only component, starts a local Fusion Single runner, excludes its local connection from avatar/roster admission, requests six existing server-owned developer bots and starts the balanced 3v3 lobby. Ordinary lobby still requires humans and ordinary developer controls still cap at five bots. Release builds contain none of the simulation code.
 
-Successful rounds return through the existing King/Finished/ReturningToLobby/reset pipeline and automatically start again. Timeouts are failures: the driver disconnects/cleans the failed session and starts another attempt, without inventing a King death or counting this as a successful round reset. `StopRun()` cancels and disconnects. The wall-clock limit also records an unfinished round as failed/interrupted. Default limits are three attempts, 1800 wall seconds, 900 seconds per round, 30 seconds per stuck episode, seed 52. Unity random state is restored afterward; production chest rolls retain GUID-based RNG and full determinism is not claimed.
+Successful rounds return through the existing King/Finished/ReturningToLobby/reset pipeline and automatically start again. A timeout counts as a failure. The driver disconnects and cleans the failed session before the next attempt. `StopRun()` cancels and disconnects. The wall-clock limit also records an unfinished round as failed/interrupted. Default limits are three attempts, 5700 wall seconds, 1800 seconds per round, 30 seconds per stuck episode, seed 52. The driver restores Unity random state. Production chest rolls use GUID-based RNG, so identical seeds can give different results.
 
 In Unity, open `Assets/Scenes/DragonlandBattlefield.unity`. In Edit Mode, use **Tools → Dragonland → Match Simulation → Build Windows Player** to build `Builds/M52/Player/Dragonland.exe`. To run directly in Unity, enter Play Mode without creating a lobby and select **Start Soak** in the same menu. **Stop Soak** flushes the report and disconnects the test session.
 
 For a separate Windows process with incremental reports:
 
 ```powershell
-Tests/Standalone/RunMatchSimulation.ps1 -Matches 3 -Seconds 2400 -MatchTimeout 780 -StuckSeconds 30
+Tests/Standalone/RunMatchSimulation.ps1 -Matches 3 -Seconds 5700 -MatchTimeout 1800 -StuckSeconds 30
 ```
 
-Raw development-player arguments are `-hodrSoak -hodrSoakMatches 3 -hodrSoakSeconds 2400 -hodrSoakTimeout 780 -hodrSoakStuck 30 -hodrSoakSeed 52 -hodrSoakOutput <fresh-directory>`. The soak driver owns startup. The Windows player flushes its reports and exits automatically. An unsuccessful run returns a nonzero exit code. A passing run requires the requested number of King victories and validated resets, with zero errors, invalid inventories, duplicate loot claims or dropped error logs. Stalls are reported for investigation. A local Single run covers server gameplay and lifecycle. Remote transport and replication need a separate peer run.
+Raw development-player arguments are `-hodrSoak -hodrSoakMatches 3 -hodrSoakSeconds 5700 -hodrSoakTimeout 1800 -hodrSoakStuck 30 -hodrSoakSeed 52 -hodrSoakOutput <fresh-directory>`. The soak driver owns startup. The Windows player flushes its reports and exits automatically. An unsuccessful run returns a nonzero exit code. A passing run requires the requested number of King victories and validated resets, with zero errors, invalid inventories, duplicate loot claims or dropped error logs. Stalls are reported for investigation. A local Single run covers server gameplay and lifecycle. Remote transport and replication need a separate peer run.
+
+The optional `-FastForward` switch passes `-hodrSoakFast` for batch-mode Single runs. Fusion advances 0.125 seconds per update at the configured tick rate. The match timeout, actor sampling and stall detection use playing time. The overall process deadline uses wall time. Frame-driven systems may behave differently. See [M119](Milestone119.md) for the peer checks and timing analysis.
 
 ```powershell
 python Tests/Standalone/SummarizeMatchSimulation.py <report-directory>
 ```
+
+## M123 bot builds
+
+The simulation runs the same loadout and decision code as a local developer match. At each natural finish, one `bot-build` record per bot in `events.jsonl` reports its role, final weapon, successful trades, attribute and skill upgrades, observations of new ranged threats, matching counter purchases, potions, deployables and regroup decisions. The `counters` field here counts magic resistance purchases while responding to a staff and smoke purchases while responding to a bow. It does not measure prevented damage.
+
+Each invocation of `RunMatchSimulation.ps1` uses its own temporary test profile. The optional `-WorkerCount 2` limits Unity job workers per process for concurrent runs. Use distinct report directories. See [M123](Milestone123.md) for the ten-match comparison and the command for checking archived reports.
 
 ## Diagnostics and definitions
 

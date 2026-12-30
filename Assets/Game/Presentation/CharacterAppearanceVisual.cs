@@ -6,6 +6,10 @@ namespace HeroesOfDragonland.Presentation
     public sealed class CharacterAppearanceVisual : MonoBehaviour
     {
         public const string BodyShape = "Cosmetic_BodyTrim";
+        public const string BroadShape = "Cosmetic_BodyBroad";
+        public const string CheekShape = "Cosmetic_Cheeks";
+        public const string CropShape = "Cosmetic_Crop";
+        public const string QuiffShape = "Cosmetic_Quiff";
         public const string NarrowFaceShape = "Cosmetic_FaceNarrow";
         public const string SquareFaceShape = "Cosmetic_FaceSquare";
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
@@ -15,18 +19,27 @@ namespace HeroesOfDragonland.Presentation
         [SerializeField] private GameObject ashwingOutfit, marchOutfit;
         [SerializeField] private Renderer[] outfitHair = System.Array.Empty<Renderer>();
         private MaterialPropertyBlock properties;
-        private bool helmet, shaved;
+        private bool helmet;
+        private int hairstyle;
         public int AppliedCode { get; private set; } = -1;
 
         public void Apply(CharacterAppearance appearance)
         {
             if (AppliedCode == appearance.Code) return;
             int bodyPreset = appearance.Get(AppearanceSlot.Body);
-            foreach (var renderer in body) SetShape(renderer, BodyShape, bodyPreset * 50f);
+            foreach (var renderer in body)
+            {
+                SetShape(renderer, BodyShape, bodyPreset < 3 ? bodyPreset * 50f : 0f);
+                // Leave room under the March diagonal strap and the Ashwing breastplate.
+                SetShape(renderer, BroadShape, bodyPreset == 3 ? 55f : 0f);
+            }
             int facePreset = appearance.Get(AppearanceSlot.Face);
             SetShape(face, NarrowFaceShape, facePreset == 1 ? 100f : 0f);
             SetShape(face, SquareFaceShape, facePreset == 2 ? 100f : 0f);
-            shaved = appearance.Get(AppearanceSlot.Hairstyle) == 1;
+            SetShape(face, CheekShape, facePreset == 3 ? 100f : 0f);
+            hairstyle = appearance.Get(AppearanceSlot.Hairstyle);
+            SetShape(hair, CropShape, hairstyle == 2 ? 100f : 0f);
+            SetShape(hair, QuiffShape, hairstyle == 3 ? 100f : 0f);
             RefreshHair();
 
             int skinTone = appearance.Get(AppearanceSlot.SkinTone);
@@ -61,9 +74,9 @@ namespace HeroesOfDragonland.Presentation
             int eyeColor = appearance.Get(AppearanceSlot.EyeColor);
             var eyeTint = eyeColor switch
             {
-                1 => new Color(1.13f, .97f, .67f),
-                2 => new Color(.74f, 1.12f, .69f),
-                3 => new Color(.71f, .94f, 1.24f),
+                1 => new Color(1.65f, 1.42f, .91f),
+                2 => new Color(.72f, 1.85f, 1.24f),
+                3 => new Color(.67f, 1.68f, 3.25f),
                 _ => Color.white
             };
             SetColor(eyes, 0, eyeTint);
@@ -78,9 +91,12 @@ namespace HeroesOfDragonland.Presentation
 
         private void RefreshHair()
         {
-            if (hair != null) hair.forceRenderingOff = helmet || shaved;
+            if (hair != null) hair.forceRenderingOff = helmet || hairstyle == 1;
+            // The Ashwing add-on protrudes through the Scout fringe. The base mesh supplies
+            // the complete swept cut. March has its own longer locks and beard.
             foreach (var piece in outfitHair)
-                if (piece != null) piece.forceRenderingOff = helmet || shaved;
+                if (piece != null) piece.forceRenderingOff = helmet || hairstyle != 0 ||
+                    (ashwingOutfit && piece.transform.IsChildOf(ashwingOutfit.transform));
         }
 
         public void SetMarchOutfit(bool march)

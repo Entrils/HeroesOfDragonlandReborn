@@ -10,6 +10,8 @@ actors = {}
 events = collections.Counter()
 attempt = 0
 rounds = []
+economy = []
+collecting = False
 with (directory / "events.jsonl").open(encoding="utf-8-sig") as stream:
     for line in stream:
         try:
@@ -21,8 +23,24 @@ with (directory / "events.jsonl").open(encoding="utf-8-sig") as stream:
         events[kind] += 1
         if kind == "round-start":
             attempt += 1
+            collecting = True
+            samples = {}
+            next_checkpoint = 60
         if kind == "round-summary":
             rounds.append(record)
+            collecting = False
+        # Ignore the fresh lobby avatars spawned during round cleanup.
+        if collecting and kind == "actor-sample" and "gold" in record and record["playingSeconds"] > 0:
+            samples[record["actor"]] = record
+            if len(samples) == 6 and all(row["playingSeconds"] >= next_checkpoint for row in samples.values()):
+                snapshot = {"attempt": attempt, "seconds": next_checkpoint}
+                for side in ("TeamA", "TeamB"):
+                    members = [row for row in samples.values() if row["team"] == side]
+                    snapshot[side] = {field: sum(row[field] for row in members)
+                                      for field in ("gold", "equippedSlots", "bagResale")}
+                snapshot["goldGap"] = abs(snapshot["TeamA"]["gold"] - snapshot["TeamB"]["gold"])
+                economy.append(snapshot)
+                next_checkpoint += 60
         if record.get("actor"):
             key = f"attempt-{attempt}/{record['actor']}"
             actor = actors.setdefault(key, {"team": record.get("team"), "kills": 0, "deaths": 0, "stuck": 0, "highest_level": 1})
@@ -40,7 +58,8 @@ for actor in actors.values():
     for field in ("kills", "deaths", "stuck"):
         team[field] += actor[field]
     team["highest_level"] = max(team["highest_level"], actor["highest_level"])
-result = {"summary": summary, "events": dict(events), "rounds": rounds, "actors": actors, "teams": teams,
+result = {"summary": summary, "events": dict(events), "rounds": rounds, "actors": actors, "teams": teams, "economy": economy,
           "scope": "Local single-runner evidence only; timeouts/interruption are failures."}
 (directory / "analysis.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-print(json.dumps({"status": summary["message"], "seconds": summary["seconds"], "counters": summary["counters"], "events": dict(events), "teams": teams}, indent=2))
+print(json.dumps({"status": summary["message"], "seconds": summary["seconds"], "counters": summary["counters"],
+                  "events": dict(events), "teams": teams, "economy": economy}, indent=2))

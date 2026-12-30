@@ -15,6 +15,7 @@ Shader "Heroes of Dragonland/Environment/Borderwood Particles"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../BorderwoodWind.hlsl"
+            float3 _WetWeather;
 
             struct Attributes
             {
@@ -95,6 +96,22 @@ Shader "Heroes of Dragonland/Environment/Borderwood Particles"
                     tint = float3(2.8, .84, .135);
                     q *= .95 + .05*sin(phase*6);
                 }
+                else if (kind >= 8)
+                {
+                    center += float3(.82*sin(phase), .24*sin(phase*2.7)+.09*flutter, .64*cos(phase*1.6));
+                    if (kind == 8)
+                    {
+                        q.x *= .26+.74*abs(cos(phase*12));
+                        tint = lerp(float3(.29,.64,.98),float3(1,.52,.085),step(.46,seed));
+                        alpha = .94 * _WetWeather.z;
+                    }
+                    else
+                    {
+                        tint = float3(1.75,2.1,.51);
+                        alpha = (.56+.44*sin(phase*3.25)) * (1-_WetWeather.z);
+                    }
+                    alpha *= 1-_WetWeather.x;
+                }
                 else // Rooks circle the watchtowers, wheeling into profile as they turn.
                 {
                     float turn = .22*_Time.y + seed*1.6;
@@ -105,6 +122,8 @@ Shader "Heroes of Dragonland/Environment/Borderwood Particles"
                     fade = 1;
                 }
 
+                if (kind == 0 || kind == 2) alpha *= 1 - _WetWeather.x;
+                if (kind == 5) alpha *= 1 + 1.6 * _WetWeather.y;
                 float distanceToEye = length(center - _WorldSpaceCameraPos);
                 fade *= smoothstep(kind == 5 ? 4 : .85, kind == 5 ? 8 : 2.2, distanceToEye);
                 fade *= 1 - smoothstep(kind == 7 ? 68 : kind == 6 ? 26 : 15,
@@ -148,6 +167,14 @@ Shader "Heroes of Dragonland/Environment/Borderwood Particles"
                     float wing = abs(p.y-edge) / (.035+.115*(1-span));
                     float body = length(p*float2(7,3.8));
                     profile = (1-smoothstep(.72,1,min(wing,body))) * (1-smoothstep(.86,1,span));
+                }
+                else if (i.kind == 8)
+                {
+                    p.x = abs(p.x);
+                    float wing = min(length((p-float2(.48,.25))*float2(2.1,2.45)),
+                                     length((p-float2(.33,-.28))*float2(3.2,3.55)));
+                    profile = 1-smoothstep(.86,1,wing);
+                    result.rgb *= .32 + .68*(1-smoothstep(.6,.81,wing));
                 }
                 result.a = saturate(result.a * profile);
                 return result;

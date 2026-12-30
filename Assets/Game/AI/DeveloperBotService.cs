@@ -1,7 +1,7 @@
-#if UNITY_EDITOR || DEBUG
 using System.Collections.Generic;
 using Fusion;
 using HeroesOfDragonland.Teams;
+using HeroesOfDragonland.UI;
 using UnityEngine;
 
 namespace HeroesOfDragonland.Multiplayer
@@ -30,13 +30,26 @@ namespace HeroesOfDragonland.Multiplayer
         private MultiplayerBootstrap bootstrap;
         private float retryAt;
         public int RequestedBots => requestedBots;
-        private int MaximumBots => bootstrap != null && bootstrap.SimulationSpectator ? 6 : 5;
+        private int MaximumBots
+        {
+            get
+            {
+#if UNITY_EDITOR || DEBUG
+                if (bootstrap != null && bootstrap.SimulationSpectator) return NetworkTeamRoster.PlayerCapacity;
+#endif
+                int humans = 0;
+                if (bootstrap.Running) foreach (var player in bootstrap.Runner.ActivePlayers) humans++;
+                return Mathf.Max(0, NetworkTeamRoster.PlayerCapacity - Mathf.Max(1, humans));
+            }
+        }
+#if UNITY_EDITOR || DEBUG
         public System.Threading.Tasks.Task StartLocalMatch(bool fillLobby = false)
         {
             if (bootstrap.Running || bootstrap.Busy) return System.Threading.Tasks.Task.CompletedTask;
             if (fillLobby) SetBotCount(MaximumBots);
             return bootstrap.StartSession(GameMode.Single, "developer-bots");
         }
+#endif
         public string Status { get; private set; } = "Host a match to spawn bots.";
         public IEnumerable<NetworkObject> Avatars
         {
@@ -46,6 +59,7 @@ namespace HeroesOfDragonland.Multiplayer
         private void Awake()
         {
             bootstrap = GetComponent<MultiplayerBootstrap>();
+#if UNITY_EDITOR || DEBUG
             var args = System.Environment.GetCommandLineArgs();
             for (int i = 0; i + 1 < args.Length; i++)
             {
@@ -53,6 +67,9 @@ namespace HeroesOfDragonland.Multiplayer
                 if (args[i] == "-hodrBotDifficulty" && System.Enum.TryParse(args[i + 1], true, out DeveloperBotDifficulty value)
                     && System.Enum.IsDefined(typeof(DeveloperBotDifficulty), value)) difficulty = value;
             }
+#else
+            requestedBots = 0;
+#endif
         }
         private void OnEnable() => GetComponent<MultiplayerBootstrap>().SessionStarted += OnSessionStarted;
         private void OnDisable()
@@ -63,7 +80,13 @@ namespace HeroesOfDragonland.Multiplayer
         private void OnSessionStarted(NetworkRunner runner) { if (runner.IsServer) Reconcile(); }
         public bool SetBotCount(int count)
         {
-            if (count < 0 || count > MaximumBots || (bootstrap.Running && !bootstrap.Runner.IsServer)) return false;
+            if (count < 0 || count > MaximumBots) return false;
+#if UNITY_EDITOR || DEBUG
+            // Developer fixtures can configure a local simulation before its runner starts.
+            if (bootstrap.Running && (!bootstrap.Runner.IsServer || !bootstrap.AllowsHostTools)) return false;
+#else
+            if (!bootstrap.Running || GetComponent<NetworkFortressSpawner>()?.Match?.CanManageLobby != true) return false;
+#endif
             requestedBots = count;
             if (bootstrap.Running) Reconcile();
             return true;
@@ -76,6 +99,7 @@ namespace HeroesOfDragonland.Multiplayer
         }
         private void Reconcile()
         {
+            if (!bootstrap.AllowsHostTools) return;
             requestedBots = Mathf.Clamp(requestedBots, 0, MaximumBots);
             while (slots.Count > requestedBots)
             {
@@ -177,7 +201,9 @@ namespace HeroesOfDragonland.Multiplayer
             ClearAvatars();
             if (bootstrap != null) foreach (var slot in slots) bootstrap.ReleaseBot(slot.Key);
             slots.Clear();
+            requestedBots = 0;
         }
+#if UNITY_EDITOR || DEBUG
         private void OnGUI()
         {
             if (Application.isBatchMode || !HeroesOfDragonland.UI.DeveloperUiLayout.Visible) return;
@@ -189,37 +215,32 @@ namespace HeroesOfDragonland.Multiplayer
             GUILayout.EndArea();
             GUI.matrix = matrix;
         }
+#endif
 
         internal void DrawControls()
         {
-            GUILayout.Label("Developer bots (server controlled)");
             bool previous = GUI.enabled;
-            GUI.enabled = !bootstrap.Busy && (!bootstrap.Running || bootstrap.Runner.IsServer);
+            bool editable = previous && !bootstrap.Busy && (!bootstrap.Running || (bootstrap.Runner.IsServer && bootstrap.AllowsHostTools));
+            int maximum = MaximumBots;
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("−", GUILayout.Width(35))) SetBotCount(Mathf.Max(0, requestedBots - 1));
-            GUILayout.Label(requestedBots + " bots", GUILayout.Width(80));
-            if (GUILayout.Button("+", GUILayout.Width(35))) SetBotCount(Mathf.Min(5, requestedBots + 1));
-            if (GUILayout.Button("Fill 3v3"))
-            {
-                int humans = 0;
-                if (bootstrap.Running) foreach (var player in bootstrap.Runner.ActivePlayers) humans++;
-                SetBotCount(Mathf.Clamp(NetworkTeamRoster.PlayerCapacity - humans, 0, MaximumBots));
-            }
-            if (GUILayout.Button("Remove bots")) SetBotCount(0);
+            GUI.enabled = editable && requestedBots > 0;
+            if (GUILayout.Button("−", GUILayout.Width(35))) SetBotCount(requestedBots - 1);
+            GUILayout.Label(L.Format("Bots: {0}", requestedBots));
+            GUI.enabled = editable && requestedBots < maximum;
+            if (GUILayout.Button("+", GUILayout.Width(35))) SetBotCount(requestedBots + 1);
+            if (GUILayout.Button(L.Tr("Fill 3v3"))) SetBotCount(maximum);
+            GUI.enabled = editable && requestedBots > 0;
+            if (GUILayout.Button(L.Tr("Remove bots"))) SetBotCount(0);
             GUILayout.EndHorizontal();
-            difficulty = (DeveloperBotDifficulty)GUILayout.Toolbar((int)difficulty, new[] { "Recruit", "Standard", "Veteran" });
+            GUI.enabled = editable;
+            difficulty = (DeveloperBotDifficulty)GUILayout.Toolbar((int)difficulty,
+                new[] { L.Tr("Recruit"), L.Tr("Normal"), L.Tr("Veteran") });
+#if UNITY_EDITOR || DEBUG
             if (!bootstrap.Running && GUILayout.Button("Start local match (no server connection)"))
                 _ = StartLocalMatch();
-            GUI.enabled = previous;
             GUILayout.Label(Status);
-            GUILayout.Label("Bot AI and controls: Editor / Development Build only");
+#endif
+            GUI.enabled = previous;
         }
     }
 }
-#else
-namespace HeroesOfDragonland.Multiplayer
-{
-    // Keep the serialized scene component valid in release builds; no bot controls or AI are compiled.
-    public sealed class DeveloperBotService : UnityEngine.MonoBehaviour { }
-}
-#endif

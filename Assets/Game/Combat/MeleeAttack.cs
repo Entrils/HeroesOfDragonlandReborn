@@ -50,7 +50,7 @@ namespace HeroesOfDragonland.Combat
         public float RecoveryDuration => Definition != null ? Definition.RecoveryDuration * Timing : 0;
         public float AttackElapsed => elapsed;
         public bool CanDodgeCancel => IsBusy && chain.CanDodgeCancel(elapsed, SwingDuration, RecoveryDuration);
-        private float committedDamage, committedTiming = 1f;
+        private float committedPower, committedDamage, committedTiming = 1f;
         private Vector3 committedHitCenter, committedHitHalfExtents;
         private WeaponDefinition EquippedWeapon => GetComponent<Equipment>()?.EquippedWeapon;
         public WeaponDefinition CurrentWeapon => IsBusy ? committedWeapon : EquippedWeapon;
@@ -163,7 +163,8 @@ namespace HeroesOfDragonland.Combat
             }
             float baseDamage = weapon != null ? weapon.BaseDamage : profile.Damage;
             var equipment = GetComponent<Equipment>();
-            committedDamage = equipment != null ? equipment.GetModifiedStat(ItemStat.AttackDamage, baseDamage) : baseDamage;
+            committedPower = equipment != null ? equipment.GetModifiedStat(ItemStat.AttackDamage, baseDamage) : baseDamage;
+            committedDamage = committedPower;
             var skills = GetComponent<HeroesOfDragonland.Skills.SessionSkills>();
             if (skills != null) committedDamage = skills.ModifyMeleeDamage(committedDamage);
             IsHeavy = heavy;
@@ -247,7 +248,7 @@ namespace HeroesOfDragonland.Combat
                     };
                     combatReceiver.TakeDamage(damage, gameObject, committedRecapAction,
                         new DamageImpact(weapon, point, committedFacing, IsHeavy, committedItem,
-                            committedWeapon?.Archetype == WeaponArchetype.Greataxe ? ContactFlags.Greataxe : ContactFlags.None));
+                            committedWeapon?.Archetype == WeaponArchetype.Greataxe ? ContactFlags.Greataxe : ContactFlags.None, committedPower));
                 }
                 else receiver.TakeDamage(damage, gameObject);
             }

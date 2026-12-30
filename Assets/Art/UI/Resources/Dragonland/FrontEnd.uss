@@ -17,179 +17,176 @@
     -unity-background-scale-mode: scale-and-crop;
 }
 
-.dl-menu-scroll {
+.dl-menu-scroll { flex-grow: 1; }
+.dl-menu-scroll .dl-menu-content {
     flex-grow: 1;
+    justify-content: center;
 }
 
 .dl-menu-frame {
-    width: 430px;
+    width: 468px;
     max-width: 88%;
     margin-left: 7%;
-    margin-top: 116px;
-    margin-bottom: 42px;
+    margin-top: 24px;
+    margin-bottom: 32px;
+    flex-shrink: 0;
 }
-
-.dl-menu-crest {
-    flex-direction: row;
-    align-items: center;
-}
-
-.dl-menu-overline {
-    margin-left: 7px;
-}
-
+.dl-menu-brand { margin-bottom: 32px; }
+.dl-menu-with-play { min-height: 654px; }
+.dl-menu-title { height: 80px; }
 .dl-menu-overline, .dl-menu-subtitle {
-    color: #e4be80;
+    color: #ffda91;
     -unity-font-style: bold;
-    font-size: 13px;
-    letter-spacing: 5px;
+    -unity-text-align: middle-center;
+    font-size: 17px;
+    letter-spacing: 7px;
+    text-shadow: 0 2px 3px #040c16;
 }
-
-.dl-menu-title {
-    font-size: 56px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-
-.dl-menu-subtitle {
-    margin-bottom: 25px;
-    letter-spacing: 9px;
-}
+.dl-menu-subtitle { letter-spacing: 12px; font-size: 20px; }
 
 .dl-menu-home, .dl-menu-play {
-    width: 384px;
-    max-width: 100%;
-    padding: 14px;
+    width: 100%;
+    padding: 16px;
 }
-
-.dl-menu-training, .dl-menu-tools {
-    flex-direction: row;
-}
-
-.dl-menu-tools {
-    margin-top: 4px;
-    border-top-width: 1px;
-    border-top-color: #554b3c;
-    padding-top: 6px;
-}
-
-.dl-menu-grow, .dl-menu-tool {
-    flex-grow: 1;
-}
-
-.dl-menu-training .dl-menu-quiet {
-    margin-left: 4px;
-}
-
-.dl-menu-tools .dl-menu-tool {
-    flex-basis: 0;
-    min-height: 35px;
-    margin: 0;
-    padding-left: 32px;
-    padding-right: 4px;
-    font-size: 13px;
-    background-color: rgba(17, 20, 26, 0);
-    border-color: rgba(17, 20, 26, 0);
-}
-
-.dl-menu-tools .dl-menu-tool:hover, .dl-menu-tools .dl-menu-tool:focus {
-    background-color: #32302b;
-    border-color: #d9b479;
-}
-
+.dl-menu-tools { flex-direction: row; }
+.dl-menu-tools .dl-menu-tool { flex-grow: 1; flex-basis: 0; font-size: 17px; }
 .dl-menu-icon {
     position: absolute;
-    left: 8px;
-    top: 8px;
+    left: 18px;
+    top: 50%;
+    margin-top: -9px;
     width: 18px;
     height: 18px;
+    scale: 1.18 1.18;
 }
-
 .dl-menu-button {
-    min-height: 38px;
-    margin: 0 0 6px 0;
-    padding: 5px 14px;
-    background-color: #232529;
+    min-height: 50px;
+    margin: 5px;
+    padding: 6px 12px;
+    background-color: rgba(26, 74, 105, 0.62);
     border-width: 1px;
-    border-color: #655c4e;
-    border-radius: 2px;
-    color: #f5ecdb;
-    font-size: 15px;
-    -unity-text-align: middle-left;
+    border-bottom-width: 3px;
+    border-color: rgba(127, 207, 240, 0.48);
+    border-bottom-color: #122e49;
+    border-radius: 9px;
+    color: #edf9ff;
+    font-size: 18px;
+    -unity-text-align: middle-center;
+    transition-property: background-color, border-color, translate;
+    transition-duration: 110ms;
 }
-
+.dl-menu-button.dl-menu-tool { padding-left: 54px; -unity-text-align: middle-left; }
 .dl-menu-button:hover, .dl-menu-button:focus {
-    background-color: #35342e;
-    border-color: #f1ca8d;
+    background-color: rgba(33, 110, 150, 0.8);
+    border-color: #a0eaff;
+    border-bottom-color: #33789c;
 }
-
-.dl-menu-button:active {
-    background-color: #4e5d57;
-}
-
+.dl-menu-button:active { translate: 0 2px; background-color: #144567; }
 .dl-menu-primary {
-    background-color: #d8b375;
-    color: #121a1b;
-    -unity-font-style: bold;
-    border-color: #eac68a;
-    min-height: 46px;
-}
-
-.dl-menu-primary:hover, .dl-menu-primary:focus {
-    background-color: #f0cf97;
-    border-color: #fff0d3;
-}
-
-.dl-menu-quiet {
-    background-color: rgba(13, 22, 24, 0.3);
-    color: #c7c9bb;
-}
-
-.dl-menu-tabs {
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-}
-
-.dl-menu-tab {
-    margin-right: 4px;
-    padding-left: 10px;
-    padding-right: 10px;
-}
-
-.dl-menu-selected {
-    border-color: #eac68a;
-    color: #ffe0a7;
-}
-
-.dl-menu-choices {
-    margin-bottom: 10px;
-}
-
-.dl-menu-note, .dl-menu-status {
-    color: #e2d4bc;
     white-space: normal;
-    margin-bottom: 10px;
-    font-size: 14px;
+    background-color: rgba(247, 177, 69, 0.95);
+    color: #311d10;
+    -unity-font-style: bold;
+    border-color: #ffdf97;
+    border-bottom-color: #a96721;
+    border-bottom-width: 4px;
+    font-size: 21px;
+    min-height: 59px;
 }
-
+.dl-menu-primary.dl-menu-tool { font-size: 24px; min-height: 65px; }
+.dl-menu-primary:hover, .dl-menu-primary:focus {
+    background-color: #ffce74;
+    border-color: #fff0c1;
+    border-bottom-color: #c18437;
+}
+.dl-menu-primary:active { background-color: #e6a14a; }
+.dl-menu-quiet {
+    background-color: rgba(12, 31, 51, 0.45);
+    min-height: 39px;
+    color: #c2e0eb;
+    border-color: rgba(136, 202, 240, 0.33);
+    border-bottom-width: 1px;
+    font-size: 16px;
+}
+.dl-menu-tabs { flex-direction: row; flex-wrap: wrap; margin-bottom: 8px; }
+.dl-menu-tab { flex-basis: 44%; flex-grow: 1; min-height: 42px; font-size: 17px; }
+.dl-menu-button.dl-menu-selected {
+    border-color: #ffda8b;
+    border-bottom-color: #f7b755;
+    color: #ffe5ad;
+    -unity-font-style: bold;
+    background-color: rgba(141, 91, 28, 0.57);
+}
+.dl-menu-selected:focus, .dl-menu-selected:hover { background-color: rgba(173, 112, 33, 0.7); }
+.dl-menu-note, .dl-menu-status {
+    color: #d3ecf7;
+    white-space: normal;
+    margin: 5px;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+}
 .dl-menu-status {
+    background-color: rgba(5, 14, 30, 0.88);
+    border-radius: 8px;
+    color: #ffda91;
+    padding: 9px;
     margin-top: 12px;
 }
-
 .dl-menu-field {
     flex-direction: column;
-    margin: 6px 0 10px 0;
-    color: #f5ecdb;
-    font-size: 15px;
+    margin: 6px 5px;
+    color: #fff0c4;
+    font-size: 16px;
 }
-
 .dl-menu-field .unity-base-text-field__input {
-    min-height: 34px;
+    min-height: 40px;
+    margin: 5px 0 0 0;
+    padding-left: 12px;
     color: #f5ecdb;
-    background-color: #182426;
-    border-color: #85928a;
+    background-color: rgba(5, 17, 33, 0.84);
+    border-color: #619db8;
+    border-radius: 6px;
 }
+.dl-menu-button.dl-menu-profile {
+    position: absolute;
+    top: 28px;
+    right: 3%;
+    width: 354px;
+    min-height: 76px;
+    margin: 0;
+    padding: 10px 15px;
+    border-color: #8db4c5;
+    background-color: rgba(5, 23, 45, 0.93);
+    -unity-text-align: middle-right;
+    color: #ffda91;
+    font-size: 15px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+}
+.dl-menu-profile:hover, .dl-menu-profile:focus { background-color: #17456a; border-color: #ffda91; }
+.dl-menu-identity { width: 178px; margin-left: 10px; }
+.dl-menu-name, .dl-menu-progress {
+    -unity-text-align: middle-left;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: white;
+    -unity-font-style: bold;
+    font-size: 18px;
+}
+.dl-menu-progress { font-size: 14px; color: #96e5ff; -unity-font-style: normal; }
+.dl-menu-version {
+    position: absolute;
+    bottom: 14px;
+    right: 3%;
+    color: #d4dfeb;
+    font-size: 14px;
+    text-shadow: 0 1px 3px black;
+}
+.dl-menu-narrow .dl-menu-frame { margin-top: 125px; }
+.dl-menu-narrow .dl-menu-with-play { margin-top: 24px; }
+.dl-menu-narrow .dl-menu-profile { right: 6%; }
 
 .dl-window {
     color: #eee5d3;
@@ -292,9 +289,12 @@
 }
 .dl-settings .unity-toggle:checked .unity-toggle__checkmark { background-color: #b59562; }
 
-.dl-menu-with-settings { width: 640px; margin-top: 20px; }
-.dl-menu-with-settings .dl-menu-title { font-size: 34px; }
-.dl-menu-with-settings .dl-menu-subtitle { margin-bottom: 12px; }
+.dl-menu .dl-menu-with-settings { width: 660px; min-height: 580px; margin-top: 16px; margin-bottom: 16px; }
+.dl-menu-with-settings .dl-menu-brand { display: none; }
+.dl-menu .dl-settings-page { width: 660px; max-width: 100%; max-height: none; }
+.dl-menu .dl-binding-row { background-color: rgba(24, 61, 90, 0.64); border-bottom-color: #325570; }
+.dl-menu .dl-keycap { width: 124px; background-color: #234665; border-color: #6291ac; border-bottom-color: #0c243b; }
+.dl-menu .dl-keycap:hover, .dl-menu .dl-keycap:focus { background-color: #416c8e; border-color: #ffd890; }
 .dl-settings-page {
     width: 620px;
     max-width: 94%;

@@ -195,6 +195,12 @@ namespace HeroesOfDragonland.Abilities
                         new DamageImpact(ImpactWeapon.Magic, hit.point, projectile.Direction, relic: projectile.Focus), out confirmed); }
                     finally { IsResolvingProjectile = false; }
                 }
+                else if (hit.collider.TryGetComponent<BreakableCover>(out var cover))
+                {
+                    IsResolvingProjectile = true;
+                    try { cover.TakeDamage(projectile.Definition.Magnitude, gameObject); }
+                    finally { IsResolvingProjectile = false; }
+                }
                 bool networkContact = confirmed && receiver.GetComponent<HeroesOfDragonland.Presentation.Vfx.NetworkImpactVfx>() != null;
                 Cue(projectile.Definition, networkContact ? AbilityCue.ConfirmedImpact : AbilityCue.Impact,
                     projectile.Position + projectile.Direction * hit.distance, projectile.Direction, projectile.Id);

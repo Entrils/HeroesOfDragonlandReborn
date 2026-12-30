@@ -22,6 +22,12 @@ namespace HeroesOfDragonland.Art.Editor
             indices.Add(i); indices.Add(i+1); indices.Add(i+2);
         }
 
+        internal void Blade(Vector3 foot, Vector3 width, Vector3 tip, Color shade, Color sun)
+        {
+            Triangle(foot - width, foot + width, tip, shade);
+            colors[colors.Count - 1] = sun;
+        }
+
         internal void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color tint)
         {
             int i = vertices.Count;
@@ -58,22 +64,23 @@ namespace HeroesOfDragonland.Art.Editor
             }
         }
 
-        internal void Save(Transform parent, string name, Material material)
+        internal void Save(Transform parent, string name, Material material, bool meshOnly = false)
         {
             string path = BorderwoodSurface.Folder + name + ".asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (meshOnly && (!mesh || parent.Find(name)?.GetComponent<MeshFilter>()?.sharedMesh != mesh))
+                throw new System.InvalidOperationException("Missing Borderwood mesh binding: " + name);
             if (!mesh)
             {
                 mesh = new Mesh { name = name };
                 AssetDatabase.CreateAsset(mesh, path);
             }
-            mesh.Clear();
-            mesh.indexFormat = vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-            mesh.SetVertices(vertices);
-            mesh.SetColors(colors);
-            mesh.SetTriangles(indices, 0);
-            mesh.RecalculateNormals();
-            EditorUtility.SetDirty(mesh);
+            Write(mesh);
+            if (meshOnly)
+            {
+                AssetDatabase.SaveAssetIfDirty(mesh);
+                return;
+            }
             var child = parent.Find(name);
             if (!child)
             {
@@ -87,6 +94,31 @@ namespace HeroesOfDragonland.Art.Editor
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
             child.gameObject.isStatic = false;
+        }
+
+        internal Mesh Bake(string name)
+        {
+            string path = BorderwoodSurface.Folder + name + ".asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (!mesh)
+            {
+                mesh = new Mesh { name = name };
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+            Write(mesh);
+            AssetDatabase.SaveAssetIfDirty(mesh);
+            return mesh;
+        }
+
+        private void Write(Mesh mesh)
+        {
+            mesh.Clear();
+            mesh.indexFormat = vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            mesh.SetVertices(vertices);
+            mesh.SetColors(colors);
+            mesh.SetTriangles(indices, 0);
+            mesh.RecalculateNormals();
+            EditorUtility.SetDirty(mesh);
         }
     }
 }

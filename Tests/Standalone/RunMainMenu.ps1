@@ -1,4 +1,4 @@
-param([string]$Executable = 'Builds/M96/Dragonland.exe')
+param([string]$Executable = 'Builds/M96/Dragonland.exe', [switch]$Capture)
 $ErrorActionPreference = 'Stop'
 $app = (Resolve-Path -LiteralPath $Executable).Path
 $folder = New-Item -ItemType Directory -Path ("Builds/MenuAcceptance-" + [Guid]::NewGuid().ToString('N').Substring(0,8))
@@ -25,6 +25,8 @@ function Test-Flow([string]$Name, [string[]]$Options, [string]$Success) {
     }
 }
 
-Test-Flow 'menu-match' @('-hodrMenuCheck') '[MenuCheck] PASS'
+$menuOptions = @('-hodrMenuCheck')
+if ($Capture) { $menuOptions += @('-hodrMenuScreenshots', ('"' + $folder.FullName + '"')) }
+Test-Flow 'menu-match' $menuOptions '[MenuCheck] PASS settings, lobby request, match isolation and return home.'
 Test-Flow 'training-exit' @('-hodrTutorialCheck','-hodrTutorialSkip') '[TutorialCheck] PASS pause, skip and return'
 Test-Flow 'training-victory' @('-hodrTutorialCheck') '[TutorialCheck] PASS all 19 lessons'

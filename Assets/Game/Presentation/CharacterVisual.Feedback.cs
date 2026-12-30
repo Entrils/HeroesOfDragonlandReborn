@@ -13,10 +13,37 @@ namespace HeroesOfDragonland.Presentation
         private Vector3 trailTip;
         private int trailSequence, swingCueSequence, lastAttackPhase = -1;
         private bool resampleAttack;
-        private double freezeUntil, recoverFromFreeze, contactUntil;
+        private double freezeUntil, recoverFromFreeze;
         private float actionPlayback = 1;
         private bool frozen;
-        private Vector3 contactOffset, appliedOffset;
+        private readonly CombatContactMotion contacts = new();
+        private CharacterGrounding grounding;
+        private Vector3 appliedOffset;
+        private Transform spineBone, chestBone;
+        private Quaternion restSpine, restChest;
+        private bool canOffset, bent;
+        private float anticipation;
+        private Transform forearm, wrist;
+        private Quaternion restArm, restWrist;
+        private bool aligned;
+        private Vector3 swordContact;
+        private double alignUntil;
+        private int alignSequence;
+#if UNITY_EDITOR
+        public int RenderedContacts { get; private set; }
+        public DamageImpactCue LastContact { get; private set; }
+        public float WindupWeight => anticipation;
+#endif
+
+        private void BindCombatPose()
+        {
+            spineBone = animator.GetBoneTransform(HumanBodyBones.Spine);
+            chestBone = animator.GetBoneTransform(HumanBodyBones.Chest);
+            forearm = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            wrist = animator.GetBoneTransform(HumanBodyBones.RightHand);
+            canOffset = transform.parent != null && GetComponentInParent<DamageReceiver>() is { } receiver
+                && receiver.transform != transform && GetComponentInChildren<Collider>(true) == null;
+        }
 
         internal void PresentFinisher()
         {
@@ -29,6 +56,21 @@ namespace HeroesOfDragonland.Presentation
         }
 
         internal void PresentContact(Vector3 direction, float recoil, float pause)
+            => Respond(DamageImpactCue.MeleeHit, direction, recoil, pause, false);
+
+        internal void PresentStrike(DamageImpactCue cue, DamageImpact impact, float recoil, float pause)
+        {
+            Respond(cue, impact.Direction, recoil, pause, true);
+            if (!canOffset || !isActiveAndEnabled || State.Dead || impact.Weapon != ImpactWeapon.Sword ||
+                !tracedWeapon || !wrist || !forearm || !tracedWeapon.transform.IsChildOf(wrist)) return;
+            // A sweeping strike may contact several actors. Follow the first contact only.
+            if (alignSequence == trailSequence && alignUntil > Time.unscaledTimeAsDouble) return;
+            alignSequence = trailSequence;
+            swordContact = impact.Point;
+            alignUntil = Time.unscaledTimeAsDouble + .12;
+        }
+
+        internal void Respond(DamageImpactCue cue, Vector3 direction, float recoil, float pause, bool attacker)
         {
             if (!isActiveAndEnabled || animator == null || State.Dead) return;
             var now = Time.unscaledTimeAsDouble;
@@ -40,22 +82,96 @@ namespace HeroesOfDragonland.Presentation
                 animator.SetFloat("ActionSpeed", 0);
             }
 
-            if (recoil > 0 && transform.parent != null && GetComponentInParent<DamageReceiver>() is { } receiver
-                && receiver.transform != transform && GetComponentInChildren<Collider>(true) == null)
+            if (recoil > 0 && canOffset)
             {
-                contactOffset = transform.parent.InverseTransformDirection(direction.normalized) * Mathf.Min(recoil, .08f);
-                contactUntil = now + .14;
+                contacts.Add(now, cue, transform.InverseTransformDirection(direction), recoil, attacker);
+#if UNITY_EDITOR
+                RenderedContacts++;
+                LastContact = cue;
+#endif
             }
+        }
+
+        // Remove the previous additive pose before Animator evaluates this frame.
+        private void Update() => RestorePose();
+
+        private void RestorePose()
+        {
+            grounding?.Restore();
+            if (appliedOffset != Vector3.zero) transform.localPosition -= appliedOffset;
+            appliedOffset = Vector3.zero;
+            if (aligned)
+            {
+                if (forearm) forearm.localRotation = restArm;
+                if (wrist) wrist.localRotation = restWrist;
+                aligned = false;
+            }
+            if (!bent) return;
+            if (spineBone) spineBone.localRotation = restSpine;
+            if (chestBone) chestBone.localRotation = restChest;
+            bent = false;
         }
 
         private void LateUpdate()
         {
             double now = Time.unscaledTimeAsDouble;
             if (frozen && (now >= freezeUntil || State.Dead)) RestoreSpeed();
-            transform.localPosition -= appliedOffset;
-            float weight = State.Dead ? 0 : Mathf.Clamp01((float)(contactUntil - now) / .14f);
-            appliedOffset = contactOffset * (weight * weight);
-            transform.localPosition += appliedOffset;
+            Vector3 posture = grounding != null && hadSnapshot
+                ? grounding.Apply(State, landing, Time.deltaTime) : Vector3.zero;
+            if (State.Dead || State.Dodging)
+            {
+                contacts.Clear();
+                alignUntil = 0;
+                return;
+            }
+            contacts.Sample(now, out var shift, out var angles);
+            angles += posture;
+            if (canOffset && shift.sqrMagnitude > .00000001f)
+            {
+                appliedOffset = transform.localRotation * shift;
+                transform.localPosition += appliedOffset;
+            }
+            if (anticipation > 0)
+            {
+                float coil = anticipation * (State.HeavyAttack ? 1 : .55f);
+                angles += new Vector3(-3.5f, feedbackWeapon.Archetype == WeaponArchetype.Spear ? 3 : 8, 2) * coil;
+            }
+            if (angles.sqrMagnitude > .0001f && spineBone)
+            {
+                bent = true;
+                restSpine = spineBone.localRotation;
+                if (chestBone) restChest = chestBone.localRotation;
+                var axis = transform.TransformDirection(angles).normalized;
+                float bend = Mathf.Min(18, angles.magnitude);
+                spineBone.rotation = Quaternion.AngleAxis(bend * (chestBone ? .4f : 1), axis) * spineBone.rotation;
+                if (chestBone) chestBone.rotation = Quaternion.AngleAxis(bend * .6f, axis) * chestBone.rotation;
+            }
+            if (tracedWeapon && swingTrail)
+            {
+                if (now < alignUntil && alignSequence == trailSequence && !State.HitReacting)
+                    AlignSword(Mathf.SmoothStep(0, 1, (float)(alignUntil - now) / .085f));
+                var tip = tracedWeapon.transform.TransformPoint(trailTip);
+                swingTrail.transform.position = tip;
+                if (anticipation > 0 && !frozen)
+                    Vfx.ImpactBursts.Windup(tip, anticipation, State.HeavyAttack);
+            }
+        }
+
+        private void AlignSword(float weight)
+        {
+            var blade = tracedWeapon.transform.TransformPoint(trailTip) - wrist.position;
+            var toContact = swordContact - wrist.position;
+            if (blade.sqrMagnitude < .04f || toContact.sqrMagnitude < .04f ||
+                toContact.sqrMagnitude > blade.sqrMagnitude * 2.25f) return;
+            // Split the correction along the arm. Keep both the grip and the gameplay hitbox fixed.
+            restArm = forearm.localRotation;
+            restWrist = wrist.localRotation;
+            aligned = true;
+            var delta = Quaternion.FromToRotation(blade, toContact);
+            forearm.rotation = Quaternion.RotateTowards(Quaternion.identity, delta, 12 * weight) * forearm.rotation;
+            blade = tracedWeapon.transform.TransformPoint(trailTip) - wrist.position;
+            delta = Quaternion.FromToRotation(blade, swordContact - wrist.position);
+            wrist.rotation = Quaternion.RotateTowards(Quaternion.identity, delta, 26 * weight) * wrist.rotation;
         }
 
         private void RestoreSpeed()
@@ -68,9 +184,12 @@ namespace HeroesOfDragonland.Presentation
         private void OnDisable()
         {
             RestoreSpeed();
-            transform.localPosition -= appliedOffset;
-            appliedOffset = contactOffset = Vector3.zero;
-            contactUntil = recoverFromFreeze = 0;
+            RestorePose();
+            grounding?.Reset();
+            contacts.Clear();
+            anticipation = 0;
+            alignUntil = 0;
+            recoverFromFreeze = 0;
             if (swingTrail != null) { swingTrail.emitting = false; swingTrail.Clear(); }
             tracedWeapon = null;
             swingCueSequence = trailSequence = 0;
@@ -98,9 +217,14 @@ namespace HeroesOfDragonland.Presentation
             float followThroughPose = Mathf.Clamp(profile?.followThroughPose ?? .7f, .56f, .9f);
             if (progress < start)
             {
-                phase = 0;
-                rate = contactPose / Mathf.Max(.01f, start);
-                return progress * rate;
+                // Reserve the final third for acceleration into the original contact pose.
+                float windup = progress / Mathf.Max(.001f, start);
+                bool release = windup >= .65f;
+                float held = state.HeavyAttack ? .42f : .54f;
+                phase = release ? 3 : 0;
+                float slope = release ? (1 - held) / .35f : held / .65f;
+                rate = contactPose * slope / Mathf.Max(.001f, start);
+                return contactPose * (release ? held + (windup - .65f) * slope : windup * slope);
             }
             if (progress < end)
             {
@@ -116,11 +240,18 @@ namespace HeroesOfDragonland.Presentation
         private void UpdateTrail(CharacterVisualState state, bool attacking)
         {
             bool draw = attacking && feedbackMove != null && feedbackWeapon != null
-                && feedbackWeapon.Archetype != WeaponArchetype.Bow && state.ActionDuration > 0;
+                && feedbackWeapon.Archetype != WeaponArchetype.Bow && state.ActionDuration > 0 && feedbackMove.AttackDuration > 0;
+            anticipation = 0;
             if (draw)
             {
                 float progress = state.ActionAge / state.ActionDuration;
-                draw = progress >= feedbackMove.ActiveStartTime / feedbackMove.AttackDuration
+                float start = feedbackMove.ActiveStartTime / feedbackMove.AttackDuration;
+                if (progress >= 0 && progress < start)
+                {
+                    float t = progress / start;
+                    anticipation = t < .65f ? Mathf.SmoothStep(0, 1, t / .65f) : Mathf.SmoothStep(1, 0, (t - .65f) / .35f);
+                }
+                draw = progress >= start
                     && progress < feedbackMove.ActiveEndTime / feedbackMove.AttackDuration;
             }
 
@@ -130,8 +261,9 @@ namespace HeroesOfDragonland.Presentation
                 PresentationCue?.Invoke(CharacterAnimationCue.Swing);
             }
 
-            var weapon = draw ? GetAttachment(CharacterSocket.RightHand) : tracedWeapon;
-            if (draw && weapon != null)
+            bool track = draw || anticipation > 0;
+            var weapon = track ? GetAttachment(CharacterSocket.RightHand) : tracedWeapon;
+            if (track && weapon != null)
             {
                 if (swingTrail == null)
                 {
@@ -162,7 +294,6 @@ namespace HeroesOfDragonland.Presentation
                 }
             }
             if (swingTrail == null) return;
-            if (weapon != null) swingTrail.transform.position = weapon.transform.TransformPoint(trailTip);
             swingTrail.emitting = draw && weapon != null && !frozen;
             if (state.Dead || state.Dodging || state.Staggered || state.HitReacting || weapon == null || weapon.transform.parent != rightHand)
             {
