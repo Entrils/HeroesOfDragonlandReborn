@@ -66,7 +66,9 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 var node = skills.GetDefinition(i);
                 if (node == null || !skills.CanLearn(i, out _)) continue;
+                if (node.IsSpecialization && node.Branch != branch) continue;
                 int score = node.Branch == branch ? 6 : 0;
+                if (node.IsSpecialization) score += 12;
                 if (node.Effect == SkillEffect.Ability) score += 5;
                 if (skills.GetRank(i) == 0) score += 4;
                 if (counterMagic && node.Effect is SkillEffect.Health or SkillEffect.Defense) score += 8;

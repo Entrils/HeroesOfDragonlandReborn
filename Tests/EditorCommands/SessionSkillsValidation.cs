@@ -21,26 +21,23 @@ internal class CommandScript : IRunCommand
         result.RegisterObjectCreation(actor);
         try
         {
-            var curveData = new SerializedObject(curve); var levels = curveData.FindProperty("levels"); levels.arraySize = 2;
-            for (int i = 0; i < 2; i++)
+            var curveData = new SerializedObject(curve); var levels = curveData.FindProperty("levels"); levels.arraySize = 5;
+            for (int i = 0; i < levels.arraySize; i++)
             { levels.GetArrayElementAtIndex(i).FindPropertyRelative("requiredXP").intValue = 1; levels.GetArrayElementAtIndex(i).FindPropertyRelative("progressionPoints").intValue = 3; }
             curveData.ApplyModifiedPropertiesWithoutUndo();
             var skills = actor.AddComponent<SessionSkills>(); var progression = actor.GetComponent<SessionProgression>();
             var progressionData = new SerializedObject(progression); progressionData.FindProperty("definition").objectReferenceValue = curve; progressionData.ApplyModifiedPropertiesWithoutUndo();
-            var skillsData = new SerializedObject(skills); var entries = skillsData.FindProperty("definitions"); entries.arraySize = 3;
-            var files = new[] { "PowerStrike", "Guard", "MeleeTraining" };
-            for (int i = 0; i < 3; i++)
-            {
-                var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/Game/Data/Skills/" + files[i] + ".asset");
-                Check(definition != null && definition.IsValid, "valid definition " + files[i]); entries.GetArrayElementAtIndex(i).objectReferenceValue = definition;
-            }
+            var skillsData = new SerializedObject(skills);
+            var tree = AssetDatabase.LoadAssetAtPath<SkillTreeDefinition>("Assets/Game/Data/Skills/SessionSkillTree.asset");
+            Check(tree != null && tree.Count == 21 && tree.IsValid(), "battlefield tree");
+            skillsData.FindProperty("tree").objectReferenceValue = tree;
             skillsData.ApplyModifiedPropertiesWithoutUndo();
             var melee = actor.AddComponent<MeleeAttack>(); var meleeData = new SerializedObject(melee);
             meleeData.FindProperty("definition").objectReferenceValue = attack; meleeData.ApplyModifiedPropertiesWithoutUndo();
             actor.SetActive(true); var stats = actor.GetComponent<CharacterStats>();
             Check(progression.TryBeginSession("skill-rules-a", out _), "start session");
             Check(skills.SkillPoints == 1 && skills.LearnedMask == 0, "one initial point");
-            Check(!skills.TryLearn(-1, skills.SessionId, out _) && !skills.TryLearn(3, skills.SessionId, out _), "invalid indices rejected");
+            Check(!skills.TryLearn(-1, skills.SessionId, out _) && !skills.TryLearn(tree.Count, skills.SessionId, out _), "invalid indices rejected");
             Check(!skills.TryLearn(1, skills.SessionId, out _) && skills.MissingRequirements(1).Contains("Level"), "level gate");
             Check(!skills.TryActivate(0, skills.SessionId, out _) && stats.CurrentMana == stats.MaxMana, "unlearned cast has no cost");
             Check(skills.TryLearn(0, skills.SessionId, out _) && skills.SkillPoints == 0, "learn costs point");
@@ -77,7 +74,29 @@ internal class CommandScript : IRunCommand
             Check(!skills.TryLearn(0, "skill-rules-a", out _) && !skills.TryActivate(0, "skill-rules-a", out _), "stale session rejected");
             Check(skills.TryLearn(0, skills.SessionId, out _) && progression.TryBeginSession(skills.SessionId, out _)
                 && skills.IsLearned(0) && skills.SkillPoints == 0, "same-session reset idempotent");
-            result.Log("PASS: skill points, all prerequisites, invalid requests, Mana, cooldowns, active/passive effects, defense expiration and session reset.");
+            int[] roots = { 6, 8, 11, 14 };
+            for (int b = 0; b < roots.Length; b++)
+            {
+                string session = "specialization-" + b;
+                int id = 17 + b, other = (b + 1) % roots.Length;
+                Check(progression.TryBeginSession(session, out _) && skills.Specialization == null, "clear specialization");
+                Check(progression.TryAddExperience(2, session, "early", out _)
+                    && skills.TryLearn(roots[b], session, out _) && skills.TryLearn(roots[b], session, out _)
+                    && !skills.TryLearn(id, session, out _) && skills.SkillPoints == 1, "level gate with two branch points");
+                Check(progression.TryAddExperience(3, session, "late", out _) && !skills.TryLearn(17 + other, session, out _),
+                    "wrong branch at max level");
+                Check(skills.TryLearn(roots[other], session, out _) && skills.TryLearn(roots[other], session, out _)
+                    && skills.CanLearn(17 + other, out _), "two eligible branches");
+                var node = tree.GetNode(id);
+                float first = skills.GetBonus(node.Effect), second = skills.GetBonus(node.SecondaryEffect);
+                Check(skills.TryLearn(id, session, out _) && skills.Specialization == node
+                    && Mathf.Approximately(skills.GetBonus(node.Effect), first + node.Magnitude)
+                    && Mathf.Approximately(skills.GetBonus(node.SecondaryEffect), second + node.SecondaryMagnitude),
+                    "both specialization effects apply once");
+                Check(!skills.TryLearn(17 + other, session, out _) && !skills.TryLearn(id, session, out _)
+                    && skills.SkillPoints == 1, "exclusive choice with unspent point");
+            }
+            result.Log("PASS: skill points, prerequisites, invalid requests, Mana, cooldowns, defense, four specializations and session reset.");
         }
         finally { result.DestroyObject(actor); result.DestroyObject(curve); result.DestroyObject(attack); }
     }

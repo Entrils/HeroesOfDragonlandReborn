@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M129 · Навыки матча</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-content:center;background:radial-gradient(ellipse at 38% 0%,#274664,#101d30 48%,#060d18);color:#e8f4ff;font:15px "Segoe UI",sans-serif}
+main,nav{width:min(1160px,94vw);min-width:960px}
+main{padding:10px 20px 8px;border:1px solid #547690;border-top-color:#acd4ed;background:linear-gradient(180deg,#19374c,#0b192c 19%,#07111f);border-radius:16px;box-shadow:0 24px 80px #02071188}
+header,nav,.line,.row,.node,article{display:flex;align-items:center;gap:8px}
+nav{margin:0 0 12px;color:#c7daed;font-size:13px}
+nav b{color:#ffdc95;letter-spacing:1.2px;margin-right:8px}
+header{height:50px;margin-bottom:6px;gap:14px}
+h1{font-size:22px;color:#fff0cb;margin:0 auto 0 0}
+output{color:#ffda8c;font-weight:650;font-size:16px}
+button,select{cursor:pointer;border:1px solid #41617e;border-radius:7px;background:#142b41;color:#eef8ff;padding:7px 12px;font:inherit}
+button:hover,select:hover{background:#215174;border-color:#95dfff}
+button:disabled{cursor:default;color:#9eb0c0;opacity:.8;background:#17283b;border-color:#35506a}
+.row{align-items:stretch}
+.row>*{flex:1;min-width:0}
+.node{position:relative;padding:4px 8px;justify-content:center;line-height:1.17;font-size:14px;font-weight:650;transition:background .12s,border-color .12s}
+.node.lock{background:#0e2034;color:#a4bbce;border-color:#293f57}
+.node.lock i{opacity:.52}
+.node.available{border-color:#56b5d5;background:#173a53}
+.node.learnt{background:#103c40;border-color:#4fc4a8;color:#bbffe8}
+.node:hover,.node:focus-visible{background:#22506a;border-color:#b6edff}
+.node.picked{background:#483825;border-color:#ffce7e;box-shadow:inset 0 0 0 1px #ffce7e;color:#fff1ce}
+.node.picked i{opacity:1}
+.node span{flex:1}
+i{display:block;width:40px;height:40px;border-radius:9px;flex-shrink:0;background:url(../Assets/Art/UI/Resources/Dragonland/ForgeSkills.png);background-size:400% 400%}
+kbd{font:12px "Segoe UI";color:#d3e6f4;background:#081726;padding:4px 6px;border-radius:5px}
+sup{position:absolute;top:2px;left:2px;background:#ffdb91;border-radius:4px;color:#17233a;padding:1px 3px}
+#active{height:62px;margin-bottom:10px}
+section{padding:0 10px 8px;border-top:2px solid var(--tint);background:#0f2136;border-radius:9px}
+section.on{background:#193550}
+h3{margin:0;text-align:center;line-height:32px;color:var(--tint);font-size:16px}
+section>.node{width:100%;height:56px}
+section .row .node{height:110px;flex-direction:column;gap:3px;padding:6px 2px;font-size:13px}
+section .row .node span{flex:0}
+.links{display:block;width:100%;height:20px}
+em{display:flex;gap:7px;justify-content:center;margin-top:6px}
+em b{display:block;width:7px;height:7px;transform:rotate(45deg);border:1px solid #91aac1;background:#080e18}
+em b.yes{background:#41e6ab;border-color:#41e6ab}
+h2{text-align:center;color:#f5d399;font-size:14px;letter-spacing:.5px;line-height:32px;margin:0}
+#spec .node{height:58px;border-left:3px solid var(--tint);font-size:15px}
+article{margin-top:10px;background:#10263d;border:1px solid #355670;border-radius:12px;min-height:114px;padding:10px 14px;gap:14px}
+article i{width:62px;height:62px;border-radius:12px}
+article div{flex:1}
+strong{font-size:17px;color:#fff2cc}
+p{margin:3px 0}
+small{font-size:14px;color:#9adeff}
+aside{width:22%;border-left:1px solid #395877;padding:4px 0 4px 14px;color:#ffce7e;font-size:14px}
+aside.ok{color:#41e6ab}
+address{width:18%;display:grid;gap:6px;font-style:normal}
+#buy:enabled{color:#fff3cc;font-weight:650;background:#7a5029;border-color:#e5ae59}
+#buy:enabled:hover{background:#986933}
+footer{text-align:center;color:#bdd2e5;font-size:13px;margin:8px 0 2px}
+</style>
+<nav><b>M129</b> Превью прокачки · Живучесть повышается автоматически до 12
+<button style="margin-left:auto" id="reset">С начала</button><button id="next">+ Уровень</button></nav>
+<main>
+<header><i style="background-position:100% 100%"></i><h1>Навыки матча</h1>
+<output></output><label for="guide">Подсказки</label><select id="guide"><option>Нет</option><option>Авангард</option><option>Дуэлянт</option><option>Боевой маг</option><option>Следопыт</option></select></header>
+<div id="active" class="row"></div><div id="tree" class="row"></div>
+<h2></h2><div class="row" id="spec"></div>
+<article><i></i><div><strong></strong><p></p><small></small></div><aside></aside><address>
+<button id="buy"></button><button id="cancel">Отмена</button></address></article>
+<footer>Выберите навык, чтобы увидеть условия и эффект. В матче навыки сбрасываются в начале раунда.</footer>
+</main>
+<script>
+const skills = [{"title":"Мощный удар","text":"Удар в ближнем бою тратит ману и наносит двойной урон.","branch":0,"level":1,"ranks":1,"effect":0,"amount":2,"stat":3,"minimum":10,"mana":20,"cooldown":5},{"title":"Защита","text":"Даёт неуязвимость на 1,5 с. Смерть прерывает эффект.","branch":0,"level":2,"ranks":1,"effect":1,"amount":1.5,"stat":11,"minimum":10,"mana":25,"cooldown":10},{"title":"Ближний бой","text":"Каждый ранг добавляет 5 ед. урона в ближнем бою.","branch":0,"level":2,"ranks":3,"effect":2,"amount":5,"stat":9,"minimum":12},{"title":"Огненный шар","text":"Огненный шар летит прямо, проходит сквозь союзников и разбивается о препятствия.","branch":2,"level":1,"ranks":1,"effect":3,"amount":1,"mana":20,"cooldown":4,"cast":0.6,"distance":20},{"title":"Исцеление","text":"Лечит ближайшего раненого союзника перед вами в радиусе 5 м или вас. Нужна прямая видимость. Не воскрешает.","branch":2,"level":1,"ranks":1,"effect":3,"amount":1,"mana":25,"cooldown":7,"cast":1,"distance":5},{"title":"Магический щит","text":"Поглощает до 40 ед. урона за 6 с. Новый щит заменяет старый.","branch":2,"level":1,"ranks":1,"effect":3,"amount":1,"mana":25,"cooldown":10,"cast":0.4,"distance":1},{"title":"Умелый блок","text":"Каждый ранг снижает расход выносливости на блок на 12%.","branch":0,"level":1,"ranks":2,"effect":4,"amount":0.12},{"title":"Стойкость","text":"Каждый ранг добавляет 12 ед. максимальной стойкости.","branch":0,"level":1,"ranks":2,"effect":5,"amount":12,"parent":6,"need":1},{"title":"Выносливость","text":"Каждый ранг добавляет 12 ед. максимальной выносливости.","branch":1,"level":1,"ranks":3,"effect":7,"amount":12},{"title":"Лёгкий уклон","text":"Каждый ранг снижает расход выносливости на уклонение на 12%.","branch":1,"level":1,"ranks":2,"effect":6,"amount":0.12,"parent":8,"need":1},{"title":"Серия ударов","text":"Каждый ранг ускоряет атаки в ближнем бою и стрельбу из лука на 10%.","branch":1,"level":1,"ranks":2,"effect":8,"amount":0.1,"parent":8,"need":2},{"title":"Запас маны","text":"Каждый ранг добавляет 12 ед. максимальной маны.","branch":2,"level":1,"ranks":3,"effect":9,"amount":12},{"title":"Экономия маны","text":"Каждый ранг снижает расход маны на заклинания на 12%.","branch":2,"level":1,"ranks":2,"effect":10,"amount":0.12,"parent":11,"need":1},{"title":"Быстрый откат","text":"Каждый ранг сокращает время восстановления заклинаний на 12%.","branch":2,"level":1,"ranks":2,"effect":11,"amount":0.12,"parent":11,"need":2},{"title":"Живучесть","text":"Каждый ранг добавляет 15 ед. максимального здоровья.","branch":3,"level":1,"ranks":3,"effect":12,"amount":15},{"title":"Сила зелий","text":"Каждый ранг усиливает зелья здоровья, выносливости и маны на 15%.","branch":3,"level":1,"ranks":2,"effect":13,"amount":0.15,"parent":14,"need":1},{"title":"Закалка","text":"Каждый ранг снижает входящий урон на 6%.","branch":3,"level":1,"ranks":2,"effect":14,"amount":0.06,"parent":14,"need":2},{"title":"Стальная стена","text":"Стойкость растёт на 14 ед. Блок тратит на 10% меньше выносливости.","branch":0,"level":4,"ranks":1,"effect":5,"amount":14,"points":2,"secondary":4,"bonus":0.1},{"title":"Ветробег","text":"Атаки в ближнем бою и стрельба из лука быстрее на 8%. Уклонение тратит на 12% меньше выносливости.","branch":1,"level":4,"ranks":1,"effect":8,"amount":0.08,"points":2,"secondary":6,"bonus":0.12},{"title":"Арканист","text":"Заклинания восстанавливаются на 10% быстрее и тратят на 12% меньше маны.","branch":2,"level":4,"ranks":1,"effect":11,"amount":0.1,"points":2,"secondary":10,"bonus":0.12},{"title":"Расцвет","text":"Входящий урон снижается на 5%. Зелья восстанавливают на 15% больше.","branch":3,"level":4,"ranks":1,"effect":14,"amount":0.05,"points":2,"secondary":13,"bonus":0.15}];
+const $ = s=>document.querySelector(s);
+const tiles=[11,12,4,0,1,2,13,6,7,7,0,8,9,14,3,10,5,1,2,6,15];
+const branches=['Воин','Ловкость','Магия','Выживание'], colors=['#ffa67a','#6ae7bd','#c1a9ff','#f8d171'];
+const guides=[[],[6,7,2,14],[8,10,9],[3,11,12,5],[8,9,14,15]];
+const layout=[[6,7,2],[8,9,10],[11,12,13],[14,15,16]], active=[0,1,3,4,5];
+let ranks=skills.map(()=>0), level=4, selected=18, confirmChoice=false;
+ranks[8]=2;
+function icon(i){
+ const art=[10,17,18,19].includes(i),sheet=art?'WeaponArts':i===8?'ForgeItems':'ForgeSkills';
+ const pos=(tiles[i]%4*100/3)+'% '+(Math.floor(tiles[i]/4)*100/(art?1:3))+'%';
+ return 'background-image:url(../Assets/Art/UI/Resources/Dragonland/'+sheet+'.png);background-size:400% '+(art?200:400)+'%;background-position:'+pos;
+}
+const spent=b=>ranks.reduce((a,r,i)=>a+(skills[i].branch===b&&!skills[i].points?r:0),0);
+const points=()=>level-ranks.reduce((a,b)=>a+b,0);
+const chosen=()=>skills.findIndex((s,i)=>s.points&&ranks[i]);
+const stat=s=>s.stat===9?10+[0,0,1,2,2,2,2][level]:10;
+function canBuy(i){
+ const s=skills[i];
+ return points()>0 && ranks[i]<s.ranks && level>=s.level && (!s.stat||stat(s)>=s.minimum)
+  && (!s.need||ranks[s.parent]>=s.need) && (!s.points||chosen()<0&&spent(s.branch)>=s.points);
+}
+function node(i){
+ const s=skills[i],r=ranks[i], guide=guides[$('#guide').selectedIndex].indexOf(i);
+ const marks=s.ranks===1?'':'<em>'+Array.from({length:s.ranks},(_,j)=>'<b class="'+(r>j?'yes':'')+'"></b>').join('')+'</em>';
+ const tag=s.mana?active.indexOf(i)+1:s.points?(chosen()<0?Math.min(spent(s.branch),s.points)+'/'+s.points:r?'Выбрано':'—'):'';
+ return '<button data-id="'+i+'" style="--tint:'+colors[s.branch]+'" class="node '+(r?'learnt':canBuy(i)?'available':'lock')+(selected===i?' picked':'')+'"><i style="'+icon(i)+'"></i><span>'+s.title+marks+'</span>'+(tag?'<kbd>'+tag+'</kbd>':'')+(guide>=0&&r<(i===8&&$('#guide').selectedIndex===2?2:1)?'<sup>#'+(guide+1)+'</sup>':'')+'</button>';
+}
+function branch([root,a,b],idx){
+ const link=(i,x)=>skills[i].need?'<path d="M50 0 V10 H'+x+' V20" stroke="'+(ranks[root]>=skills[i].need?'#41e6ab':'#6789aa')+'" vector-effect="non-scaling-stroke" stroke-width="1.6" fill="none"/>':'';
+ return '<section style="--tint:'+colors[idx]+'" class="'+(skills[selected].branch===idx?'on':'')+'"><h3>'+branches[idx]+'　·　'+spent(idx)+'</h3>'+node(root)+'<svg class="links" viewBox="0 0 100 20" preserveAspectRatio="none">'+link(a,25)+link(b,75)+'</svg><div class="row">'+node(a)+node(b)+'</div></section>';
+}
+function render(){
+ const s=skills[selected],r=ranks[selected],max=r===s.ranks,ok=canBuy(selected),pick=chosen();
+ $('output').textContent='Уровень '+level+'　·　Очки навыков: '+points();
+ $('#next').disabled=level===6;
+ $('#active').innerHTML=active.map(node).join('');
+ $('#tree').innerHTML=layout.map(branch).join('');
+ $('h2').textContent='Специализация　·　'+(pick<0?'Выберите одну на раунд':skills[pick].title);
+ $('#spec').innerHTML=[17,18,19,20].map(node).join('');
+ $('article i').style.cssText=icon(selected);
+ $('strong').textContent=s.title+'　·　'+(s.points?'Специализация':s.mana?'Активный':'Пассивный')+'　·　'+branches[s.branch];
+ $('p').textContent=s.text;
+ const val=n=>[2,5,7,9,12].includes(s.effect)?s.amount*n:Math.round(s.amount*n*100)+'%';
+ const spell=s.effect===3, cost=s.mana*(spell?1-.12*(ranks[12]+ranks[19]):1), cd=s.cooldown*(spell?1-.12*ranks[13]-.1*ranks[19]:1);
+ $('small').textContent=s.points?(r?'Выбрано':'Одна специализация на раунд'):s.mana?'Мана '+Number(cost.toFixed(2))+' · Откат '+Number(cd.toFixed(2))+' с'+(spell?' · Подготовка '+s.cast+' с · '+s.distance+' м':''):'Ранг '+r+'/'+s.ranks+'　·　'+val(r)+(max?'':' → '+val(r+1));
+ let req=['Уровень '+s.level];
+ if(s.stat)req.push(({3:'Сила',9:'Живучесть',11:'Разум'})[s.stat]+' '+stat(s)+'/'+s.minimum);
+ if(s.need)req.push(skills[s.parent].title+' '+Math.min(ranks[s.parent],s.need)+'/'+s.need);
+ if(s.points)req.push('Вложено в ветку '+Math.min(spent(s.branch),s.points)+'/'+s.points);
+ if(!points())req.push('Не хватает очков навыков.');
+ $('aside').className=ok||max?'ok':'';
+ $('aside').innerHTML=confirmChoice?'Остальные специализации будут недоступны до следующего раунда.':max?(s.mana?'Применение доступно в игре':'Максимальный ранг'):s.points&&pick>=0?'Уже выбрано · '+skills[pick].title:req.join('<br>');
+ $('#buy').disabled=!ok;
+ $('#buy').hidden=max;
+ $('#buy').textContent=confirmChoice?'Подтвердить':(s.points?'Выбрать':r?'Повысить ранг':'Изучить')+'　·　1';
+ $('#cancel').hidden=!confirmChoice;
+}
+$('main').onclick=e=>{const el=e.target.closest('[data-id]');if(el){selected=+el.dataset.id;confirmChoice=false;render();$('[data-id="'+selected+'"]').focus({preventScroll:true})}};
+$('#cancel').onclick=()=>{confirmChoice=false;render()};
+$('#buy').onclick=()=>{if(!canBuy(selected))return;if(skills[selected].points&&!confirmChoice)confirmChoice=true;else{ranks[selected]++;confirmChoice=false}render()};
+$('#reset').onclick=()=>{level=1;ranks.fill(0);selected=0;confirmChoice=false;render()};
+$('#next').onclick=()=>{level=Math.min(6,level+1);render()};
+$('#guide').onchange=render;
+render();
+</script></html>

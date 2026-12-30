@@ -20,6 +20,7 @@ namespace HeroesOfDragonland.Skills
         private readonly float[] remaining = new float[SessionSkills.Capacity];
         private readonly byte[] ranks = new byte[SessionSkills.Capacity];
         private float nextRequestTime;
+        private int latestRequest;
         private bool IsServerOwner => isActiveAndEnabled && NetworkParticipant.IsAdmitted(Object);
         public bool CanMutateSkills => IsServerOwner && NetworkMatch.AllowsGameplay(Runner);
         public bool CanRequest => isActiveAndEnabled && Object != null && Object.IsValid && HasInputAuthority
@@ -49,10 +50,11 @@ namespace HeroesOfDragonland.Skills
         private bool Request(int index, bool learn)
         {
             if (!CanRequest || index < 0 || index >= skills.NodeCount || string.IsNullOrEmpty(skills.SessionId)) return false;
-            RPC_Request(index, learn, skills.GetRank(index), skills.SessionId); return true;
+            RPC_Request(index, learn, skills.GetRank(index), skills.SessionId, unchecked(++latestRequest)); return true;
         }
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
-        private void RPC_Request(int index, bool learn, int expectedRank, NetworkString<_32> sessionId, RpcInfo info = default)
+        private void RPC_Request(int index, bool learn, int expectedRank, NetworkString<_32> sessionId,
+            int requestId, RpcInfo info = default)
         {
             if (!NetworkParticipant.OwnsRequest(Object, info.Source))
             {
@@ -78,10 +80,14 @@ namespace HeroesOfDragonland.Skills
                         : skills.TryActivate(index, sessionId.ToString(), out reason);
                 }
             }
-            RPC_Result(accepted, accepted ? (learn ? "Skill rank purchased." : "Skill activated.") : reason);
+            RPC_Result(requestId, accepted, accepted ? (learn ? "Skill rank purchased." : "Skill activated.") : reason);
         }
         [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
-        private void RPC_Result(bool accepted, string reason) => RequestResolved?.Invoke(accepted, reason);
+        private void RPC_Result(int requestId, bool accepted, string reason)
+        {
+            // A late reply after a UI timeout must not finish the next request.
+            if (requestId == latestRequest) RequestResolved?.Invoke(accepted, reason);
+        }
         public override void Render()
         {
             if (HasStateAuthority || Revision == 0 || appliedRevision == Revision) return;

@@ -50,7 +50,11 @@ namespace HeroesOfDragonland.Art.Editor
                 Passive("PotionEfficiency", "Restorative Training", "Restore 15% more health, stamina and mana from potions per rank.",
                     SkillBranch.Survival, SkillEffect.PotionEfficiency, .15f, 2, health),
                 Passive("Defense", "Resilience", "Take 6% less damage per rank.",
-                    SkillBranch.Survival, SkillEffect.Defense, .06f, 2, health, 2)
+                    SkillBranch.Survival, SkillEffect.Defense, .06f, 2, health, 2),
+                LoadSkill(SkillsFolder + "Ironwall.asset"),
+                LoadSkill(SkillsFolder + "Windrunner.asset"),
+                LoadSkill(SkillsFolder + "Arcanist.asset"),
+                LoadSkill(SkillsFolder + "Lifebloom.asset")
             };
             var tree = LoadOrCreate<SkillTreeDefinition>(SkillsFolder + "SessionSkillTree.asset");
             var data = new SerializedObject(tree);

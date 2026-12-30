@@ -31,6 +31,9 @@ namespace HeroesOfDragonland.Skills
         [SerializeField, Range(1, 10)] private int maxRank = 1;
         [SerializeField] private SkillPrerequisite[] prerequisites = Array.Empty<SkillPrerequisite>();
         [SerializeField] private string exclusiveGroup;
+        [SerializeField, Min(0)] private int requiredBranchPoints;
+        [SerializeField] private SkillEffect secondaryEffect;
+        [SerializeField, Min(0)] private float secondaryMagnitude;
         [SerializeField] private HeroesOfDragonland.Abilities.AbilityDefinition ability;
         public HeroesOfDragonland.Abilities.AbilityDefinition Ability => ability;
         [SerializeField, Min(1)] private int requiredLevel = 1;
@@ -49,6 +52,11 @@ namespace HeroesOfDragonland.Skills
         public int MaxRank => maxRank;
         public System.Collections.Generic.IReadOnlyList<SkillPrerequisite> Prerequisites => prerequisites;
         public string ExclusiveGroup => exclusiveGroup;
+        public const string SpecializationGroup = "specialization";
+        public bool IsSpecialization => exclusiveGroup == SpecializationGroup;
+        public int RequiredBranchPoints => requiredBranchPoints;
+        public SkillEffect SecondaryEffect => secondaryEffect;
+        public float SecondaryMagnitude => secondaryMagnitude;
         public int RequiredLevel => requiredLevel;
         public System.Collections.Generic.IReadOnlyList<EquipmentRequirement> Requirements => requirements;
         public int PointCost => pointCost;
@@ -65,6 +73,11 @@ namespace HeroesOfDragonland.Skills
                     || !FiniteNonnegative(cooldown) || !FiniteNonnegative(magnitude) || requirements == null) return false;
                 foreach (var requirement in requirements) if (!requirement.IsValid) return false;
                 if (effect == SkillEffect.Ability && (ability == null || !ability.IsValid)) return false;
+                if (IsSpecialization && (Kind != SkillKind.Passive || maxRank != 1 || requiredBranchPoints < 1
+                    || magnitude <= 0 || !FiniteNonnegative(secondaryMagnitude) || secondaryMagnitude <= 0
+                    || !Enum.IsDefined(typeof(SkillEffect), secondaryEffect) || secondaryEffect == effect
+                    || secondaryEffect is SkillEffect.Ability or SkillEffect.MeleeStrike or SkillEffect.Guard)) return false;
+                if (!IsSpecialization && requiredBranchPoints != 0) return false;
                 return Kind != SkillKind.Passive || (manaCost == 0 && cooldown == 0);
             }
         }

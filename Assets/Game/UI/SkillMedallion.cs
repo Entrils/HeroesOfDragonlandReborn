@@ -7,58 +7,75 @@ namespace HeroesOfDragonland.UI
 {
     internal sealed class SkillMedallion : Button
     {
-        private readonly Image emblem = ForgeIcons.Create(68);
-        private readonly Label caption = new() { pickingMode = PickingMode.Ignore };
-        private readonly VisualElement marks = new() { pickingMode = PickingMode.Ignore };
-        private SkillDefinition skill;
-        private int rank;
+        private readonly Image emblem = ForgeIcons.Create(40);
+        private readonly Label caption = new(), badge = new(), priority = new();
+        private readonly VisualElement marks = new();
+        private readonly SkillDefinition skill;
+        private int rank = -1;
 
-        internal SkillMedallion(Action clicked) : base(clicked)
+        internal SkillMedallion(SkillDefinition definition, string shape, Action clicked) : base(clicked)
         {
-            AddToClassList("forge-node");
-            HudGlass.Gloss(this);
-            HudGlass.Round(emblem, 34);
+            skill = definition;
+            name = "Skill-" + skill.name;
+            AddToClassList("talent");
+            AddToClassList(shape);
+            HudGlass.Round(emblem, 9);
+            ForgeIcons.Skill(emblem, skill);
             Add(emblem);
-            Add(caption);
-            marks.style.height = 15;
-            marks.style.width = Length.Percent(100);
-            marks.generateVisualContent += DrawRanks;
-            Add(marks);
+            var info = new VisualElement { pickingMode = PickingMode.Ignore };
+            info.AddToClassList("talent-info");
+            Add(info);
+            caption.AddToClassList("talent-title");
+            info.Add(caption);
+            if (skill.MaxRank > 1)
+            {
+                marks.AddToClassList("rank-marks");
+                marks.generateVisualContent += DrawRanks;
+                info.Add(marks);
+            }
+            badge.AddToClassList("talent-badge");
+            Add(badge);
+            priority.AddToClassList("talent-priority");
+            Add(priority);
+            marks.pickingMode = caption.pickingMode = badge.pickingMode = priority.pickingMode = PickingMode.Ignore;
         }
 
-        internal void ShowSkill(SkillDefinition definition, int current, bool selected, bool available)
+        internal void ShowSkill(int current, bool selected, bool available, int suggestion, string hint)
         {
-            if (skill != definition || rank != current)
+            if (rank != current)
             {
-                skill = definition;
                 rank = current;
-                ForgeIcons.Skill(emblem, skill);
                 marks.MarkDirtyRepaint();
             }
             caption.text = L.Tr(skill.DisplayName);
+            tooltip = caption.text + "\n" + L.Tr(skill.Description);
+            priority.text = suggestion > 0 ? "#" + suggestion : "";
+            priority.style.display = suggestion > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            badge.text = hint;
+            badge.style.display = hint.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             EnableInClassList("forge-picked", selected);
             EnableInClassList("dl-learned", rank > 0);
+            EnableInClassList("can-learn", available);
+            EnableInClassList("talent-locked", rank == 0 && !available);
             emblem.style.opacity = rank > 0 || available || selected ? 1f : .52f;
         }
 
         private void DrawRanks(MeshGenerationContext context)
         {
-            if (skill == null || skill.MaxRank <= 0) return;
             var pen = context.painter2D;
             float width = marks.contentRect.width;
-            float spacing = Mathf.Min(16, width / skill.MaxRank);
             for (int i = 0; i < skill.MaxRank; i++)
             {
-                float x = width * .5f + (i - (skill.MaxRank - 1) * .5f) * spacing;
+                float x = width * .5f + (i - (skill.MaxRank - 1) * .5f) * 14;
                 pen.BeginPath();
-                pen.MoveTo(new Vector2(x, 2));
-                pen.LineTo(new Vector2(x + 4, 7));
-                pen.LineTo(new Vector2(x, 12));
-                pen.LineTo(new Vector2(x - 4, 7));
+                pen.MoveTo(new Vector2(x, 1));
+                pen.LineTo(new Vector2(x + 4, 5));
+                pen.LineTo(new Vector2(x, 9));
+                pen.LineTo(new Vector2(x - 4, 5));
                 pen.ClosePath();
-                pen.fillColor = i < rank ? HudMetalwork.Brass : HudMetalwork.Ink;
+                pen.fillColor = i < rank ? HudGlass.Mint : HudMetalwork.Ink;
                 pen.Fill();
-                pen.strokeColor = HudMetalwork.Brass;
+                pen.strokeColor = i < rank ? HudGlass.Mint : (Color)new Color32(143, 166, 188, 255);
                 pen.lineWidth = 1;
                 pen.Stroke();
             }

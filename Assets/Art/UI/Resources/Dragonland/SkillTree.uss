@@ -1,0 +1,95 @@
+/* Attached only to the skills document. Keep rank, focus and recommendation independent. */
+#SessionSkillsWindow {
+    width: 94%;
+    max-width: 1160px;
+    height: 92%;
+    max-height: 634px;
+    padding: 8px 16px;
+    background-color: rgba(5, 14, 29, 0.81);
+    border-radius: 16px;
+}
+#SessionSkillsWindow .dl-window-header { height: 50px; padding: 0; margin-bottom: 6px; }
+#SessionSkillsWindow .dl-window-title { font-size: 22px; }
+#SessionSkillsWindow .dl-points { font-size: 16px; margin-right: 22px; }
+#BuildPresetPicker { width: 260px; margin-right: 16px; align-items: center; }
+#BuildPresetPicker .unity-base-field__label { min-width: 0; width: auto; color: #b6cadd; }
+#BuildPresetPicker .unity-base-field__input {
+    background-color: #132d47; border-color: #406482; border-radius: 6px;
+    min-height: 30px; padding: 2px 6px; color: #eff8ff;
+}
+#SkillTree { flex-shrink: 0; }
+#SkillTree .active-strip { height: 62px; margin-bottom: 10px; }
+#SkillTree .talent-column {
+    flex-grow: 1; flex-basis: 0; min-width: 0;
+    background-color: rgba(15, 33, 54, 0.8);
+    margin: 0 4px; padding: 0 6px 6px 6px;
+    border-radius: 9px; border-top-width: 2px;
+}
+#SkillTree .current-branch { background-color: #193550; }
+#SkillTree .branch-title {
+    height: 32px; font-size: 16px; -unity-font-style: bold;
+    -unity-text-align: middle-center; margin: 0;
+}
+#SkillTree .talent-roots { height: 56px; }
+#SkillTree .talent-links { height: 20px; }
+#SkillTree .talent-leaves { height: 110px; }
+#SkillTree .talent {
+    flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0;
+    flex-direction: row; align-items: center; justify-content: center;
+    background-image: none; background-color: #122a42; color: #e8f4ff;
+    border-width: 1px; border-color: #375570; border-radius: 8px;
+    padding: 3px 8px; margin: 0 4px;
+    transition-property: background-color, border-color;
+    transition-duration: 100ms;
+}
+#SkillTree .talent-info { min-width: 0; flex-grow: 1; flex-shrink: 1; align-items: center; }
+#SkillTree .talent-title {
+    width: 100%; margin: 1px 0; padding: 0 2px; white-space: normal;
+    -unity-text-align: middle-center; font-size: 14px; -unity-font-style: bold;
+}
+#SkillTree .leaf { flex-direction: column; padding: 6px 2px; }
+#SkillTree .leaf .talent-info { width: 100%; justify-content: space-between; margin-top: 3px; }
+#SkillTree .leaf .talent-title { font-size: 13px; flex-grow: 1; }
+#SkillTree .rank-marks { width: 52px; height: 11px; flex-shrink: 0; margin-top: 2px; }
+#SkillTree .talent-locked { background-color: #0e2034; color: #a4bbce; border-color: #293f57; }
+#SkillTree .can-learn { border-color: #56b5d5; background-color: #173a53; }
+#SkillTree .dl-learned { background-color: #103c40; border-color: #4fc4a8; color: #bbffe8; }
+#SkillTree .talent:hover, #SkillTree .talent:focus { background-color: #22506a; border-color: #b6edff; }
+#SkillTree .talent.forge-picked {
+    background-color: #483825; border-color: #ffce7e; border-width: 2px; color: #fff1ce;
+}
+#SkillTree .talent-badge {
+    -unity-text-align: middle-center; font-size: 12px; min-width: 23px;
+    border-radius: 5px; background-color: #081726; color: #d3e6f4;
+    margin: 0; padding: 3px; max-width: 65px; overflow: hidden; text-overflow: ellipsis;
+}
+#SkillTree .talent-priority {
+    position: absolute; top: 2px; left: 2px; margin: 0;
+    padding: 1px 4px; border-radius: 4px; background-color: #ffdb91; color: #1b2533;
+    -unity-font-style: bold; font-size: 11px;
+}
+#SkillTree .specialization-title {
+    height: 31px; margin: 0; font-size: 14px; -unity-font-style: bold;
+    color: #f5d399; -unity-text-align: middle-center; letter-spacing: 0.5px;
+}
+#SkillTree .specializations { height: 58px; }
+#SkillTree .mastery { border-left-width: 3px; }
+#SkillTree .mastery .talent-title { font-size: 15px; }
+#SkillDetails.dl-skill-card {
+    margin: 10px 4px 0 4px; padding: 10px 14px; min-height: 114px; flex-shrink: 0;
+    flex-direction: row; align-items: center; background-color: #10263d;
+}
+#SkillDetails Label { white-space: normal; margin: 1px 0; }
+#SkillDetails .skill-summary { flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 14px; }
+#SkillDetails .dl-skill-name { font-size: 17px; }
+#SkillDetails .skill-values { color: #9adeff; font-size: 14px; }
+#SkillDetails .skill-requirements {
+    width: 22%; padding: 4px 12px; border-left-width: 1px; border-left-color: #395877;
+    -unity-text-align: middle-left; font-size: 14px;
+}
+#SkillDetails .skill-actions { width: 18%; }
+#SkillDetails .skill-actions .dl-action { margin: 3px 0; min-height: 36px; white-space: normal; }
+#SkillStatus {
+    font-size: 13px; color: #bdd2e5; min-height: 25px; flex-shrink: 0;
+    white-space: normal; -unity-text-align: middle-center; margin: 0;
+}

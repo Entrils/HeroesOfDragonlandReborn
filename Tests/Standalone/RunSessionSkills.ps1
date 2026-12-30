@@ -33,7 +33,7 @@ try {
     WaitSkillLog 'host' '\[SkillsComplete\] server=True'
     WaitSkillLog 'client' '\[SkillsComplete\] server=False'
     if ($VerifyAppearance) { Write-Output "PASS: distinct cosmetic selections on both peers before and after the round reset." }
-    Write-Output "PASS: owner RPCs, server-only effects, prerequisites, Mana, cooldowns, damage, defense, passive and session reset. Logs: $skillRoot"
+    Write-Output "PASS: owner RPCs, prerequisites, Mana, cooldowns, damage, defense, specialization bonuses, exclusion and session reset. Logs: $skillRoot"
 } finally {
     foreach ($skillPeer in $skillPeers) {
         $skillPeer.Refresh()

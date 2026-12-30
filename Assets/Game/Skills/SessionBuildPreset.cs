@@ -26,7 +26,7 @@ namespace HeroesOfDragonland.Skills
             TargetRank = 1;
         }
 
-        public bool Matches(SkillDefinition skill) => skill != null && skill.Effect == effect
+        public bool Matches(SkillDefinition skill) => skill != null && !skill.IsSpecialization && skill.Effect == effect
             && (effect != SkillEffect.Ability || (skill.Ability != null && skill.Ability.Effect == ability));
     }
 

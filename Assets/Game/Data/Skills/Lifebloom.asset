@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 782dd34414473544398ceea384305e93, type: 3}
+  m_Name: Lifebloom
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Skills.SkillDefinition
+  displayName: Lifebloom
+  description: Take 5% less damage. Potions restore 15% more.
+  effect: 14
+  branch: 3
+  maxRank: 1
+  prerequisites: []
+  exclusiveGroup: specialization
+  requiredBranchPoints: 2
+  secondaryEffect: 13
+  secondaryMagnitude: 0.15
+  ability: {fileID: 0}
+  requiredLevel: 4
+  requirements: []
+  pointCost: 1
+  manaCost: 0
+  cooldown: 0
+  magnitude: 0.05

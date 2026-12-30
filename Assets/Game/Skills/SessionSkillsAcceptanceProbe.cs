@@ -24,7 +24,7 @@ namespace HeroesOfDragonland.Skills
 #if UNITY_EDITOR || DEBUG
         private bool active, complete;
         private int localStep, serverStep;
-        private const int EnduranceNode = 8, QuickStrikesNode = 10;
+        private const int EnduranceNode = 8, QuickStrikesNode = 10, IronWallNode = 17, WindrunnerNode = 18;
         private float nextAction, serverActionAt, initialStamina;
         private string initialSession;
         private readonly HashSet<NetworkObject> seeded = new(), guardsChecked = new();
@@ -239,8 +239,9 @@ namespace HeroesOfDragonland.Skills
                 case 0:
                     if (!CheckAppearance(runner, actor)) return;
                     initialSession = skills.SessionId;
-                    Check(skills.NodeCount == 17 && skills.GetDefinition(QuickStrikesNode).Branch == SkillBranch.Agility,
+                    Check(skills.NodeCount == 21 && skills.GetDefinition(QuickStrikesNode).Branch == SkillBranch.Agility,
                         "installed-tree-with-multiple-branches");
+                    Check(!skills.CanLearn(IronWallNode, out _) && skills.Specialization == null, "specialization-level-gate");
                     Check(!skills.CanLearn(QuickStrikesNode, out string prerequisite) && prerequisite.Contains("Endurance rank 2"),
                         "rank-prerequisite-blocks-purchase");
                     Check(actor.HasInputAuthority && skills.LearnedMask == 0 && skills.SkillPoints == 1, "fresh-session-owned-skill-state");
@@ -251,6 +252,8 @@ namespace HeroesOfDragonland.Skills
                     Check(network.RequestLearn(0), "owner-requests-first-skill"); localStep++; break;
                 case 1:
                     if (!skills.IsLearned(0) || skills.SkillPoints < 2) return;
+                    Check(!skills.CanLearn(IronWallNode, out _) && skills.InvestedPoints(SkillBranch.Warrior) == 1,
+                        "one-warrior-point-is-insufficient");
                     Check(!skills.TryLearn(0, "old-session", out _), "stale-session-rejected");
                     Check(network.RequestLearn(1), "owner-requests-defense"); localStep++; break;
                 case 2:
@@ -271,20 +274,31 @@ namespace HeroesOfDragonland.Skills
                     if (skills.GetRank(EnduranceNode) != 2) return;
                     if (!Mathf.Approximately(actor.GetComponent<CharacterStats>().MaxStamina, initialStamina + 24)) return;
                     Check(skills.CanLearn(QuickStrikesNode, out _), "rank-two-unlocks-node-and-stamina-replicates");
-                    Check(network.RequestActivate(0), "owner-requests-strike"); localStep++; break;
+                    Check(skills.CanLearn(IronWallNode, out _) && skills.CanLearn(WindrunnerNode, out _),
+                        "hybrid-can-choose-either-specialization");
+                    Check(network.RequestLearn(IronWallNode), "owner-chooses-iron-wall"); localStep++; break;
                 case 6:
+                    if (!skills.IsLearned(IronWallNode)) return;
+                    Check(skills.Specialization == skills.GetDefinition(IronWallNode) && skills.SkillPoints == 0
+                        && Mathf.Approximately(skills.GetBonus(SkillEffect.Poise), 14)
+                        && Mathf.Approximately(skills.CostMultiplier(SkillEffect.GuardEfficiency), .9f)
+                        && !skills.CanLearn(WindrunnerNode, out var blocked) && blocked.Contains("Iron Wall"),
+                        "specialization-bonuses-and-exclusion-replicate");
+                    Check(network.RequestActivate(0), "owner-requests-strike"); localStep++; break;
+                case 7:
                     if (skills.CooldownRemaining(0) <= 0 || actor.GetComponent<NetworkPlayerCombat>().AttackBusy
                         || actor.GetComponent<NetworkPlayerCombat>().IsBusy) return;
                     Check(actor.GetComponent<CharacterStats>().CurrentMana < actor.GetComponent<CharacterStats>().MaxMana, "mana-payment-replicated");
                     Check(!skills.CanActivate(0, out _), "cooldown-prevents-recast");
                     Check(network.RequestActivate(1), "owner-requests-guard"); localStep++; break;
-                case 7:
+                case 8:
                     if (skills.GuardRemaining <= 0) return;
                     Check(skills.CooldownRemaining(1) > 0, "defensive-effect-and-cooldown-replicated"); localStep++; break;
-                case 8:
+                case 9:
                     if (skills.SessionId == initialSession || !CheckAppearance(runner, actor)) return;
                     if (verifyAppearance) Check(sawSkins, "both avatars showed armor and weapon skin on equipped meshes");
                     Check(skills.LearnedMask == 0 && skills.SkillPoints == 1 && skills.GuardRemaining == 0
+                        && skills.Specialization == null && skills.GetBonus(SkillEffect.Poise) == 0
                         && skills.GetRank(EnduranceNode) == 0 && skills.CooldownRemaining(0) == 0
                         && skills.CooldownRemaining(1) == 0, "new-session-clears-all-skills-and-cooldowns");
                     complete = true; Debug.Log("[SkillsComplete] server=" + runner.IsServer); break;

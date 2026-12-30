@@ -176,8 +176,9 @@ namespace HeroesOfDragonland.UI
                 await Until(() => skills.Q("SessionSkillsWindow").resolvedStyle.display == DisplayStyle.Flex);
                 var options = skills.Query<SkillMedallion>().ToList()
                     .Where(node => node.style.display.value == DisplayStyle.Flex).ToList();
-                if (options.Count == 0 || options.Any(node => node.Q<Image>()?.image == null))
-                    throw new Exception("Skill branch is empty or missing artwork.");
+                if (options.Count != 21 || options.Count(node => node.ClassListContains("mastery")) != 4
+                    || options.Any(node => node.Q<Image>()?.image == null))
+                    throw new Exception("Missing skill, specialization or artwork.");
                 var inspected = options.Last();
                 Submit(inspected);
                 await Until(() => inspected.ClassListContains("forge-picked"));

@@ -43,6 +43,26 @@ namespace HeroesOfDragonland.Skills
 
         public int GetRank(int index) => index >= 0 && index < NodeCount ? ranks[index] : 0;
         public bool IsLearned(int index) => GetRank(index) > 0;
+        // Derive both from the replicated ranks. Active skills count towards their own branch.
+        public int InvestedPoints(SkillBranch branch)
+        {
+            int spent = 0;
+            for (int i = 0; i < NodeCount; i++)
+                if (ranks[i] > 0 && GetDefinition(i) is { IsSpecialization: false } node && node.Branch == branch)
+                    spent += ranks[i] * node.PointCost;
+            return spent;
+        }
+
+        public SkillDefinition Specialization
+        {
+            get
+            {
+                for (int i = 0; i < NodeCount; i++)
+                    if (ranks[i] > 0 && GetDefinition(i) is { IsSpecialization: true } node) return node;
+                return null;
+            }
+        }
+
         public float CooldownRemaining(int index) => index >= 0 && index < NodeCount ? cooldowns[index] : 0;
 
         private void Awake()
@@ -107,6 +127,8 @@ namespace HeroesOfDragonland.Skills
             var definition = GetDefinition(index);
             if (GetRank(index) >= definition.MaxRank) reason = "Maximum rank reached.";
             else if (stats.IsDead) reason = "Cannot learn while dead.";
+            else if (definition.IsSpecialization && InvestedPoints(definition.Branch) < definition.RequiredBranchPoints)
+                reason = "Invest more points in this branch.";
             else if (tree != null)
             {
                 foreach (var prerequisite in definition.Prerequisites)
@@ -214,8 +236,11 @@ namespace HeroesOfDragonland.Skills
             if (!isActiveAndEnabled) return 0;
             float total = 0;
             for (int i = 0; i < NodeCount; i++)
-                if (ranks[i] > 0 && GetDefinition(i) is { Kind: SkillKind.Passive } node && node.Effect == effect)
-                    total += node.Magnitude * ranks[i];
+                if (ranks[i] > 0 && GetDefinition(i) is { Kind: SkillKind.Passive } node)
+                {
+                    if (node.Effect == effect) total += node.Magnitude * ranks[i];
+                    if (node.IsSpecialization && node.SecondaryEffect == effect) total += node.SecondaryMagnitude;
+                }
             return total;
         }
 

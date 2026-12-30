@@ -1,5 +1,9 @@
 # Session skills
 
+The current battlefield and fortress use the [M129 tree](Milestone129.md) with 21 nodes. See the [interactive preview](M129.html) for the four branches and the specialization choice. The three-skill setup below describes the original fortress milestone. The current editor commands validate the shared tree and both prefabs.
+
+## Original fortress milestone
+
 The fortress test scene has exactly three single-rank skills. Open **Skills [K]** to learn or activate them. Attribute requirements use innate base plus session allocations, excluding equipment bonuses. Requirements are checked when learning and using a skill; the passive applies only while its requirements remain satisfied.
 
 | Skill | Kind | Requirements | Skill points | Mana | Cooldown | Effect |

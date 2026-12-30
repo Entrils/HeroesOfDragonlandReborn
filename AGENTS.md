@@ -9,6 +9,8 @@ Unity 6, URP, Photon Fusion, C#. The user directs design and playtests. Respond 
 3. For a numbered milestone, read the matching `Documentation/MilestoneNNN.md` and related checks. Use current code, assets and later decisions when older notes conflict. Keep the requested milestone number, update its documentation and tests, and record meaningful changes to this guide.
 4. Implement a small working slice, reuse existing systems and run the relevant checks. Report verified results separately from pending work.
 
+**M129** — [Session skills and specializations](Documentation/Milestone129.md). Keep the original 17 node indices and five hotkeys. Slots 17–20 share one exclusive group. Branch points include active skills and exclude the specialization. Check `Tools/CheckM129.py` and the [interactive preview](Documentation/M129.html). Use matching builds for the new skill RPCs (queue revision 5). M127 weather and M128 outworks are documented in the [track](Documentation/DevelopmentTrack125-150.md).
+
 **M126** — [Character editor improvements](Documentation/Milestone126.md), originally M131. Keep all [26 plan positions](Documentation/DevelopmentTrack125-150.md) in order. Closed alpha preparation at plan position M126 remains open.
 
 **M125** — [Procedural locomotion and foot IK](Documentation/Milestone125.md). Keep [M125–M150 plan positions](Documentation/DevelopmentTrack125-150.md) separate from implementation numbers. The requested animation work at plan position M132 shipped under M125. Solo mode remains open at its original plan position.

@@ -115,6 +115,25 @@ namespace HeroesOfDragonland.UI
 
         internal static void Skill(Image icon, SkillDefinition definition)
         {
+            if (definition.IsSpecialization)
+            {
+                if (definition.Branch == SkillBranch.Survival) Emblem(icon);
+                else Arsenal(icon, "Dragonland/WeaponArts", definition.Branch switch
+                {
+                    SkillBranch.Warrior => 1, SkillBranch.Agility => 2, _ => 6
+                }, 4, 2);
+                return;
+            }
+            if (definition.Effect == SkillEffect.AttackSpeed)
+            {
+                Arsenal(icon, "Dragonland/WeaponArts", 0, 4, 2);
+                return;
+            }
+            if (definition.Effect == SkillEffect.Stamina)
+            {
+                Arsenal(icon, "Dragonland/ForgeItems", 7, 4, 4);
+                return;
+            }
             int tile = definition.Effect switch
             {
                 SkillEffect.Ability when definition.Ability != null => definition.Ability.Effect switch
@@ -122,11 +141,11 @@ namespace HeroesOfDragonland.UI
                     AbilityEffect.FireProjectile => 0, AbilityEffect.Heal => 1, AbilityEffect.Shield => 2, _ => 15
                 },
                 SkillEffect.Health => 3, SkillEffect.MeleeTraining => 4, SkillEffect.Defense => 5,
-                SkillEffect.Poise => 6, SkillEffect.Stamina => 7, SkillEffect.Mana => 8,
+                SkillEffect.Poise => 6, SkillEffect.Mana => 8,
                 SkillEffect.SpellEfficiency => 9, SkillEffect.PotionEfficiency => 10,
                 SkillEffect.MeleeStrike => 11, SkillEffect.Guard => 12, SkillEffect.GuardEfficiency => 13,
                 SkillEffect.SpellCooldown => 14, SkillEffect.DodgeEfficiency => 7,
-                SkillEffect.AttackSpeed => 4, _ => 15
+                _ => 15
             };
             Emblem(icon, tile);
         }
