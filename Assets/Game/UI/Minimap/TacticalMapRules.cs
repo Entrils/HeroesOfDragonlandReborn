@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeroesOfDragonland.UI.Minimap
 {
     public enum MapTeam { None, A, B }
-    public enum MapMarkerKind { LocalPlayer, Ally, Fortress, King, Camp, BossCamp, Objective, RevealedEnemy }
+    public enum MapMarkerKind { LocalPlayer, Ally, Fortress, King, Camp, BossCamp, Objective, RevealedEnemy, Watchtower, Ward }
     public enum MapMarkerState { Unknown, Active, Cleared, Unavailable }
     public struct MapPoint
     {
@@ -20,6 +20,7 @@ namespace HeroesOfDragonland.UI.Minimap
         public MapTeam Team;
         public MapPoint Position;
         public float Heading;
+        public float Sight;
     }
     public static class TacticalMapRules
     {
@@ -55,7 +56,7 @@ namespace HeroesOfDragonland.UI.Minimap
         public double ObservedAt, ExpiresAt;
     }
     // Stores authorized position snapshots only. It never accepts a Transform or discovers an enemy.
-    // Authorization/targeted delivery belongs to the future gameplay reveal producer, not this UI cache.
+    // BattlefieldSight authorizes contacts. NetworkInventory sends them to the owning player.
     public sealed class EnemyRevealCache
     {
         private readonly Dictionary<string, EnemyRevealSnapshot> entries = new Dictionary<string, EnemyRevealSnapshot>();

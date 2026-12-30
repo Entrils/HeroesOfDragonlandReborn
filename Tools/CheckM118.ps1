@@ -13,7 +13,7 @@ if ($gold.Count -ne 7 -or $gold.starting -ne 100 -or $gold.tier1 -ne 50 -or $gol
     $gold.tier3 -ne 120 -or $gold.boss -ne 180 -or $gold.playerKill -ne 100 -or $gold.playerAssist -ne 40) {
     throw 'Unexpected Battlefield gold table'
 }
-if ($offers.Count -ne 118 -or $total -ne 300) { throw 'Review shop stock and catalog' }
+if ($offers.Count -ne 119 -or $total -ne 301 -or $offers['TowerScroll'] -ne 40) { throw 'Review shop stock and catalog' }
 
 foreach ($set in 'Vigil','Briar','Rime') {
     $archer = $offers[$set + 'BowCommon'] + $offers[$set + 'QuiverCommon']

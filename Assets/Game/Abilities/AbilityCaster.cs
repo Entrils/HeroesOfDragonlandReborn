@@ -195,7 +195,7 @@ namespace HeroesOfDragonland.Abilities
                         new DamageImpact(ImpactWeapon.Magic, hit.point, projectile.Direction, relic: projectile.Focus), out confirmed); }
                     finally { IsResolvingProjectile = false; }
                 }
-                else if (hit.collider.TryGetComponent<BreakableCover>(out var cover))
+                else if (hit.collider.TryGetComponent<IDamageable>(out var cover))
                 {
                     IsResolvingProjectile = true;
                     try { cover.TakeDamage(projectile.Definition.Magnitude, gameObject); }

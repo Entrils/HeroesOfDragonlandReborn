@@ -48,6 +48,8 @@ namespace HeroesOfDragonland.UI
             }
             if (item != null && item.IsArsenal)
                 return Arsenal(icon, item.ArsenalAtlas, item.IconCell, item.IconColumns);
+            if (item && item.Consumable && item.Consumable.Effect == ConsumableEffect.TowerScroll)
+                return Arsenal(icon, "Dragonland/TowerScroll", 0, 1, 1);
             if (item && item.Consumable && item.Consumable.Effect >= ConsumableEffect.Bandage)
                 return Arsenal(icon, "Dragonland/TacticalItems", (int)item.Consumable.Effect - (int)ConsumableEffect.Bandage, 7, 2);
             if (item && item.Deployable && item.Deployable.Kind != TacticalKind.Trap)

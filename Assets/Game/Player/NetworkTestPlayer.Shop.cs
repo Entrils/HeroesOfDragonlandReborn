@@ -8,6 +8,8 @@ namespace HeroesOfDragonland.Multiplayer
     {
         internal event Action<int, TradeResult> TradeResolved;
 
+        internal bool HasWatchtower => NetworkMatchPacing.MatchFor(Runner)?.TowerFor(Team) is { IsAlive: true };
+
         internal bool AtBaseShop
         {
             get
@@ -45,6 +47,9 @@ namespace HeroesOfDragonland.Multiplayer
             if (!network.CanMutateInventory || !AtBaseShop || combat.IsBusy || combat.ActionsBlocked || (dodge != null && dodge.Busy))
                 return TradeResult.Unavailable;
             if (revision != network.SnapshotRevision) return TradeResult.Stale;
+            if (slot == BaseShop.Buy && GetComponent<Inventory>().TryResolveItem(id, out var item) &&
+                item.Consumable?.Effect == Items.ConsumableEffect.TowerScroll && !HasWatchtower)
+                return TradeResult.NotForSale;
             int before = MatchGold;
             var result = BaseShop.Trade(GetComponent<Inventory>(), slot, id, before, value => MatchGold = value);
             if (result == TradeResult.Bought)

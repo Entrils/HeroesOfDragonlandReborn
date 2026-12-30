@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HeroesOfDragonland.Teams;
 using HeroesOfDragonland.Cosmetics;
 using UnityEngine;
@@ -13,6 +14,33 @@ namespace HeroesOfDragonland.Multiplayer
         private MaterialPropertyBlock properties;
         private TeamId shownTeam;
         private bool initialized;
+        private WardenAura aura;
+        private readonly List<Renderer> parts = new();
+        private readonly List<Renderer> hidden = new();
+
+        private void Update() => RestoreParts();
+        private void OnDisable() => RestoreParts();
+        private void RestoreParts()
+        {
+            foreach (var part in hidden) if (part) part.forceRenderingOff = false;
+            hidden.Clear();
+        }
+
+        private void ApplyBrush()
+        {
+            if (player.HasInputAuthority || !BattlefieldSight.InBrush(gameObject.scene, transform.position)) return;
+            var runner = player.Runner;
+            if (!runner.TryGetPlayerObject(runner.LocalPlayer, out var local) || !local || !local.IsValid ||
+                !local.TryGetComponent<NetworkTestPlayer>(out var observer) || !WatchtowerRules.Enemy(observer.Team, player.Team) ||
+                !BattlefieldSight.Hidden(local.transform, transform.position)) return;
+            GetComponentsInChildren<Renderer>(true, parts);
+            foreach (var part in parts)
+            {
+                if (part.forceRenderingOff) continue;
+                hidden.Add(part);
+                part.forceRenderingOff = true;
+            }
+        }
 
         private void Awake()
         {
@@ -23,6 +51,12 @@ namespace HeroesOfDragonland.Multiplayer
         private void LateUpdate()
         {
             if (Application.isBatchMode || player.Object == null || !player.Object.IsValid) return;
+            var match = NetworkMatchPacing.MatchFor(player.Runner);
+            bool blessed = match && match.Object && match.Object.IsValid && !player.IsSuspended &&
+                match.BlessingLeft(player.Team) > 0 && !GetComponent<NetworkCharacterStats>().Dead;
+            if (blessed && !aura) aura = gameObject.AddComponent<WardenAura>();
+            if (aura) aura.enabled = blessed;
+            ApplyBrush();
             if (label != null && label.TryGetComponent<Renderer>(out var labelRenderer))
                 labelRenderer.enabled = !(player.HasInputAuthority && Camera.main != null
                     && Camera.main.GetComponent<HeroesOfDragonland.World.BattlefieldCamera>() != null);

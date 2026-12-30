@@ -18,6 +18,8 @@ namespace HeroesOfDragonland.UI
         private NetworkInventory deployables;
         private LocalGameplayInputGate inputGate;
         private int lastLevel, contextRound = -1;
+        private int towerHealth = -1;
+        private float nextTowerAlert;
         private float kingAHealth = -1, kingBHealth = -1, kingWarningUntil, nextCampCheck, feedbackUntil;
         private bool lowStamina, feedbackWarning;
         private string contextMessage = "";
@@ -42,8 +44,11 @@ namespace HeroesOfDragonland.UI
         private void ResetContext()
         {
             view.ClearLoot();
+            lastBlessing = -1;
             readyChest = null;
             contextRound = -1;
+            towerHealth = -1;
+            nextTowerAlert = 0;
             campCompletions.Clear();
             nextCampCheck = kingWarningUntil = feedbackUntil = 0;
             priority = Notice.None;
@@ -118,6 +123,19 @@ namespace HeroesOfDragonland.UI
             {
                 nextCampCheck = now + .15f;
                 ObserveCamps(alive);
+                if (match.TowerFor(localTeam) is { } tower)
+                {
+                    if (alive && tower.Health < towerHealth)
+                    {
+                        if (!tower.IsAlive) ShowNotice(L.Tr("Your watchtower is down."), Notice.Warning, 5);
+                        else if (now >= nextTowerAlert)
+                        {
+                            ShowNotice(L.Tr("Your watchtower is under attack!"), Notice.Warning, 3);
+                            nextTowerAlert = now + 12;
+                        }
+                    }
+                    towerHealth = tower.Health;
+                }
             }
             if (!alive) deferredProgress = null;
             if (priority == Notice.ChestWarning && lootInventory != null && lootInventory.Revision != rejectedRevision)
@@ -134,6 +152,7 @@ namespace HeroesOfDragonland.UI
                 && stats.CurrentStamina / stats.MaxStamina <= (lowStamina ? .32f : .22f);
             view.SetStaminaWarning(lowStamina);
             view.SetKingWarning(playing && now < kingWarningUntil);
+            UpdateWarden(playing);
             bool showContext = alive && (inputGate == null || !inputGate.IsBlocked);
             string prompt = showContext && chest != null ? chest.Prompt : "";
             if (showContext && localPlayer != null && match.Balance != null)
@@ -145,7 +164,36 @@ namespace HeroesOfDragonland.UI
                 else if (Application.isFocused && PlayerBindings.Pressed(PlayerControl.Shop))
                     ShowNotice(L.Tr("Return to your spawn area to trade."), Notice.Hint, 2);
             }
+            if (showContext && string.IsNullOrEmpty(prompt) && BattlefieldSight.InBrush(actor.gameObject.scene, actor.transform.position))
+                prompt = L.Tr("In brush · Wards and nearby enemies can see you");
             view.SetContext(showContext && now < feedbackUntil ? contextMessage : "", prompt, feedbackWarning);
+        }
+
+        private int lastBlessing = -1;
+        private TeamId lastVictor;
+        private bool announcing, wardenAlive;
+
+        private void UpdateWarden(bool playing)
+        {
+            int seconds = playing ? Mathf.CeilToInt(match.BlessingLeft(match.WardenVictor)) : 0;
+            bool announcement = playing && match.WardenAnnouncement;
+            bool active = playing && match.WardenAlive;
+            var winner = playing ? match.WardenVictor : TeamId.Unassigned;
+            if (lastBlessing == seconds && lastVictor == winner && announcing == announcement && wardenAlive == active) return;
+            lastBlessing = seconds;
+            lastVictor = winner;
+            announcing = announcement;
+            wardenAlive = active;
+            bool hostile = winner != TeamId.Unassigned && winner != localTeam;
+            string text = announcement ? active ? L.Tr("The Stone Warden has awakened")
+                : L.Tr("Stone Warden defeated") : "";
+            if (seconds > 0)
+            {
+                if (text.Length > 0) text += "\n";
+                text += hostile ? L.Format("Enemy damage +15% · {0}s", seconds)
+                    : L.Format("Team damage +15% · {0}s", seconds);
+            }
+            view.SetWarden(text, hostile);
         }
 
         private void ObserveCamps(bool alive)

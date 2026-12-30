@@ -313,4 +313,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 846f5b1fbc0e5d0685e479a97fa27b1f, type: 2}
   - {fileID: 11400000, guid: de3b40769a17538c8ed250fb2f159582, type: 2}
   - {fileID: 11400000, guid: 50fb026e8d965caea0bb1e7f685f1abb, type: 2}
+  - {fileID: 11400000, guid: 7c8075bcca504380af5864785a9a94f0, type: 2}
   globalPotionCooldown: 0.75

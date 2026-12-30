@@ -7,6 +7,8 @@ namespace HeroesOfDragonland.AI
     {
         [SerializeField] private string displayName = "Stone Warden";
         [SerializeField] private EnemyAttackSet phaseTwoAttacks;
+        [SerializeField] private EnemyAttackSet finalAttacks;
+        public EnemyAttackSet FinalAttacks => finalAttacks;
         [SerializeField, Range(.1f, .9f)] private float phaseTwoHealth = .5f;
         [SerializeField, Min(.5f)] private float transitionDuration = 2.5f;
         [SerializeField, Min(1)] private float targetSwitchInterval = 7f;

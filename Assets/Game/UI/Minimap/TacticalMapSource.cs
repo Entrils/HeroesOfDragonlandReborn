@@ -60,6 +60,13 @@ namespace HeroesOfDragonland.UI.Minimap
             foreach (var landmark in definition.Landmarks)
                 markers.Add(new MapMarker { Id = "landmark:" + landmark.id, Label = landmark.label, Kind = landmark.kind,
                     Team = landmark.team, Position = Point(landmark.position), State = PublicState(landmark, runner, match) });
+            AddTower(match.TowerFor(TeamId.TeamA), viewer);
+            AddTower(match.TowerFor(TeamId.TeamB), viewer);
+            foreach (var ward in NetworkDeployable.Wards)
+                if (ward && ward.Scouting(runner, player.Team))
+                    markers.Add(new MapMarker { Id = "ward:" + ward.Object.Id, Kind = MapMarkerKind.Ward,
+                        Team = viewer, Position = Point(ward.WorldPosition), Label = L.Tr("Scout Totem"),
+                        State = MapMarkerState.Active, Sight = ward.Definition.EffectRadius });
             foreach (var subject in TacticalMapSubject.Active)
             {
                 if (subject == null || !subject.Valid || subject.Actor.Runner != runner || subject.Player == null) continue;
@@ -71,11 +78,25 @@ namespace HeroesOfDragonland.UI.Minimap
                 if (!TacticalMapRules.TryPlayer(viewer, subjectTeam, self, subject.Player.IsSuspended, dead,
                     () => Point(subject.transform.position), out var position)) continue;
                 markers.Add(new MapMarker { Id = "ally:" + subject.Actor.Id, Kind = self ? MapMarkerKind.LocalPlayer : MapMarkerKind.Ally,
-                    Label = self ? "You" : "Ally", Team = viewer, State = MapMarkerState.Active, Position = position, Heading = self ? Heading : 0 });
+                    Label = self ? "You" : "Ally", Team = viewer, State = MapMarkerState.Active, Position = position,
+                    Heading = self ? Heading : 0, Sight = dead ? 0 : BattlefieldRules.PlayerSight });
             }
             King(match.TeamAKingId, MapTeam.A, runner); King(match.TeamBKingId, MapTeam.B, runner);
-            if (!deadViewer) reveals.Append(markers);
+            if (!deadViewer && match.CanPlay) reveals.Append(markers);
         }
+        private void AddTower(Watchtower tower, MapTeam viewer)
+        {
+            if (!tower) return;
+            markers.Add(new MapMarker {
+                Id = tower.Team == TeamId.TeamA ? "tower:A" : "tower:B",
+                Kind = MapMarkerKind.Watchtower, Team = Team(tower.Team), Position = Point(tower.transform.position),
+                Sight = tower.IsAlive && viewer == Team(tower.Team) ? BattlefieldRules.TowerSight : 0,
+                Label = tower.IsAlive ? L.Tr("Watchtower") + "  " + tower.Health + " / " + WatchtowerRules.Durability
+                    : L.Tr("Watchtower ruins"),
+                State = tower.IsAlive ? MapMarkerState.Active : MapMarkerState.Cleared
+            });
+        }
+
         private MapMarkerState PublicState(TacticalMapDefinition.Landmark landmark, NetworkRunner runner, NetworkMatch match)
         {
             if (landmark.kind == MapMarkerKind.Fortress) return MapMarkerState.Active;

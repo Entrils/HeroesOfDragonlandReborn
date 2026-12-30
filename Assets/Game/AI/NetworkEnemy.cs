@@ -30,7 +30,8 @@ namespace HeroesOfDragonland.Multiplayer
         [Networked] public BossPhase BossPhase { get; private set; }
         [Networked] public BossPhase AttackPhase { get; private set; }
         [Networked] public float BossTransitionRemaining { get; private set; }
-        public EnemyAttackSet PresentedAttackSet => AttackPhase == HeroesOfDragonland.AI.BossPhase.PhaseTwo && Definition.Boss != null
+        public EnemyAttackSet PresentedAttackSet => AttackPhase == HeroesOfDragonland.AI.BossPhase.FinalStand && Definition.Boss != null
+            ? Definition.Boss.FinalAttacks : AttackPhase == HeroesOfDragonland.AI.BossPhase.PhaseTwo && Definition.Boss != null
             ? Definition.Boss.PhaseTwoAttacks : Definition.AttackSet;
         public float AttackWindup => PresentedAttackSet != null && PresentedAttackSet.Count > 0
             ? PresentedAttackSet.Get(AttackIndex).Windup : Definition.AttackWindup;

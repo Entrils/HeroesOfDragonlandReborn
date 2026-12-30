@@ -165,6 +165,8 @@ namespace HeroesOfDragonland.Multiplayer
             reset = bootstrap.GetComponent<NetworkRoundReset>();
             Runner.GetComponentInParent<NetworkFortressSpawner>()?.Bind(this);
             SpawnOutworks();
+            SpawnWatchtowers();
+            if (watchtowers != null) sight = new BattlefieldSight(bootstrap.gameObject.scene);
             if (IsServerOwner)
             {
                 State = MatchPhase.Boot;
@@ -206,6 +208,8 @@ namespace HeroesOfDragonland.Multiplayer
                     break;
                 case MatchPhase.Playing:
                     PlayingSeconds += Runner.DeltaTime;
+                    TickWatchtowers();
+                    sight?.Tick(this, bootstrap);
                     if (PlayingSeconds >= nextPingSample)
                     {
                         nextPingSample = PlayingSeconds + 1;
@@ -292,6 +296,9 @@ namespace HeroesOfDragonland.Multiplayer
             { PreparationError = balanceError; return; }
             PlayingSeconds = 0;
             SyncOutworks(true);
+            ResetWatchtowers();
+            sight?.Reset();
+            ResetWarden();
             nextPingSample = 0;
             rankedStartHumans = 0;
             profileRound.Begin(Guid.NewGuid().ToString("N"));
@@ -507,11 +514,15 @@ namespace HeroesOfDragonland.Multiplayer
         public override void Render()
         {
             if (!HasStateAuthority) SyncOutworks(false);
+            if (!HasStateAuthority) SyncWatchtowers();
             NotifyObservers();
         }
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
             RemoveOutworks();
+            RemoveWatchtowers();
+            sight?.Dispose();
+            sight = null;
             EndTelemetry(TelemetryEndReason.SessionClosed);
             runner.GetComponentInParent<NetworkFortressSpawner>()?.Unbind(this);
         }

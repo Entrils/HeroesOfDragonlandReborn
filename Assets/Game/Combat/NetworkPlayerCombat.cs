@@ -332,6 +332,7 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (!IsAdmitted() || !NetworkMatch.AllowsGameplay(Runner) || stats.IsDead || source == null || source == gameObject) return false;
             if (source.TryGetComponent<NetworkDeployable>(out var trap)) return trap.AllowsTrapDamage(Runner, gameObject);
+            if (source.TryGetComponent<Watchtower>(out var tower)) return tower.AllowsArrowHit(player);
             var magic = source.GetComponent<HeroesOfDragonland.Abilities.NetworkAbilities>();
             if (magic != null && magic.AllowsProjectileDamage(Runner))
                 return TeamIdentity.AreEnemies(TeamIdentity.Find(source), GetComponent<TeamIdentity>());

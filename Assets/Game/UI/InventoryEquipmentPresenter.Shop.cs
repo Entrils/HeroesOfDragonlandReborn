@@ -13,7 +13,7 @@ namespace HeroesOfDragonland.UI
         private readonly List<ItemDefinition> stock = new();
         private NetworkTestPlayer shopper;
         private ItemDefinition offer;
-        private bool shopping, stockDirty, tradeWaiting, shopAvailable;
+        private bool shopping, stockDirty, tradeWaiting, shopAvailable, towerAvailable;
         private int shopBalance, tradeRequest;
         private float confirmSaleUntil, tradeSentAt;
 
@@ -39,6 +39,15 @@ namespace HeroesOfDragonland.UI
             if (!shopping) return;
             if (!available) { Close(); return; }
             if (shopBalance != shopper.MatchGold) dirty = true;
+            if (towerAvailable != shopper.HasWatchtower)
+            {
+                if (offer?.Consumable?.Effect == ConsumableEffect.TowerScroll)
+                {
+                    ClearSelection();
+                    feedback = L.Tr("Your watchtower is down.");
+                }
+                stockDirty = dirty = true;
+            }
             if (confirmSaleUntil > 0 && Time.unscaledTime >= confirmSaleUntil)
             { confirmSaleUntil = 0; dirty = true; }
         }
@@ -95,11 +104,13 @@ namespace HeroesOfDragonland.UI
             if (stockDirty)
             {
                 stockDirty = false;
+                towerAvailable = shopper.HasWatchtower;
                 stock.Clear();
                 int group = view.ShopGroup;
                 string query = view.StockQuery;
                 foreach (var entry in inventory.Catalog.Items)
-                    if (BaseShop.Stocks(entry) && (group == 0 || Group(entry) == group)
+                    if (BaseShop.Stocks(entry) && (towerAvailable || entry.Consumable?.Effect != ConsumableEffect.TowerScroll)
+                        && (group == 0 || Group(entry) == group)
                         && (query.Length == 0 || RelicText.Name(entry).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0))
                         stock.Add(entry);
                 stock.Sort((a, b) =>

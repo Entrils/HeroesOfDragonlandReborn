@@ -11,7 +11,7 @@ namespace HeroesOfDragonland.Multiplayer
     public sealed partial class NetworkInventory
     {
         // NetworkInventory replicates only to the owner, including these HUD timers.
-        private const int EffectCount = (int)ConsumableEffect.Regeneration + 1;
+        private const int EffectCount = (int)ConsumableEffect.TowerScroll + 1;
         [Networked, Capacity(EffectCount)] private NetworkArray<TickTimer> PotionCooldowns => default;
         [Networked] private TickTimer GlobalPotionCooldown { get; set; }
         private TickTimer defensePotion, damagePotion;
@@ -33,7 +33,9 @@ namespace HeroesOfDragonland.Multiplayer
 
         internal float IncomingPotionMultiplier => PotionActive(defensePotion) ? 1f - defenseAmount : 1f;
         internal float OutgoingPotionMultiplier => 1f + (PotionActive(damagePotion) ? damageAmount : 0f)
-            + (PotionActive(banner) ? .12f : 0f);
+            + (PotionActive(banner) ? .12f : 0f)
+            + (CanMutateInventory && NetworkMatchPacing.MatchFor(Runner)?.BlessingLeft(GetComponent<NetworkTestPlayer>().Team) > 0
+                ? BattlefieldRules.BlessingDamage : 0);
 
         private bool PotionActive(TickTimer timer)
             => Object != null && Object.IsValid && Runner.IsServer && HasStateAuthority
@@ -108,8 +110,10 @@ namespace HeroesOfDragonland.Multiplayer
             if (!CanMutateInventory || !stats.CanMutate || usingConsumable || expectedRevision != SnapshotRevision
                 || !ValidInventoryIndex(index)) return false;
             if (!inventory.TryResolveItem(inventory.GetSlot(index).ItemId, out var item)
-                || item.Category != ItemCategory.Consumable || item.Consumable is not { IsValid: true } potion
-                || !GlobalPotionCooldown.ExpiredOrNotRunning(Runner)
+                || item.Category != ItemCategory.Consumable || item.Consumable is not { IsValid: true } potion) return false;
+            if (potion.Effect == ConsumableEffect.TowerScroll)
+                return UseTowerScroll(index, item, potion);
+            if (!GlobalPotionCooldown.ExpiredOrNotRunning(Runner)
                 || !PotionCooldowns[(int)potion.Effect].ExpiredOrNotRunning(Runner)) return false;
 
             bool canApply = potion.Effect switch
@@ -127,6 +131,40 @@ namespace HeroesOfDragonland.Multiplayer
             try
             {
                 if (!inventory.TryConsumeAt(index, () => ApplyPotion(potion))) return false;
+                NetworkMatch.TrackFrequency(this, TelemetryFrequency.ConsumableUsed, item.Id);
+                return true;
+            }
+            finally { usingConsumable = false; }
+        }
+
+        private bool UseTowerScroll(int index, ItemDefinition item, ConsumableDefinition scroll)
+        {
+            var player = GetComponent<NetworkTestPlayer>();
+            var match = NetworkMatchPacing.MatchFor(Runner);
+            if (!player || !match || !match.IsServerOwner || !match.CanPlay) return false;
+            var tower = match.TowerFor(player.Team);
+            int effect = (int)scroll.Effect;
+            string reason = !tower || !tower.IsAlive ? UI.L.Source("Your watchtower is down.")
+                : !PotionCooldowns[effect].ExpiredOrNotRunning(Runner) ? UI.L.Source("Item is on cooldown.")
+                : !player.CanTravelTo(tower) ? UI.L.Source("Finish your action and stand on solid ground.")
+                : null;
+            Vector3 destination = default;
+            if (reason == null && !tower.TryLanding(out destination))
+                reason = UI.L.Source("No free space at the watchtower.");
+            if (reason != null)
+            {
+                if (Object.InputAuthority != PlayerRef.None) RPC_DeployableResult(Object.InputAuthority, false, reason);
+                return false;
+            }
+            usingConsumable = true;
+            try
+            {
+                if (!inventory.TryConsumeAt(index, () =>
+                    {
+                        player.TravelToTower(destination);
+                        PotionCooldowns.Set(effect, PotionTimer(scroll.Cooldown));
+                    })) return false;
+                match.RPC_TowerArrival(match.RoundNumber, player.Team, destination);
                 NetworkMatch.TrackFrequency(this, TelemetryFrequency.ConsumableUsed, item.Id);
                 return true;
             }

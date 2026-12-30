@@ -24,6 +24,8 @@ namespace HeroesOfDragonland.Multiplayer
         internal float RemainingFor(ItemDefinition item)
         {
             if (!CanRequest || !item) return 0;
+            if (item.Consumable is { Effect: ConsumableEffect.TowerScroll })
+                return PotionCooldowns[(int)ConsumableEffect.TowerScroll].RemainingTime(Runner) ?? 0;
             if (item.Consumable is { } potion)
                 return Mathf.Max(GlobalPotionCooldown.RemainingTime(Runner) ?? 0,
                     PotionCooldowns[(int)potion.Effect].RemainingTime(Runner) ?? 0);
@@ -47,10 +49,11 @@ namespace HeroesOfDragonland.Multiplayer
             if (!CanMutateInventory || !match || !match.CanPlay || !HasStateAuthority
                 || !TeamIdentity.AreEnemies(TeamIdentity.Find(gameObject), TeamIdentity.Find(enemy.gameObject))) return;
             RPC_ScoutContact(match.RoundNumber, GetComponent<NetworkTestPlayer>().Team, enemy.Id,
-                enemy.transform.position, Runner.Tick.Raw + Mathf.CeilToInt(1.25f / Runner.DeltaTime));
+                enemy.transform.position, Runner.Tick.Raw + Mathf.CeilToInt(
+                    (match.TowerFor(GetComponent<NetworkTestPlayer>().Team) ? BattlefieldRules.ContactSeconds : 1.25f) / Runner.DeltaTime));
         }
 
-        [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
+        [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority, Channel = RpcChannel.Unreliable)]
         private void RPC_ScoutContact(int round, TeamId team, NetworkId enemy, Vector3 point, int expires)
         {
             var match = NetworkMatchPacing.MatchFor(Runner);

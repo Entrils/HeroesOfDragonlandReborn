@@ -11,6 +11,7 @@ namespace HeroesOfDragonland.UI
     {
         private VisualElement bossPanel;
         private Label bossName, bossStatus, bossMove;
+        private Label warden;
         private HudMeter bossHealth;
         private bool locked, bossIsTarget;
         public bool HasBoss => bossPanel != null && bossPanel.style.display.value != DisplayStyle.None;
@@ -180,6 +181,10 @@ namespace HeroesOfDragonland.UI
             secondaryObjectives.style.color = new Color(.8f, .82f, .77f);
             secondaryObjectives.style.display = DisplayStyle.None;
             kingWarning = Label(match, "");
+            warden = Label(match, "");
+            warden.name = "WardenAnnouncement";
+            warden.style.fontSize = 13;
+            warden.style.display = DisplayStyle.None;
             pacing = Label(details, "");
             pacing.name = "MatchPacing";
             controlHints = Label(details, "");
@@ -541,6 +546,8 @@ namespace HeroesOfDragonland.UI
         internal void SetObjectives(bool visible) => secondaryObjectives.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         internal void SetStaminaWarning(bool active) => SetHint(staminaWarning, active ? "Low stamina" : "", new Color(1, .77f, .34f));
         internal void SetKingWarning(bool active) => SetHint(kingWarning, active ? "Your King is under attack" : "", new Color(1, .42f, .32f));
+        internal void SetWarden(string text, bool hostile)
+            => SetHint(warden, text, hostile ? new Color(1, .48f, .32f) : HudMetalwork.Brass);
         internal void SetContext(string message, string interaction, bool warning)
         {
             SetHint(feedback, message, warning ? new Color(1, .77f, .34f) : new Color(.91f, 1, .93f));

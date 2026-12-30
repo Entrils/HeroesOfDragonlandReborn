@@ -30,6 +30,11 @@ namespace HeroesOfDragonland.World.Editor
             Check(camp.Enemies.Count == 1 && camp.ExperienceReward == 300, "single high value boss");
             var prefab = camp.Enemies[0].Prefab.gameObject; var definition = prefab.GetComponent<EnemyBrain>().Definition;
             Check(definition.Boss != null && definition.AttackSet.Count == 3 && definition.Boss.PhaseTwoAttacks.Count == 4, "two complete attack sets");
+            Check(definition.Boss.FinalAttacks is { Count: 3 }, "last stand pattern");
+            var ring = definition.Boss.FinalAttacks.Get(0);
+            Check(!ring.Contains(Vector3.zero, Vector3.forward, Vector3.right * 2) &&
+                ring.Contains(Vector3.zero, Vector3.forward, Vector3.right * 4) &&
+                !ring.Contains(Vector3.zero, Vector3.forward, Vector3.right * 9), "safe center and outer boundary");
             Check(definition.Stats.MaxHealth == 1800 && definition.Stats.Poise == 250, "2-4 player HP and poise budget");
             Check(prefab.GetComponent<BossEncounter>() != null && prefab.GetComponent<BossTelegraphPresentation>() != null, "boss components");
             Check(prefab.GetComponent<NetworkFortressGuard>() == null && (TeamIdentity.Find(prefab) == null || !TeamIdentity.Find(prefab).HasTeam), "neutral identity");
@@ -84,6 +89,16 @@ namespace HeroesOfDragonland.World.Editor
                 sa.ResetToFull(); sb.ResetToFull(); a.GetComponent<CombatDefense>().Tick(10); b.GetComponent<CombatDefense>().Tick(10);
                 Check(attack.TryStart(ta), "evasion fixture"); a.transform.position += Vector3.forward * 9; Physics.SyncTransforms(); attack.Tick(5);
                 Near(sa.CurrentHealth, 100, "moving out avoids damage");
+                stats.ApplyDamage(450);
+                a.transform.position = origin + Vector3.forward * 2; Physics.SyncTransforms();
+                brain.Tick(.1f);
+                Check(boss.Phase == BossPhase.FinalStand, "last stand at quarter health");
+                if (!attack.IsBusy) Check(attack.TryStart(ta), "start fault ring");
+                Check(attack.ActiveSet == definition.Boss.FinalAttacks && attack.AttackIndex == 0, "ring comes first");
+                attack.Tick(ring.Windup + .01f);
+                Near(sa.CurrentHealth, 100, "inside the ring");
+                Near(sb.CurrentHealth, 100 - ring.Damage, "outside the safe center");
+                sa.ResetToFull(); sb.ResetToFull(); attack.Tick(5);
                 a.transform.position = origin + Vector3.forward * 3; Physics.SyncTransforms();
                 var defense = actor.GetComponent<CombatDefense>(); defense.ApplyPoiseDamage(100);
                 Check(!defense.IsStaggered, "resists ordinary stagger"); defense.ApplyPoiseDamage(160); Check(defense.IsStaggered, "coordinated poise break possible"); defense.Tick(3);

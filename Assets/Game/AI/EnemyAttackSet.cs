@@ -11,12 +11,14 @@ namespace HeroesOfDragonland.AI
         {
             [SerializeField] private string displayName;
             [SerializeField, Min(.1f)] private float radius;
+            [SerializeField, Min(0)] private float innerRadius;
             [SerializeField, Range(1, 360)] private float angle;
             [SerializeField, Min(.1f)] private float windup;
             [SerializeField, Min(.1f)] private float recovery;
             [SerializeField, Min(0)] private float damage;
             public string DisplayName => displayName;
             public float Radius => Mathf.Max(.1f, radius);
+            public float InnerRadius => Mathf.Clamp(innerRadius, 0, Radius - .1f);
             public float Angle => Mathf.Clamp(angle, 1, 360);
             public float Windup => Mathf.Max(.1f, windup);
             public float Recovery => Mathf.Max(.1f, recovery);
@@ -27,7 +29,7 @@ namespace HeroesOfDragonland.AI
                 var delta = point - origin;
                 if (Mathf.Abs(delta.y) > 3) return false;
                 delta.y = 0; forward.y = 0;
-                return delta.sqrMagnitude <= Radius * Radius
+                return Multiplayer.BattlefieldRules.InBand(delta.sqrMagnitude, InnerRadius, Radius)
                     && (Angle >= 359 || delta.sqrMagnitude < .001f || Vector3.Angle(forward, delta) <= Angle * .5f);
             }
         }

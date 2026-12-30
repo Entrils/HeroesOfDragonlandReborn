@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Stone Warden
   phaseTwoAttacks: {fileID: 11400000, guid: b8a87db40b09052438d970bcd0453598, type: 2}
   phaseTwoHealth: 0.5
+  finalAttacks: {fileID: 11400000, guid: f5bf7d23d8a1614982d0b0e8036ae3fb, type: 2}
   transitionDuration: 2.5
   targetSwitchInterval: 7
   enragedSpeedMultiplier: 1.25

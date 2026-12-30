@@ -36,6 +36,7 @@ namespace HeroesOfDragonland.UI.Minimap
             map.style.position = Position.Relative; map.style.overflow = Overflow.Hidden; map.style.backgroundColor = new Color(.065f, .06f, .055f);
             background = new VisualElement(); Fill(background); map.Add(background);
             chart = Resources.Load<Texture2D>("Dragonland/BorderwoodChart");
+            CreateFog();
             symbols = new VisualElement(); Fill(symbols);
             symbols.generateVisualContent += TacticalMapInk.Frame;
             symbols.generateVisualContent += DrawMarkers;
@@ -91,6 +92,7 @@ namespace HeroesOfDragonland.UI.Minimap
                         definition.Size.x, definition.Size.y, out var u, out var v))
                         plotted.Add((marker, new Vector2((float)u, (float)v)));
                 }
+                UpdateFog(definition);
                 symbols.MarkDirtyRepaint();
                 VisibleMarkerCount = plotted.Count;
                 compass.text = "N ↑    ·    " + TacticalMapRules.Compass(source.Heading) + " " + Mathf.RoundToInt(source.Heading) + "°";
@@ -134,20 +136,30 @@ namespace HeroesOfDragonland.UI.Minimap
         }
         private void DrawWorldIcons()
         {
-            int count = 0; var camera = showWorldObjectiveIcons ? Camera.main : null;
+            int count = 0; var camera = Camera.main;
             if (camera != null) foreach (var marker in source.Markers)
             {
-                if (marker.Kind == MapMarkerKind.LocalPlayer || marker.Kind == MapMarkerKind.Ally || marker.Kind == MapMarkerKind.RevealedEnemy) continue;
+                if (marker.Kind is MapMarkerKind.LocalPlayer or MapMarkerKind.Ally or MapMarkerKind.RevealedEnemy or MapMarkerKind.Ward) continue;
+                bool tower = marker.Kind == MapMarkerKind.Watchtower;
+                if (!tower && !showWorldObjectiveIcons) continue;
                 var point = new Vector3((float)marker.Position.X, (float)marker.Position.Y + 3, (float)marker.Position.Z);
+                if (tower)
+                {
+                    if (source.PingViewer == null || (source.PingViewer.transform.position - point).sqrMagnitude > 22 * 22) continue;
+                    point.y = marker.State == MapMarkerState.Active ? 4.65f : 1.15f;
+                }
                 var screen = camera.WorldToViewportPoint(point);
                 if (screen.z <= 0 || screen.x < 0 || screen.x > 1 || screen.y < 0 || screen.y > 1) continue;
-                var icon = Icon(worldIcons, worldLayer, count++); icon.text = Glyph(marker); icon.style.color = TeamColor(marker.Team);
+                var icon = Icon(worldIcons, worldLayer, count++);
+                icon.text = tower ? marker.Label : Glyph(marker);
+                icon.style.color = tower && marker.State == MapMarkerState.Cleared ? Color.gray : TeamColor(marker.Team);
                 icon.style.left = Length.Percent(screen.x * 100); icon.style.top = Length.Percent((1 - screen.y) * 100); icon.style.display = DisplayStyle.Flex;
             }
             for (int i = count; i < worldIcons.Count; i++) worldIcons[i].style.display = DisplayStyle.None;
         }
         private void OnDisable()
         {
+            if (fog) Destroy(fog);
             root?.UnregisterCallback<GeometryChangedEvent>(GeometryChanged);
             root?.Clear(); plotted.Clear(); worldIcons.Clear(); mapPings.Clear(); worldPings.Clear(); revision = -1; VisibleMarkerCount = 0;
         }

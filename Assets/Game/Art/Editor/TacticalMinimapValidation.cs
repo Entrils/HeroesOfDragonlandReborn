@@ -32,6 +32,9 @@ namespace HeroesOfDragonland.Art.Editor
                 var local = source.Markers.Single(m => m.Kind == MapMarkerKind.LocalPlayer);
                 Check(source.Markers.Count(m => m.Kind == MapMarkerKind.King) == 2, "Both published Kings must be available");
                 Check(source.Markers.Count(m => m.Kind == MapMarkerKind.Fortress) == 2, "Both public fortresses required");
+                Check(source.Markers.Count(m => m.Kind == MapMarkerKind.Watchtower && m.Team == MapTeam.A) == 1 &&
+                    source.Markers.Count(m => m.Kind == MapMarkerKind.Watchtower && m.Team == MapTeam.B) == 1,
+                    "One public watchtower per team, including ruins");
                 Check(source.Markers.Any(m => m.Kind == MapMarkerKind.Camp) && source.Markers.Any(m => m.Kind == MapMarkerKind.BossCamp), "Public camps/boss camp missing");
                 foreach (var subject in TacticalMapSubject.Active)
                 {
@@ -39,7 +42,8 @@ namespace HeroesOfDragonland.Art.Editor
                     if (TacticalMapSource.Team(subject.Player.Team) != local.Team)
                         Check(!source.Markers.Any(m => m.Id == "ally:" + subject.Actor.Id), "Enemy actor entered normal player markers");
                 }
-                Check(!source.Markers.Any(m => m.Kind == MapMarkerKind.RevealedEnemy), "Baseline M62 must not produce enemy reveals automatically");
+                Check(source.Markers.Where(m => m.Kind == MapMarkerKind.RevealedEnemy).All(m => m.Id.StartsWith("reveal:scout:")),
+                    "Only recipient-scoped sight contacts may enter the map");
                 var panel = view.GetComponent<UIDocument>().rootVisualElement.Q("TacticalMinimap");
                 Check(panel != null && panel.pickingMode == PickingMode.Ignore && view.VisibleMarkerCount > 0, "Passive map UI did not render markers");
                 Check(view.GetComponentsInChildren<Camera>(true).Length == 0, "Minimap must not render scene actors through a camera");

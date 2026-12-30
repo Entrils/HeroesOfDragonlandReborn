@@ -62,7 +62,11 @@ namespace HeroesOfDragonland.World.Editor
             });
             var encounter = AssetDatabase.LoadAssetAtPath<BossEncounterDefinition>(Folder + "/StoneWardenEncounter.asset");
             if (encounter == null) { encounter = ScriptableObject.CreateInstance<BossEncounterDefinition>(); AssetDatabase.CreateAsset(encounter, Folder + "/StoneWardenEncounter.asset"); }
-            Edit(encounter, data => data.FindProperty("phaseTwoAttacks").objectReferenceValue = phaseTwo);
+            Edit(encounter, data => {
+                data.FindProperty("phaseTwoAttacks").objectReferenceValue = phaseTwo;
+                data.FindProperty("finalAttacks").objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<EnemyAttackSet>(Folder + "/WardenFinalAttacks.asset");
+            });
             var stats = AssetDatabase.LoadAssetAtPath<CharacterStatsConfig>(Folder + "/BossKnightStats.asset");
             if (stats == null)
             {

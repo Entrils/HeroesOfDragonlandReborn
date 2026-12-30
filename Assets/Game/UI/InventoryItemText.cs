@@ -30,6 +30,8 @@ namespace HeroesOfDragonland.UI
                 if (text.Length != 0) text.AppendLine();
             }
             text.AppendLine(Translate("Quantity") + ": " + quantity).AppendLine(Translate(item.Description));
+            if (item.Deployable && item.Deployable.Kind == TacticalKind.ScoutTotem)
+                text.AppendLine(Translate(L.Source("Reveals enemies in brush. Walls and smoke block sight.")));
             var art = WeaponArts.Describe(item);
             if (localized && art.Art != WeaponArt.None)
                 text.AppendLine(WeaponArtText.Description(art));
@@ -75,7 +77,10 @@ namespace HeroesOfDragonland.UI
                         .AppendLine(modifier.Operation == StatModifierOperation.AdditivePercent ? "%" : "");
                 }
             }
-            if (item.Category == ItemCategory.Consumable) text.AppendLine().AppendLine(Format("Select a slot with {0} or {1} and assign with {2}.",
+            if (item.Consumable?.Effect == ConsumableEffect.TowerScroll)
+                text.AppendLine().AppendLine(Format(L.Source("Assign with {0}. Close the bag and press {1} to teleport."),
+                    PlayerBindings.Hint(PlayerControl.AssignSlot), PlayerBindings.Hint(PlayerControl.UseSlot)));
+            else if (item.Category == ItemCategory.Consumable) text.AppendLine().AppendLine(Format("Select a slot with {0} or {1} and assign with {2}.",
                 PlayerBindings.Hint(PlayerControl.PreviousSlot), PlayerBindings.Hint(PlayerControl.NextSlot), PlayerBindings.Hint(PlayerControl.AssignSlot)));
             if (item.Category == ItemCategory.Deployable)
                 text.AppendLine().AppendLine(Format("Assign with {0}. Close the bag, aim at nearby ground and press {1}.", PlayerBindings.Hint(PlayerControl.AssignSlot), PlayerBindings.Hint(PlayerControl.UseSlot)));

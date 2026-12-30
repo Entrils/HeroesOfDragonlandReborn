@@ -16,6 +16,7 @@ namespace HeroesOfDragonland.Multiplayer
         private BoxCollider solid;
         private NavMeshObstacle obstacle;
         private Mesh intact;
+        private StructureDamageView wear;
         private NetworkMatch match;
         private GameAudioService audioService;
         private byte damage;
@@ -39,6 +40,7 @@ namespace HeroesOfDragonland.Multiplayer
             filter = GetComponent<MeshFilter>();
             intact = filter.sharedMesh;
             solid = GetComponent<BoxCollider>();
+            wear = StructureDamageView.Attach(this, audio, null, solid.size);
             obstacle = GetComponent<NavMeshObstacle>();
             enabled = false; // Update only runs during a short burst of local fragments.
         }
@@ -53,9 +55,10 @@ namespace HeroesOfDragonland.Multiplayer
             damage = value;
             solid.enabled = obstacle.enabled = IsAlive;
             filter.sharedMesh = !IsAlive ? rubble : damage * 2 >= durability ? chipped : intact;
+            wear?.Apply((float)Remaining / durability, feedback && struck);
             enabled = false;
             if (!struck || !feedback || Application.isBatchMode) return;
-            if (audioService != null) audioService.Play(IsAlive ? AudioCue.Hit : AudioCue.Chest,
+            if (audioService != null && IsAlive) audioService.Play(AudioCue.Hit,
                 transform.position + solid.center, this);
             fragments = new RenderParams(GetComponent<MeshRenderer>().sharedMaterial)
             {

@@ -19,6 +19,34 @@ namespace HeroesOfDragonland.Multiplayer
         private bool detonated;
         private CharacterStats barricade;
         private static readonly HashSet<NetworkDeployable> smoke = new();
+        private static readonly HashSet<NetworkDeployable> wards = new();
+        internal static IEnumerable<NetworkDeployable> Wards => wards;
+
+        internal bool Scouting(NetworkRunner runner, TeamId team)
+            => Object && Object.IsValid && Runner == runner && Team == team && Expiry.IsRunning &&
+                !Expiry.Expired(Runner) && ArmTimer.ExpiredOrNotRunning(Runner);
+
+        internal static bool Watches(Transform observer, Vector3 point)
+        {
+            if (wards.Count == 0 || !observer.TryGetComponent<TeamIdentity>(out var identity)) return false;
+            var runner = observer.TryGetComponent<NetworkObject>(out var actor) && actor.IsValid
+                ? actor.Runner : observer.GetComponent<Watchtower>()?.OwnerRunner;
+            return runner && Watches(runner, identity.Team, point);
+        }
+
+        internal static bool Watches(NetworkRunner runner, TeamId team, Vector3 point)
+        {
+            foreach (var ward in wards)
+            {
+                if (!ward || !ward.Scouting(runner, team)) continue;
+                var delta = point - ward.WorldPosition;
+                if (!BattlefieldRules.Inside(delta.x, delta.z, ward.Definition.EffectRadius)
+                    || Obscured(ward.transform, point)) continue;
+                if (!ward.gameObject.scene.GetPhysicsScene().LinecastToActor(ward.WorldPosition + Vector3.up * 1.55f,
+                    point, ward.transform, ignorePlayers: true)) return true;
+            }
+            return false;
+        }
         private readonly HashSet<NetworkEnemy> affected = new();
         private Collider[] nearby;
 
@@ -39,6 +67,7 @@ namespace HeroesOfDragonland.Multiplayer
             nextPulse = TickTimer.None;
             detonated = false;
             if (Kind == TacticalKind.SmokeBomb) smoke.Add(this);
+            if (Kind == TacticalKind.ScoutTotem) wards.Add(this);
             if (Kind == TacticalKind.Barricade)
             {
                 var facing = Vector3.ProjectOnPlane(WorldPosition - Origin, Vector3.up);
@@ -72,11 +101,15 @@ namespace HeroesOfDragonland.Multiplayer
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
             smoke.Remove(this);
+            wards.Remove(this);
             if (zone) Destroy(zone);
             active = resolving = false;
         }
 
         internal static bool BlocksSight(Transform viewer, Vector3 target)
+            => Obscured(viewer, target) || BattlefieldSight.Hidden(viewer, target);
+
+        private static bool Obscured(Transform viewer, Vector3 target)
         {
             if (viewer.TryGetComponent<NetworkInventory>(out var bag) && bag.BlindSeconds > 0) return true;
             foreach (var cloud in smoke)
@@ -99,6 +132,7 @@ namespace HeroesOfDragonland.Multiplayer
                 return;
             }
             if (Kind == TacticalKind.SmokeBomb || detonated || !nextPulse.ExpiredOrNotRunning(Runner)) return;
+            if (Kind == TacticalKind.ScoutTotem && NetworkMatchPacing.MatchFor(Runner)?.TowerFor(Team) != null) return;
             var bootstrap = Runner.GetComponentInParent<MultiplayerBootstrap>();
             if (!bootstrap) return;
             nextPulse = TickTimer.CreateFromTicks(Runner, Mathf.RoundToInt(1 / Runner.DeltaTime));

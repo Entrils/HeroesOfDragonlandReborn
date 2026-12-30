@@ -212,7 +212,7 @@ namespace HeroesOfDragonland.UI
                 progress.style.width = Length.Percent(value);
                 percent.text = L.Tr("Loading...") + "  " + value + "%";
             }
-            int index = (state.generation + (int)(Math.Max(0, QueueRoster.LoadSeconds - left) / 6)) % 4;
+            int index = (state.generation + (int)(Math.Max(0, QueueRoster.LoadSeconds - left) / 6)) % 5;
             if (index != lastTip)
             {
                 lastTip = index;
@@ -221,6 +221,7 @@ namespace HeroesOfDragonland.UI
                     0 => L.Tr("Attack the enemy gate to open a path to its King."),
                     1 => L.Tr("Defeat the camp guard. Camps award XP and leave loot."),
                     2 => L.Format("Approach the chest and press {0} to claim its loot.", PlayerBindings.Hint(PlayerControl.Interact)),
+                    3 => L.Tr("Buy a Watchtower Scroll at your base. Destroy the enemy tower to cut off their shortcut."),
                     _ => L.Format("Press {0} at your base to buy equipment.", PlayerBindings.Hint(PlayerControl.Shop))
                 };
             }

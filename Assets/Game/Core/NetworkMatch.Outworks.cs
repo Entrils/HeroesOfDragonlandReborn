@@ -14,6 +14,7 @@ namespace HeroesOfDragonland.Multiplayer
         [Networked, Capacity(CoverCapacity)] private NetworkArray<byte> CoverDamage => default;
         private BreakableCover[] cover;
         private GameObject outworks;
+        internal Material Masonry => outworks ? outworks.GetComponentInChildren<MeshRenderer>()?.sharedMaterial : null;
 
         private void SpawnOutworks()
         {
@@ -41,6 +42,8 @@ namespace HeroesOfDragonland.Multiplayer
             if (!combat.AllowsMeleeDamage(Runner) && !combat.AllowsArrowDamage(Runner) &&
                 source.GetComponent<NetworkAbilities>()?.AllowsProjectileDamage(Runner) != true) return 0;
             int previous = CoverDamage[piece.Slot];
+            if (source.TryGetComponent<NetworkTestPlayer>(out var player) && BlessingLeft(player.Team) > 0)
+                amount *= 1 + BattlefieldRules.BlessingDamage;
             byte value = (byte)Mathf.Min(piece.Durability, previous + Mathf.CeilToInt(Mathf.Min(amount, piece.Durability)));
             CoverDamage.Set(piece.Slot, value);
             piece.Apply(value, Runner.IsForward);

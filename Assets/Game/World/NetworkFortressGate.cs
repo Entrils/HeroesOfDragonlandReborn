@@ -1,5 +1,6 @@
 using Fusion;
 using HeroesOfDragonland.Abilities;
+using HeroesOfDragonland.Audio;
 using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.Stats;
 using HeroesOfDragonland.Teams;
@@ -16,6 +17,8 @@ namespace HeroesOfDragonland.Multiplayer
         [Networked] public int DestructionCount { get; private set; }
         private FortressGate gate;
         private CharacterStats stats;
+        private StructureDamageView wear;
+        private NetworkCharacterStats replicated;
         public TeamId Team => gate.Team;
         public bool CanMutateGate => isActiveAndEnabled && Object != null && Object.IsValid && Runner.IsServer
             && HasStateAuthority && Object.InputAuthority == PlayerRef.None && NetworkMatch.AllowsGameplay(Runner)
@@ -27,6 +30,11 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (HasStateAuthority && Runner.IsServer) stats.Died += OnDeath;
             else if (IsOpen) gate.ApplyOpen(true);
+            var boot = Runner.GetComponentInParent<MultiplayerBootstrap>();
+            replicated = GetComponent<NetworkCharacterStats>();
+            wear = StructureDamageView.Attach(this, boot ? boot.GetComponent<GameAudioService>() : null,
+                NetworkMatchPacing.MatchFor(Runner)?.Masonry, GetComponent<BoxCollider>().size);
+            ShowDamage(false);
         }
         public bool AllowsDamage(GameObject source)
         {
@@ -44,7 +52,17 @@ namespace HeroesOfDragonland.Multiplayer
             IsOpen = true; DestructionCount = 1; gate.ApplyOpen(true);
             NetworkMatch.TrackGateBreach(this);
         }
-        public override void Render() { if (IsOpen) gate.ApplyOpen(true); }
+        private void ShowDamage(bool feedback)
+        {
+            if (!wear) return;
+            float hp = replicated.MaxHealth > 0 ? replicated.Health / replicated.MaxHealth : 1;
+            wear.Apply(IsOpen ? 0 : hp, feedback);
+        }
+        public override void Render()
+        {
+            if (IsOpen) gate.ApplyOpen(true);
+            ShowDamage(true);
+        }
         public override void Despawned(NetworkRunner runner, bool hasState) => stats.Died -= OnDeath;
     }
 }

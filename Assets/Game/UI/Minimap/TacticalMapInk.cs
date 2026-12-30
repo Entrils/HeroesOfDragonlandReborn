@@ -55,6 +55,18 @@ namespace HeroesOfDragonland.UI.Minimap
                     p.LineTo(new Vector2(x + 3, y - 1)); p.LineTo(new Vector2(x + 7, y - 5));
                     p.LineTo(new Vector2(x + 5, y + 4));
                     break;
+                case MapMarkerKind.Ward:
+                    p.Arc(center, 4, Angle.Degrees(0), Angle.Degrees(360));
+                    color = new Color(.32f, 1, .9f);
+                    break;
+                case MapMarkerKind.Watchtower:
+                    p.MoveTo(new Vector2(x - 5, y + 6)); p.LineTo(new Vector2(x - 4, y - 2));
+                    p.LineTo(new Vector2(x - 6, y - 3)); p.LineTo(new Vector2(x - 6, y - 7));
+                    p.LineTo(new Vector2(x - 2, y - 7)); p.LineTo(new Vector2(x - 2, y - 4));
+                    p.LineTo(new Vector2(x + 2, y - 4)); p.LineTo(new Vector2(x + 2, y - 7));
+                    p.LineTo(new Vector2(x + 6, y - 7)); p.LineTo(new Vector2(x + 6, y - 3));
+                    p.LineTo(new Vector2(x + 4, y - 2)); p.LineTo(new Vector2(x + 5, y + 6));
+                    break;
                 case MapMarkerKind.Fortress:
                     p.MoveTo(new Vector2(x - 7, y + 6)); p.LineTo(new Vector2(x - 7, y - 6));
                     p.LineTo(new Vector2(x - 3, y - 6)); p.LineTo(new Vector2(x - 3, y - 2));

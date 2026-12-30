@@ -29,7 +29,8 @@ namespace HeroesOfDragonland.UI
                 }
             if (selected == null) { view.SetBoss(false); return; }
             var stats = selected.GetComponent<NetworkCharacterStats>();
-            string status = selected.BossPhase == BossPhase.Transition ? "Enraging"
+            string status = selected.BossPhase == BossPhase.FinalStand ? L.Source("Last stand")
+                : selected.BossPhase == BossPhase.Transition ? "Enraging"
                 : selected.BossPhase == BossPhase.PhaseTwo ? "Enraged" : "";
             if (selected.State == EnemyState.Return) status = "RESETTING";
             string move = selected.AttackBusy && selected.PresentedAttackSet != null ? selected.PresentedAttackSet.Get(selected.AttackIndex).DisplayName : "";

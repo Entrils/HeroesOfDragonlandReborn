@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace HeroesOfDragonland.Items
 {
-    public enum ConsumableEffect { Health, Stamina, Mana, Defense, Damage, Bandage, Cleanse, Haste, Fury, StoneSkin, Regeneration }
+    public enum ConsumableEffect { Health, Stamina, Mana, Defense, Damage, Bandage, Cleanse, Haste, Fury, StoneSkin, Regeneration, TowerScroll }
 
     [CreateAssetMenu(menuName = "Heroes of Dragonland/Consumable Definition")]
     public sealed class ConsumableDefinition : ScriptableObject

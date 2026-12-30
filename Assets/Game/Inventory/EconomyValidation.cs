@@ -29,7 +29,8 @@ namespace HeroesOfDragonland.InventorySystem
             Check(gold.Starting == defaults.Starting && gold.PlayerKill == defaults.PlayerKill
                 && gold.PlayerAssist == defaults.PlayerAssist, "wallet defaults");
             var stock = catalog.Items.Where(BaseShop.Stocks).ToArray();
-            Check(stock.Length == 118 && catalog.Items.Count == 300, "live catalog and stock");
+            Check(stock.Length == 119 && catalog.Items.Count == 301, "live catalog and stock");
+            Check(BaseShop.Price(stock.Single(item => item.Consumable?.Effect == ConsumableEffect.TowerScroll)) == 40, "tower scroll");
             foreach (var item in stock)
             {
                 int price = BaseShop.Price(item);

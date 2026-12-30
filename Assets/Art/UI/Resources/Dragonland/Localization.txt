@@ -44,6 +44,7 @@ ArrowDamage	Урон стрел	Pfeilschaden	Dégâts des flèches	箭矢伤害	
 Ash	Пепельный	Aschgrau	Cendré	灰色	Cenere	잿빛
 Assign to quick slot	Назначить в быстрый слот	Schnellplatz zuweisen	Assigner à un emplacement rapide	分配到快捷栏	Assegna a uno slot rapido	빠른 슬롯에 지정
 Assign to quick slot [{0}]	В быстрый слот [{0}]	Schnellplatz zuweisen [{0}]	Assigner au raccourci [{0}]	分配到快捷栏 [{0}]	Assegna allo slot rapido [{0}]	빠른 슬롯에 지정 [{0}]
+Assign with {0}. Close the bag and press {1} to teleport.	Назначьте свиток клавишей {0}. Закройте сумку и нажмите {1} для телепортации.	Mit {0} zuweisen. Schließe die Tasche und drücke {1}, um dich zu teleportieren.	Assignez avec {0}. Fermez le sac et appuyez sur {1} pour vous téléporter.	按 {0} 分配。关闭背包后按 {1} 传送。	Assegna con {0}. Chiudi la borsa e premi {1} per teletrasportarti.	{0} 키로 등록하세요. 가방을 닫고 {1} 키를 누르면 순간이동합니다.
 Assign with {0}. Close the bag, aim at nearby ground and press {1}.	Назначьте клавишей {0}. Закройте сумку, наведите на землю рядом и нажмите {1}.	Mit {0} zuweisen. Tasche schließen, auf den Boden zielen und {1} drücken.	Assignez avec {0}. Fermez le sac, visez le sol et appuyez sur {1}.	用 {0} 分配。关闭背包，瞄准附近地面并按 {1}。	Assegna con {0}. Chiudi la borsa, mira a terra e premi {1}.	{0}로 지정 후 가방을 닫고 근처 땅을 조준해 {1} 키를 누르세요.
 Assigned to slot {0}	Назначено в слот {0}	Platz {0} zugewiesen	Assigné à l’emplacement {0}	已分配至槽位 {0}	Assegnato allo spazio {0}	{0}번 슬롯에 지정됨
 Assigned {0}.	Назначено: {0}.	{0} zugewiesen.	{0} attribué.	已分配 {0}。	Assegnato {0}.	{0} 지정 완료.
@@ -96,6 +97,7 @@ Build guide	Подсказки	Bauplan	Guide	流派指引	Guida	추천 빌드
 Burn enemies for 9 damage per second for 5 s.	Наносит противникам в зоне огня 9 урона в секунду в течение 5 с.	Fügt Gegnern im Feuer 5 s lang 9 Schaden pro Sekunde zu.	Inflige 9 dégâts par seconde aux ennemis dans les flammes pendant 5 s.	5秒内每秒对火焰中的敌人造成9点伤害。	Infligge 9 danni al secondo ai nemici nel fuoco per 5 s.	5초간 화염 속 적에게 매초 피해를 9 줍니다.
 Bursts for damage in an area.	Взрывается и наносит урон по площади.	Explodiert und verursacht Flächenschaden.	Explose et inflige des dégâts de zone.	爆炸造成范围伤害。	Esplode infliggendo danni ad area.	폭발하여 범위 피해를 줍니다.
 Buy  ·  {0}	Купить  ·  {0}	Kaufen  ·  {0}	Acheter  ·  {0}	购买  ·  {0}	Acquista  ·  {0}	구매  ·  {0}
+Buy a Watchtower Scroll at your base. Destroy the enemy tower to cut off their shortcut.	Купите свиток телепортации на базе. Разрушьте вражескую башню, чтобы лишить противника телепорта.	Kaufe eine Wachturmrolle in der Basis. Zerstöre den feindlichen Turm, um den Teleport zu verhindern.	Achetez un parchemin à la base. Détruisez la tour adverse pour empêcher les ennemis de s’y téléporter.	在基地购买哨塔传送卷轴。摧毁敌方哨塔可阻止敌人传送到那里。	Compra una pergamena alla base. Distruggi la torre nemica per impedire ai nemici di teletrasportarsi.	기지에서 감시탑 이동 주문서를 구매하세요. 적 감시탑을 파괴하면 적의 순간이동을 차단할 수 있습니다.
 CLEAVE - step aside	Рассечение — уйдите в сторону	Spalthieb – ausweichen	Fendoir – écartez-vous	劈砍 — 侧闪	Fendente – spostati di lato	가르기 — 옆으로
 CRUSHING BLOW - dodge the cone	Сокрушение — выйдите из сектора	Zermalmen – Kegel verlassen	Coup écrasant – sortez du cône	重击 — 避开扇形区域	Colpo devastante – esci dal cono	강타 — 부채꼴 밖으로
 Camera shake	Тряска камеры	Kamerawackeln	Tremblement de caméra	镜头震动	Vibrazione della telecamera	카메라 흔들림
@@ -197,6 +199,7 @@ Emberbrand · Burn for {0} damage per second for 3 s.	Клеймо пламен�
 Empty slot	Пустая ячейка	Leerer Platz	Emplacement vide	空栏位	Spazio vuoto	빈 칸
 Enchantment	Чары	Verzauberung	Enchantement	附魔	Incantamento	마법 부여
 Endurance	Выносливость	Ausdauer	Endurance	耐力	Resistenza	지구력
+Enemy damage +15% · {0}s	Урон врага +15% · {0} с	Gegnerschaden +15 % · {0} s	Dégâts ennemis +15 % · {0} s	敌方伤害 +15% · {0}秒	Danni nemici +15% · {0} s	적 피해량 +15% · {0}초
 Enraged	В ярости	Erzürnt	Enragé	狂怒	In preda all’ira	격노
 Enraging	Впадает в ярость	Wird wütend	Entre en rage	即将狂怒	Sta per infuriarsi	격노 준비 중
 Enter a custom lobby name of 1-48 characters.	Введите название лобби от 1 до 48 символов.	Gib einen Lobbynamen mit 1–48 Zeichen ein.	Saisissez un nom de salon de 1 à 48 caractères.	请输入 1 至 48 个字符的大厅名称。	Inserisci un nome della lobby da 1 a 48 caratteri.	로비 이름을 1~48자로 입력하세요.
@@ -209,6 +212,7 @@ Equip your sword	Экипируйте меч	Rüste dein Schwert aus	Équiper vo
 Equipment updated.	Экипировка обновлена.	Ausrüstung aktualisiert.	Équipement mis à jour.	装备已更新。	Equipaggiamento aggiornato.	장비가 변경되었습니다.
 Equipped weight	Вес снаряжения	Ausrüstungsgewicht	Poids équipé	装备重量	Peso equipaggiato	장비 무게
 Eye color	Цвет глаз	Augenfarbe	Couleur des yeux	瞳色	Colore degli occhi	눈 색
+FAULT RING - step inside	Разлом — войдите в центр	Bruchring – in die Mitte	Faille – rejoignez le centre	断裂之环 — 进入中心	Frattura – entra al centro	균열의 고리 — 안으로 이동
 FRENZIED CLEAVE - step aside	Яростное рассечение — уйдите в сторону	Wilder Hieb – ausweichen	Frappe furieuse – écartez-vous	狂乱劈砍 — 侧闪	Fendente furioso – spostati di lato	광란의 가르기 — 옆으로
 Face	Лицо	Gesicht	Visage	面部	Viso	얼굴
 Face the guard and hold {0}.	Повернитесь к стражу и удерживайте {0}.	Wende dich der Wache zu und halte {0} gedrückt.	Faites face au garde et maintenez {0}.	面向守卫并按住 {0}。	Voltati verso la guardia e tieni premuto {0}.	경비를 마주 보고 {0} 키를 누르고 계세요.
@@ -222,6 +226,7 @@ Field Bandage	Полевой бинт	Feldverband	Bandage de campagne	战地绷�
 Fill 3v3	Заполнить 3×3	3v3 auffüllen	Compléter le 3v3	补满 3 对 3	Completa 3v3	3대3 채우기
 Find match · 3v3	Найти матч · 3 на 3	Partie suchen · 3 gegen 3	Trouver une partie · 3c3	查找对局 · 3 对 3	Cerca partita · 3 contro 3	경기 찾기 · 3대3
 Find ranked match · 3v3	Найти рейтинговый матч · 3 на 3	Ranglistenspiel suchen · 3 gegen 3	Trouver une partie classée · 3c3	查找排位赛 · 3 对 3	Cerca partita classificata · 3 contro 3	랭크 경기 찾기 · 3대3
+Finish your action and stand on solid ground.	Дождитесь окончания действия и встаньте на землю.	Beende deine Aktion und stell dich auf festen Boden.	Terminez votre action et posez les pieds au sol.	请先结束当前动作并站在地面上。	Termina l’azione e rimani a terra.	행동을 마치고 지면에 서세요.
 Finish your current action first.	Дождитесь завершения действия.	Erst die Aktion beenden.	Terminez votre action.	请先完成当前动作。	Completa prima l’azione.	현재 동작을 먼저 끝내세요.
 Fire Bomb	Огненная бомба	Feuerbombe	Bombe incendiaire	火焰弹	Bomba incendiaria	화염 폭탄
 Fire Projectile	Огненный шар	Feuerkugel	Boule de feu	火球	Palla di fuoco	화염구
@@ -291,6 +296,7 @@ Hunting Bow	Охотничий лук	Jagdbogen	Arc de chasse	猎弓	Arco da cac
 ITEM DETAILS	Предмет	Gegenstandsdetails	Détails de l’objet	物品详情	Dettagli oggetto	아이템 상세
 Identity	Профиль	Profil	Profil	个人资料	Profilo	프로필
 Impale · Lunge through a line of enemies	Пронзающий выпад · Пробивает врагов на одной линии	Durchbohren · Durchstößt Gegner in einer Reihe	Empalement · Transperce les ennemis en ligne	贯穿突刺 · 穿透直线上的敌人	Affondo · Trafigge i nemici in linea	관통 찌르기 · 일직선으로 적을 꿰뚫는다
+In brush · Wards and nearby enemies can see you	В кустах · Враги вблизи и варды видят вас	Im Gebüsch · Spähtotems und nahe Feinde sehen dich	Dans les fourrés · Les balises et ennemis proches vous voient	身处草丛 · 守卫和附近的敌人能看见你	Tra i cespugli · Totem e nemici vicini ti vedono	수풀 속 · 와드와 가까운 적에게 보입니다
 Individual statistics	Личная статистика	Einzelstatistik	Statistiques individuelles	个人数据	Statistiche individuali	개인 통계
 Inspect your inventory	Осмотрите инвентарь	Prüfe dein Inventar	Examiner l’inventaire	查看物品栏	Controlla l’inventario	인벤토리를 확인하세요
 Intelligence	Интеллект	Intelligenz	Intelligence	智力	Intelligenza	지능
@@ -328,6 +334,7 @@ Land a light attack	Попадите лёгкой атакой	Triff mit einem l
 Language	Язык	Sprache	Langue	语言	Lingua	언어
 Last Vigil	Последний дозор	Letzte Wacht	Dernière veille	最后守望	Ultima veglia	최후의 파수
 Last match results	Итоги последнего матча	Ergebnis der letzten Partie	Résultats de la dernière partie	上一局结果	Risultati dell’ultima partita	지난 경기 결과
+Last stand	Последний рубеж	Letztes Gefecht	Dernier rempart	背水一战	Ultima resistenza	최후의 저항
 Launch fire straight ahead. Allies are ignored; solid geometry stops it.	Огненный шар летит прямо, проходит сквозь союзников и разбивается о препятствия.	Feuer fliegt geradeaus durch Verbündete bis zum Hindernis.	Le feu traverse les alliés et s’arrête au premier obstacle.	向前发射火球，穿过友军，遇障碍物停止。	Il fuoco attraversa gli alleati e si ferma agli ostacoli.	아군을 통과하며 장애물에 막히는 화염구를 전방에 발사합니다.
 Learn	Изучить	Erlernen	Apprendre	学习	Apprendi	습득
 Learn this skill first.	Сначала изучите навык.	Erst Fertigkeit erlernen.	Apprenez cette compétence.	请先学习技能。	Impara prima questa abilità.	먼저 스킬을 배우세요.
@@ -411,6 +418,7 @@ Next target	Следующая цель	Nächstes Ziel	Cible suivante	下一个�
 Next unlock · {0}	Следующая награда · {0}	Nächste Freischaltung · {0}	Prochain déblocage · {0}	下次解锁 · {0}	Prossimo sblocco · {0}	다음 해제 · {0}
 Nickname	Ник	Spieler	Pseudo	昵称	Nome	닉네임
 No chest response. Try again.	Сундук не отвечает. Попробуйте ещё раз.	Keine Antwort von der Truhe. Erneut versuchen.	Le coffre ne répond pas. Réessayez.	宝箱无响应，请重试。	Il forziere non risponde. Riprova.	상자가 응답하지 않습니다. 다시 시도하세요.
+No free space at the watchtower.	У башни нет свободного места.	Am Wachturm ist kein Platz frei.	Aucune place libre au pied de la tour.	哨塔旁没有空位。	Nessuno spazio libero presso la torre.	감시탑 근처에 빈자리가 없습니다.
 No matching items	Ничего не найдено	Keine Treffer	Aucun résultat	无符合条件的物品	Nessun risultato	검색 결과 없음
 No personal loot here.	В этом сундуке для вас нет добычи.	Hier gibt es keine Beute für dich.	Aucun butin pour vous ici.	这里没有你的战利品。	Qui non c’è bottino per te.	획득할 전리품이 없습니다.
 No response yet. Check skill state before retrying.	Ответа пока нет. Проверьте ранг перед повтором.	Keine Antwort. Vor dem nächsten Versuch Rang prüfen.	Pas de réponse. Vérifiez le rang avant de réessayer.	暂无响应，请先检查技能再重试。	Nessuna risposta. Controlla il grado prima di riprovare.	응답 없음. 재시도 전에 등급을 확인하세요.
@@ -543,6 +551,7 @@ Retry preparation	Повторить подготовку	Vorbereitung wiederhol
 Return to main menu	Вернуться в главное меню	Zum Hauptmenü zurück	Retour au menu principal	返回主菜单	Torna al menu principale	메인 메뉴로 돌아가기
 Return to your spawn area to trade.	Для торговли вернитесь в зону возрождения своей команды.	Kehre zum Handeln in deinen Startbereich zurück.	Retournez dans votre zone de réapparition pour commercer.	请返回己方出生区进行交易。	Torna nella tua zona di rinascita per commerciare.	거래하려면 아군 부활 구역으로 돌아가세요.
 Reveal enemy players within 12 m on the team map for 20 s.	20 с отмечает на карте команды вражеских игроков в радиусе 12 м.	Zeigt 20 s lang gegnerische Spieler im Umkreis von 12 m auf der Teamkarte.	Révèle les joueurs ennemis à 12 m sur la carte de l’équipe pendant 20 s.	20秒内在队伍地图上标记12米内的敌方玩家。	Mostra sulla mappa di squadra i giocatori nemici entro 12 m per 20 s.	20초간 12m 내 적 플레이어를 아군 지도에 표시합니다.
+Reveals enemies in brush. Walls and smoke block sight.	Обнаруживает врагов в кустах. Стены и дым перекрывают обзор.	Deckt Feinde im Gebüsch auf. Mauern und Rauch blockieren die Sicht.	Révèle les ennemis dans les fourrés. Les murs et la fumée bloquent la vue.	揭露草丛中的敌人。墙壁和烟雾会阻挡视野。	Rivela i nemici nei cespugli. Muri e fumo bloccano la visuale.	수풀 속 적을 드러냅니다. 벽과 연기는 시야를 차단합니다.
 Right hand	Правая рука	Rechte Hand	Main droite	右手	Mano destra	오른손
 Ring	Кольцо	Ring	Anneau	戒指	Anello	반지
 Ring1	Кольцо I	Ring I	Anneau I	戒指 I	Anello I	반지 I
@@ -560,7 +569,7 @@ Save name	Сохранить имя	Namen speichern	Enregistrer le nom	保存名
 Saved look	Сохранённый образ	Gespeichertes Aussehen	Apparence enregistrée	已保存的外观	Aspetto salvato	저장된 외형
 Scoreboard	Таблица	Spielstand	Scores	记分板	Tabellone	점수판
 Scout Armor	Доспех разведчика	Späherrüstung	Armure d’éclaireur	斥候护甲	Armatura da esploratore	정찰병 갑옷
-Scout Totem	Разведывательный тотем	Spähtotem	Totem de reconnaissance	侦察图腾	Totem di ricognizione	정찰 토템
+Scout Totem	Разведывательный вард	Spähtotem	Totem de reconnaissance	侦察图腾	Totem di ricognizione	정찰 와드
 Search bag	Поиск в рюкзаке	Tasche durchsuchen	Chercher dans le sac	搜索背包	Cerca nello zaino	가방 검색
 Search shop	Поиск по лавке	Laden durchsuchen	Rechercher en boutique	搜索商品	Cerca in negozio	상점 검색
 Searching for players…	Поиск игроков…	Spielersuche…	Recherche de joueurs…	正在搜索玩家…	Ricerca giocatori…	플레이어 찾는 중…
@@ -635,6 +644,7 @@ Start match	Начать матч	Partie starten	Lancer la partie	开始对局	A
 Steadfast	Стойкость	Standhaft	Ténacité	坚韧	Fermezza	강인함
 Stone Skin	Каменная кожа	Steinhaut	Peau de pierre	石肤药水	Pelle di pietra	돌가죽
 Stone Warden	Каменный страж	Steinwächter	Gardien de pierre	岩石守卫	Guardiano di pietra	돌 수호자
+Stone Warden defeated	Каменный страж повержен	Steinwächter besiegt	Gardien de pierre vaincu	岩石守卫已被击败	Guardiano di pietra sconfitto	돌 수호자 처치
 Stormcall · Lightning jumps to {0} nearby enemies within 5 m.	Зов грозы · Молния бьёт по соседним врагам в радиусе 5 м. Целей до {0}.	Sturmruf · Der Blitz trifft bis zu {0} weitere Gegner in 5 m.	Orage · La foudre frappe jusqu’à {0} autres cibles à 5 m.	唤雷 · 闪电跳向5米内至多{0}个敌人。	Tempesta · Il fulmine colpisce fino a {0} altri nemici entro 5 m.	폭풍 · 5m 내 다른 적 최대 {0}명에게 번개 전이.
 Strength	Сила	Stärke	Force	力量	Forza	힘
 Strong camp	Сильный лагерь	Starkes Lager	Camp puissant	强敌营地	Campo forte	강적 야영지
@@ -653,8 +663,11 @@ Team & spectator	Команда и наблюдение	Team und Zuschauer	Équi
 Team A	Команда А	Team A	Équipe A	A队	Squadra A	A 팀
 Team B	Команда Б	Team B	Équipe B	B队	Squadra B	B 팀
 Team comparison	Сравнение команд	Teamvergleich	Comparaison des équipes	队伍对比	Confronto squadre	팀 비교
+Team damage +15% · {0}s	Урон команды +15% · {0} с	Teamschaden +15 % · {0} s	Dégâts alliés +15 % · {0} s	我方伤害 +15% · {0}秒	Danni alleati +15% · {0} s	아군 피해량 +15% · {0}초
+Teleport to your standing watchtower. Consumes one scroll on arrival. Cooldown 12 s.	Переносит к вашей башне, пока она цела. При перемещении расходуется один свиток. Перезарядка 12 с.	Teleportiert dich zu deinem intakten Wachturm. Verbraucht bei Ankunft eine Rolle. Abklingzeit 12 s.	Vous téléporte à votre tour intacte. Consomme un parchemin à l’arrivée. Recharge de 12 s.	传送至尚未被摧毁的己方哨塔。到达时消耗一张卷轴。冷却时间为12秒。	Ti teletrasporta alla tua torre se è ancora intatta. Consuma una pergamena all’arrivo. Ricarica di 12 s.	아군 감시탑이 건재할 때 그곳으로 순간이동합니다. 도착 시 주문서 1장을 소모합니다. 재사용 대기시간 12초.
 Temporary Damage Potion	Зелье урона	Schadenstrank	Potion de dégâts	伤害药水	Pozione di danno	공격력 물약
 Temporary Defense Potion	Зелье защиты	Abwehrtrank	Potion de défense	防御药水	Pozione di difesa	방어 물약
+The Stone Warden has awakened	Каменный страж пробудился	Der Steinwächter ist erwacht	Le Gardien de pierre s’éveille	岩石守卫已苏醒	Il Guardiano di pietra si è risvegliato	돌 수호자가 깨어났습니다
 The enemy King fell. Your team wins.	Вражеский Король пал. Ваша команда победила.	Der feindliche König ist gefallen. Dein Team gewinnt.	Le roi ennemi est tombé. Votre équipe gagne.	敌方国王已倒下。你的队伍获胜。	Il re nemico è caduto. La tua squadra vince.	적 왕이 쓰러졌습니다. 아군이 승리했습니다.
 The fletching is bound in waxed silk to silence the draw. Black thorns pierce the metal.	Оперение стянуто вощёным шёлком, чтобы стрелы не шуршали. Металл пронзают чёрные шипы.	Gewachste Seide dämpft das Rascheln der Federn. Schwarze Dornen durchbohren das Metall.	La soie cirée étouffe le bruit des plumes. Des épines noires percent le métal.	蜡丝缠住箭羽，抽箭无声。黑刺穿透金属。	La seta cerata attutisce il fruscio delle piume. Spine nere trafiggono il metallo.	밀랍을 먹인 비단이 깃의 소리를 죽인다. 검은 가시가 금속을 꿰뚫는다.
 The fletching is bound in waxed silk to silence the draw. Cast from a chapel bell.	Оперение стянуто вощёным шёлком, чтобы стрелы не шуршали. Отлито из колокола часовни.	Gewachste Seide dämpft das Rascheln der Federn. Aus einer Kapellenglocke gegossen.	La soie cirée étouffe le bruit des plumes. Métal issu d’une cloche de chapelle.	蜡丝缠住箭羽，抽箭无声。由小教堂的钟熔铸而成。	La seta cerata attutisce il fruscio delle piume. Metallo di una campana di cappella.	밀랍을 먹인 비단이 깃의 소리를 죽인다. 예배당 종을 녹여 만들었다.
@@ -720,6 +733,9 @@ Ward of the Last Vigil	Щит Последнего дозора	Schild der Letzt
 Ward of the Thorn King	Щит Тернового короля	Schild des Dornenkönigs	Bouclier du Roi des épines	荆棘王盾牌	Scudo del Re delle Spine	가시왕의 방패
 Warm	Тёплый	Warm	Chaud	暖色	Caldo	따뜻한 색
 Warrior	Воин	Krieger	Guerrier	战士	Guerriero	전사
+Watchtower	Сторожевая башня	Wachturm	Tour de guet	哨塔	Torre di guardia	감시탑
+Watchtower Scroll	Свиток телепортации	Wachturmrolle	Parchemin de téléportation	哨塔传送卷轴	Pergamena di teletrasporto	감시탑 이동 주문서
+Watchtower ruins	Руины башни	Turmruine	Ruines de la tour	哨塔废墟	Rovine della torre	감시탑 잔해
 Weapon	Оружие	Waffe	Arme	武器	Arma	무기
 Weapon art	Приём оружия	Waffenkunst	Art de l’arme	武器战技	Arte dell’arma	무기 기술
 Weapons & off-hand	Оружие, щиты и колчаны	Waffen und Nebenhand	Armes et main secondaire	武器与副手	Armi e mano secondaria	무기 및 보조 장비
@@ -729,6 +745,8 @@ Win Without Dying	Победить без смертей	Siegen, ohne zu sterben
 Windrunner	Ветробег	Windläufer	Courevent	逐风者	Passo del vento	바람걸음
 Winterbind · Three hits in 5 s freeze for {0:0.0} s.	Оковы зимы · Три удара за 5 с замораживают цель на {0:0.0} с.	Winterbann · Drei Treffer in 5 s frieren das Ziel für {0:0.0} s ein.	Entrave d’hiver · Trois coups en 5 s gèlent la cible pendant {0:0.0} s.	冬缚 · 5秒内命中三次，冻结目标{0:0.0}秒。	Gelo · Tre colpi in 5 s congelano il bersaglio per {0:0.0} s.	겨울의 속박 · 5초 내 3회 적중 시 {0:0.0}초 동안 빙결.
 XP earned	Получено опыта	Verdiente EP	EXP gagnée	获得经验	PE guadagnati	획득 경험치
+Your watchtower is down.	Ваша башня разрушена. Телепортация недоступна.	Dein Wachturm wurde zerstört. Teleport nicht verfügbar.	Votre tour est détruite. Téléportation impossible.	己方哨塔已被摧毁，无法传送。	La tua torre è distrutta. Teletrasporto non disponibile.	아군 감시탑이 파괴되어 순간이동할 수 없습니다.
+Your watchtower is under attack!	Вашу башню атакуют!	Dein Wachturm wird angegriffen!	Votre tour est attaquée !	己方哨塔正受到攻击！	La tua torre è sotto attacco!	아군 감시탑이 공격받고 있습니다!
 [{0}] Finish	[{0}] Добить	[{0}] Hinrichten	[{0}] Achever	[{0}] 处决	[{0}] Finisci	[{0}] 처형
 [{0}] Open chest	[{0}] Открыть сундук	[{0}] Truhe öffnen	[{0}] Ouvrir le coffre	[{0}] 打开宝箱	[{0}] Apri forziere	[{0}] 상자 열기
 [{0}] Take all	[{0}] Забрать всё	[{0}] Alles nehmen	[{0}] Tout prendre	[{0}] 全部拾取	[{0}] Prendi tutto	[{0}] 모두 획득

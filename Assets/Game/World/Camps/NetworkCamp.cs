@@ -172,6 +172,7 @@ namespace HeroesOfDragonland.Multiplayer
                 }
                 EnemyCount = members.Count;
                 State = NetworkCampState.Active;
+                if (definition.Difficulty == CampDifficulty.Contested) Match?.WardenChanged(this, true);
                 NetworkMatch.TrackCampSpawn(this);
                 return true;
             }
@@ -221,6 +222,8 @@ namespace HeroesOfDragonland.Multiplayer
                 rewardLootCap = TryPacing(out var profile) ? profile.LootDropCap : 0;
                 // Freeze the same recipients for gold and all chest spawn attempts.
                 winners = lootRights.Winners();
+                if (definition.Difficulty == CampDifficulty.Contested)
+                    Match?.WardenChanged(this, false, lootRights.FinishingTeam);
                 if (balance != null)
                 {
                     AwardCampGold(balance.Gold.Camp(definition.Difficulty));

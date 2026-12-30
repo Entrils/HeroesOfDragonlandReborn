@@ -152,6 +152,25 @@ namespace HeroesOfDragonland.Multiplayer
             transform.rotation = Quaternion.LookRotation(facing);
         }
 
+        internal bool CanTravelTo(Watchtower tower)
+        {
+            if (!Runner.IsServer || !HasStateAuthority || !NetworkParticipant.IsAdmitted(Object) ||
+                !tower || !combat || !NetworkMatch.AllowsGameplay(Runner) || networkStats.Dead) return false;
+            bool busy = combat.IsBusy || combat.ActionsBlocked || (dodge != null && dodge.Busy) ||
+                combat.DeployableMovementMultiplier <= 0 || GetComponent<HeroesOfDragonland.Abilities.AbilityCaster>()?.IsCasting == true ||
+                GetComponent<NetworkPlayerRespawn>() is { IsSpawnProtected: true };
+            return WatchtowerRules.CanTravel(tower.Team, Team, WatchtowerRules.Durability - tower.Health,
+                !jump.Airborne && HasGround(transform.position), busy);
+        }
+
+        internal void TravelToTower(Vector3 destination)
+        {
+            ResetConnectionInput();
+            GetComponent<NetworkTransform>().Teleport(destination,
+                Quaternion.LookRotation(Team == TeamId.TeamA ? Vector3.back : Vector3.forward));
+            Physics.SyncTransforms();
+        }
+
         internal void ResetConnectionInput()
         {
             pullRemaining = default;

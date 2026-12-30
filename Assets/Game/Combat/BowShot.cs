@@ -115,7 +115,7 @@ namespace HeroesOfDragonland.Combat
                     try { target.TakeDamage(damage, owner, releasedFrom, new DamageImpact(ImpactWeapon.Bow, hit.point, Direction, relic: releasedItem, power: releasedPower), out confirmed); }
                     finally { ResolvingHit = false; }
                 }
-                else if (hit.collider.TryGetComponent<HeroesOfDragonland.Multiplayer.BreakableCover>(out var cover))
+                else if (hit.collider.TryGetComponent<IDamageable>(out var cover))
                 {
                     ResolvingHit = true;
                     try { cover.TakeDamage(damage, owner); }

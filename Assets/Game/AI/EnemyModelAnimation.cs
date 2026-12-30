@@ -234,7 +234,7 @@ namespace HeroesOfDragonland.AI
                 windingUp = age >= 0 && age < windup &&
                     (network.AttackEndTick == 0 || time < network.AttackEndTick * (double)network.Runner.DeltaTime);
                 index = network.AttackIndex;
-                secondPhase = network.AttackPhase == BossPhase.PhaseTwo;
+                secondPhase = network.AttackPhase is BossPhase.PhaseTwo or BossPhase.FinalStand;
             }
             else if (attack != null && attack.IsBusy)
             {
@@ -242,7 +242,7 @@ namespace HeroesOfDragonland.AI
                 windup = attack.Windup;
                 windingUp = age < windup;
                 index = attack.AttackIndex;
-                secondPhase = GetComponent<BossEncounter>() is { Phase: BossPhase.PhaseTwo };
+                secondPhase = GetComponent<BossEncounter>() is { Phase: BossPhase.PhaseTwo or BossPhase.FinalStand };
             }
             windingUp &= !inFlight;
 

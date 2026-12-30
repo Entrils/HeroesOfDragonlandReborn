@@ -145,7 +145,7 @@ namespace HeroesOfDragonland.Presentation
                 if(player.Team!=team)Check(!source.Markers.Any(m=>m.Id=="ally:"+actor.Id),"Opponent on tactical map");
                 Debug.Log("[PresentationActor] id="+actor.Id+" team="+player.Team+" local="+actor.HasInputAuthority+" suspended="+player.IsSuspended+" dead="+actor.GetComponent<NetworkCharacterStats>().Dead+" main="+equipment.GetItemId(EquipmentSlot.MainHand)+" chest="+equipment.GetItemId(EquipmentSlot.Chest));
             }
-            Check(source.Markers.All(m=>m.Kind!=MapMarkerKind.RevealedEnemy),"Unexpected reveal producer");
+            Check(source.Markers.All(m=>m.Kind!=MapMarkerKind.RevealedEnemy || m.Id.StartsWith("reveal:scout:")),"Unexpected reveal producer");
             Check(FindObjectsByType<AudioListener>().Count(l=>l.isActiveAndEnabled)==1,"Listener count");
             Check(audioService.GetComponentsInChildren<AudioSource>(true).Length==audioService.Capacity+3,"Audio source growth");
             Debug.Log("[PresentationCheck] PASS local team="+team+" mapVisible="+source.Visible+" markers="+source.Markers.Count+" compass="+source.Heading+" music="+GetComponent<DynamicMusicDirector>().State+" voices="+audioService.ActiveVoices+" sources="+audioService.GetComponentsInChildren<AudioSource>(true).Length+" pool="+GetComponent<VfxPool>().name);

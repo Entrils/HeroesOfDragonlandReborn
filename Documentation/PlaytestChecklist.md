@@ -24,6 +24,22 @@ Windows x64 Development Build. Extract `Builds/HeroesOfDragonland-PlaytestAlpha-
 - [ ] Fight the central boss after it appears. Observe targeting, attacks, phase change and reward. Verify the server owns enemy decisions, damage, loot and XP while remote clients display the outcomes.
 - [ ] Destroy a fortress gate, fight its guards and defeat the enemy King. Check one victory and the same winner on both peers. After return to the lobby, begin another match and verify fresh health, progression, inventory, camps, gates and Kings.
 
+## Team sight, Stone Warden and damage effects
+
+- [ ] Use matching revision 8 clients on both teams. Leave the 14 m allied radius and verify enemy contacts expire in about half a second. Test a teammate spotting a target, walls, blinding, smoke, death, disconnect, reconnection and changing teams. Destroying a tower removes its 16 m vision without changing the 5 m firing range.
+- [ ] Approach a thicket at (13, 0), (9.5, 14), (15, -18.5) or their mirrored XZ positions. Verify the prompt, hidden body, gear, name and loss of lock. Check entering the same brush, proximity within 2.5 m, an unaimed hit, bots and the enemy perspective. Buy Scout Totem for 44 gold, place it and verify consumption, a friendly marker, 12 m vision for 20 s and expiry.
+- [ ] In Unity run **Heroes of Dragonland → Battlefield → Validate Boss In Play Mode**. Check global spawn at 4 minutes and 5-minute respawn after death. At 50% and 25% check committed attacks, the teal safe center under 2.8 m, damage through 8 m, and the next short stomp. Force a leash reset and repeat.
+- [ ] Contest the boss. Both teams see the defeat and bonus timer. Check the credited finisher's entire team gains 15% direct damage and a gold aura for 90 s, including after respawn or reconnect. Personal loot and gold remain contributor-only. Verify no bonus without a finisher and no carry into the next round.
+- [ ] Damage both gates, towers and breakable cover. Verify cracks at 65%, fire and smoke at 30%, collapse with debris, dust and sound, immediate collision removal and no damage from cosmetic particles. Reconnect at each stage without replaying collapse. Check a fresh round restores intact structures. Inspect the HUD at 1280×720 in Russian.
+
+## Flank watchtowers
+
+- [ ] In a fresh solo match in Unity, wait for Playing and stay at your base with no scrolls. Run **Heroes of Dragonland → Map → Test watchtowers in local Play Mode**. It checks 24 landing points, spends 40 match gold and uses the scroll. Look for `[Watchtower] PASS` in the Console.
+- [ ] Check the blue tower at (0, 0, 40.5) and the red tower at (0, 0, -40.5). Verify map markers, door pads, visible arrow slits, paths around the base, and the absence of overlapping scenery and camp spawns.
+- [ ] Buy two scrolls for 80 gold on your own base. Select the stack, assign with F6, close the bag and use G. Check the new pose, team, one remaining item, 12-second cooldown and agreement between peers. Repeat with remapped keys. Try a simultaneous allied arrival, occupied landing spots, death, a stale request and a repeated request. Unsuccessful attempts must retain the scroll.
+- [ ] Approach from 6 m, then move inside 5 m. Check the nearest visible hostile player or bot receives one shot every 1.5 s. Test smoke, cover, block and a lateral roll. Allies, suspended players, dead players and camp creatures must be ignored.
+- [ ] Attack both towers with melee, bow and a magic projectile. Only the enemy tower should lose health. Verify 420 durability, team alerts, rubble, cleared collision, map state and no further shots. With the shop open on another peer, confirm the destroyed tower's scroll disappears from stock. Using an old scroll must fail and selling it must still work. Check reconnect and next-round reset.
+
 ## Performance and diagnostics
 
 - [ ] Enable **Record playtest diagnostics** in Settings or launch with `-hodrPlaytestLog`. Samples are written locally to Unity's Player.log every ten seconds. `-logFile <path>` selects an explicit local log. `-hodrDebugUi` restores legacy developer panels when needed by staff.

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace HeroesOfDragonland.AI
 {
-    public enum BossPhase { Dormant, PhaseOne, Transition, PhaseTwo, Defeated }
+    public enum BossPhase { Dormant, PhaseOne, Transition, PhaseTwo, Defeated, FinalStand }
 
     // A shared-brain extension, not a second AI controller. EnemyBrain owns its clock.
     [DisallowMultipleComponent, RequireComponent(typeof(EnemyBrain))]
@@ -26,8 +26,9 @@ namespace HeroesOfDragonland.AI
         public BossEncounterDefinition Definition => brain.Definition.Boss;
         public BossPhase Phase => stats != null && stats.IsDead ? BossPhase.Defeated : phase;
         public float TransitionRemaining => transitionRemaining;
-        public float SpeedMultiplier => Phase == BossPhase.PhaseTwo ? Definition.EnragedSpeedMultiplier : 1;
-        public EnemyAttackSet AttackSet => Phase == BossPhase.PhaseTwo ? Definition.PhaseTwoAttacks : brain.Definition.AttackSet;
+        public float SpeedMultiplier => Phase is BossPhase.PhaseTwo or BossPhase.FinalStand ? Definition.EnragedSpeedMultiplier : 1;
+        public EnemyAttackSet AttackSet => Phase == BossPhase.FinalStand ? Definition.FinalAttacks
+            : Phase == BossPhase.PhaseTwo ? Definition.PhaseTwoAttacks : brain.Definition.AttackSet;
         private void Awake()
         {
             brain = GetComponent<EnemyBrain>(); stats = GetComponent<CharacterStats>();
@@ -54,6 +55,12 @@ namespace HeroesOfDragonland.AI
                 transitionRemaining = Mathf.Max(0, transitionRemaining - dt);
                 if (transitionRemaining > 0) return true;
                 phase = BossPhase.PhaseTwo; attack.ResetPattern();
+            }
+            if (phase == BossPhase.PhaseTwo && Definition.FinalAttacks is { Count: > 0 } &&
+                Multiplayer.BattlefieldRules.FinalPhase(stats.CurrentHealth, stats.MaxHealth, attack.IsBusy))
+            {
+                phase = BossPhase.FinalStand;
+                attack.ResetPattern();
             }
             switchRemaining -= dt;
             if (switchRemaining <= 0 && !attack.IsBusy)

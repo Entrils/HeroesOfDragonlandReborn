@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f76f027638a048bbe2f85703244f6, type: 3}
+  m_Name: TowerScroll
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Items.ItemDefinition
+  id: 7c8075bcca504380af5864785a9a94f0
+  displayName: Watchtower Scroll
+  description: Teleport to your standing watchtower. Consumes one scroll on arrival. Cooldown 12 s.
+  icon: {fileID: 0}
+  category: 2
+  rarity: 0
+  equipmentSlot: 0
+  maximumStackSize: 3
+  value: 50
+  equipmentRequirements: []
+  statModifiers: []
+  weight: 0
+  weapon: {fileID: 0}
+  consumable: {fileID: 11400000, guid: 53278048de174bf2a00f1f42be4ab2d1, type: 2}
