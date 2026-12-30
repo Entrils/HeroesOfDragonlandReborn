@@ -12,6 +12,7 @@ namespace HeroesOfDragonland.UI
     {
         private readonly VisualElement[] pages = new VisualElement[4];
         private readonly Button[] tabs = new Button[4];
+        private readonly GraphicsPage graphics;
         private readonly List<(PlayerControl action, int slot, Button cap)> caps = new();
         private readonly Label status;
         private readonly Button clear;
@@ -33,11 +34,12 @@ namespace HeroesOfDragonland.UI
             var row = new VisualElement();
             row.AddToClassList("dl-settings-tabs");
             Add(row);
-            string[] headings = { L.Source("Audio"), L.Source("Display"), L.Source("Controls"), L.Source("Language") };
+            string[] headings = { L.Source("Audio"), L.Source("Graphics"), L.Source("Controls"), L.Source("Language") };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
                 tabs[i] = ButtonFor(headings[i], () => Select(index));
+                if (index == 1) tabs[i].name = "Display";
                 tabs[i].AddToClassList("dl-branch");
                 row.Add(tabs[i]);
                 pages[i] = new VisualElement();
@@ -45,7 +47,8 @@ namespace HeroesOfDragonland.UI
                 Add(pages[i]);
             }
             settings.BuildAudio(pages[0]);
-            settings.BuildDisplay(pages[1]);
+            graphics = new GraphicsPage();
+            pages[1].Add(graphics);
             settings.BuildSensitivity(pages[2]);
             BuildLanguages(pages[3]);
             status = new Label(L.Tr("Choose a keycap to change it."));
@@ -92,12 +95,18 @@ namespace HeroesOfDragonland.UI
 
             RegisterCallback<KeyDownEvent>(evt =>
             {
-                if (listening != null)
+                if (graphics.Confirming && evt.keyCode == KeyCode.Escape)
+                {
+                    cancelFrame = Time.frameCount;
+                    graphics.Finish(false);
+                    evt.StopImmediatePropagation();
+                }
+                else if (listening != null)
                 {
                     if (evt.keyCode == KeyCode.Escape) CancelCapture();
                     evt.StopImmediatePropagation();
                 }
-                else if (evt.keyCode == KeyCode.Escape)
+                else if (evt.keyCode == KeyCode.Escape && cancelFrame != Time.frameCount)
                 {
                     close();
                     evt.StopImmediatePropagation();
@@ -113,7 +122,8 @@ namespace HeroesOfDragonland.UI
             }, TrickleDown.TrickleDown);
             RegisterCallback<NavigationCancelEvent>(evt =>
             {
-                if (listening != null) CancelCapture();
+                if (graphics.Confirming) { cancelFrame = Time.frameCount; graphics.Finish(false); }
+                else if (listening != null) CancelCapture();
                 else if (cancelFrame != Time.frameCount) close();
                 evt.StopImmediatePropagation();
             }, TrickleDown.TrickleDown);
@@ -143,6 +153,12 @@ namespace HeroesOfDragonland.UI
 
         internal void FocusTab() => tabs[0].Focus();
 
+        internal void Dismiss()
+        {
+            graphics.Dismiss();
+            Select(0);
+        }
+
         private static Button ButtonFor(string text, Action action)
         {
             var button = new Button(action) { name = text };
@@ -153,6 +169,10 @@ namespace HeroesOfDragonland.UI
 
         private void Select(int index)
         {
+            if (graphics.Confirming) graphics.Finish(false);
+            EnableInClassList("video-open", index == 1);
+            if (parent != null && parent.ClassListContains("dl-menu-frame"))
+                parent.EnableInClassList("video-frame", index == 1);
             Cancel();
             for (int i = 0; i < tabs.Length; i++)
             {

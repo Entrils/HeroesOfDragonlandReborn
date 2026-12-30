@@ -9,7 +9,8 @@ namespace HeroesOfDragonland.World
     {
         private enum Kind { Pollen, Leaf, Dust, Ash, Spark, Mist, Wisp, Rook, Butterfly, Firefly }
         private readonly Material material;
-        private readonly Mesh mesh;
+        private Mesh mesh;
+        private int density;
         private readonly RenderParams render;
 
         private const float LandscapeScale = 1.25f;
@@ -23,7 +24,8 @@ namespace HeroesOfDragonland.World
                 return;
             }
             material = new Material(shader) { hideFlags = HideFlags.DontSave };
-            mesh = Build();
+            density = Presentation.VideoRuntime.ParticleTier;
+            mesh = Build(density);
             render = new RenderParams(material)
             {
                 camera = camera, worldBounds = mesh.bounds,
@@ -34,6 +36,13 @@ namespace HeroesOfDragonland.World
         internal void Draw(BattlefieldWeather weather)
         {
             if (mesh == null) return;
+            int tier = Presentation.VideoRuntime.ParticleTier;
+            if (tier != density)
+            {
+                density = tier;
+                Object.Destroy(mesh);
+                mesh = Build(density);
+            }
             material.SetVector("_WetWeather", new Vector4(weather.Rain, weather.Mist, weather.Daylight, 0));
             Graphics.RenderMesh(render, mesh, 0, Matrix4x4.identity);
         }
@@ -44,7 +53,7 @@ namespace HeroesOfDragonland.World
             if (mesh != null) Object.Destroy(mesh);
         }
 
-        private static Mesh Build()
+        private static Mesh Build(int tier)
         {
             var random = new System.Random(7529);
             float Range(float min, float max) => Mathf.Lerp(min, max, (float)random.NextDouble());
@@ -59,6 +68,8 @@ namespace HeroesOfDragonland.World
                     float angle = Range(0, Mathf.PI * 2), r = radius * Mathf.Sqrt(Range(0, 1));
                     var center = new Vector3(x + r * Mathf.Cos(angle), Range(bottom, top), z + r * Mathf.Sin(angle));
                     var attributes = new Vector4((int)kind, Range(0, 1), size * Range(.72f, 1.28f), Range(.78f, 1.23f));
+                    // Preserve authored beacons and random positions across density changes.
+                    if (kind != Kind.Wisp && i % 4 > tier) continue;
                     int start = vertices.Count;
                     for (int j = 0; j < 4; j++)
                     {

@@ -6,10 +6,17 @@ Windows x64 Development Build. Extract `Builds/HeroesOfDragonland-PlaytestAlpha-
 
 - [ ] Switch rapidly between Home, Settings, Play and Ranked at 1280×720 in Russian. Check focus, account level progress and provisional rating. Compare matches, wins and losses with the profile. For public 3v3 follow [the menu queue checks](MatchLifecycle.md#public-3v3-from-the-main-menu).
 
-- [ ] In the main menu, open Settings. Check Master, Music and Effects volume, mouse sensitivity, borderless fullscreen, VSync and 75% render scale. Close settings, restart the application and verify the values persisted.
+- [ ] In the main menu, open Settings. Check Master, Music and Effects volume and mouse sensitivity. In Graphics select borderless fullscreen, VSync and 75% render scale. Apply and confirm the display mode. Restart and verify the values persisted.
 - [ ] The host enters a unique lobby name and selects **Create lobby**. Each tester enters the same name and selects **Join lobby**. Record host/client role, build date and map when reporting an issue.
 - [ ] Check alternating team assignment and three slots per side. Set Ready on every human. For fewer than six participants, enable **Allow short match** before readying up, or fill the open slots with bots. Both teams need avatars. The host starts when the lobby is ready.
 - [ ] Check a wrong lobby name, leaving and rejoining, disconnect/reconnect during a match, and host departure. Verify the displayed state on both computers. Quit from the menu after testing.
+
+## Graphics
+
+- [ ] Run `Tools/CheckGraphics.ps1` offline and `Tests/Standalone/RunMainMenu.ps1 -Capture -Executable <fresh-player-path>` in a Development Build. Review all three graphics screenshots, Russian at 1280×720 and the compact layout. Check keyboard navigation, scroll and dropdowns in both menus.
+- [ ] Start the Windows player without screen overrides. Change only refresh rate in exclusive mode. Test Keep, Revert, Esc, closing settings and a 15-second timeout. Check the actual display after restart, including after switching to a monitor without the saved mode. The Editor keeps control of its own window.
+- [ ] Compare VSync to a 60 FPS limit with the counter enabled. Check a 75% render scale with linear and FSR, then 100% and 150%. Confirm UI text stays at output resolution. Test Low through Ultra, manual edits, recommendation, defaults, Discard and Apply. Preserve blood preferences on reset.
+- [ ] In a match compare textures, oblique surfaces, mesh LODs, shadows, leaf density, FXAA and SMAA. Verify exposure, colours, bloom, blur, vignette, camera shake, blood and field of view, then respawn and spectate. Verify training and the return to menu. Check the video preferences remain local and the original PC URP asset is unchanged.
 
 ## Gameplay and authority
 

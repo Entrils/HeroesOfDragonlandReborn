@@ -66,7 +66,7 @@ namespace HeroesOfDragonland.Multiplayer
             }
             else
             {
-                settingsPage.Cancel();
+                settingsPage.Dismiss();
                 settingsPage.RemoveFromHierarchy();
                 if (settingsDocument != null)
                 {

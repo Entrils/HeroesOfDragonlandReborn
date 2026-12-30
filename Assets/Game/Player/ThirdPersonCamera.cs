@@ -62,6 +62,7 @@ namespace HeroesOfDragonland.Player
         private void Awake()
         {
             view = GetComponent<Camera>();
+            Presentation.VideoRuntime.Register(view);
             clearance = new CameraClearance(gameObject, BlocksCamera);
         }
 

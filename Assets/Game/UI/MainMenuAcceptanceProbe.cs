@@ -105,9 +105,22 @@ namespace HeroesOfDragonland.UI
                 Submit(root, "Settings");
                 var settings = root.Q("SettingsPage");
                 await Until(() => settings.resolvedStyle.display == DisplayStyle.Flex);
-                Submit(settings, "Display");
-                if (!settings.Query<Toggle>().ToList().Any(toggle => toggle.label == "VSync"))
+                Submit(settings.Q<Button>("Display"));
+                await Capture(screenshots, "GraphicsDisplay");
+                if (settings.Q<Toggle>("VSync") == null || settings.Q<Button>("Resolution") == null)
                     throw new Exception("Display controls missing");
+                Submit(settings.Q<Button>("Preset3"));
+                if (settings.Q<SliderInt>("ShadowRange").value != 65)
+                    throw new Exception("Ultra preset did not reach shadow distance.");
+                await Capture(screenshots, "GraphicsQuality");
+                Submit(settings.Q<Button>("VideoSection2"));
+                await Capture(screenshots, "GraphicsImage");
+                var fov = settings.Q<SliderInt>("FieldOfView");
+                int savedFov = fov.value;
+                fov.value = savedFov == 70 ? 65 : 70;
+                Submit(settings.Q<Button>("GraphicsRevert"));
+                if (fov.value != savedFov || settings.Q<Button>("GraphicsApply").enabledSelf)
+                    throw new Exception("Discard failed to restore graphics.");
                 Submit(settings, "Controls");
                 var caps = settings.Query<Button>(className: "dl-keycap").ToList();
                 if (caps.Count != PlayerBindings.Definitions.Length * 2) throw new Exception("Missing input slots");
@@ -191,6 +204,24 @@ namespace HeroesOfDragonland.UI
                 var lobbyPanel = session.GetComponent<MultiplayerLobbyPanel>();
                 lobbyPanel.SetSettingsOpen(true);
                 var matchSettings = Object.FindObjectsByType<UIDocument>().Select(item => item.rootVisualElement.Q<SettingsPage>()).First(item => item != null);
+                Submit(matchSettings.Q<Button>("Display"));
+                if (matchSettings.Q<SliderInt>("RenderScale") == null)
+                    throw new Exception("Missing in-match graphics controls.");
+                if (LocalPlayerProfile.IsTestProfile)
+                {
+                    var scale = matchSettings.Q<SliderInt>("RenderScale");
+                    int originalScale = scale.value;
+                    int sampleScale = originalScale == 80 ? 90 : 80;
+                    scale.value = sampleScale;
+                    Submit(matchSettings.Q<Button>("GraphicsApply"));
+                    await Awaitable.NextFrameAsync();
+                    if (QualitySettings.renderPipeline is not UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset pipeline ||
+                        !Mathf.Approximately(pipeline.renderScale, sampleScale / 100f) ||
+                        LocalPlayerProfile.Current.Data.Settings.Video.Scale != sampleScale)
+                        throw new Exception("Render scale was not applied to both the profile and live URP.");
+                    scale.value = originalScale;
+                    Submit(matchSettings.Q<Button>("GraphicsApply"));
+                }
                 for (int channel = 0; channel < 3; channel++)
                     if (matchSettings.Q<Slider>("Volume" + channel) == null) throw new Exception("Missing match volume control.");
                 Submit(matchSettings, "Controls");

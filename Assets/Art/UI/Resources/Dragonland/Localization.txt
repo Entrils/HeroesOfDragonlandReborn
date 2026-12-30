@@ -1,6 +1,7 @@
 en	ru	de	fr	zh-Hans	it	ko
  · +{0}% damage · +{1}% radius	 · +{0}% урона · +{1}% к радиусу	 · +{0}% Schaden · +{1}% Radius	 · +{0}% de dégâts · +{1}% de rayon	 · 伤害 +{0}% · 范围 +{1}%	 · +{0}% danni · +{1}% raggio	 · 피해 +{0}% · 반경 +{1}%
 +1 Vitality	+1 к живучести	+1 Vitalität	+1 vitalité	活力 +1	+1 Vitalità	활력 +1
+3D resolution	Разрешение 3D	3D-Auflösung	Résolution 3D	3D 分辨率	Risoluzione 3D	3D 해상도
 A Mana-powered melee swing dealing twice normal damage.	Удар в ближнем бою тратит ману и наносит двойной урон.	Manaschlag im Nahkampf mit doppeltem Schaden.	Frappe de mêlée qui consomme du mana et inflige le double de dégâts.	消耗法力，近战造成双倍伤害。	Colpo in mischia che consuma mana e infligge danni doppi.	마나를 소모해 두 배의 근접 피해를 줍니다.
 A bow can only be paired with a quiver.	К луку можно надеть только колчан.	Zum Bogen passt nur ein Köcher.	Seul un carquois accompagne l’arc.	弓只能搭配箭袋。	Con l’arco puoi usare solo una faretra.	활에는 화살통만 장착할 수 있습니다.
 A buried oath lies beneath the central boss. Black thorns pierce the metal.	Под умбоном запечатана клятва первого владельца. Металл пронзают чёрные шипы.	Unter dem Schildbuckel ruht ein Eid. Schwarze Dornen durchbohren das Metall.	Un serment repose sous l’umbo. Des épines noires percent le métal.	盾脐下埋藏着誓言。黑刺穿透金属。	Un giuramento riposa sotto l’umbone. Spine nere trafiggono il metallo.	방패 중앙의 돌기 아래 맹세가 묻혀 있다. 검은 가시가 금속을 꿰뚫는다.
@@ -18,6 +19,7 @@ A prayer for silence is carved inside the visor. Black thorns pierce the metal.	
 A prayer for silence is carved inside the visor. Cast from a chapel bell.	Изнутри на забрале вырезана молитва о тишине. Отлито из колокола часовни.	Innen am Visier steht ein Gebet um Stille. Aus einer Kapellenglocke gegossen.	Une prière pour le silence est gravée dans la visière. Métal issu d’une cloche de chapelle.	面甲内侧刻着祈求寂静的祷文。由小教堂的钟熔铸而成。	Dentro la visiera è incisa una preghiera per il silenzio. Metallo di una campana di cappella.	면갑 안쪽에 침묵을 비는 기도가 새겨져 있다. 예배당 종을 녹여 만들었다.
 A prayer for silence is carved inside the visor. Tempered in glacial water.	Изнутри на забрале вырезана молитва о тишине. Закалено в ледниковой воде.	Innen am Visier steht ein Gebet um Stille. In Gletscherwasser gehärtet.	Une prière pour le silence est gravée dans la visière. Métal trempé dans l’eau d’un glacier.	面甲内侧刻着祈求寂静的祷文。以冰川之水淬炼。	Dentro la visiera è incisa una preghiera per il silenzio. Tempra in acqua glaciale.	면갑 안쪽에 침묵을 비는 기도가 새겨져 있다. 빙하수에 담금질했다.
 A rare scale traded by collectors.	Редкая чешуйка, которую ценят коллекционеры.	Eine seltene Schuppe für Sammler.	Une écaille rare prisée des collectionneurs.	收藏家珍爱的稀有鳞片。	Una scaglia rara per collezionisti.	수집가들이 찾는 희귀한 비늘.
+A stable limit can reduce power use and frame time spikes. Disable VSync to change it.	Лимит снижает энергопотребление и скачки времени кадра. Для настройки отключите VSync.	Ein Limit kann Strom sparen und Spitzen der Framezeit glätten. Zum Ändern VSync deaktivieren.	Une limite réduit la consommation et les pics de temps de rendu. Désactivez la VSync pour la modifier.	限制帧率可降低功耗和帧时间波动。请关闭垂直同步后调整。	Un limite riduce i consumi e i picchi di durata dei fotogrammi. Disattiva VSync per modificarlo.	전력 소모와 프레임 시간 변동을 줄입니다. 변경하려면 수직 동기화를 끄세요.
 A successful block restores 4 HP.	Успешный блок восстанавливает 4 ОЗ.	Ein erfolgreicher Block heilt 4 LP.	Bloquer rend 4 PV.	格挡成功恢复4点生命。	Una parata ripristina 4 PS.	방어 성공 시 체력 4 회복.
 Absorb up to 40 damage for 6 seconds. Recasting replaces the shield.	Поглощает до 40 ед. урона за 6 с. Новый щит заменяет старый.	Absorbiert 6 s lang bis zu 40 Schaden. Erneutes Wirken ersetzt den Schild.	Absorbe jusqu’à 40 dégâts en 6 s. Relancer remplace le bouclier.	6秒内吸收最多40点伤害。再次施放会替换护盾。	Assorbe fino a 40 danni per 6 s. Un nuovo lancio sostituisce lo scudo.	6초간 최대 40의 피해를 흡수합니다. 재시전하면 보호막이 교체됩니다.
 Abyssal Rift · Pull enemies into a vortex	Разлом бездны · Воронка притягивает врагов	Abgrundriss · Zieht Feinde in einen Strudel	Faille abyssale · Attire les ennemis dans un vortex	深渊裂隙 · 将敌人吸入漩涡	Fenditura abissale · Attira i nemici in un vortice	심연의 균열 · 소용돌이로 적을 끌어당긴다
@@ -25,6 +27,9 @@ Achievements	Достижения	Erfolge	Succès	成就	Obiettivi	업적
 Acquired	Получено	Erhalten	Obtenu	已获得	Ottenuto	획득
 Active	Активный	Aktiv	Actif	主动	Attivo	액티브
 Adds 5 damage to melee hits per rank.	Каждый ранг добавляет 5 ед. урона в ближнем бою.	+5 Nahkampfschaden pro Rang.	+5 dégâts en mêlée par rang.	每阶近战伤害提高5点。	+5 danni in mischia per grado.	등급당 근접 피해가 5 증가합니다.
+Adds a soft glow to bright light sources and spell effects.	Добавляет мягкое свечение ярким источникам света и заклинаниям.	Helle Lichtquellen und Zauber leuchten sanft.	Ajoute un halo aux lumières vives et aux sorts.	为强光和法术添加柔和的光晕。	Aggiunge un alone alle luci intense e agli incantesimi.	밝은 광원과 주문에 부드러운 빛을 더합니다.
+Adjusts scene exposure without changing the interface.	Меняет экспозицию игрового мира, сохраняя яркость интерфейса.	Ändert die Belichtung der Szene, ohne die Oberfläche zu beeinflussen.	Règle l’exposition de la scène sans modifier l’interface.	调整场景曝光，不影响界面。	Regola l’esposizione della scena senza alterare l’interfaccia.	인터페이스를 제외한 장면의 노출을 조절합니다.
+Adjusts the separation between dark and bright areas.	Изменяет разницу между светлыми и тёмными участками.	Regelt den Unterschied zwischen hellen und dunklen Bereichen.	Règle l’écart entre les zones sombres et claires.	调整明暗区域的差异。	Regola la differenza tra aree chiare e scure.	밝은 영역과 어두운 영역의 차이를 조절합니다.
 Agility	Ловкость	Beweglichkeit	Agilité	敏捷	Agilità	민첩
 Aim at nearby ground.	Прицельтесь в землю рядом с собой.	Ziele auf den Boden in der Nähe.	Visez le sol à proximité.	瞄准附近的地面。	Mira al terreno vicino.	가까운 지면을 조준하세요.
 Aim at the dummy and press {0}.	Наведитесь на манекен и нажмите {0}.	Ziele auf die Puppe und drücke {0}.	Visez le mannequin et appuyez sur {0}.	瞄准训练假人并按下 {0}。	Mira al manichino e premi {0}.	훈련용 인형을 조준하고 {0} 키를 누르세요.
@@ -34,6 +39,10 @@ Allow short match (ready players on both teams)	Разрешить матч с �
 Already assigned to {0}. Change that binding first.	Уже назначено действию «{0}». Сначала измените его клавишу.	Bereits „{0}“ zugewiesen. Ändere zuerst diese Belegung.	Déjà attribué à « {0} ». Modifiez d’abord ce raccourci.	已分配给“{0}”。请先修改该绑定。	Già assegnato a «{0}». Cambia prima quel comando.	이미 ‘{0}’에 지정되었습니다. 해당 설정을 먼저 변경하세요.
 Already casting.	Уже идёт подготовка заклинания.	Zauber wird gewirkt.	Incantation en cours.	正在施法。	Lancio in corso.	시전 중입니다.
 Already chosen · {0}	Уже выбрано · {0}	Bereits gewählt · {0}	Choix actuel · {0}	已选择 · {0}	Scelta attuale · {0}	선택 완료 · {0}
+Ambient particles	Частицы окружения	Umgebungspartikel	Particules ambiantes	环境粒子	Particelle ambientali	환경 입자
+Anisotropic filtering	Анизотропная фильтрация	Anisotrope Filterung	Filtrage anisotrope	各向异性过滤	Filtro anisotropico	비등방성 필터링
+Anti-aliasing	Сглаживание	Kantenglättung	Anticrénelage	抗锯齿	Antialiasing	안티앨리어싱
+Apply	Применить	Anwenden	Appliquer	应用	Applica	적용
 Approach the chest and press {0} to claim its loot.	Подойдите к сундуку и нажмите {0}, чтобы забрать добычу.	Geh zur Truhe und drücke {0}, um die Beute zu nehmen.	Approchez du coffre et appuyez sur {0} pour prendre le butin.	靠近宝箱并按下 {0} 拾取战利品。	Avvicinati al forziere e premi {0} per prendere il bottino.	상자에 접근해 {0} 키로 전리품을 획득하세요.
 Approach the lever and press {0}.	Подойдите к рычагу и нажмите {0}.	Geh zum Hebel und drücke {0}.	Approchez du levier et appuyez sur {0}.	靠近拉杆并按下 {0}。	Avvicinati alla leva e premi {0}.	레버에 접근해 {0} 키를 누르세요.
 Arcane	Тайное	Arkan	Arcanique	奥秘	Arcano	비전
@@ -55,6 +64,8 @@ Attack speed	Скорость атаки	Angriffstempo	Vitesse d’attaque	攻�
 Attack the enemy gate to open a path to its King.	Атакуйте вражеские ворота, чтобы открыть путь к Королю.	Greife das gegnerische Tor an, um den Weg zum König zu öffnen.	Attaquez la porte ennemie pour ouvrir la voie vers le roi.	攻击敌方城门，打开通往国王的道路。	Attacca il cancello nemico per aprire la strada al re.	적 성문을 공격해 왕에게 가는 길을 여세요.
 AttackDamage	Урон атаки	Angriffsschaden	Dégâts d’attaque	攻击力	Danni d’attacco	공격력
 Audio	Звук	Audio	Audio	音频	Audio	오디오
+Automatic	Авто	Automatisch	Automatique	自动	Automatica	자동
+Available in exclusive fullscreen. Automatic selects the highest supported rate.	Доступно в эксклюзивном полноэкранном режиме. Автовыбор задаёт максимальную поддерживаемую частоту.	Nur im exklusiven Vollbild. Automatisch wählt die höchste unterstützte Frequenz.	En plein écran exclusif, le mode automatique choisit la fréquence maximale prise en charge.	仅限独占全屏。自动模式将选择支持的最高刷新率。	Solo a schermo intero esclusivo. La modalità automatica usa la frequenza massima supportata.	독점 전체 화면에서만 설정할 수 있습니다. 자동은 지원되는 최고 주사율을 선택합니다.
 BAG	Сумка	Tasche	Sac	背包	Borsa	가방
 Back	Назад	Zurück	Retour	返回	Indietro	뒤로
 Bag changed. Check the item and try again.	Рюкзак изменился. Проверьте предмет и повторите попытку.	Der Beutel hat sich geändert. Prüfe den Gegenstand und versuche es erneut.	Le sac a changé. Vérifiez l’objet et réessayez.	背包已更改。请确认物品后重试。	La borsa è cambiata. Controlla l’oggetto e riprova.	가방이 변경되었습니다. 아이템을 확인하고 다시 시도하세요.
@@ -67,6 +78,7 @@ Bastion · Stun with a shield bash	Бастион · Удар щитом огл�
 Battlemage	Боевой маг	Kampfmagier	Mage de guerre	战斗法师	Mago da guerra	전투 마법사
 Bear Trap	Капкан	Bärenfalle	Piège à ours	捕兽夹	Tagliola	덫
 Become invulnerable for 1.5 seconds. Death ends the guard.	Даёт неуязвимость на 1,5 с. Смерть прерывает эффект.	1,5 s unverwundbar. Tod beendet den Schutz.	Invulnérable pendant 1,5 s. La mort met fin à la garde.	无敌1.5秒，死亡时失效。	Invulnerabilità per 1,5 s. La morte annulla la guardia.	1.5초 동안 무적이 되며 사망 시 종료됩니다.
+Below 100% scale, FSR 1.0 reconstructs details. Linear filtering is faster but softer.	При масштабе ниже 100% FSR 1.0 восстанавливает детали. Линейный фильтр быстрее, но даёт менее чёткую картинку.	Unter 100 % stellt FSR 1.0 Details wieder her. Linear ist schneller, aber unschärfer.	Sous 100 %, FSR 1.0 restaure les détails. Le filtre linéaire est plus rapide mais moins net.	缩放低于 100% 时，FSR 1.0 可重建细节。线性过滤更快，但较模糊。	Sotto il 100% FSR 1.0 ricostruisce i dettagli. Il filtro lineare è più rapido ma meno nitido.	100% 미만에서 FSR 1.0이 세부 묘사를 복원합니다. 선형 필터는 더 빠르지만 덜 선명합니다.
 Binding cleared.	Назначение удалено.	Belegung entfernt.	Raccourci effacé.	绑定已清除。	Comando rimosso.	키 지정을 해제했습니다.
 Blade Dance · Three swift cuts	Танец клинков · Три стремительных удара	Klingentanz · Drei schnelle Hiebe	Danse des lames · Trois coups rapides	剑舞 · 三次快速斩击	Danza delle lame · Tre fendenti rapidi	검무 · 빠르게 세 번 벤다
 Blind nearby enemies for 2 s. Bosses are immune.	Ослепляет противников поблизости на 2 с. Боссы невосприимчивы.	Blendet nahe Gegner 2 s lang. Bosse sind immun.	Aveugle les ennemis proches pendant 2 s. Les boss sont immunisés.	使附近敌人致盲2秒。首领免疫。	Acceca i nemici vicini per 2 s. I boss sono immuni.	주변 적을 2초간 실명시킵니다. 보스는 면역입니다.
@@ -78,10 +90,12 @@ Blood Whirlwind · Spin and inflict bleeding	Кровавый вихрь · Кр
 Blood effects	Эффекты крови	Bluteffekte	Effets de sang	血液效果	Effetti del sangue	혈흔 효과
 Bloodletting · Three hits in 5 s deal {0} extra damage.	Кровопускание · Три удара за 5 с наносят ещё {0} урона.	Aderlass · Drei Treffer in 5 s verursachen {0} Extraschaden.	Saignée · Trois coups en 5 s infligent {0} dégâts supplémentaires.	放血 · 5秒内命中三次，额外造成{0}点伤害。	Salasso · Tre colpi in 5 s infliggono {0} danni extra.	출혈 · 5초 내 3회 적중 시 추가 피해 {0}.
 Bloodstone	Кровавик	Blutstein	Pierre de sang	血石	Pietra di sangue	혈석
+Bloom	Свечение	Überstrahlung	Halo lumineux	泛光	Bagliore	블룸
 Blue	Голубой	Blau	Bleu	蓝色	Azzurro	파란색
 Body type	Телосложение	Körperbau	Corpulence	体型	Corporatura	체형
 Boots	Ботинки	Stiefel	Bottes	战靴	Stivali	장화
 Borderless fullscreen	Полноэкранный режим без рамки	Randloser Vollbildmodus	Plein écran sans bordure	无边框全屏	Schermo intero senza bordi	테두리 없는 전체 화면
+Borderless uses the desktop. Exclusive mode lets you select the monitor refresh rate on Windows.	Режим без рамки использует параметры рабочего стола. В Windows эксклюзивный режим позволяет выбрать частоту монитора.	Randlos nutzt den Desktop. Unter Windows lässt sich die Frequenz im exklusiven Vollbild wählen.	Le mode sans bordure utilise le bureau. Sous Windows, le plein écran exclusif permet de choisir la fréquence.	无边框模式使用桌面设置。Windows 独占全屏支持选择刷新率。	Senza bordi usa le impostazioni del desktop. Su Windows la modalità esclusiva permette di scegliere la frequenza.	테두리 없는 모드는 바탕 화면 설정을 사용합니다. Windows 독점 모드에서는 주사율을 선택할 수 있습니다.
 Borderwood Standard	Знамя Пограничного леса	Banner des Grenzwalds	Étendard du bois frontalier	边境森林战旗	Stendardo del Bosco di frontiera	변경의 숲 깃발
 Boss defeated · Chest ready	Босс повержен · Сундук доступен	Boss besiegt · Truhe bereit	Boss vaincu · Coffre disponible	首领已被击败 · 宝箱已就绪	Boss sconfitto · Forziere disponibile	우두머리 처치 · 상자 열기 가능
 Boss encounters joined	Бои с боссами	Bosskämpfe	Combats de boss	参与首领战	Scontri con i boss	보스전 참여
@@ -92,6 +106,7 @@ Bow	Лук	Bogen	Arc	弓	Arco	활
 Branch points {0}/{1}	Вложено в ветку {0}/{1}	Zweigpunkte {0}/{1}	Points de branche {0}/{1}	分支点数 {0}/{1}	Punti nel ramo {0}/{1}	계열 투자 {0}/{1}
 Breach the fortress	Прорвитесь в крепость	Durchbrich die Festung	Ouvrir une brèche	攻破要塞	Apri una breccia	요새를 돌파하세요
 Bright (placeholder)	Звонкий	Hell	Clair	清亮	Acuto	고음
+Brightness	Яркость	Helligkeit	Luminosité	亮度	Luminosità	밝기
 Broad	Крепкое	Kräftig	Robuste	魁梧	Robusto	건장함
 Build guide	Подсказки	Bauplan	Guide	流派指引	Guida	추천 빌드
 Burn enemies for 9 damage per second for 5 s.	Наносит противникам в зоне огня 9 урона в секунду в течение 5 с.	Fügt Gegnern im Feuer 5 s lang 9 Schaden pro Sekunde zu.	Inflige 9 dégâts par seconde aux ennemis dans les flammes pendant 5 s.	5秒内每秒对火焰中的敌人造成9点伤害。	Infligge 9 danni al secondo ai nemici nel fuoco per 5 s.	5초간 화염 속 적에게 매초 피해를 9 줍니다.
@@ -113,6 +128,8 @@ Cast {0:0.##} s · {1:0.#} m	Подготовка {0:0.##} с · {1:0.#} м	Wirk
 Casting · {0:0.0} s	Подготовка · {0:0.0} с	Wirken · {0:0.0} s	Incantation · {0:0.0} s	施法中 · {0:0.0} 秒	Lancio · {0:0.0} s	시전 중 · {0:0.0}초
 Challenges	Испытания	Herausforderungen	Défis	挑战	Sfide	도전 과제
 Changes apply immediately and are saved to your profile.	Язык меняется сразу и сохраняется в профиле.	Die Sprache wechselt sofort und wird im Profil gespeichert.	La langue change immédiatement et est enregistrée dans votre profil.	更改立即生效并保存到个人资料。	La lingua cambia subito e viene salvata nel profilo.	언어가 즉시 변경되며 프로필에 저장됩니다.
+Changes colour intensity in the world.	Регулирует интенсивность цветов игрового мира.	Regelt die Farbstärke der Spielwelt.	Règle l’intensité des couleurs du monde.	调节场景色彩强度。	Regola l’intensità dei colori del mondo.	게임 세계의 색상 강도를 조절합니다.
+Changes the density of leaves, dust and embers. Combat warnings stay visible.	Меняет количество листьев, пыли и искр. Боевые предупреждения остаются видимыми.	Ändert die Menge von Blättern, Staub und Funken. Kampfwarnungen bleiben sichtbar.	Modifie la densité des feuilles, poussières et braises. Les alertes de combat restent visibles.	调整树叶、灰尘和余烬的密度。战斗预警始终可见。	Cambia la densità di foglie, polvere e braci. Gli avvisi di combattimento restano visibili.	나뭇잎, 먼지, 불씨의 밀도를 조절합니다. 전투 경고는 계속 표시됩니다.
 Chest	Доспех	Rüstung	Armure	胸甲	Corazza	갑옷
 Chest has already been looted.	Из этого сундука уже забрали добычу.	Truhe bereits geplündert.	Ce coffre a déjà été vidé.	宝箱已被搜刮。	Questo forziere è già stato svuotato.	이미 비어 있는 상자입니다.
 Chest is out of reach or obstructed.	Сундук слишком далеко или путь к нему перекрыт.	Truhe zu weit entfernt oder versperrt.	Coffre trop éloigné ou bloqué.	宝箱过远或被挡住。	Forziere troppo lontano o bloccato.	상자가 너무 멀거나 막혀 있습니다.
@@ -122,6 +139,7 @@ Chests opened	Открыто сундуков	Geöffnete Truhen	Coffres ouverts	
 Choose	Выбрать	Wählen	Choisir	选择	Scegli	선택
 Choose Equip sword in the bag.	Выберите «Экипировать меч» в сумке.	Wähle in der Tasche „Schwert ausrüsten“.	Choisissez « Équiper l’épée » dans le sac.	在背包中选择装备剑。	Scegli «Equipaggia spada» nella borsa.	가방에서 검 장착을 선택하세요.
 Choose a keycap to change it.	Выберите клавишу, чтобы изменить её.	Wähle die Taste, die du ändern möchtest.	Sélectionnez une touche à modifier.	选择要修改的按键。	Scegli un tasto da modificare.	변경할 키를 선택하세요.
+Choose a supported output size. The native monitor resolution gives the clearest interface.	Выберите разрешение из доступных. Интерфейс будет наиболее чётким при родном разрешении монитора.	Wähle eine unterstützte Auflösung. Die native Auflösung zeigt die Oberfläche am schärfsten.	Choisissez une résolution compatible. La résolution native offre l’interface la plus nette.	选择支持的分辨率。显示器原生分辨率下界面最清晰。	Scegli una risoluzione supportata. Quella nativa offre l’interfaccia più nitida.	지원되는 해상도를 선택하세요. 모니터 기본 해상도에서 인터페이스가 가장 선명합니다.
 Choose clear walkable ground within placement range.	Выберите ровный свободный участок земли поблизости.	Wähle eine freie, begehbare Stelle in Reichweite.	Choisissez un terrain dégagé et accessible à portée.	请在范围内选择可通行的空地。	Scegli un terreno libero e calpestabile nel raggio d’azione.	사거리 안에서 이동 가능한 빈 땅을 선택하세요.
 Choose display language	Выберите язык интерфейса	Anzeigesprache wählen	Choisir la langue d’affichage	选择界面语言	Scegli la lingua dell’interfaccia	표시 언어 선택
 Chosen	Выбрано	Gewählt	Choisi	已选	Scelto	선택됨
@@ -141,7 +159,9 @@ Confirm sale  ·  +{0}	Подтвердить продажу  ·  +{0}	Verkauf b
 Connection	Подключение	Verbindung	Connexion	连接	Connessione	연결
 Consumable	Расходник	Verbrauchsgegenstand	Consommable	消耗品	Consumabile	소모품
 Continue training	Продолжить тренировку	Training fortsetzen	Reprendre l’entraînement	继续训练	Continua l’allenamento	훈련 계속
+Contrast	Контрастность	Kontrast	Contraste	对比度	Contrasto	명암
 Controls	Управление	Steuerung	Commandes	操作	Comandi	조작
+Controls shadow resolution and the number of sun shadow cascades.	Определяет разрешение теней и число каскадов солнечных теней.	Regelt Schattenauflösung und Anzahl der Sonnenlichtkaskaden.	Définit la résolution des ombres et le nombre de cascades solaires.	控制阴影分辨率和日光阴影级联数。	Regola la risoluzione delle ombre e il numero di cascate solari.	그림자 해상도와 태양광 그림자 캐스케이드 수를 조절합니다.
 Copper	Медный	Kupfer	Cuivre	铜色	Rame	구리색
 Copy room code	Копировать код	Raumcode kopieren	Copier le code	复制房间码	Copia codice	방 코드 복사
 Cosmetic collection	Коллекция обликов	Kosmetiksammlung	Collection cosmétique	外观收藏	Collezione estetica	꾸미기 컬렉션
@@ -157,8 +177,10 @@ Cuirass of the Last Vigil	Кираса Последнего дозора	Kürass
 Cuirass of the Thorn King	Кираса Тернового короля	Kürass des Dornenkönigs	Cuirasse du Roi des épines	荆棘王胸甲	Corazza del Re delle Spine	가시왕의 흉갑
 Custom	Своё лобби	Eigene Lobby	Personnalisé	自定义	Personalizzata	사용자 지정
 Customize character	Настроить персонажа	Charakter anpassen	Personnaliser le personnage	自定义角色	Personalizza personaggio	캐릭터 꾸미기
+Customized	Вручную	Individuell	Personnalisé	自定义	Manuale	사용자 설정
 Damage potion	Зелье урона	Schadenstrank	Potion de dégâts	伤害药水	Pozione di danno	공격력 물약
 Damage taken	Полученный урон	Erhaltener Schaden	Dégâts subis	承受伤害	Danni subiti	받은 피해
+Darkens the edges of the image to draw attention to the centre.	Затемняет края изображения, выделяя центр.	Dunkelt die Ränder ab und betont die Bildmitte.	Assombrit les bords pour mettre le centre en valeur.	压暗边缘以突出中心。	Scurisce i bordi per evidenziare il centro.	화면 가장자리를 어둡게 하여 중앙을 강조합니다.
 Deals damage and briefly stops movement.	Наносит урон и ненадолго обездвиживает.	Verursacht Schaden und hält kurz fest.	Inflige des dégâts et immobilise brièvement.	造成伤害并短暂定身。	Infligge danni e immobilizza brevemente.	피해를 주고 잠시 이동을 막습니다.
 Deaths	Смерти	Tode	Morts	死亡	Morti	사망
 Deep	Смуглый	Dunkel	Foncé	深色	Scuro	어두운색
@@ -175,6 +197,7 @@ Dexterity	Ловкость	Geschick	Dextérité	敏捷	Destrezza	민첩
 Direct hits heal for 6% of damage.	Прямые попадания восстанавливают ОЗ в размере 6% урона.	Direkte Treffer heilen um 6% des Schadens.	Les coups directs rendent 6% des dégâts en PV.	直接命中时回复伤害量6%的生命。	I colpi diretti curano il 6% dei danni.	직접 적중 시 피해의 6%만큼 체력 회복.
 Direct hits restore 5 stamina. Once per weapon art.	Прямые попадания восстанавливают 5 ед. выносливости. Срабатывает один раз за оружейный приём.	Direkte Treffer geben 5 Ausdauer zurück. Einmal pro Waffenkunst.	Les coups directs rendent 5 points d’endurance. Une fois par technique d’arme.	直接命中恢复5点耐力。每次施展武器技仅触发一次。	I colpi diretti ripristinano 5 vigore. Una volta per tecnica d’arma.	직접 적중 시 기력 5 회복. 무기 기술 1회당 한 번만 발동.
 Disappears in {0}s	Исчезнет через {0} с	Verschwindet in {0} s	Disparaît dans {0} s	{0} 秒后消失	Scompare tra {0} s	{0}초 후 사라짐
+Discard	Отменить	Verwerfen	Annuler	放弃	Annulla	취소
 Discard stack	Выбросить стопку	Stapel wegwerfen	Jeter la pile	丢弃整组	Scarta la pila	묶음 버리기
 Discard {0} × {1}?	Выбросить {0} × {1}?	{0} × {1} wegwerfen?	Jeter {0} × {1} ?	丢弃 {0} × {1}？	Scartare {0} × {1}?	{0} × {1} 버리기?
 Display	Экран	Anzeige	Affichage	显示	Schermo	화면
@@ -211,9 +234,13 @@ Equip sword · Main hand	Экипировать меч · Основная ру�
 Equip your sword	Экипируйте меч	Rüste dein Schwert aus	Équiper votre épée	装备你的剑	Equipaggia la spada	검을 장착하세요
 Equipment updated.	Экипировка обновлена.	Ausrüstung aktualisiert.	Équipement mis à jour.	装备已更新。	Equipaggiamento aggiornato.	장비가 변경되었습니다.
 Equipped weight	Вес снаряжения	Ausrüstungsgewicht	Poids équipé	装备重量	Peso equipaggiato	장비 무게
+Exclusive fullscreen	Полноэкранный	Exklusives Vollbild	Plein écran exclusif	独占全屏	Schermo intero esclusivo	독점 전체 화면
 Eye color	Цвет глаз	Augenfarbe	Couleur des yeux	瞳色	Colore degli occhi	눈 색
 FAULT RING - step inside	Разлом — войдите в центр	Bruchring – in die Mitte	Faille – rejoignez le centre	断裂之环 — 进入中心	Frattura – entra al centro	균열의 고리 — 안으로 이동
+FPS counter	Счётчик FPS	FPS-Anzeige	Compteur d’IPS	帧率计数器	Contatore FPS	FPS 표시
 FRENZIED CLEAVE - step aside	Яростное рассечение — уйдите в сторону	Wilder Hieb – ausweichen	Frappe furieuse – écartez-vous	狂乱劈砍 — 侧闪	Fendente furioso – spostati di lato	광란의 가르기 — 옆으로
+FSR sharpness	Резкость FSR	FSR-Schärfe	Netteté FSR	FSR 锐化	Nitidezza FSR	FSR 선명도
+FXAA is fast. SMAA better preserves edges on armour, weapons and foliage.	FXAA работает быстрее. SMAA лучше сохраняет контуры доспехов, оружия и листвы.	FXAA ist schnell. SMAA erhält Konturen von Rüstungen, Waffen und Laub besser.	FXAA est rapide. SMAA préserve mieux les contours des armures, armes et feuillages.	FXAA 速度快。SMAA 能更好地保留盔甲、武器和树叶的边缘。	FXAA è rapido. SMAA conserva meglio i bordi di armature, armi e foglie.	FXAA는 빠릅니다. SMAA는 갑옷, 무기, 나뭇잎의 윤곽을 더 잘 보존합니다.
 Face	Лицо	Gesicht	Visage	面部	Viso	얼굴
 Face the guard and hold {0}.	Повернитесь к стражу и удерживайте {0}.	Wende dich der Wache zu und halte {0} gedrückt.	Faites face au garde et maintenez {0}.	面向守卫并按住 {0}。	Voltati verso la guardia e tieni premuto {0}.	경비를 마주 보고 {0} 키를 누르고 계세요.
 Face the guard and press {0} just before impact.	Повернитесь к стражу и нажмите {0} прямо перед ударом.	Wende dich der Wache zu und drücke {0} kurz vor dem Treffer.	Faites face au garde et appuyez sur {0} juste avant l’impact.	面向守卫，在被击中前按下 {0}。	Voltati verso la guardia e premi {0} prima dell’impatto.	경비를 마주 보고 공격이 닿기 직전에 {0} 키를 누르세요.
@@ -223,6 +250,7 @@ Favorites	Избранное	Favoriten	Favoris	收藏	Preferiti	즐겨찾기
 Features	Черты	Merkmale	Traits	特征	Tratti	특징
 Feedback	Отзыв	Feedback	Avis	反馈	Feedback	피드백
 Field Bandage	Полевой бинт	Feldverband	Bandage de campagne	战地绷带	Benda da campo	야전 붕대
+Field of view	Угол обзора	Sichtfeld	Champ de vision	视野	Campo visivo	시야각
 Fill 3v3	Заполнить 3×3	3v3 auffüllen	Compléter le 3v3	补满 3 对 3	Completa 3v3	3대3 채우기
 Find match · 3v3	Найти матч · 3 на 3	Partie suchen · 3 gegen 3	Trouver une partie · 3c3	查找对局 · 3 对 3	Cerca partita · 3 contro 3	경기 찾기 · 3대3
 Find ranked match · 3v3	Найти рейтинговый матч · 3 на 3	Ranglistenspiel suchen · 3 gegen 3	Trouver une partie classée · 3c3	查找排位赛 · 3 对 3	Cerca partita classificata · 3 contro 3	랭크 경기 찾기 · 3대3
@@ -234,10 +262,13 @@ First Victory	Первая победа	Erster Sieg	Première victoire	首场胜
 Flank camp	Фланговый лагерь	Flankenlager	Camp de flanc	侧翼营地	Campo laterale	측면 야영지
 Flash Bomb	Световая бомба	Blendbombe	Bombe aveuglante	闪光弹	Bomba accecante	섬광탄
 Fleetfoot Potion	Зелье скорости	Trank der Flinkheit	Potion de célérité	疾行药水	Pozione di velocità	신속의 물약
+Forced	Принудительно	Erzwungen	Forcé	强制	Forzato	강제
+Frame rate limit	Ограничение FPS	FPS-Limit	Limite d’IPS	帧率上限	Limite FPS	프레임 제한
 Free slots {0}/{1}	Свободно ячеек {0}/{1}	Freie Plätze {0}/{1}	Places libres {0}/{1}	空位 {0}/{1}	Spazi liberi {0}/{1}	빈칸 {0}/{1}
 Front view	Анфас	Vorne	De face	正面	Di fronte	정면
 Frost Bomb	Ледяная бомба	Frostbombe	Bombe de givre	冰霜弹	Bomba di gelo	냉기 폭탄
 Full body	В полный рост	Ganzkörper	En pied	全身	Figura intera	전신
+GPU impact	Нагрузка на GPU	GPU-Last	Charge GPU	GPU 负载	Carico GPU	GPU 부하
 Gain 10% melee and bow attack speed per rank.	Каждый ранг ускоряет атаки в ближнем бою и стрельбу из лука на 10%.	+10% Angriffstempo mit Bogen und im Nahkampf pro Rang.	+10% de vitesse d’attaque en mêlée et à l’arc par rang.	每阶近战和弓箭攻速提高10%。	+10% alla velocità in mischia e con l’arco per grado.	등급당 근접 및 활 공격 속도가 10% 증가합니다.
 Gain 12 maximum mana per rank.	Каждый ранг добавляет 12 ед. максимальной маны.	+12 maximales Mana pro Rang.	+12 de mana maximal par rang.	每阶法力上限增加12点。	+12 al mana massimo per grado.	등급당 최대 마나가 12 증가합니다.
 Gain 12 maximum poise per rank.	Каждый ранг добавляет 12 ед. максимальной стойкости.	+12 maximale Haltung pro Rang.	+12 d’équilibre maximal par rang.	每阶韧性上限增加12点。	+12 all’equilibrio massimo per grado.	등급당 최대 강인도가 12 증가합니다.
@@ -253,6 +284,8 @@ Gauntlets of the Thorn King	Перчатки Тернового короля	Pan
 Get through the breach and defeat the King to win.	Пройдите через пролом и победите Короля.	Geh durch die Bresche und besiege den König.	Passez par la brèche et terrassez le roi.	穿过缺口并击败国王以获胜。	Attraversa la breccia e sconfiggi il re per vincere.	뚫린 성문으로 들어가 왕을 처치하세요.
 Gold	Золото	Gold	Or	金币	Oro	골드
 Grants a temporary combat bonus.	На время усиливает боевые характеристики.	Gewährt einen vorübergehenden Kampfbonus.	Confère un bonus temporaire au combat.	暂时提高战斗属性。	Conferisce un bonus temporaneo in battaglia.	일시적으로 전투 능력을 높입니다.
+Graphics	Графика	Grafik	Graphismes	图形	Grafica	그래픽
+Graphics unavailable	Графика недоступна	Grafik nicht verfügbar	Graphismes indisponibles	图形不可用	Grafica non disponibile	그래픽 사용 불가
 Greataxe	Двуручный топор	Großaxt	Grande hache	双手斧	Ascia a due mani	양손 도끼
 Greataxe of White Ash	Секира Белого пепла	Großaxt der Weißen Asche	Grande hache des Cendres blanches	白烬巨斧	Ascia bipenne della Cenere Bianca	백색 재의 대형 도끼
 Greataxe of the Last Vigil	Секира Последнего дозора	Großaxt der Letzten Wache	Grande hache de la Dernière Veille	终夜守望巨斧	Ascia bipenne dell’Ultima Veglia	마지막 파수의 대형 도끼
@@ -286,7 +319,10 @@ Helm of White Ash	Шлем Белого пепла	Helm der Weißen Asche	Heaume
 Helm of the Last Vigil	Шлем Последнего дозора	Helm der Letzten Wache	Heaume de la Dernière Veille	终夜守望头盔	Elmo dell’Ultima Veglia	마지막 파수의 투구
 Helm of the Thorn King	Шлем Тернового короля	Helm des Dornenkönigs	Heaume du Roi des épines	荆棘王头盔	Elmo del Re delle Spine	가시왕의 투구
 Hide host tools	Скрыть инструменты хоста	Host-Werkzeuge ausblenden	Masquer les outils de l’hôte	隐藏房主工具	Nascondi strumenti host	호스트 도구 숨기기
+High	Высокое	Hoch	Élevé	高	Alta	높음
 High cheekbones	Высокие скулы	Hohe Wangenknochen	Pommettes hautes	高颧骨	Zigomi alti	높은 광대
+Higher levels keep detailed meshes visible farther away.	При высоких значениях модели дольше сохраняют детализацию на расстоянии.	Höhere Stufen zeigen detaillierte Modelle auch in der Ferne.	Les niveaux élevés conservent les détails des modèles à plus grande distance.	较高设置可让远处的模型保留更多细节。	I livelli più alti mantengono i dettagli anche a distanza.	높을수록 먼 곳에서도 모델의 세부 묘사를 유지합니다.
+Higher resolutions retain surface detail but use more video memory.	Текстуры высокого разрешения лучше передают детали и требуют больше видеопамяти.	Hochauflösende Texturen zeigen mehr Details und benötigen mehr Grafikspeicher.	Les textures haute résolution conservent plus de détails et utilisent plus de mémoire vidéo.	更高分辨率保留更多细节，但占用更多显存。	Le alte risoluzioni conservano i dettagli ma usano più memoria video.	높은 해상도는 세부 묘사를 개선하지만 비디오 메모리를 더 많이 사용합니다.
 Highest level	Высший уровень	Höchste Stufe	Niveau maximal	最高等级	Livello massimo	최고 레벨
 Hold for match statistics	Статистика матча (удерживать)	Für Spielstatistik gedrückt halten	Maintenir pour les statistiques	按住显示对局统计	Tieni premuto per le statistiche	길게 눌러 경기 통계 보기
 Hold the secondary button to aim. Press attack to draw and loose a basic arrow.	Удерживайте вторую кнопку для прицеливания. Нажмите атаку, чтобы выпустить стрелу.	Zweite Taste zum Zielen halten. Angriff zum Schießen drücken.	Maintenez la touche secondaire pour viser. Attaquez pour tirer.	按住副键瞄准，按攻击射箭。	Tieni premuto il tasto secondario per mirare. Attacca per scoccare.	보조 버튼으로 조준하고 공격 버튼으로 발사합니다.
@@ -295,6 +331,7 @@ Host tools	Инструменты хоста	Host-Werkzeuge	Outils de l’hôte	
 Hunting Bow	Охотничий лук	Jagdbogen	Arc de chasse	猎弓	Arco da caccia	사냥꾼의 활
 ITEM DETAILS	Предмет	Gegenstandsdetails	Détails de l’objet	物品详情	Dettagli oggetto	아이템 상세
 Identity	Профиль	Profil	Profil	个人资料	Profilo	프로필
+Image	Изображение	Bild	Image	图像	Immagine	화면 효과
 Impale · Lunge through a line of enemies	Пронзающий выпад · Пробивает врагов на одной линии	Durchbohren · Durchstößt Gegner in einer Reihe	Empalement · Transperce les ennemis en ligne	贯穿突刺 · 穿透直线上的敌人	Affondo · Trafigge i nemici in linea	관통 찌르기 · 일직선으로 적을 꿰뚫는다
 In brush · Wards and nearby enemies can see you	В кустах · Враги вблизи и варды видят вас	Im Gebüsch · Spähtotems und nahe Feinde sehen dich	Dans les fourrés · Les balises et ennemis proches vous voient	身处草丛 · 守卫和附近的敌人能看见你	Tra i cespugli · Totem e nemici vicini ti vedono	수풀 속 · 와드와 가까운 적에게 보입니다
 Individual statistics	Личная статистика	Einzelstatistik	Statistiques individuelles	个人数据	Statistiche individuali	개인 통계
@@ -324,6 +361,9 @@ Join custom lobby	Войти в своё лобби	Eigener Lobby beitreten	Rejo
 Join with code	Войти по коду	Mit Code beitreten	Rejoindre avec un code	使用代码加入	Entra con codice	코드로 참가
 Jump	Прыжок	Springen	Sauter	跳跃	Salta	점프
 Keep at least one key for this action.	Оставьте хотя бы одну клавишу для этого действия.	Behalte mindestens eine Taste für diese Aktion.	Gardez au moins une touche pour cette action.	请为此操作保留至少一个按键。	Mantieni almeno un tasto per questa azione.	이 동작에 키를 하나 이상 남겨 두세요.
+Keep changes	Сохранить	Beibehalten	Conserver	保留更改	Mantieni	변경 유지
+Keep these display settings?	Сохранить настройки экрана?	Anzeigeeinstellungen beibehalten?	Conserver ces paramètres d’affichage ?	保留这些显示设置吗？	Mantenere queste impostazioni dello schermo?	이 디스플레이 설정을 유지할까요?
+Keeps roads and surfaces sharp when viewed at an angle.	Сохраняет чёткость дорог и других поверхностей при взгляде под углом.	Hält Straßen und Flächen auch bei schräger Sicht scharf.	Garde les routes et surfaces nettes sous un angle oblique.	让斜视时的道路和表面保持清晰。	Mantiene nitide le superfici viste di sbieco.	비스듬히 본 도로와 표면을 선명하게 유지합니다.
 Kill an Enemy Player	Убить вражеского игрока	Einen Gegner töten	Éliminer un joueur adverse	击杀一名敌方玩家	Elimina un giocatore nemico	적 플레이어 처치
 Kill the Enemy King	Убить вражеского короля	Den feindlichen König töten	Tuer le roi adverse	击杀敌方国王	Uccidi il re nemico	적 왕 처치
 Kills	Убийства	Kills	Éliminations	击杀	Uccisioni	처치
@@ -350,6 +390,7 @@ Lifebloom	Расцвет	Lebensblüte	Floraison	生命绽放	Fioritura	생명꽃
 Light	Лёгкая	Leicht	Léger	轻	Leggero	가벼움
 Light armor favored by scouts.	Лёгкая броня, которую предпочитают разведчики.	Leichte Rüstung der Späher.	Armure légère des éclaireurs.	斥候青睐的轻甲。	Armatura leggera degli esploratori.	정찰병이 선호하는 가벼운 갑옷.
 Light attack / fire bow	Лёгкая атака / выстрел из лука	Leichter Angriff / Bogenschuss	Attaque légère / tirer à l’arc	轻攻击／射箭	Attacco leggero / scocca una freccia	약공격 / 활 발사
+Linear	Линейная	Linear	Linéaire	线性	Lineare	선형
 Loading...	Загрузка…	Wird geladen…	Chargement…	加载中…	Caricamento…	불러오는 중…
 Lobby emblem	Эмблема в лобби	Lobby-Emblem	Emblème du salon	大厅徽记	Emblema della sala	로비 문장
 Lobby name	Название лобби	Lobbyname	Nom du salon	大厅名称	Nome della lobby	로비 이름
@@ -364,7 +405,9 @@ Loot added to inventory.	Добыча в инвентаре.	Beute im Inventar.	
 Loot changed. Select again.	Добыча изменилась. Выберите предмет заново.	Beute geändert. Erneut auswählen.	Butin modifié. Sélectionnez à nouveau.	战利品已变化，请重新选择。	Bottino cambiato. Seleziona di nuovo.	전리품이 변경되었습니다. 다시 선택하세요.
 Loot chest	Сундук с добычей	Beutetruhe	Coffre de butin	战利品箱	Forziere del bottino	전리품 상자
 Loot the camp chest	Заберите добычу из сундука лагеря	Plündere die Lagertruhe	Piller le coffre du camp	拾取营地宝箱的战利品	Raccogli il bottino del forziere	캠프 상자의 전리품을 획득하세요
+Low	Низкое	Niedrig	Faible	低	Bassa	낮음
 Low (placeholder)	Низкий	Tief	Grave	低沉	Grave	저음
+Lower values improve performance. Above 100% the scene is supersampled. Interface resolution stays unchanged.	Снижение масштаба повышает FPS. Выше 100% мир отрисовывается с запасом детализации. Разрешение интерфейса сохраняется.	Kleinere Werte erhöhen die Leistung. Über 100 % wird Supersampling genutzt. Die UI-Auflösung bleibt gleich.	Réduire l’échelle augmente les performances. Au-delà de 100 %, la scène est suréchantillonnée. L’interface reste identique.	降低比例可提高性能。超过 100% 时启用超级采样，界面分辨率不变。	Valori bassi aumentano le prestazioni. Oltre il 100% si usa il supersampling. L’interfaccia resta invariata.	낮추면 성능이 향상됩니다. 100%를 넘으면 슈퍼샘플링을 적용합니다. 인터페이스 해상도는 유지됩니다.
 Lvl	Ур.	St.	Niv.	等级	Liv.	레벨
 MISSING	НЕ ХВАТАЕТ	FEHLT	MANQUE	不足	MANCA	부족
 Magic	Магия	Magie	Magie	魔法	Magia	마법
@@ -394,7 +437,9 @@ Mind	Разум	Geist	Esprit	心智	Mente	정신
 Mirror · Return {0}% of magic damage taken.	Зеркало · Отражает {0}% полученного магического урона.	Spiegel · Wirft {0}% des erlittenen Magieschadens zurück.	Miroir · Renvoie {0}% des dégâts magiques subis.	镜返 · 反弹所受魔法伤害的{0}%。	Specchio · Riflette il {0}% dei danni magici subiti.	거울 · 받은 마법 피해의 {0}% 반사.
 Misc	Прочее	Sonstiges	Divers	杂项	Altro	기타
 Mist	Туман	Nebel	Brume	薄雾	Nebbia	안개
+Model detail	Детализация моделей	Modelldetails	Détail des modèles	模型细节	Dettaglio modelli	모델 세부 묘사
 Moonwell	Лунный источник	Mondbrunnen	Puits de lune	月井	Pozzo lunare	달샘
+Motion blur	Размытие в движении	Bewegungsunschärfe	Flou de mouvement	动态模糊	Sfocatura movimento	모션 블러
 Mountain	Гора	Berg	Montagne	山峰	Montagna	산
 Mouse sensitivity	Чувствительность мыши	Mausempfindlichkeit	Sensibilité de la souris	鼠标灵敏度	Sensibilità del mouse	마우스 감도
 Move 20% faster for 6 s.	Ускоряет передвижение на 20% на 6 с.	Erhöht das Lauftempo 6 s lang um 20%.	Augmente la vitesse de déplacement de 20% pendant 6 s.	移动速度提高20%，持续6秒。	Aumenta la velocità di movimento del 20% per 6 s.	6초간 이동 속도가 20% 증가합니다.
@@ -430,7 +475,9 @@ Not enough inventory space.	В инвентаре не хватает места
 Not enough skill points.	Не хватает очков навыков.	Zu wenig Fertigkeitspunkte.	Points de compétence insuffisants.	技能点不足。	Punti abilità insufficienti.	스킬 포인트가 부족합니다.
 Not ready	Не готов	Nicht bereit	Pas prêt	未就绪	Non pronto	준비 안 됨
 Oak	Дуб	Eiche	Chêne	橡树	Quercia	참나무
+Off	Выкл.	Aus	Non	关	No	끄기
 OffHand	Вторая рука	Nebenhand	Main secondaire	副手	Mano secondaria	보조 무기
+On	Вкл.	Ein	Oui	开	Sì	켜기
 One specialization per round	Одна специализация на раунд	Eine Spezialisierung pro Runde	Une spécialisation par manche	每轮限选一个专精	Una specializzazione per turno	라운드당 전문화 하나
 Open a chest	Откройте сундук	Öffne eine Truhe	Ouvrir un coffre	打开宝箱	Apri un forziere	상자를 여세요
 Open pause menu	Открыть меню паузы	Pausenmenü öffnen	Ouvrir le menu de pause	打开暂停菜单	Apri menu di pausa	일시 정지 메뉴 열기
@@ -448,6 +495,7 @@ Passive	Пассивный	Passiv	Passif	被动	Passivo	패시브
 Pauldrons of White Ash	Наплечники Белого пепла	Schulterplatten der Weißen Asche	Espauliers des Cendres blanches	白烬肩甲	Spallacci della Cenere Bianca	백색 재의 견갑
 Pauldrons of the Last Vigil	Наплечники Последнего дозора	Schulterplatten der Letzten Wache	Espauliers de la Dernière Veille	终夜守望肩甲	Spallacci dell’Ultima Veglia	마지막 파수의 견갑
 Pauldrons of the Thorn King	Наплечники Тернового короля	Schulterplatten des Dornenkönigs	Espauliers du Roi des épines	荆棘王肩甲	Spallacci del Re delle Spine	가시왕의 견갑
+Per texture	По текстуре	Pro Textur	Par texture	按纹理	Per texture	텍스처별
 Physical defense	Физическая защита	Physische Abwehr	Défense physique	物理防御	Difesa fisica	물리 방어
 Pike of White Ash	Копьё Белого пепла	Pike der Weißen Asche	Pique des Cendres blanches	白烬长矛	Picca della Cenere Bianca	백색 재의 창
 Pike of the Last Vigil	Копьё Последнего дозора	Pike der Letzten Wache	Pique de la Dernière Veille	终夜守望长矛	Picca dell’Ultima Veglia	마지막 파수의 창
@@ -466,6 +514,7 @@ Please wait before requesting another skill action.	Подождите пере�
 Please wait...	Подождите…	Bitte warten…	Veuillez patienter…	请稍候…	Attendi…	잠시만 기다려 주세요…
 Power Strike	Мощный удар	Wuchtschlag	Coup puissant	重击	Colpo potente	강타
 Preparing lobby...	Подготовка лобби…	Lobby wird vorbereitet…	Préparation du salon…	正在准备大厅…	Preparazione della lobby…	로비 준비 중…
+Preset	Профиль	Voreinstellung	Préréglage	预设	Profilo	프리셋
 Press a key or mouse button. Click this keycap again for LMB. Esc cancels.	Нажмите клавишу или кнопку мыши. Для ЛКМ нажмите на плашку ещё раз. Esc — отмена.	Drücke eine Taste oder Maustaste. Klicke erneut für die linke Maustaste. Esc bricht ab.	Appuyez sur une touche ou un bouton de la souris. Recliquez pour le clic gauche. Échap annule.	按下键盘键或鼠标键。再次点击此键帽可绑定左键，Esc 取消。	Premi un tasto o un pulsante del mouse. Fai di nuovo clic per assegnare il sinistro. Esc annulla.	키나 마우스 버튼을 누르세요. 다시 클릭하면 왼쪽 버튼이 지정됩니다. Esc로 취소합니다.
 Press {0} and spend one point on Vitality.	Нажмите {0} и потратьте одно очко на живучесть.	Drücke {0} und investiere einen Punkt in Vitalität.	Appuyez sur {0} et investissez un point en vitalité.	按下 {0}，分配 1 点到活力。	Premi {0} e investi un punto in Vitalità.	{0} 키를 누르고 활력에 포인트 1점을 투자하세요.
 Press {0} at your base to buy equipment.	На своей базе нажмите {0}, чтобы купить снаряжение.	Drücke in deiner Basis {0}, um Ausrüstung zu kaufen.	À votre base, appuyez sur {0} pour acheter de l’équipement.	在己方基地按 {0} 购买装备。	Alla tua base, premi {0} per acquistare equipaggiamento.	아군 기지에서 {0} 키를 눌러 장비를 구매하세요.
@@ -473,6 +522,7 @@ Press {0} to open the bag and inspect the sword.	Нажмите {0}, откро�
 Press {0}, learn Fire Projectile, then cast it.	Нажмите {0}, изучите «Огненный снаряд» и примените его.	Drücke {0}, lerne Feuerprojektil und setze es ein.	Appuyez sur {0}, apprenez Projectile de feu puis lancez-le.	按下 {0}，学习火焰弹并施放。	Premi {0}, apprendi Proiettile di fuoco e lancialo.	{0} 키를 눌러 화염 투사체를 배우고 시전하세요.
 Press {0}. Heavy attacks hit harder and use more stamina.	Нажмите {0}. Тяжёлые атаки наносят больше урона и расходуют больше выносливости.	Drücke {0}. Schwere Angriffe verursachen mehr Schaden und kosten mehr Ausdauer.	Appuyez sur {0}. Les attaques lourdes sont plus fortes et consomment plus d’endurance.	按下 {0}。重攻击伤害更高，也消耗更多耐力。	Premi {0}. Gli attacchi pesanti infliggono più danni e consumano più vigore.	{0} 키를 누르세요. 강공격은 피해량과 기력 소모가 높습니다.
 Press {0}. Hold a movement key to choose a direction.	Нажмите {0}. Удерживайте клавишу движения, чтобы выбрать направление.	Drücke {0}. Halte eine Bewegungstaste gedrückt, um die Richtung zu wählen.	Appuyez sur {0}. Maintenez une touche de déplacement pour choisir la direction.	按下 {0}。按住移动键选择方向。	Premi {0}. Tieni premuto un tasto di movimento per scegliere la direzione.	{0} 키를 누르세요. 이동 키를 눌러 방향을 정하세요.
+Prevents tearing. When enabled, the display controls the frame rate.	Устраняет разрывы изображения. Частота кадров синхронизируется с монитором.	Verhindert Bildrisse. Die Bildrate richtet sich nach dem Monitor.	Évite les déchirures. L’écran détermine alors la fréquence d’images.	避免画面撕裂。开启后帧率由显示器控制。	Evita lo strappo dell’immagine. Il monitor controlla la frequenza dei fotogrammi.	화면 찢어짐을 방지합니다. 켜면 모니터가 프레임 속도를 제어합니다.
 Previous quick slot	Предыдущий быстрый слот	Vorheriger Schnellplatz	Emplacement rapide précédent	上一个快捷栏位	Slot rapido precedente	이전 빠른 슬롯
 Previous target	Предыдущая цель	Vorheriges Ziel	Cible précédente	上一个目标	Bersaglio precedente	이전 대상
 Private	Закрытый матч	Privat	Privé	私人对局	Privata	비공개
@@ -482,6 +532,7 @@ Prototype greatsword.	Опытный образец двуручного меч�
 Prototype spear.	Опытный образец копья.	Speerprototyp.	Prototype de lance.	长矛原型。	Prototipo di lancia.	창 시제품.
 Prototype staff.	Опытный образец посоха.	Stabprototyp.	Prototype de bâton.	法杖原型。	Prototipo di bastone.	지팡이 시제품.
 Provisional	Калибровка	Vorläufig	Provisoire	定级中	Provvisorio	배치 중
+Quality	Качество	Qualität	Qualité	质量	Qualità	품질
 Quantity	Количество	Anzahl	Quantité	数量	Quantità	수량
 Quick Strikes	Серия ударов	Flotte Hiebe	Coups vifs	快攻	Colpi rapidi	연속 공격
 Quick Study	Быстрый откат	Kurze Rast	Recharge vive	快速恢复	Ricarica	빠른 회복
@@ -513,6 +564,7 @@ Reach	Дальность	Reichweite	Portée	攻击距离	Portata	사거리
 Ready	Готов	Bereit	Prêt	就绪	Pronto	준비 완료
 Ready  {0} / 6	Готовы  {0} / 6	Bereit  {0} / 6	Prêts  {0} / 6	已就绪  {0} / 6	Pronti  {0} / 6	준비 완료  {0} / 6
 Ready check expired.	Время на подтверждение истекло.	Die Bereitschaftsabfrage ist abgelaufen.	Le délai de confirmation a expiré.	确认时间已过。	Tempo di conferma scaduto.	준비 확인 시간이 지났습니다.
+Recommend	Подобрать	Empfehlen	Suggérer	推荐	Consiglia	추천
 Reconnect to previous match	Вернуться в предыдущий матч	Erneut mit der letzten Partie verbinden	Se reconnecter à la partie précédente	重新连接上一局	Riconnettiti alla partita precedente	이전 경기 다시 연결
 Record playtest diagnostics	Записывать диагностику теста	Testdiagnose aufzeichnen	Enregistrer le diagnostic de test	记录测试诊断	Registra diagnostica del test	플레이 테스트 진단 기록
 Recover stamina	Восстановите выносливость	Erhole deine Ausdauer	Récupérer de l’endurance	恢复耐力	Recupera vigore	기력을 회복하세요
@@ -520,13 +572,16 @@ Recruit	Новичок	Rekrut	Recrue	新手	Recluta	신병
 Reduce 3D render scale to 75%	Снизить разрешение 3D до 75%	3D-Renderskalierung auf 75 % senken	Réduire le rendu 3D à 75 %	将 3D 渲染比例降至 75%	Riduci il rendering 3D al 75%	3D 렌더링 비율을 75%로 낮추기
 Reduce poise damage and stun duration by 50% for 8 s.	На 8 с вдвое снижает урон по стойкости и длительность оглушения.	Halbiert 8 s lang Haltungsschaden und Betäubungsdauer.	Réduit de moitié les dégâts d’équilibre et la durée des étourdissements pendant 8 s.	8秒内受到的韧性伤害和眩晕时间减半。	Dimezza i danni alla stabilità e la durata dello stordimento per 8 s.	8초간 강인도 피해와 기절 지속 시간이 절반으로 감소합니다.
 Reduce spell cooldowns by 12% per rank.	Каждый ранг сокращает время восстановления заклинаний на 12%.	12% kürzere Abklingzeit für Zauber pro Rang.	Recharge des sorts réduite de 12% par rang.	每阶法术冷却时间缩短12%。	Ricarica degli incantesimi ridotta del 12% per grado.	등급당 주문 재사용 대기시간이 12% 감소합니다.
+Reduces camera movement caused by impacts.	Снижает тряску камеры при ударах.	Reduziert Kamerabewegungen bei Treffern.	Réduit les secousses lors des impacts.	减轻受击时的镜头晃动。	Riduce le scosse della visuale durante i colpi.	타격 시 카메라 흔들림을 줄입니다.
 Reduces movement speed temporarily.	На время снижает скорость передвижения.	Verlangsamt die Bewegung vorübergehend.	Ralentit temporairement les déplacements.	暂时降低移动速度。	Riduce temporaneamente la velocità.	일시적으로 이동 속도가 감소합니다.
+Refresh rate	Частота обновления	Bildwiederholrate	Fréquence de rafraîchissement	刷新率	Frequenza di aggiornamento	주사율
 Regeneration Draught	Зелье регенерации	Regenerationstrank	Potion de régénération	再生药水	Pozione di rigenerazione	재생의 물약
 Remove bots	Убрать ботов	Bots entfernen	Retirer les bots	移除机器人	Rimuovi bot	봇 제거
 Remove burning, bleeding and movement slows.	Снимает горение, кровотечение и замедление.	Entfernt Brennen, Blutung und Verlangsamung.	Dissipe brûlures, saignements et ralentissements.	解除燃烧、流血和减速。	Rimuove ustioni, sanguinamento e rallentamenti.	화상, 출혈, 둔화를 제거합니다.
 Remove from favorites to sell.	Для продажи уберите предмет из избранного.	Zum Verkaufen aus den Favoriten entfernen.	Retirez cet objet des favoris pour le vendre.	请先取消收藏再出售。	Rimuovi dai preferiti per vendere.	판매하려면 즐겨찾기에서 해제하세요.
 Remove the quiver first.	Сначала сними колчан.	Lege zuerst den Köcher ab.	Retirez d’abord le carquois.	请先卸下箭袋。	Prima togli la faretra.	먼저 화살통을 해제하세요.
 Remove the shield first.	Сначала сними щит.	Lege zuerst den Schild ab.	Retirez d’abord le bouclier.	请先卸下盾牌。	Prima togli lo scudo.	먼저 방패를 해제하세요.
+Render scale	Масштаб рендера	Render-Skalierung	Échelle de rendu	渲染比例	Scala di rendering	렌더링 배율
 Replacing	Вместо	Ersetzt	Remplace	替换	Sostituisce	교체 대상
 Replay training	Повторить тренировку	Training wiederholen	Rejouer l’entraînement	重玩训练	Ripeti allenamento	훈련 다시 하기
 Request is unavailable.	Запрос недоступен.	Anfrage nicht verfügbar.	Requête indisponible.	无法请求。	Richiesta non disponibile.	요청할 수 없습니다.
@@ -536,6 +591,7 @@ Requires six human players	Требуется шесть игроков	Sechs me
 Reset draft	Сбросить	Zurücksetzen	Réinitialiser	重置	Ripristina	초기화
 Reset filters	Сбросить фильтры	Filter zurücksetzen	Réinitialiser	重置筛选	Azzera filtri	필터 초기화
 Resilience	Закалка	Zähigkeit	Résistance	坚毅	Tenacia	인내
+Resolution	Разрешение	Auflösung	Résolution	分辨率	Risoluzione	해상도
 Restorative Training	Сила зелий	Trankkunde	Alchimie	药剂精通	Pozioni	물약 강화
 Restore	Восстановить	Wiederherstellen	Rétablir	恢复	Ripristina	복원
 Restore 15% more health, stamina and mana from potions per rank.	Каждый ранг усиливает зелья здоровья, выносливости и маны на 15%.	Tränke stellen pro Rang 15% mehr Gesundheit, Ausdauer und Mana wieder her.	Les potions rendent 15% de santé, d’endurance et de mana en plus par rang.	每阶药剂恢复的生命、耐力和法力提高15%。	Le pozioni ripristinano il 15% in più di salute, resistenza e mana per grado.	등급당 물약의 체력, 기력, 마나 회복량이 15% 증가합니다.
@@ -552,6 +608,8 @@ Return to main menu	Вернуться в главное меню	Zum Hauptmenü
 Return to your spawn area to trade.	Для торговли вернитесь в зону возрождения своей команды.	Kehre zum Handeln in deinen Startbereich zurück.	Retournez dans votre zone de réapparition pour commercer.	请返回己方出生区进行交易。	Torna nella tua zona di rinascita per commerciare.	거래하려면 아군 부활 구역으로 돌아가세요.
 Reveal enemy players within 12 m on the team map for 20 s.	20 с отмечает на карте команды вражеских игроков в радиусе 12 м.	Zeigt 20 s lang gegnerische Spieler im Umkreis von 12 m auf der Teamkarte.	Révèle les joueurs ennemis à 12 m sur la carte de l’équipe pendant 20 s.	20秒内在队伍地图上标记12米内的敌方玩家。	Mostra sulla mappa di squadra i giocatori nemici entro 12 m per 20 s.	20초간 12m 내 적 플레이어를 아군 지도에 표시합니다.
 Reveals enemies in brush. Walls and smoke block sight.	Обнаруживает врагов в кустах. Стены и дым перекрывают обзор.	Deckt Feinde im Gebüsch auf. Mauern und Rauch blockieren die Sicht.	Révèle les ennemis dans les fourrés. Les murs et la fumée bloquent la vue.	揭露草丛中的敌人。墙壁和烟雾会阻挡视野。	Rivela i nemici nei cespugli. Muri e fumo bloccano la visuale.	수풀 속 적을 드러냅니다. 벽과 연기는 시야를 차단합니다.
+Revert	Вернуть	Zurücksetzen	Rétablir	还原	Ripristina	되돌리기
+Reverting in {0}s	Возврат через {0} с	Zurück in {0} s	Retour dans {0} s	{0} 秒后还原	Ripristino tra {0} s	{0}초 후 복원
 Right hand	Правая рука	Rechte Hand	Main droite	右手	Mano destra	오른손
 Ring	Кольцо	Ring	Anneau	戒指	Anello	반지
 Ring1	Кольцо I	Ring I	Anneau I	戒指 I	Anello I	반지 I
@@ -560,10 +618,14 @@ Room code	Код комнаты	Raumcode	Code du salon	房间码	Codice stanza	�
 Round	Раунд	Runde	Manche	回合	Round	라운드
 SEISMIC STOMP - move out	Сотрясение — отойдите	Erdbeben – zurück	Séisme – éloignez-vous	地震践踏 — 远离	Sisma – allontanati	지진 — 멀리 이동
 SHOCKWAVE - escape the ring	Ударная волна — покиньте круг	Schockwelle – Ring verlassen	Onde de choc – sortez du cercle	冲击波 — 离开圆环	Onda d’urto – esci dal cerchio	충격파 — 원 밖으로
+SMAA High	SMAA · высокое	SMAA Hoch	SMAA élevé	SMAA 高	SMAA alta	SMAA 높음
+SMAA Low	SMAA · низкое	SMAA Niedrig	SMAA faible	SMAA 低	SMAA bassa	SMAA 낮음
+SMAA Medium	SMAA · среднее	SMAA Mittel	SMAA moyen	SMAA 中	SMAA media	SMAA 보통
 STOMP - move out	Топот — отойдите	Stampfer – zurück	Piétinement – éloignez-vous	践踏 — 远离	Pestone – allontanati	짓밟기 — 멀리 이동
 Sabatons of White Ash	Сабатоны Белого пепла	Eisenschuhe der Weißen Asche	Solerets des Cendres blanches	白烬铁靴	Calzari della Cenere Bianca	백색 재의 철화
 Sabatons of the Last Vigil	Сабатоны Последнего дозора	Eisenschuhe der Letzten Wache	Solerets de la Dernière Veille	终夜守望铁靴	Calzari dell’Ultima Veglia	마지막 파수의 철화
 Sabatons of the Thorn King	Сабатоны Тернового короля	Eisenschuhe des Dornenkönigs	Solerets du Roi des épines	荆棘王铁靴	Calzari del Re delle Spine	가시왕의 철화
+Saturation	Насыщенность	Sättigung	Saturation	饱和度	Saturazione	채도
 Save appearance	Сохранить образ	Aussehen speichern	Enregistrer l’apparence	保存外观	Salva aspetto	외형 저장
 Save name	Сохранить имя	Namen speichern	Enregistrer le nom	保存名称	Salva nome	이름 저장
 Saved look	Сохранённый образ	Gespeichertes Aussehen	Apparence enregistrée	已保存的外观	Aspetto salvato	저장된 외형
@@ -580,11 +642,15 @@ Select a slot with {0} or {1} and assign with {2}.	Выберите ячейку
 Select a stack to compare it. Double-click to take it.	Выберите предмет для сравнения. Двойной щелчок заберёт всю стопку.	Zum Vergleich auswählen. Doppelklick nimmt den Stapel.	Sélectionnez une pile pour comparer. Double-cliquez pour la prendre.	选择物品进行比较，双击拾取整组。	Seleziona per confrontare. Fai doppio clic per prendere la pila.	선택하여 비교하고 두 번 클릭하여 묶음을 획득하세요.
 Select an item.	Выберите предмет.	Gegenstand auswählen.	Sélectionnez un objet.	选择物品。	Seleziona un oggetto.	아이템을 선택하세요.
 Select an offer to buy or a bag item to sell.	Для покупки выберите товар в лавке, для продажи — предмет в рюкзаке.	Wähle ein Angebot zum Kaufen oder einen Gegenstand im Beutel zum Verkaufen.	Choisissez un article à acheter ou un objet du sac à vendre.	选择商品购买，或选择背包物品出售。	Scegli un articolo da acquistare o un oggetto della borsa da vendere.	구매할 상품이나 판매할 가방 아이템을 선택하세요.
+Selects a starting preset from video memory. It does not change resolution or camera preferences.	Подбирает начальное качество по объёму видеопамяти. Разрешение и настройки камеры сохраняются.	Wählt eine Stufe anhand des Grafikspeichers. Auflösung und Kamera bleiben gleich.	Suggère un niveau selon la mémoire vidéo, sans modifier la résolution ni la caméra.	根据显存选择初始预设，不更改分辨率和镜头偏好。	Suggerisce un profilo in base alla memoria video senza cambiare risoluzione e visuale.	비디오 메모리에 따라 프리셋을 선택합니다. 해상도와 카메라 설정은 유지합니다.
 Sell one  ·  +{0}	Продать 1 шт.  ·  +{0}	1 verkaufen  ·  +{0}	Vendre 1 unité  ·  +{0}	出售 1 件  ·  +{0}	Vendi 1  ·  +{0}	1개 판매  ·  +{0}
 Session skills	Навыки матча	Partiefertigkeiten	Compétences de partie	对局技能	Abilità di partita	경기 스킬
 Set Not Ready	Снять готовность	Bereitschaft aufheben	Annuler la disponibilité	取消就绪	Annulla pronto	준비 취소
 Set Ready	Готов к матчу	Bereit melden	Se déclarer prêt	准备就绪	Dichiara pronto	준비하기
 Settings	Настройки	Einstellungen	Paramètres	设置	Impostazioni	설정
+Shadow distance	Дальность теней	Schattendistanz	Distance des ombres	阴影距离	Distanza ombre	그림자 거리
+Shadow quality	Качество теней	Schattenqualität	Qualité des ombres	阴影质量	Qualità ombre	그림자 품질
+Sharpens fine edges when FSR is active. High values can add halos.	Подчёркивает контуры при активном FSR. На высоких значениях могут появиться ореолы.	Betont Kanten mit FSR. Hohe Werte können Lichthöfe erzeugen.	Accentue les contours avec FSR. Les valeurs élevées peuvent créer des halos.	启用 FSR 时增强轮廓。数值过高可能出现光晕。	Rende più nitidi i bordi con FSR. Valori elevati possono creare aloni.	FSR 사용 시 윤곽을 선명하게 합니다. 너무 높으면 테두리가 번질 수 있습니다.
 Shaved	Наголо	Rasiert	Rasé	光头	Rasato	삭발
 Shield art	Приём щита	Schildkunst	Art du bouclier	盾技	Arte dello scudo	방패 기술
 Shield {0:0} · {1:0.0} s	Щит {0:0} · {1:0.0} с	Schild {0:0} · {1:0.0} s	Bouclier {0:0} · {1:0.0} s	护盾 {0:0} · {1:0.0} 秒	Scudo {0:0} · {1:0.0} s	보호막 {0:0} · {1:0.0}초
@@ -596,6 +662,8 @@ Shortsword of the Thorn King	Меч Тернового короля	Kurzschwert 
 Shoulders	Наплечники	Schultern	Épaules	肩部	Spalle	어깨
 Show HUD details	Показать подробности HUD	HUD-Details anzeigen	Afficher les détails du HUD	显示 HUD 详情	Mostra dettagli HUD	HUD 세부 정보 보기
 Show draft	К изменениям	Zum Entwurf	Voir le brouillon	查看草稿	Mostra bozza	초안 보기
+Shows average frames per second and frame time in milliseconds.	Среднее число кадров в секунду и время кадра в миллисекундах.	Zeigt mittlere FPS und Framezeit in Millisekunden.	Affiche les IPS moyennes et la durée d’une image en millisecondes.	显示平均帧率和帧时间（毫秒）。	Mostra gli FPS medi e la durata del fotogramma in millisecondi.	평균 초당 프레임 수와 프레임 시간(ms)을 표시합니다.
+Shows blood particles on hits.	Показывает брызги крови при попаданиях.	Zeigt Blutspritzer bei Treffern.	Affiche les projections de sang lors des impacts.	显示命中时的血液粒子。	Mostra schizzi di sangue ai colpi.	타격 시 혈흔 효과를 표시합니다.
 Signet of White Ash	Перстень Белого пепла	Siegelring der Weißen Asche	Sceau des Cendres blanches	白烬印戒	Sigillo della Cenere Bianca	백색 재의 인장 반지
 Signet of the Last Vigil	Перстень Последнего дозора	Siegelring der Letzten Wache	Sceau de la Dernière Veille	终夜守望印戒	Sigillo dell’Ultima Veglia	마지막 파수의 인장 반지
 Signet of the Thorn King	Перстень Тернового короля	Siegelring des Dornenkönigs	Sceau du Roi des épines	荆棘王印戒	Sigillo del Re delle Spine	가시왕의 인장 반지
@@ -616,6 +684,7 @@ Slots needed: {0}. Open inventory [{1}] and try again.	Нужно ещё яче�
 Slow Trap	Замедляющая ловушка	Verlangsamungsfalle	Piège de ralentissement	减速陷阱	Trappola rallentante	감속 함정
 Slow enemies by 45% for 4 s. Bosses are immune.	Замедляет противников на 45% на 4 с. Боссы невосприимчивы.	Verlangsamt Gegner 4 s lang um 45%. Bosse sind immun.	Ralentit les ennemis de 45% pendant 4 s. Les boss sont immunisés.	敌人减速45%，持续4秒。首领免疫。	Rallenta i nemici del 45% per 4 s. I boss sono immuni.	4초간 적 이동 속도가 45% 감소합니다. 보스는 면역입니다.
 Smoke Bomb	Дымовая бомба	Rauchbombe	Bombe fumigène	烟雾弹	Bomba fumogena	연막탄
+Softens fast camera motion. Set to zero for a clearer view during rolls.	Сглаживает резкие повороты камеры. Для чёткого изображения при перекатах установите ноль.	Glättet schnelle Kamerabewegungen. Für klare Sicht beim Rollen auf null stellen.	Adoucit les mouvements rapides. Réglez sur zéro pour mieux voir pendant les roulades.	柔化快速镜头移动。设为零可让翻滚时画面更清晰。	Attenua i movimenti rapidi della visuale. Imposta zero per vedere meglio durante le schivate.	빠른 카메라 움직임을 부드럽게 합니다. 구를 때 선명하게 보려면 0으로 설정하세요.
 Soul feast · Direct kills restore 12 HP and 15 mana. Does not stack.	Пир душ · Убийство прямым ударом даёт 12 ОЗ и 15 маны. Не суммируется.	Seelenmahl · Direkte Todesstöße geben 12 LP und 15 Mana. Nicht stapelbar.	Festin d’âmes · Tuer d’un coup direct rend 12 PV et 15 mana. Non cumulable.	噬魂 · 直接击杀恢复12点生命和15点法力，不叠加。	Banchetto di anime · Le uccisioni dirette ridanno 12 PS e 15 mana. Non cumulabile.	영혼의 만찬 · 직접 처치 시 체력 12와 마나 15 회복. 중첩 불가.
 Soul siphon · Staff strikes and spell hits heal for {0}% of damage.	Жатва душ · Удары посохом и заклинания возвращают {0}% урона в виде ОЗ.	Seelenraub · Stabtreffer und Zauber heilen um {0}% des Schadens.	Siphon d’âme · Les coups de bâton et sorts rendent {0}% des dégâts en PV.	汲魂 · 法杖和法术命中时回复伤害量{0}%的生命。	Risucchio · Colpi di bastone e magie curano il {0}% dei danni.	영혼 흡수 · 지팡이와 주문 적중 시 피해의 {0}%만큼 체력 회복.
 Spear	Копьё	Speer	Lance	长矛	Lancia	창
@@ -667,6 +736,7 @@ Team damage +15% · {0}s	Урон команды +15% · {0} с	Teamschaden +15 
 Teleport to your standing watchtower. Consumes one scroll on arrival. Cooldown 12 s.	Переносит к вашей башне, пока она цела. При перемещении расходуется один свиток. Перезарядка 12 с.	Teleportiert dich zu deinem intakten Wachturm. Verbraucht bei Ankunft eine Rolle. Abklingzeit 12 s.	Vous téléporte à votre tour intacte. Consomme un parchemin à l’arrivée. Recharge de 12 s.	传送至尚未被摧毁的己方哨塔。到达时消耗一张卷轴。冷却时间为12秒。	Ti teletrasporta alla tua torre se è ancora intatta. Consuma una pergamena all’arrivo. Ricarica di 12 s.	아군 감시탑이 건재할 때 그곳으로 순간이동합니다. 도착 시 주문서 1장을 소모합니다. 재사용 대기시간 12초.
 Temporary Damage Potion	Зелье урона	Schadenstrank	Potion de dégâts	伤害药水	Pozione di danno	공격력 물약
 Temporary Defense Potion	Зелье защиты	Abwehrtrank	Potion de défense	防御药水	Pozione di difesa	방어 물약
+Texture quality	Качество текстур	Texturqualität	Qualité des textures	纹理质量	Qualità texture	텍스처 품질
 The Stone Warden has awakened	Каменный страж пробудился	Der Steinwächter ist erwacht	Le Gardien de pierre s’éveille	岩石守卫已苏醒	Il Guardiano di pietra si è risvegliato	돌 수호자가 깨어났습니다
 The enemy King fell. Your team wins.	Вражеский Король пал. Ваша команда победила.	Der feindliche König ist gefallen. Dein Team gewinnt.	Le roi ennemi est tombé. Votre équipe gagne.	敌方国王已倒下。你的队伍获胜。	Il re nemico è caduto. La tua squadra vince.	적 왕이 쓰러졌습니다. 아군이 승리했습니다.
 The fletching is bound in waxed silk to silence the draw. Black thorns pierce the metal.	Оперение стянуто вощёным шёлком, чтобы стрелы не шуршали. Металл пронзают чёрные шипы.	Gewachste Seide dämpft das Rascheln der Federn. Schwarze Dornen durchbohren das Metall.	La soie cirée étouffe le bruit des plumes. Des épines noires percent le métal.	蜡丝缠住箭羽，抽箭无声。黑刺穿透金属。	La seta cerata attutisce il fruscio delle piume. Spine nere trafiggono il metallo.	밀랍을 먹인 비단이 깃의 소리를 죽인다. 검은 가시가 금속을 꿰뚫는다.
@@ -684,6 +754,7 @@ The knee guards are scarred from kneeling on salt. Tempered in glacial water.	Н
 The knuckles still bear the dents of a locked gate. Black thorns pierce the metal.	На костяшках остались вмятины от запертых ворот. Металл пронзают чёрные шипы.	Die Knöchel tragen noch die Dellen eines verriegelten Tors. Schwarze Dornen durchbohren das Metall.	Les jointures portent les traces d’une porte verrouillée. Des épines noires percent le métal.	指节仍留有敲击紧闭大门的凹痕。黑刺穿透金属。	Le nocche portano i segni di un cancello sprangato. Spine nere trafiggono il metallo.	손마디에는 잠긴 문을 두드린 자국이 남았다. 검은 가시가 금속을 꿰뚫는다.
 The knuckles still bear the dents of a locked gate. Cast from a chapel bell.	На костяшках остались вмятины от запертых ворот. Отлито из колокола часовни.	Die Knöchel tragen noch die Dellen eines verriegelten Tors. Aus einer Kapellenglocke gegossen.	Les jointures portent les traces d’une porte verrouillée. Métal issu d’une cloche de chapelle.	指节仍留有敲击紧闭大门的凹痕。由小教堂的钟熔铸而成。	Le nocche portano i segni di un cancello sprangato. Metallo di una campana di cappella.	손마디에는 잠긴 문을 두드린 자국이 남았다. 예배당 종을 녹여 만들었다.
 The knuckles still bear the dents of a locked gate. Tempered in glacial water.	На костяшках остались вмятины от запертых ворот. Закалено в ледниковой воде.	Die Knöchel tragen noch die Dellen eines verriegelten Tors. In Gletscherwasser gehärtet.	Les jointures portent les traces d’une porte verrouillée. Métal trempé dans l’eau d’un glacier.	指节仍留有敲击紧闭大门的凹痕。以冰川之水淬炼。	Le nocche portano i segni di un cancello sprangato. Tempra in acqua glaciale.	손마디에는 잠긴 문을 두드린 자국이 남았다. 빙하수에 담금질했다.
+The range of real-time shadows in metres. Reduce this first in large outdoor areas.	Дистанция отрисовки теней в метрах. На открытой местности попробуйте сначала снизить её.	Reichweite dynamischer Schatten in Metern. In offenen Gebieten zuerst reduzieren.	Portée des ombres dynamiques en mètres. À réduire en priorité dans les zones ouvertes.	实时阴影的距离（米）。在开阔区域可优先降低此项。	Distanza delle ombre dinamiche in metri. Riducila per prima negli spazi aperti.	실시간 그림자 거리(m)입니다. 넓은 야외에서 먼저 줄여 보세요.
 The ribs hide a second breastplate over the heart. Black thorns pierce the metal.	Под рёбрами над сердцем скрыта вторая пластина. Металл пронзают чёрные шипы.	Die Rippen verbergen eine zweite Platte über dem Herzen. Schwarze Dornen durchbohren das Metall.	Les nervures cachent une seconde plaque sur le cœur. Des épines noires percent le métal.	棱脊之下另有一层护心甲。黑刺穿透金属。	Le nervature celano una seconda piastra sul cuore. Spine nere trafiggono il metallo.	늑골 장식 아래 또 하나의 판이 심장을 덮는다. 검은 가시가 금속을 꿰뚫는다.
 The ribs hide a second breastplate over the heart. Cast from a chapel bell.	Под рёбрами над сердцем скрыта вторая пластина. Отлито из колокола часовни.	Die Rippen verbergen eine zweite Platte über dem Herzen. Aus einer Kapellenglocke gegossen.	Les nervures cachent une seconde plaque sur le cœur. Métal issu d’une cloche de chapelle.	棱脊之下另有一层护心甲。由小教堂的钟熔铸而成。	Le nervature celano una seconda piastra sul cuore. Metallo di una campana di cappella.	늑골 장식 아래 또 하나의 판이 심장을 덮는다. 예배당 종을 녹여 만들었다.
 The ribs hide a second breastplate over the heart. Tempered in glacial water.	Под рёбрами над сердцем скрыта вторая пластина. Закалено в ледниковой воде.	Die Rippen verbergen eine zweite Platte über dem Herzen. In Gletscherwasser gehärtet.	Les nervures cachent une seconde plaque sur le cœur. Métal trempé dans l’eau d’un glacier.	棱脊之下另有一层护心甲。以冰川之水淬炼。	Le nervature celano una seconda piastra sul cuore. Tempra in acqua glaciale.	늑골 장식 아래 또 하나의 판이 심장을 덮는다. 빙하수에 담금질했다.
@@ -707,18 +778,24 @@ Training grounds	Тренировочная площадка	Trainingsplatz	Terr
 Training paused	Тренировка на паузе	Training pausiert	Entraînement en pause	训练已暂停	Allenamento in pausa	훈련 일시 정지
 Trap placed.	Ловушка установлена.	Falle aufgestellt.	Piège posé.	陷阱已放置。	Trappola piazzata.	덫을 설치했습니다.
 Trim	Подтянутое	Sportlich	Athlétique	精干	Atletico	탄탄함
+Ultra	Ультра	Ultra	Ultra	极高	Ultra	울트라
 Unassigned	Не назначено	Nicht belegt	Non attribué	未分配	Non assegnato	미지정
 Uncommon	Необычное	Ungewöhnlich	Inhabituel	优秀	Non comune	고급
 Undo	Шаг назад	Rückgängig	Annuler l’action	撤销	Annulla modifica	실행 취소
 Unequip	Снять	Ablegen	Déséquiper	卸下	Rimuovi	해제
+Unlimited	Без лимита	Unbegrenzt	Illimité	无限制	Illimitato	무제한
 Unlocked	Открыто	Freigeschaltet	Débloqué	已解锁	Sbloccato	잠금 해제
 Unranked	Обычный	Ohne Rang	Non classé	普通对局	Non classificata	일반
+Unsaved changes	Есть несохранённые изменения	Ungespeicherte Änderungen	Modifications non enregistrées	有未保存的更改	Modifiche non salvate	저장하지 않은 변경 사항
+Upscaling	Масштабирование	Hochskalierung	Mise à l’échelle	超分辨率	Upscaling	업스케일링
 Use	Применить	Einsetzen	Utiliser	使用	Usa	사용
 Use selected item	Использовать выбранный предмет	Gewählten Gegenstand verwenden	Utiliser l’objet sélectionné	使用所选物品	Usa oggetto selezionato	선택한 아이템 사용
 VSync	Вертикальная синхронизация	VSync	Synchronisation verticale	垂直同步	Sincronizzazione verticale	수직 동기화
 Vanguard	Авангард	Vorhut	Avant-garde	先锋	Avanguardia	선봉대
+Vertical camera angle. Wider views show more of the battlefield but make distant targets smaller.	Вертикальный угол обзора. Чем он шире, тем больше видно вокруг и тем мельче выглядят дальние цели.	Vertikaler Blickwinkel. Ein größerer Winkel zeigt mehr Umgebung, lässt ferne Ziele aber kleiner wirken.	Angle vertical. Un champ plus large montre plus de terrain mais réduit la taille des cibles éloignées.	垂直视角。视角越宽，可见区域越大，但远处目标看起来更小。	Angolo verticale. Un campo più ampio mostra più terreno ma rende più piccoli i bersagli lontani.	수직 시야각입니다. 넓히면 더 많이 보이지만 먼 대상이 작아집니다.
 Veteran	Ветеран	Veteran	Vétéran	老兵	Veterano	베테랑
 Victory	Победа	Sieg	Victoire	胜利	Vittoria	승리
+Vignette	Виньетка	Vignette	Vignettage	暗角	Vignettatura	비네트
 Vitality	Живучесть	Vitalität	Vitalité	活力	Vitalità	활력
 Voice	Голос	Stimme	Voix	声音	Voce	목소리
 Voice is saved for future use.	Выбор голоса сохранится для будущей озвучки.	Die Stimme wird für später gespeichert.	La voix est enregistrée pour une future mise à jour.	所选语音将保存以供日后使用。	La voce viene salvata per un uso futuro.	향후 사용할 목소리를 저장합니다.
@@ -742,6 +819,8 @@ Weapons & off-hand	Оружие, щиты и колчаны	Waffen und Nebenhand
 Weight	Вес	Gewicht	Poids	重量	Peso	무게
 White Ash	Белый пепел	Weiße Asche	Cendre blanche	白烬	Cenere bianca	흰 재
 Win Without Dying	Победить без смертей	Siegen, ohne zu sterben	Gagner sans mourir	零死亡获胜	Vinci senza morire	죽지 않고 승리
+Window mode	Режим экрана	Fenstermodus	Mode d’affichage	窗口模式	Modalità schermo	화면 모드
+Windowed	Оконный	Fenster	Fenêtré	窗口化	Finestra	창 모드
 Windrunner	Ветробег	Windläufer	Courevent	逐风者	Passo del vento	바람걸음
 Winterbind · Three hits in 5 s freeze for {0:0.0} s.	Оковы зимы · Три удара за 5 с замораживают цель на {0:0.0} с.	Winterbann · Drei Treffer in 5 s frieren das Ziel für {0:0.0} s ein.	Entrave d’hiver · Trois coups en 5 s gèlent la cible pendant {0:0.0} s.	冬缚 · 5秒内命中三次，冻结目标{0:0.0}秒。	Gelo · Tre colpi in 5 s congelano il bersaglio per {0:0.0} s.	겨울의 속박 · 5초 내 3회 적중 시 {0:0.0}초 동안 빙결.
 XP earned	Получено опыта	Verdiente EP	EXP gagnée	获得经验	PE guadagnati	획득 경험치

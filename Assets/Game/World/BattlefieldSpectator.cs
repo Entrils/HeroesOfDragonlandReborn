@@ -128,6 +128,7 @@ namespace HeroesOfDragonland.World
             spectator.cullingMask = layer >= 0 ? 1 << layer : 0;
             spectator.nearClipPlane = .05f;
             spectator.farClipPlane = 32f;
+            Presentation.VideoRuntime.Register(spectator);
             audioAnchor = new GameObject("Isolated spectator listener").transform;
             audioAnchor.position = new Vector3(0f, -400f, 0f);
             spectatorAudio = audioAnchor.gameObject.AddComponent<AudioListener>();

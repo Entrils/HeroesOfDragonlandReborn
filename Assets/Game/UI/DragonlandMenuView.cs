@@ -222,7 +222,7 @@ namespace HeroesOfDragonland.UI
             PlayerBindings.SetSettingsOpen(visible);
             frame.EnableInClassList("dl-menu-with-settings", visible);
             if (visible) settingsPage.schedule.Execute(settingsPage.FocusTab);
-            else { settingsPage.Cancel(); actions.Settings.Save(); settings.Focus(); }
+            else { settingsPage.Dismiss(); frame.RemoveFromClassList("video-frame"); actions.Settings.Save(); settings.Focus(); }
         }
 
         private void ShowPlay(bool value, bool focus = true)
