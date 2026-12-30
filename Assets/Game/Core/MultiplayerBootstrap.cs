@@ -46,7 +46,7 @@ namespace HeroesOfDragonland.Multiplayer
                 try { handler(state); } catch (Exception e) { Debug.LogException(e, this); }
         }
         private int nextParticipant;
-        private uint lightAttackPress, heavyAttackPress, parryPress, dodgePress, weaponArtPress, shieldArtPress;
+        private uint lightAttackPress, heavyAttackPress, parryPress, dodgePress, jumpPress, weaponArtPress, shieldArtPress;
         private bool dodgeHeld;
         private bool lightAttackHeld, heavyAttackHeld, parryHeld, suppressAttacks;
         private int lastAttackCaptureFrame = -1;
@@ -60,10 +60,12 @@ namespace HeroesOfDragonland.Multiplayer
         public string RoomName { get; private set; }
         public OnlineSessionKind SessionKind { get; private set; }
         public bool IsRankedQueue => SessionKind == OnlineSessionKind.Ranked;
+        internal bool MenuMatch { get; private set; }
+        internal bool QueueIntro { get; set; }
         internal bool AllowsHostTools => SessionKind is OnlineSessionKind.PrivateMatch or OnlineSessionKind.CustomLobby;
         public string DisplayRoom => OnlineMatchmaking.DisplayName(SessionKind, RoomName ?? "");
         public string Region => Running && runner.SessionInfo.IsValid ? runner.SessionInfo.Region : "";
-        internal void SetLobbyVisibility(bool inLobby) => lobbyAdvertised = inLobby;
+        internal void SetLobbyVisibility(bool inLobby) => lobbyAdvertised = inLobby && !MenuMatch;
         internal NetworkObject PlayerPrefab => playerPrefab;
         internal int NextParticipantNumber() => ++nextParticipant;
         internal bool ReserveBot(int key, out HeroesOfDragonland.Teams.TeamId team)
@@ -86,6 +88,7 @@ namespace HeroesOfDragonland.Multiplayer
         internal Vector2? TestInput { get; set; }
         internal bool? TestAttack { get; set; }
         internal bool? TestDodge { get; set; }
+        internal bool TestJump { get; set; }
         internal bool? TestHeavyAttack { get; set; }
         internal bool? TestBlock { get; set; }
         internal bool? TestParry { get; set; }
@@ -140,9 +143,11 @@ namespace HeroesOfDragonland.Multiplayer
             bool parryTap = PlayerBindings.Pressed(PlayerControl.Parry);
             bool dodge = PlayerBindings.Held(PlayerControl.Dodge);
             bool dodgeTap = PlayerBindings.Pressed(PlayerControl.Dodge);
+            bool jumpTap = PlayerBindings.Pressed(PlayerControl.Jump);
             bool testing = false;
 #if UNITY_EDITOR || DEBUG
-            testing = TestAttack.HasValue || TestHeavyAttack.HasValue || TestParry.HasValue;
+            testing = TestAttack.HasValue || TestHeavyAttack.HasValue || TestParry.HasValue || TestJump;
+            if (TestJump) { jumpTap = true; TestJump = false; }
             if (TestAttack.HasValue) { light = TestAttack.Value; lightTap = false; }
             if (TestHeavyAttack.HasValue) { heavy = TestHeavyAttack.Value; heavyTap = false; }
             if (TestParry.HasValue) { parry = TestParry.Value; parryTap = false; }
@@ -158,6 +163,7 @@ namespace HeroesOfDragonland.Multiplayer
                 if (PlayerBindings.Pressed(PlayerControl.ShieldArt)) shieldArtPress = unchecked(shieldArtPress + 1);
                 if (parryTap || (parry && !parryHeld)) parryPress = unchecked(parryPress + 1);
                 if (dodgeTap || (dodge && !dodgeHeld)) dodgePress = unchecked(dodgePress + 1);
+                if (jumpTap && NetworkMatch.AllowsGameplay(runner)) jumpPress = unchecked(jumpPress + 1);
             }
             lightAttackHeld = light; heavyAttackHeld = heavy; parryHeld = parry; dodgeHeld = dodge;
         }
@@ -229,7 +235,7 @@ namespace HeroesOfDragonland.Multiplayer
                 Application.runInBackground = true;
                 roster.Clear(); players.Clear(); pendingSpawns.Clear(); nextParticipant = 0;
                 ActionAudit.Reset();
-                lightAttackPress = heavyAttackPress = parryPress = dodgePress = weaponArtPress = shieldArtPress = 0; lastAttackCaptureFrame = -1;
+                lightAttackPress = heavyAttackPress = parryPress = dodgePress = jumpPress = weaponArtPress = shieldArtPress = 0; lastAttackCaptureFrame = -1;
                 RoomName = sessionName?.Trim();
                 SessionId = mode == GameMode.Client ? null : Guid.NewGuid().ToString("N");
                 var runnerObject = new GameObject("Multiplayer Runner");
@@ -250,7 +256,7 @@ namespace HeroesOfDragonland.Multiplayer
                     SessionName = RoomName,
                     PlayerCount = NetworkTeamRoster.PlayerCapacity,
                     EnableClientSessionCreation = searching,
-                    CustomLobbyName = OnlineMatchmaking.IsQueue(kind) ? OnlineMatchmaking.QueueName(kind) : null,
+                    CustomLobbyName = OnlineMatchmaking.IsQueue(kind) ? OnlineMatchmaking.QueueName(kind) + (MenuMatch ? MenuQueue.Suffix : "") : null,
                     SessionProperties = searching ? OnlineMatchmaking.QueueProperties(kind) : null,
                     ConnectionToken = connectionToken,
                     StartGameCancellationToken = joinCancellation.Token,
@@ -300,6 +306,37 @@ namespace HeroesOfDragonland.Multiplayer
                 }
                 busy = false;
             }
+        }
+
+        // The menu keeps one Fusion connection across the scene switch. Bind every
+        // peer before spawning anything that uses Runner.GetComponentInParent.
+        internal void AttachQueue(NetworkRunner source, OnlineSessionKind kind, byte[] token)
+        {
+            MenuMatch = QueueIntro = true;
+            runner = source;
+            runner.transform.SetParent(transform, false);
+            runner.AddCallbacks(this);
+            SessionKind = kind;
+            RoomName = runner.SessionInfo.Name;
+            SessionId = runner.IsServer ? Guid.NewGuid().ToString("N") : null;
+            clientSession = !runner.IsServer;
+            connectionToken = token;
+            everConnected = true;
+            reconnectEligible = false;
+            lastServerProgress = Time.realtimeSinceStartup;
+            observedServerTick = runner.LatestServerTick;
+            SetConnectionState(NetworkConnectionState.Connected);
+            if (clientSession) SessionStarted?.Invoke(runner);
+        }
+
+        internal void StartQueueWorld(int[] members)
+        {
+            if (!MenuMatch || !Running || !runner.IsServer || members.Length != NetworkTeamRoster.PlayerCapacity)
+                throw new InvalidOperationException("Incomplete public queue.");
+            foreach (int id in members)
+                if (!roster.TryAssign(id, out _)) throw new InvalidOperationException("Invalid queue team assignment.");
+            foreach (var player in runner.ActivePlayers) OnPlayerJoined(runner, player);
+            SessionStarted?.Invoke(runner);
         }
 
         public async Task Disconnect()
@@ -380,8 +417,14 @@ namespace HeroesOfDragonland.Multiplayer
 
         private void Update()
         {
+            if (MenuMatch && !QueueIntro && Running && !Busy &&
+                GetComponent<NetworkFortressSpawner>()?.Match is { Object: { IsValid: true }, State: MatchPhase.ReturningToLobby or MatchPhase.Lobby })
+            {
+                _ = Disconnect();
+                return;
+            }
             // Shutdown outside Fusion callbacks, after an in-flight start/disconnect finishes.
-            if (connectionLost && !busy)
+            if (connectionLost && !busy && !QueueIntro)
             {
                 connectionLost = false;
                 if (clientSession && everConnected && !intentionalDisconnect)
@@ -571,7 +614,7 @@ namespace HeroesOfDragonland.Multiplayer
             CaptureAttackPresses();
             if (GetComponent<HeroesOfDragonland.Player.LocalGameplayInputGate>() is { IsBlocked: true })
             {
-                input.Set(new NetworkPlayerInput { HasSample = true, LightAttackPress = lightAttackPress, HeavyAttackPress = heavyAttackPress, ParryPress = parryPress, WeaponArtPress = weaponArtPress, ShieldArtPress = shieldArtPress, DodgePress = dodgePress, SuppressAttacks = true });
+                input.Set(new NetworkPlayerInput { HasSample = true, LightAttackPress = lightAttackPress, HeavyAttackPress = heavyAttackPress, ParryPress = parryPress, WeaponArtPress = weaponArtPress, ShieldArtPress = shieldArtPress, DodgePress = dodgePress, JumpPress = jumpPress, SuppressAttacks = true });
                 return;
             }
             Vector2 move = Vector2.zero;
@@ -617,7 +660,7 @@ namespace HeroesOfDragonland.Multiplayer
             if(TestLockedOn.HasValue)lockedOn=TestLockedOn.Value;
             if (TestBowTarget != default) bowTarget = TestBowTarget;
 #endif
-            input.Set(new NetworkPlayerInput { HasSample = true, DodgePress = dodgePress, Move = Vector2.ClampMagnitude(move, 1), Attack = attack, HeavyAttack = heavy,
+            input.Set(new NetworkPlayerInput { HasSample = true, DodgePress = dodgePress, JumpPress = jumpPress, Move = Vector2.ClampMagnitude(move, 1), Attack = attack, HeavyAttack = heavy,
                 LightAttackPress = lightAttackPress, HeavyAttackPress = heavyAttackPress, ParryPress = parryPress, WeaponArtPress = weaponArtPress, ShieldArtPress = shieldArtPress, SuppressAttacks = suppressAttacks,
                 Block = block, Dodge = dodge, Facing = facing, LockedOn=lockedOn, BowAim = bowAim, BowTarget = bowTarget });
         }
@@ -630,6 +673,7 @@ namespace HeroesOfDragonland.Multiplayer
             if (source != runner || !source.IsServer || reconnects.IsDuplicate(token)) { request.Refuse(); return; }
             var match = GetComponent<NetworkFortressSpawner>()?.Match;
             if (match != null && match.State == MatchPhase.Playing && reconnects.CanResume(token)) { request.Accept(); return; }
+            if (MenuMatch) { request.Refuse(); return; }
             if (roster.Count >= NetworkTeamRoster.PlayerCapacity || (match != null && match.State != MatchPhase.Lobby)) request.Refuse();
             else request.Accept(); // Rechecked in OnPlayerJoined; reconnect credentials never override a live owner.
         }

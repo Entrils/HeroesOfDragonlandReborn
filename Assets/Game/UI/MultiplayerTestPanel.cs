@@ -1,4 +1,5 @@
 using Fusion;
+using HeroesOfDragonland.Player;
 using UnityEngine;
 
 namespace HeroesOfDragonland.Multiplayer
@@ -42,7 +43,7 @@ namespace HeroesOfDragonland.Multiplayer
             GUI.enabled = true;
             GUILayout.Label("WASD: move your player. Blue: A / Red: B.");
             GUILayout.Label("6 players maximum / 3 per team.");
-            GUILayout.Label("Space / left mouse: attack. Friendly fire: off.");
+            GUILayout.Label($"{PlayerBindings.Hint(PlayerControl.Jump)}: jump / {PlayerBindings.Hint(PlayerControl.Light)}: attack. Friendly fire: off.");
             GUILayout.Label("Left Shift: dodge. Middle mouse: lock / unlock.");
             GUILayout.Label("Q / E: switch local target.");
             GUILayout.Label("C: parry. Right mouse: block. R: heavy attack.");

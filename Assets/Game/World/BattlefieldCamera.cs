@@ -22,6 +22,7 @@ namespace HeroesOfDragonland.World
         private LocalGameplayInputGate gate;
         private bool captured;
         private bool wasPlaying;
+        private float flyoverStarted;
         public bool HasLocalTarget => localTarget != null;
         public bool IsCaptured => captured;
         internal bool CanResume => isActiveAndEnabled && wasPlaying && !captured;
@@ -55,6 +56,23 @@ namespace HeroesOfDragonland.World
 
         private void Update()
         {
+            if (bootstrap != null && bootstrap.QueueIntro &&
+                (fortress == null || fortress.Match == null || fortress.Match.Object == null ||
+                 !fortress.Match.Object.IsValid || fortress.Match.State is MatchPhase.Boot or MatchPhase.Lobby))
+            {
+                follow.enabled = false;
+                if (flyoverStarted == 0) flyoverStarted = Time.unscaledTime;
+                float t = Time.unscaledTime - flyoverStarted;
+                float angle = t * .105f - 1.15f;
+                var areas = bootstrap.GetComponent<TeamSpawnService>();
+                var a = areas?.GetArea(Teams.TeamId.TeamA);
+                var b = areas?.GetArea(Teams.TeamId.TeamB);
+                var center = a != null && b != null ? (a.transform.position + b.transform.position) * .5f : Vector3.zero;
+                float radius = a != null && b != null ? Vector3.Distance(a.transform.position, b.transform.position) * .54f : 45;
+                var offset = new Vector3(Mathf.Cos(angle) * radius, 29 + 4 * Mathf.Cos(t * .17f), Mathf.Sin(angle) * radius);
+                transform.SetPositionAndRotation(center + offset, Quaternion.LookRotation(-offset, Vector3.up));
+                return;
+            }
             var runner = bootstrap != null ? bootstrap.Runner : null;
             Transform next = null;
             if (runner != null && runner.IsRunning && runner.LocalPlayer != PlayerRef.None

@@ -27,7 +27,7 @@ namespace HeroesOfDragonland.Art.Editor
         private static IEnumerator Run(GameObject host)
         {
             GameObject fixture = null;
-            AudioSettingsView view = null;
+            MultiplayerLobbyPanel menu = null;
             AudioPreferences preferences = null;
             float[] original = null;
             try
@@ -59,22 +59,23 @@ namespace HeroesOfDragonland.Art.Editor
                     Check(source.outputAudioMixerGroup != null && !source.loop, "Unrouted/looping one shot");
                 pool.SetBed(AudioCue.ForestAmbience, false); pool.SetBed(AudioCue.MusicPlaceholder, true);
                 Check(fixture.GetComponentsInChildren<AudioSource>().Length == sources.Length, "Beds allocated extra sources");
-                preferences = bootstrap.GetComponent<AudioPreferences>(); view = bootstrap.GetComponentInChildren<AudioSettingsView>(true);
+                preferences = bootstrap.GetComponent<AudioPreferences>();
+                menu = bootstrap.GetComponent<MultiplayerLobbyPanel>();
                 var gate = bootstrap.GetComponent<LocalGameplayInputGate>();
-                Check(preferences != null && view != null && gate != null, "Missing audio settings wiring");
-                Check(!view.IsOpen && !gate.IsBlocked, "Close all gameplay menus/release controls before this validation");
+                Check(preferences != null && menu != null && gate != null, "Missing audio settings wiring");
+                Check(!gate.IsBlocked, "Close all gameplay menus/release controls before this validation");
                 original = new[] { preferences.Get(0), preferences.Get(1), preferences.Get(2) };
-                view.SetOpen(true); Check(gate.IsBlocked, "Settings did not block local combat input");
-                var root = view.GetComponent<UIDocument>().rootVisualElement;
+                menu.SetSettingsOpen(true); Check(gate.IsBlocked, "Settings did not block local combat input");
+                var root = bootstrap.GetComponentsInChildren<UIDocument>().Select(d => d.rootVisualElement?.Q("SettingsPage")).Single(p => p != null);
                 string[] names = { "Master", "Music", "SFX" }, parameters = { "MasterVolumeDb", "MusicVolumeDb", "SfxVolumeDb" };
                 for (int i = 0; i < names.Length; i++)
                 {
-                    var slider = root.Q<Slider>("Audio" + names[i]); Check(slider != null, "Missing slider " + names[i]);
+                    var slider = root.Q<Slider>("Volume" + i); Check(slider != null, "Missing slider " + names[i]);
                     slider.value = i == 0 ? 0 : .3f;
                     Check(Mathf.Abs(preferences.Get(i) - slider.value) < .001f, "Slider did not update local preference");
                     Check(service.Catalog.Mixer.GetFloat(parameters[i], out var db) && Mathf.Abs(db - AudioMath.Decibels(slider.value)) < .01f, "Slider did not reach mixer");
                 }
-                view.SetOpen(false); yield return null;
+                menu.SetSettingsOpen(false); yield return null;
                 Check(!gate.IsBlocked, "Settings retained local input ownership");
                 pool.enabled = false;
                 foreach (var source in sources) Check(!source.isPlaying, "Disable retained native playback");
@@ -85,7 +86,7 @@ namespace HeroesOfDragonland.Art.Editor
             finally
             {
                 if (original != null && preferences != null) { for (int i = 0; i < original.Length; i++) preferences.Set(i, original[i]); preferences.Save(); }
-                if (view != null && original != null) view.SetOpen(false);
+                if (menu != null && original != null) menu.SetSettingsOpen(false);
                 if (fixture != null) UnityEngine.Object.Destroy(fixture);
                 if (Status == "RUNNING") { Status = "FAIL — inspect Console"; Debug.LogError("[M60] " + Status); }
                 UnityEngine.Object.Destroy(host);

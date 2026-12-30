@@ -16,6 +16,7 @@ namespace HeroesOfDragonland.Multiplayer
         public NetworkBool SuppressAttacks;
         public NetworkBool Block;
         public uint DodgePress;
+        public uint JumpPress;
         public NetworkBool Dodge; // Held dodge for existing development drivers.
         public NetworkBool LockedOn; // Cosmetic locomotion mode, not target identity or combat permission.
         // Local lock-on supplies facing intent only, never a trusted hit target.

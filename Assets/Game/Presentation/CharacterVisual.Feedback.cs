@@ -19,6 +19,9 @@ namespace HeroesOfDragonland.Presentation
         private readonly CombatContactMotion contacts = new();
         private CharacterGrounding grounding;
         private Vector3 appliedOffset;
+        private Quaternion restRollRotation;
+        private bool turnedForRoll;
+        private float rollYaw;
         private Transform spineBone, chestBone;
         private Quaternion restSpine, restChest;
         private bool canOffset, bent;
@@ -97,6 +100,11 @@ namespace HeroesOfDragonland.Presentation
 
         private void RestorePose()
         {
+            if (turnedForRoll)
+            {
+                transform.localRotation = restRollRotation;
+                turnedForRoll = false;
+            }
             grounding?.Restore();
             if (appliedOffset != Vector3.zero) transform.localPosition -= appliedOffset;
             appliedOffset = Vector3.zero;
@@ -112,12 +120,31 @@ namespace HeroesOfDragonland.Presentation
             bent = false;
         }
 
+        // The clip tumbles forward. Turn only the visual child so lock-on,
+        // collision, and the authoritative facing remain independent of travel.
+        private void FaceRoll()
+        {
+            Vector3 direction = State.DodgeDirection;
+            direction.y = 0;
+            if (!canOffset || direction.sqrMagnitude < .0001f || State.ActionDuration <= 0) return;
+            float phase = Mathf.Clamp01(State.ActionAge / State.ActionDuration);
+            float weight = Mathf.SmoothStep(0, 1, Mathf.Min(phase / .22f, (1 - phase) / .24f));
+            float yaw = Vector3.SignedAngle(transform.forward, direction, Vector3.up);
+            // Stay on the same side of 180 degrees if lock-on crosses directly behind.
+            rollYaw += Mathf.DeltaAngle(rollYaw, yaw);
+            restRollRotation = transform.localRotation;
+            transform.rotation = Quaternion.AngleAxis(rollYaw * weight, Vector3.up) * transform.rotation;
+            turnedForRoll = true;
+        }
+
         private void LateUpdate()
         {
             double now = Time.unscaledTimeAsDouble;
             if (frozen && (now >= freezeUntil || State.Dead)) RestoreSpeed();
             Vector3 posture = grounding != null && hadSnapshot
                 ? grounding.Apply(State, landing, Time.deltaTime) : Vector3.zero;
+            if (Action == CharacterAction.Dodge) FaceRoll();
+            else rollYaw = 0;
             if (State.Dead || State.Dodging)
             {
                 contacts.Clear();
@@ -183,6 +210,7 @@ namespace HeroesOfDragonland.Presentation
 
         private void OnDisable()
         {
+            rollYaw = 0;
             RestoreSpeed();
             RestorePose();
             grounding?.Reset();

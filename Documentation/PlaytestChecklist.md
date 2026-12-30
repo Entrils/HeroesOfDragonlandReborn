@@ -12,7 +12,9 @@ Windows x64 Development Build. Extract `Builds/HeroesOfDragonland-PlaytestAlpha-
 ## Gameplay and authority
 
 - [ ] Move with WASD, look with the mouse, and exit each fortress through a flank exit while the main gate is closed. Check collision, remote motion and respawn. Esc releases the cursor for menu controls. Enter resumes capture.
-- [ ] Use left click or Space for a light attack, R for heavy, Shift for dodge, right click for block and C for parry. Compare hit, stamina, stagger and recovery on host and client. Include an attempted hit through cover and an ally standing in reach.
+- [ ] In the lobby check that I, K and the inventory/skill shortcuts cannot open gameplay windows. During play test both windows again. Verify volume changes through Settings → Audio and no standalone audio shortcut.
+- [ ] With default bindings, jump with Space and use left click for a light attack or bow shot. Check a short tap, held Space, repeat taps in the air, a low ceiling, a closed gate, death and reconnect on both peers. Verify a remapped jump in training and in a match.
+- [ ] Use R for heavy, Shift for dodge, right click for block and C for parry. Compare hit, stamina, stagger and recovery on host and client. Include an attempted hit through cover and an ally standing in reach.
 - [ ] Use middle mouse to acquire or release lock-on. Use Q/E to switch targets. Check camera and strafe direction, target loss on death or range, and acquisition around walls.
 - [ ] Open the Skills panel with K. Learn and activate an available skill. Check resource cost, cooldown, target feedback and the effect from the other peer.
 - [ ] Clear an ordered set of camps, record XP and open a reward chest with F. Have two players try the same chest and verify a single valid claim. Open inventory with I, equip and remove loot, check stats and compare the visible weapon or armor on both peers. Allocate an earned progression point.

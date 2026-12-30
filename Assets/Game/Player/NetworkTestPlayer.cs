@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HeroesOfDragonland.Multiplayer
 {
-    // Planar server arena motor; action components own costs and action state.
+    // Server arena motor. Action components own costs and action state.
     [RequireComponent(typeof(NetworkObject), typeof(NetworkTransform))]
     public sealed partial class NetworkTestPlayer : NetworkBehaviour
     {
@@ -26,6 +26,7 @@ namespace HeroesOfDragonland.Multiplayer
         private NetworkCharacterStats networkStats;
         private NetworkPlayerCombat combat;
         private NetworkPlayerDodge dodge;
+        private readonly ArenaJump jump = new();
         private Vector3 pullRemaining;
 
         internal void RequestPull(Vector3 offset)
@@ -92,6 +93,7 @@ namespace HeroesOfDragonland.Multiplayer
                 input = inputContinuity.Resolve(input, Runner.DeltaTime, out bool rebaseline);
                 if (rebaseline)
                 {
+                    jump.ResetInput();
                     combat.ResetConnectionInput();
                     dodge?.ResetConnectionInput();
                 }
@@ -103,11 +105,16 @@ namespace HeroesOfDragonland.Multiplayer
                 ? new Vector3(input.Facing.x, 0, input.Facing.y).normalized
                 : direction.sqrMagnitude > 0.0001f ? direction.normalized : transform.forward;
             // Dodge wins simultaneous idle requests; neither action interrupts the other.
-            if (dodge != null) dodge.TickIntent(input, direction, facing, input.HasSample);
+            if (dodge != null) dodge.TickIntent(input, direction, facing, input.HasSample, jump.Airborne);
             // Consume attack press counters even while dead/paused, so rejected input cannot replay after revival.
             combat.TickIntent(input, facing, dodge != null && dodge.Busy, input.HasSample);
-            if (!NetworkMatch.AllowsGameplay(Runner)) return;
-            if (networkStats != null && networkStats.Dead) { pullRemaining = default; return; }
+            bool jumpRequested = jump.ReadPress(input.JumpPress, input.HasSample, input.SuppressAttacks);
+            if (!NetworkMatch.AllowsGameplay(Runner) || (networkStats != null && networkStats.Dead))
+            {
+                pullRemaining = default;
+                CancelJump();
+                return;
+            }
             bool dodging = dodge != null && dodge.Busy;
             Vector3 offset = dodging ? dodge.StepDisplacement()
                 : direction * (movementSpeed * combat.MovementMultiplier * (GetComponent<NetworkInventory>()?.RunMultiplier ?? 1f) * Runner.DeltaTime);
@@ -123,6 +130,21 @@ namespace HeroesOfDragonland.Multiplayer
             position.z = Mathf.Clamp(position.z, -arenaHalfExtent, arenaHalfExtent);
             var spawnService = Runner.GetComponentInParent<TeamSpawnService>();
             if (spawnService != null) position = spawnService.ConstrainPlayerMovement(Team, transform.position, position);
+            if (jumpRequested && !dodging && !combat.IsBusy && !combat.ActionsBlocked
+                && combat.DeployableMovementMultiplier > 0 && GetComponent<HeroesOfDragonland.Abilities.AbilityCaster>()?.IsCasting != true
+                && HasGround(position))
+                jump.Start(position.y);
+            if (jump.Airborne)
+            {
+                float nextY = jump.Advance(position.y, Runner.DeltaTime);
+                if (nextY > position.y)
+                {
+                    Physics.SyncTransforms();
+                    var rise = SweepSegment(position, Vector3.up * (nextY - position.y), out var ceiling);
+                    if (ceiling.collider != null) { jump.HitCeiling(); nextY = position.y + rise.y; }
+                }
+                position.y = nextY;
+            }
             transform.position = position;
             facing = dodge != null && dodge.Busy ? dodge.Facing : combat.IsBusy ? combat.ActionFacing : facing;
             if (GetComponent<HeroesOfDragonland.Combat.ParryDefense>() is { IsBusy: true } parry) facing = parry.Facing;
@@ -132,6 +154,7 @@ namespace HeroesOfDragonland.Multiplayer
         internal void ResetConnectionInput()
         {
             pullRemaining = default;
+            jump.ResetInput();
             inputContinuity.Reset();
             combat?.ResetConnectionInput();
             dodge?.ResetConnectionInput();
@@ -140,10 +163,28 @@ namespace HeroesOfDragonland.Multiplayer
         internal void SetSuspended(bool value)
         {
             if (!Runner.IsServer || !HasStateAuthority) return;
+            if (value) CancelJump();
             ResetConnectionInput();
             Suspended = value;
             ApplySuspension();
         }
+        private void CancelJump()
+        {
+            if (!jump.Airborne) return;
+            var position = transform.position;
+            position.y = jump.GroundY;
+            transform.position = position;
+            jump.Land();
+        }
+
+        internal bool HasGround(Vector3 position)
+        {
+            foreach (var hit in Physics.RaycastAll(position - Vector3.up * .85f, Vector3.down, .4f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (hit.transform != transform && !hit.transform.IsChildOf(transform) && hit.normal.y > .5f) return true;
+            return false;
+        }
+
         private void ApplySuspension()
         {
             if (appliedSuspended == (bool)Suspended) return;
@@ -208,8 +249,11 @@ namespace HeroesOfDragonland.Multiplayer
             float distance = offset.magnitude;
             if (distance < .00001f) return Vector3.zero;
             float allowed = distance;
+            // Keep the landing footprint clear on the flat battlefield, including low cover and gates.
+            Vector3 lower = origin - Vector3.up * .5f;
+            if (jump.Airborne && offset.y == 0) lower.y = jump.GroundY - .5f;
             foreach (var hit in Physics.CapsuleCastAll(origin + Vector3.up * 0.5f,
-                origin - Vector3.up * 0.5f, 0.48f, offset / distance,
+                lower, 0.48f, offset / distance,
                 distance + 0.02f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;

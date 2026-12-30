@@ -20,7 +20,7 @@ namespace HeroesOfDragonland.Multiplayer
         private LocalGameplayInputGate inputGate;
         private SessionSkillsPanel skillsPanel;
         private InventoryEquipmentView inventoryPanel;
-        private AudioSettingsView audioPanel;
+        private AudioSettingsView settingsHost;
         private bool settingsOpen, quitting;
         private UIDocument settingsDocument;
         private SettingsPage settingsPage;
@@ -33,24 +33,29 @@ namespace HeroesOfDragonland.Multiplayer
             inputGate = GetComponent<LocalGameplayInputGate>();
             skillsPanel = GetComponentInChildren<SessionSkillsPanel>(true);
             inventoryPanel = GetComponentInChildren<InventoryEquipmentView>(true);
-            audioPanel = GetComponentInChildren<AudioSettingsView>(true);
+            settingsHost = GetComponentInChildren<AudioSettingsView>(true);
         }
 
-        internal void SetSettingsOpen(bool value)
+        public void SetSettingsOpen(bool value)
         {
             if (value == settingsOpen) return;
             if (value)
             {
                 var panel = GetComponentInChildren<GameplayHudView>(true)?.GetComponent<UIDocument>()?.panelSettings;
                 if (settings == null || panel == null) return;
-                var host = new GameObject("Match Settings");
-                host.SetActive(false);
-                host.transform.SetParent(transform, false);
-                settingsDocument = host.AddComponent<UIDocument>();
-                settingsDocument.panelSettings = panel;
+                if (settingsHost != null) settingsDocument = settingsHost.GetComponent<UIDocument>();
+                else
+                {
+                    var host = new GameObject("Match Settings");
+                    host.SetActive(false);
+                    host.transform.SetParent(transform, false);
+                    settingsDocument = host.AddComponent<UIDocument>();
+                    settingsDocument.panelSettings = panel;
+                    host.SetActive(true);
+                }
                 settingsDocument.sortingOrder = 200;
-                host.SetActive(true);
                 var root = settingsDocument.rootVisualElement;
+                root.style.display = DisplayStyle.Flex;
                 root.style.alignItems = Align.Center;
                 root.style.justifyContent = Justify.Center;
                 root.style.backgroundColor = new Color(.035f, .07f, .085f, .78f);
@@ -62,8 +67,12 @@ namespace HeroesOfDragonland.Multiplayer
             else
             {
                 settingsPage.Cancel();
-                settingsDocument.gameObject.SetActive(false);
-                Destroy(settingsDocument.gameObject);
+                settingsPage.RemoveFromHierarchy();
+                if (settingsDocument != null)
+                {
+                    if (settingsDocument.rootVisualElement is { } root) root.style.display = DisplayStyle.None;
+                    if (settingsHost == null) Destroy(settingsDocument.gameObject);
+                }
                 settingsDocument = null;
                 settingsPage = null;
                 settings.Save();
@@ -100,7 +109,7 @@ namespace HeroesOfDragonland.Multiplayer
 
         private void LateUpdate()
         {
-            if (MenuSessionRoute.OwnsBattlefield && bootstrap.Runner == null && !bootstrap.Busy && !bootstrap.CanReconnect)
+            if (!bootstrap.QueueIntro && MenuSessionRoute.OwnsBattlefield && bootstrap.Runner == null && !bootstrap.Busy && !bootstrap.CanReconnect)
                 MenuSessionRoute.ReturnHome(bootstrap.NetworkMessage);
         }
 
@@ -109,10 +118,12 @@ namespace HeroesOfDragonland.Multiplayer
 #if UNITY_EDITOR || DEBUG
             if (ClosedAlphaFeedbackMenu.CapturesInput) return;
 #endif
-            if (Application.isBatchMode || MenuSessionRoute.Loading || settingsOpen) return;
+            if (Application.isBatchMode || MenuSessionRoute.Loading || settingsOpen || bootstrap.QueueIntro) return;
             using var theme = DragonlandMenuSkin.Use();
             var match = GetComponent<NetworkFortressSpawner>()?.Match;
             bool valid = match != null && match.Object != null && match.Object.IsValid;
+            if (bootstrap.MenuMatch && bootstrap.ConnectionState == NetworkConnectionState.Connected &&
+                (!valid || match.State is MatchPhase.Boot or MatchPhase.Lobby or MatchPhase.ReturningToLobby)) return;
             bool inMatch = bootstrap.Running && valid && match.State != MatchPhase.Lobby
                 && bootstrap.ConnectionState == NetworkConnectionState.Connected;
             int localParticipant = 0;
@@ -125,7 +136,7 @@ namespace HeroesOfDragonland.Multiplayer
                 results.Draw();
                 return;
             }
-            if (skillsPanel?.IsOpen == true || inventoryPanel?.IsOpen == true || audioPanel?.IsOpen == true) return;
+            if (skillsPanel?.IsOpen == true || inventoryPanel?.IsOpen == true) return;
             if (inMatch)
             {
                 var camera = Camera.main;
@@ -167,7 +178,7 @@ namespace HeroesOfDragonland.Multiplayer
             var bounds = new Rect((Screen.width - width) / 2, 24, width, Mathf.Min(620, Mathf.Max(1, Screen.height - 48)));
             GUILayout.BeginArea(bounds, GUI.skin.box);
             scroll = GUILayout.BeginScrollView(scroll);
-            DragonlandMenuSkin.Banner(bootstrap.Running ? L.Tr("Multiplayer lobby") : L.Tr("Connection"));
+            DragonlandMenuSkin.Banner(bootstrap.Running && !bootstrap.MenuMatch ? L.Tr("Multiplayer lobby") : L.Tr("Connection"));
             messageStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = true };
             if (bootstrap.ConnectionState != NetworkConnectionState.Connected)
             {
@@ -186,7 +197,7 @@ namespace HeroesOfDragonland.Multiplayer
                 if (bootstrap.CanReconnect && GUILayout.Button(L.Tr("Reconnect to previous match"))) _ = bootstrap.Reconnect();
                 if (!bootstrap.Busy && GUILayout.Button(L.Tr("Main menu"))) MenuSessionRoute.ReturnHome();
             }
-            else
+            else if (!bootstrap.MenuMatch)
             {
                 string region = string.IsNullOrEmpty(bootstrap.Region) ? "" : " · " + bootstrap.Region.ToUpperInvariant();
                 GUILayout.Label(bootstrap.IsRankedQueue ? "Ranked | 3v3" + region

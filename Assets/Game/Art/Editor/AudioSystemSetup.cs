@@ -119,7 +119,10 @@ namespace HeroesOfDragonland.Art.Editor
             Undo.RecordObject(service, "M60 audio service"); Set(service, "catalog", AssetDatabase.LoadAssetAtPath<AudioCatalog>(CatalogPath)); Set(service, "listener", cameras[0].transform);
             var prefs = Ensure<AudioPreferences>(bootstrap.gameObject);
             var ambience = Ensure<AudioAmbienceController>(bootstrap.gameObject);
-            var gate = Ensure<LocalGameplayInputGate>(bootstrap.gameObject);
+            Ensure<LocalGameplayInputGate>(bootstrap.gameObject);
+            var settings = Ensure<PlaytestSettings>(bootstrap.gameObject);
+            Undo.RecordObject(settings, "Match audio settings");
+            Set(settings, "audio", prefs);
             foreach (var area in All<TeamSpawnArea>())
             {
                 // Follow existing fortress spawn anchors, preserving all gameplay footprints.
@@ -138,7 +141,6 @@ namespace HeroesOfDragonland.Art.Editor
                 document.sortingOrder = All<UIDocument>().Where(d => d != document).Select(d => d.sortingOrder).DefaultIfEmpty(0).Max() + 10;
                 ui = Undo.AddComponent<AudioSettingsView>(obj);
             }
-            Undo.RecordObject(ui, "M60 settings references"); Set(ui, "preferences", prefs); Set(ui, "audioService", service); Set(ui, "inputGate", gate);
             foreach (var obj in All<NetworkObject>()) Install(obj.gameObject, true);
             EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log("[M60] Installed local audio, settings and fortress ambience at existing anchors. Review zones/UI/listener, Console and save through MCP. No gameplay layout changed.");

@@ -26,7 +26,14 @@ namespace HeroesOfDragonland.UI
 
         private void Start()
         {
-            if (MenuSessionRoute.TryCommandLineStartup() || Application.isBatchMode) return;
+            if (MenuSessionRoute.TryCommandLineStartup()) return;
+            if (Application.isBatchMode)
+            {
+#if UNITY_EDITOR || DEBUG
+                if (MenuQueueProbe.Selection is { } test) Search(MenuSessionRoute.TakeQueue() ?? test);
+#endif
+                return;
+            }
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
             profile = new MenuProfilePage(previewPlayer);
@@ -34,11 +41,11 @@ namespace HeroesOfDragonland.UI
             notice = MenuSessionRoute.Notice;
             menu = new DragonlandMenuView(GetComponent<UIDocument>().rootVisualElement, new DragonlandMenuView.Actions
             {
-                PlayUnranked = () => MenuSessionRoute.Enter(session => session.QuickPlay()),
+                PlayUnranked = () => Search(OnlineSessionKind.QuickPlay),
 #if UNITY_EDITOR
                 PlayLocal = () => MenuSessionRoute.Enter(session => session.GetComponent<DeveloperBotService>().StartLocalMatch(fillLobby: true)),
 #endif
-                PlayRanked = () => MenuSessionRoute.Enter(session => session.RankedPlay()),
+                PlayRanked = () => Search(OnlineSessionKind.Ranked),
                 CreatePrivate = () => MenuSessionRoute.Enter(session => session.CreatePrivateMatch()),
                 JoinPrivate = JoinPrivate,
                 CreateCustom = name => Custom(name, true),
@@ -52,6 +59,20 @@ namespace HeroesOfDragonland.UI
 #endif
                 Quit = Quit
             }, "dragonland");
+            if (MenuSessionRoute.TakeQueue() is { } retry) Search(retry);
+        }
+
+        private MenuQueue queue;
+        private void Search(OnlineSessionKind kind)
+        {
+            if (queue != null || MenuSessionRoute.Loading) return;
+            notice = "";
+            queue = MenuQueue.Begin(kind, GetComponent<UIDocument>().panelSettings, (message, retry) =>
+            {
+                notice = message;
+                queue = null;
+                if (retry) Search(kind);
+            });
         }
 
         private void LateUpdate()
@@ -71,7 +92,7 @@ namespace HeroesOfDragonland.UI
                 || ClosedAlphaFeedbackMenu.IsOpen
 #endif
             ) { menu.Hide(); return; }
-            menu.Refresh(MenuSessionRoute.Loading, Application.CanStreamedLevelBeLoaded(TutorialProgress.ScenePath),
+            menu.Refresh(MenuSessionRoute.Loading || queue != null, Application.CanStreamedLevelBeLoaded(TutorialProgress.ScenePath),
                 TutorialProgress.TutorialCompleted, Results.HasResult, GamePlatform.DisplayName,
                 MenuSessionRoute.Loading ? L.Tr("Loading...") : notice, LocalPlayerProfile.Current.Data.Ranked,
                 LocalPlayerProfile.Current.Account);
@@ -79,6 +100,7 @@ namespace HeroesOfDragonland.UI
 
         private void JoinPrivate(string code)
         {
+            if (queue != null) return;
             if (OnlineMatchmaking.TryPrivateRoom(code, out _)) MenuSessionRoute.Enter(session => session.JoinPrivateMatch(code));
             else notice = L.Tr("Enter the 10-character room code from the host.");
         }

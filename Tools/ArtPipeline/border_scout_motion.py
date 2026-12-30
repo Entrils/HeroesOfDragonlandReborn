@@ -156,13 +156,11 @@ def body(name,t):
         hip.x-=twist*.0016
         hip.z-=max(0,lean-7)*.0028
         pelvis_yaw=twist*.37
-    elif name in ('Jump','Fall','Land','Dodge','HitReaction','Stagger'):
+    elif name in ('Jump','Fall','Land','HitReaction','Stagger'):
         # Hip drop, forward hinge, shoulder turn, lateral load, arm drive.
         keys={
             'Jump':[(0,0,0,0,0,0),(.22,.115,18,-6,-.02,-29),(.56,-.025,-4,4,0,42),(1,.04,7,9,.01,26)],
             'Land':[(0,.05,8,4,0,21),(.36,.175,30,0,-.02,-25),(.71,.06,14,-4,0,-14),(1,0,0,0,0,0)],
-            'Dodge':[(0,0,0,0,0,0),(.15,.135,27,-15,.067,-13),(.38,.18,38,-26,-.023,30),
-                     (.60,.125,27,-14,-.082,44),(.76,.164,23,4,-.045,8),(1,0,0,0,0,0)],
             'HitReaction':[(0,0,0,0,0,0),(.23,.016,-23,-16,.03,14),(.56,.055,-7,-9,.02,4),(1,0,0,0,0,0)],
             'Stagger':[(0,0,0,0,0,0),(.14,.05,-25,18,-.035,29),(.37,.164,18,7,.036,-24),
                        (.54,.19,31,-8,.065,-20),(.80,.083,15,-5,.015,2),(1,0,0,0,0,0)]}
@@ -179,16 +177,11 @@ def body(name,t):
             f=1 if name=='Fall' else ease(t,.37,.94) if name=='Jump' else 1-ease(t,0,.32)
             for s in (-1,1):
                 feet[s]=(feet[s][0]+V((0,-s*.138*f,(.21 if s<0 else .138)*f)),-24*f)
-        if name in ('Dodge','Stagger'):
+        if name=='Stagger':
             for s in (-1,1):
                 a,b=(.17,.68) if s<0 else (.28,.89)
                 f=sin(clamp((t-a)/(b-a))*tau/2)**2
                 feet[s]=(feet[s][0]+V((s*.032*f,-s*.217*f,.132*f)),-27*f)
-            if name=='Dodge':
-                raise_r+=28*sin(t*tau/2)**2
-                raise_l+=22*sin(t*tau/2)**2
-                bend+=34*sin(t*tau/2)**2
-                elbow_l+=44*sin(t*tau/2)**2
     elif name=='Death':
         # Sink, lose balance, land on the pelvis then shoulders, rebound once.
         z,back,angle,twist,fling=curve(t,[(0,.885,.008,-7,0,0),(.13,.812,.07,19,-14,26),
@@ -213,7 +206,67 @@ def body(name,t):
     return hip,pelvis,torso,feet,arms
 
 
+def shoulder_roll(t,rig):
+    # One unwrapped revolution. Round the back, pass over the right shoulder
+    # and unwind on the opposite hip while the motor supplies world travel.
+    # Frame, pitch, spinal flexion, neck flexion, bank, axial twist, hip Y.
+    f=t*FRAMES['Dodge']
+    pitch,curl,chin,bank,twist,y=curve(f,[
+        (0,2,5,-5,0,0,-.008), (4,20,20,10,5,8,-.095),
+        (7,55,33,27,17,18,-.055), (10,92,46,43,33,26,.055),
+        (13,135,50,54,38,22,.135), (16,181,48,54,29,10,.175),
+        (20,245,44,37,2,-7,.14), (24,306,39,26,-10,-14,.03),
+        (28,358,32,12,-7,-9,-.08), (31,375,20,0,-3,-4,-.135),
+        (36,362,5,-5,0,0,-.008)])
+    base=Y(bank)@X(-pitch)
+    torso=base@X(-curl)@Z(twist)
+    tuck=ease(f,6,12)*(1-ease(f,16,21))
+    world={'Root':Q(),'Hips':base,'Spine':base@X(-curl*.46)@Z(twist*.45),
+           'Chest':torso,'Neck':torso@Y(-13*tuck)@X(-chin*.55),
+           'Head':torso@Y(-24*tuck)@X(-chin)@Z(-twist*.55)}
+    for side,s in SIDES:
+        # Trailing boot leaves first. Stagger extension so one foot plants under the body.
+        thigh,knee,ankle,spread=curve(f,[
+            (0,22,34,14,4),(4,76-s*8,90-s*8,35,9),
+            (6,86-s*14,105-s*13,23,10),
+            (8,80-s*20,94-s*19,-6,11),(12,64-s*17,86-s*20,-19,12),
+            (16,91-s*10,123-s*9,-13,15),(20,105,137,-5,14),
+            (24,98+s*9,132-s*6,6,12),(28,105+s*10,134-s*4,28-s*10,12),
+            (31,84+s*7,102,33-s*7,10),(36,22,34,14,4)])
+        leg=base@Z(-s*spread)@X(thigh)
+        shin=leg@X(-knee)
+        world[side+'UpperLeg']=leg
+        world[side+'LowerLeg']=shin
+        world[side+'Foot']=world[side+'Toes']=shin@X(ankle)
+        # Reach into the dive, fold the elbows across the ribs, then open to recover.
+        lift,wide,across,bend=curve(f,[
+            (0,-2,15,-5,35),(4,14,27,-8,55),(8,73+s*9,21,5,35),
+            (11,86+s*12,18,14,61),(15,52+s*11,14,18,105),
+            (20,36+s*6,15,12,105),(24,49,20,7,74),
+            (28,57-s*14,35,-6,38),(32,9-s*12,34,-8,37),(36,-2,15,-5,35)])
+        arm=torso@Z(s*across)@X(lift)
+        world[side+'Shoulder']=torso@Z(s*(3+lift*.09))@Y(-s*lift*.12)
+        world[side+'UpperArm']=arm@Y(s*(90-wide))
+        fore=arm@Z(s*19)@X(bend)@Y(s*(90-wide*.6))@X(s*62*tuck)
+        world[side+'LowerArm']=fore
+        palm=fore@Z(-s*7)
+        if s>0:
+            # Extend the wrist on contact and let the hand pass beside the head.
+            palm=X(53*ease(f,6,9)*(1-ease(f,12,16)))@palm
+        world[side+'Hand']=palm
+    # Pelvis height calibrated on the skinned Scout, including boot soles and
+    # shoulder plates. The last push off the toes bridges to hand contact.
+    height,=curve(f,[
+        (0,.896),(2,.847),(4,.756),(6,.798),(7,.790),(9,.656),
+        (11,.690),(12,.684),(14,.603),(16,.521),(17,.476),
+        (19,.316),(21,.185),(22,.144),(23,.172),(24,.246),(25,.308),
+        (27,.394),(28,.427),(31,.638),(33,.796),(35,.887),(36,.896)])
+    return V((0,y,height)),world
+
 def solve(name,t,rig):
+    if name=='Dodge':
+        hip,world=shoulder_roll(t,rig)
+        return hip,to_local(world,rig)
     hip,pelvis,torso,feet,arms=body(name,t)
     # Lower the centre of mass within reach of both boots, keeping some knee flexion.
     reach=.803
@@ -250,13 +303,16 @@ def solve(name,t,rig):
         world[side+'UpperArm']=arm
         world[side+'LowerArm']=fore
         world[side+'Hand']=fore@Z(s*wrist)
+    return hip,to_local(world,rig)
+
+def to_local(world,rig):
     # Convert world-space deltas to rest-relative local bone quaternions.
     out={}
     for b in rig.data.bones:
         rest=b.matrix_local.to_quaternion()
         parent=world[b.parent.name] if b.parent else Q()
         out[b.name]=rest.inverted()@parent.inverted()@world[b.name]@rest
-    return hip,out
+    return out
 
 def bake(rig,name):
     count=FRAMES[name]
@@ -299,25 +355,32 @@ def main():
     track=rig.animation_data_create()
     for p in rig.pose.bones:
         p.matrix_basis=Matrix.Identity(4)
-    actions={name:bake(rig,name) for name in FRAMES}
+    selected=['Dodge'] if '--dodge-only' in sys.argv else list(FRAMES)
+    actions={name:bake(rig,name) for name in selected}
     def activate(name):
         track.action=actions[name]
         track.action_slot=track.action.slots[0]
         scene.frame_start=1
         scene.frame_end=1+FRAMES[name]
         scene.frame_set(1)
-    activate('Idle')
+    activate(selected[0])
     if '--check' in sys.argv:
         return
     OUT.mkdir(parents=True,exist_ok=True)
     # Store a compact editable action library. The original .blend remains untouched.
-    bpy.data.libraries.write(str(OUT/'BorderScout60.blend'),set(actions.values()),fake_user=True,compress=True)
+    library=OUT/'BorderScout60.blend'
+    if '--dodge-only' in sys.argv:
+        with bpy.data.libraries.load(str(library)) as (src,dst):
+            dst.actions=['AN_BorderScout60_'+name for name in FRAMES if name not in selected]
+        assert all(dst.actions)
+        actions.update({a.name.removeprefix('AN_BorderScout60_'):a for a in dst.actions})
+    bpy.data.libraries.write(str(library),set(actions.values()),fake_user=True,compress=True)
     sys.path.insert(0,str(Path(__file__).parent))
     from export_fbx import export_collection
     for obj in bpy.data.objects:
         if obj.type=='MESH':
             obj.hide_viewport=True
-    for name in FRAMES:
+    for name in selected:
         activate(name)
         export_collection(OUT/'FBX'/(track.action.name+'.fbx'),animation_only=True,bake_animation=True)
 

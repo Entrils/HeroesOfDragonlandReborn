@@ -10,7 +10,7 @@ All environment geometry is Unity primitives with flat placeholder materials. No
 
 The ground is an 88 by 88 metre square, bounded by physical walls. Team A's fortress is on the west and Team B's on the east. Their kings stand at (-36, 0) and (36, 0). Each courtyard has a six-metre main gate, two flank exits, a guard, and a separate protected spawn footprint with six clear spawn poses. Enemy players cannot enter the small spawn footprint; the king remains outside it and attackable.
 
-Mechanical geometry, access and rewards are paired under a 180-degree rotation. Forest pockets occupy northwest/southeast, rocky highlands northeast/southwest, the ruined battlefield spans the center, and corrupted reaches occupy the north/south cross routes. Rocky height comes from non-traversable outcrops: the existing planar player motor remains on flat walkable ground.
+Mechanical geometry, access and rewards are paired under a 180-degree rotation. Forest pockets occupy northwest/southeast, rocky highlands northeast/southwest, the ruined battlefield spans the center, and corrupted reaches occupy the north/south cross routes. Rocky outcrops remain non-traversable. The server simulates jumps above the flat field and keeps the landing footprint clear of walls and low cover.
 
 Trails mark an interconnected open field, not confined lanes. The fast central approach intersects the valuable PvE camp. Inner north/south detours bypass its immediate aggro, outer routes use the fortress flank exits, and cross links allow rotations between camps and approaches. Trees, rocky outcrops, broken walls and corrupted stones interrupt direct sightlines and provide several ambush/retreat angles. Camp rings mark locations without forming safe enclosures.
 

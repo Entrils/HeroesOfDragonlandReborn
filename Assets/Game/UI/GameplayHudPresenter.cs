@@ -62,6 +62,7 @@ namespace HeroesOfDragonland.UI
         private void OnConnectionChanged(string _) { if (bootstrap == null || !bootstrap.Running) { BindPlayer(null); BindMatch(null); } }
         private void LateUpdate()
         {
+            if (bootstrap != null && bootstrap.MenuMatch) view.SetQueueIntro(bootstrap.QueueIntro);
             var runner = bootstrap != null ? bootstrap.Runner : null;
             NetworkObject local = null;
             if (runner != null && runner.IsRunning && runner.LocalPlayer != PlayerRef.None
@@ -220,7 +221,8 @@ namespace HeroesOfDragonland.UI
             if (match.State == MatchPhase.Playing) state = L.Tr("Round") + " " + match.RoundNumber;
             if (match.State == MatchPhase.Lobby) { state = "Lobby · " + (match.TeamACount + match.TeamBCount) + " / " + match.RequiredPlayers; goal = "Ready up. The host starts when both teams are ready."; }
             if (match.State == MatchPhase.Starting) state = match.SecondsRemaining > 0 ? "Starting in " + Mathf.CeilToInt(match.SecondsRemaining) + "s" : "Waiting for team spawn points…";
-            if (match.State == MatchPhase.Finished) goal = "Returning to lobby in " + Mathf.CeilToInt(match.SecondsRemaining) + "s";
+            if (match.State == MatchPhase.Finished) goal = bootstrap.MenuMatch ? L.Tr("Match results") :
+                "Returning to lobby in " + Mathf.CeilToInt(match.SecondsRemaining) + "s";
             if (match.State == MatchPhase.ReturningToLobby) goal = "Resetting round…";
             if (match.PreparationError.ToString().Length > 0) goal = match.PreparationError.ToString();
             string outcome = "";

@@ -18,11 +18,12 @@ namespace HeroesOfDragonland.Presentation
         [Networked] public int DeathTick {get;private set;}
         [Networked] public int StaggerTick {get;private set;}
         private CharacterStats stats;
+        private NetworkTestPlayer player;
         private DamageReceiver receiver;
         private Vector3 previous;
         private bool wasStaggered;
         private bool IsOwner=>NetworkParticipant.IsAdmitted(Object);
-        private void Awake(){stats=GetComponent<CharacterStats>();receiver=GetComponent<DamageReceiver>();}
+        private void Awake(){stats=GetComponent<CharacterStats>();receiver=GetComponent<DamageReceiver>();player=GetComponent<NetworkTestPlayer>();}
         public override void Spawned()
         {
             previous=transform.position;
@@ -39,10 +40,7 @@ namespace HeroesOfDragonland.Presentation
             if(!IsOwner)return;
             var delta=transform.position-previous;previous=transform.position;
             VerticalSpeed=delta.magnitude<3&&NetworkMatch.AllowsGameplay(Runner)?Mathf.Clamp(delta.y/Runner.DeltaTime,-30,30):0;
-            Grounded=false;
-            var feet=transform.position-Vector3.up;
-            foreach(var hit in Physics.RaycastAll(feet+Vector3.up*.15f,Vector3.down,.4f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
-                if(hit.transform!=transform&&!hit.transform.IsChildOf(transform)&&hit.normal.y>.5f){Grounded=true;break;}
+            Grounded=player.HasGround(transform.position);
             bool staggered=GetComponent<CombatDefense>().IsStaggered;
             if(staggered&&!wasStaggered)StaggerTick=Runner.Tick.Raw;
             wasStaggered=staggered;

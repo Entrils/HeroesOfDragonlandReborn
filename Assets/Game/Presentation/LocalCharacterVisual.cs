@@ -84,6 +84,7 @@ namespace HeroesOfDragonland.Presentation
                     state.ActionSequence = attackSequence;
                     break;
                 case CharacterAction.Dodge:
+                    state.DodgeDirection = dodge.Direction;
                     state.ActionDuration = dodge.ActiveDuration;
                     state.ActionAge = dodge.Progress * state.ActionDuration;
                     break;

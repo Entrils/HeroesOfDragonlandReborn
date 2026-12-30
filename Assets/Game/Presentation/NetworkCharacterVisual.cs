@@ -74,6 +74,7 @@ namespace HeroesOfDragonland.Presentation
                 case CharacterAction.LightAttack:case CharacterAction.HeavyAttack:
                     state.ActionAge=attackAge;state.ActionDuration=combat.AttackSwingDuration;state.ActionSequence=combat.AttackSequence;break;
                 case CharacterAction.Dodge:
+                    state.DodgeDirection = dodge.Direction;
                     state.ActionAge=dodgeAge;state.ActionDuration=dodge.ActiveDuration;state.ActionSequence=dodge.DodgeSequence;break;
                 case CharacterAction.HitReaction:
                     state.ActionAge=hitAge;state.ActionDuration=.25f;state.ActionSequence=animationState.HitSequence;break;

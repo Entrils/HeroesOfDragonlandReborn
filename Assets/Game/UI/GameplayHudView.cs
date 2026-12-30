@@ -30,6 +30,10 @@ namespace HeroesOfDragonland.UI
         private float beforeScoreboard;
         internal MatchScoreboard Scoreboard { get; private set; }
         internal HudGold Gold { get; private set; }
+        internal void SetQueueIntro(bool active)
+        {
+            if (root != null) root.style.display = active ? DisplayStyle.None : DisplayStyle.Flex;
+        }
         internal void ShowScoreboard(ScoreboardEntry[] entries, int count, int seconds)
         {
             if (!Scoreboard.Visible)

@@ -125,7 +125,7 @@ namespace HeroesOfDragonland.Player
                 if (captured && targetLock?.CurrentTarget == null && PlayerBindings.Held(PlayerControl.Block))
                     facing = Vector3.ProjectOnPlane(aim, Vector3.up).normalized;
                 LocalBow.UpdateAim(aim, targetLock?.CurrentTarget);
-                if (captured && wasCaptured && (attackAction.WasPressedThisFrame() || PlayerBindings.TrainingAttackPressed())
+                if (captured && wasCaptured && (attackAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Light))
                     && !(defense?.ActionsBlocked ?? false) && !(meleeAttack?.IsBusy ?? false) && !(dodge?.IsBusy ?? false)
                     && !(dodgeAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Dodge)))
                     LocalBow.TryStart(aim, targetLock?.CurrentTarget);
@@ -145,7 +145,7 @@ namespace HeroesOfDragonland.Player
                 dodge.TickDodge(Time.deltaTime, facing);
                 return;
             }
-            if (!usingBow && meleeAttack != null && captured && wasCaptured && (attackAction.WasPressedThisFrame() || PlayerBindings.TrainingAttackPressed()))
+            if (!usingBow && meleeAttack != null && captured && wasCaptured && (attackAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Light)))
                 meleeAttack.TryAttack(facing);
             if (GetComponent<ParryDefense>() is { IsBusy: true } parry) facing = parry.Facing;
             bool attacking = meleeAttack != null && meleeAttack.IsBusy;

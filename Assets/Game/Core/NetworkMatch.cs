@@ -120,7 +120,7 @@ namespace HeroesOfDragonland.Multiplayer
             bool permitted = CanManageLobby;
 #if UNITY_EDITOR || DEBUG
             // RunOnlineMatchmaking exercises Quick Play with two automated clients.
-            permitted |= IsServerOwner && State == MatchPhase.Lobby && bootstrap.SessionKind == OnlineSessionKind.QuickPlay
+            permitted |= IsServerOwner && State == MatchPhase.Lobby && !bootstrap.MenuMatch && bootstrap.SessionKind == OnlineSessionKind.QuickPlay
                 && bootstrap.TryGetComponent<PlaytestLobbyAutomation>(out _);
 #endif
             if (!permitted) return false;
@@ -185,10 +185,11 @@ namespace HeroesOfDragonland.Multiplayer
                     SetPhase(MatchPhase.Lobby);
                     break;
                 case MatchPhase.Lobby:
-                    // Starting requires an explicit server/host action after all humans ready.
+                    if (bootstrap.MenuMatch && RoundNumber == 0 && CanStartLobby) BeginRound();
                     break;
                 case MatchPhase.Starting:
-                    if (!EnoughConnections) BeginReturn(TelemetryEndReason.InsufficientPlayers);
+                    if (!EnoughConnections || (bootstrap.MenuMatch && !EnoughPlayers && PhaseTimer.Expired(Runner)))
+                        BeginReturn(TelemetryEndReason.InsufficientPlayers);
                     else if (EnoughPlayers && PhaseTimer.Expired(Runner))
                     {
                         foreach (var avatar in bootstrap.Avatars) profileRound.Include(avatar);
@@ -258,7 +259,7 @@ namespace HeroesOfDragonland.Multiplayer
                 bootstrap.TryGetTeam(player, out var team);
                 bool ready = Runner.TryGetPlayerObject(player, out var obj) && obj != null && obj.IsValid
                     && obj.GetComponent<NetworkTestPlayer>() != null;
-                LobbyPlayers.Set(index++, new NetworkLobbySlot { Player = player, Team = team, HasAvatar = ready, Ready = lobby.IsReady(player) });
+                LobbyPlayers.Set(index++, new NetworkLobbySlot { Player = player, Team = team, HasAvatar = ready, Ready = bootstrap.MenuMatch || lobby.IsReady(player) });
                 if (ready && team == TeamId.TeamA) a++;
                 if (ready && team == TeamId.TeamB) b++;
             }
@@ -298,7 +299,7 @@ namespace HeroesOfDragonland.Multiplayer
             pendingResults = false;
             RoundNumber++; FinishCount = 0; MatchEnded = false; Winner = TeamId.Unassigned;
             BeginTelemetry();
-            SetPhase(MatchPhase.Starting, lifecycle.StartingDelay);
+            SetPhase(MatchPhase.Starting, bootstrap.MenuMatch ? QueueRoster.FreezeSeconds : lifecycle.StartingDelay);
             try
             {
                 reset.ClearWorld(Runner);
@@ -323,7 +324,7 @@ namespace HeroesOfDragonland.Multiplayer
             {
                 reset.ClearWorld(Runner);
                 kingA = null; kingB = null; TeamAKingId = default; TeamBKingId = default;
-                reset.ResetPlayers(Runner);
+                if (!bootstrap.MenuMatch) reset.ResetPlayers(Runner);
                 RefreshLobby();
             }
             catch (Exception exception)

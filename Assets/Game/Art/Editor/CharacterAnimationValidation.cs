@@ -44,6 +44,9 @@ namespace HeroesOfDragonland.Art.Editor
                 var clip = scoutLibrary.Get(motion);
                 Check(clip && clip.humanMotion && Mathf.Approximately(clip.frameRate, 60) &&
                     clip.name == "AN_BorderScout60_" + motion && scoutController.animationClips.Contains(clip), "Scout motion " + motion);
+                if (motion == CharacterMotion.Dodge)
+                    Check(!clip.isLooping && Mathf.Abs(clip.length - .6f) < .001f &&
+                        clip.events.Count(e => e.functionName == "DodgeWhoosh") == 1, "Scout roll timing and cue");
             }
             foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Game/Data" }))
             {
@@ -125,6 +128,17 @@ namespace HeroesOfDragonland.Art.Editor
                     {
                         var info = visual.Animator.GetCurrentAnimatorStateInfo(CharacterAnimationModel.Layer(visual.Action));
                         Check(info.fullPathHash == Animator.StringToHash(CharacterAnimationModel.ActionPath(visual.Action)), motion + " actual Animator state");
+                        if (motion == CharacterMotion.Dodge && path.EndsWith("PV_BorderScout.prefab", StringComparison.Ordinal))
+                        {
+                            // Catch an import that strips the inversion during Humanoid retargeting.
+                            var rig = visual.Animator;
+                            rig.Play(info.fullPathHash, CharacterAnimationModel.ActionLayer, 16f / 36f);
+                            rig.Update(0);
+                            float hip = rig.GetBoneTransform(HumanBodyBones.Hips).position.y;
+                            Check(rig.GetBoneTransform(HumanBodyBones.Head).position.y < hip - .1f &&
+                                rig.GetBoneTransform(HumanBodyBones.LeftFoot).position.y > hip &&
+                                rig.GetBoneTransform(HumanBodyBones.RightFoot).position.y > hip, "Scout shoulder roll inversion");
+                        }
                     }
                     else if (motion <= CharacterMotion.StrafeRight)
                         Check(visual.Animator.GetCurrentAnimatorStateInfo(0).IsName(state.LockedOn ? "LockOnLocomotion" : "Locomotion"), "free/lock locomotion routing");

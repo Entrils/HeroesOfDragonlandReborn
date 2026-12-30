@@ -14,6 +14,7 @@ namespace HeroesOfDragonland.Multiplayer
         internal static bool Loading { get; private set; }
         internal static bool OwnsBattlefield { get; private set; }
         internal static string Notice { get; private set; }
+        private static OnlineSessionKind? resumeQueue;
         internal static bool AtMenu => SceneManager.GetActiveScene().path == MenuPath;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -23,6 +24,32 @@ namespace HeroesOfDragonland.Multiplayer
             pending = null;
             Loading = OwnsBattlefield = false;
             Notice = "";
+            resumeQueue = null;
+        }
+
+        internal static OnlineSessionKind? TakeQueue()
+        {
+            var kind = resumeQueue;
+            resumeQueue = null;
+            return kind;
+        }
+
+        internal static AsyncOperation EnterQueue(Func<MultiplayerBootstrap, Task> attach)
+        {
+            if (!AtMenu || Loading) return null;
+            var operation = SceneManager.LoadSceneAsync(TutorialProgress.BattlefieldPath, LoadSceneMode.Single);
+            if (operation == null) return null;
+            pending = attach;
+            OwnsBattlefield = Loading = true;
+            SceneManager.sceneLoaded += OnLoaded;
+            return operation;
+        }
+
+        internal static void RestartQueue(OnlineSessionKind kind)
+        {
+            resumeQueue = kind;
+            pending = null;
+            ReturnHome();
         }
 
         internal static void Enter(Func<MultiplayerBootstrap, Task> request)

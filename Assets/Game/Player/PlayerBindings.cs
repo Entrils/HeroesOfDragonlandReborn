@@ -43,7 +43,6 @@ namespace HeroesOfDragonland.Player
         Menu,
         Resume,
         Hud,
-        Audio,
         Skill1,
         Skill2,
         Skill3,
@@ -89,9 +88,9 @@ namespace HeroesOfDragonland.Player
             new(PlayerControl.Back, L.Source("Movement"), L.Source("Move backward"), "S", "DownArrow"),
             new(PlayerControl.Left, L.Source("Movement"), L.Source("Move left"), "A", "LeftArrow"),
             new(PlayerControl.Right, L.Source("Movement"), L.Source("Move right"), "D", "RightArrow"),
-            new(PlayerControl.Jump, L.Source("Movement"), L.Source("Jump (training)"), "Space", ""),
+            new(PlayerControl.Jump, L.Source("Movement"), L.Source("Jump"), "Space", ""),
             new(PlayerControl.Dodge, L.Source("Movement"), L.Source("Dodge"), "LeftShift", ""),
-            new(PlayerControl.Light, L.Source("Combat"), L.Source("Light attack / fire bow"), "Mouse1", "Space"),
+            new(PlayerControl.Light, L.Source("Combat"), L.Source("Light attack / fire bow"), "Mouse1", ""),
             new(PlayerControl.Heavy, L.Source("Combat"), L.Source("Heavy attack"), "R", ""),
             new(PlayerControl.Block, L.Source("Combat"), L.Source("Block / aim bow"), "Mouse2", ""),
             new(PlayerControl.Parry, L.Source("Combat"), L.Source("Parry"), "C", ""),
@@ -118,7 +117,6 @@ namespace HeroesOfDragonland.Player
             new(PlayerControl.Menu, L.Source("Interface"), L.Source("Open pause menu"), "Escape", ""),
             new(PlayerControl.Resume, L.Source("Interface"), L.Source("Resume match"), "Enter", ""),
             new(PlayerControl.Hud, L.Source("Interface"), L.Source("Show HUD details"), "H", ""),
-            new(PlayerControl.Audio, L.Source("Interface"), L.Source("Quick audio settings"), "F10", ""),
             new(PlayerControl.Skill1, L.Source("Skills"), L.Source("Quick skill 1"), "Digit1", ""),
             new(PlayerControl.Skill2, L.Source("Skills"), L.Source("Quick skill 2"), "Digit2", ""),
             new(PlayerControl.Skill3, L.Source("Skills"), L.Source("Quick skill 3"), "Digit3", ""),
@@ -133,9 +131,21 @@ namespace HeroesOfDragonland.Player
 #endif
         };
 
-        // Space is shared by online light attack and the training-only jump.
-        private static bool CanShare(PlayerControl a, PlayerControl b) =>
-            (a == PlayerControl.Light && b == PlayerControl.Jump) || (a == PlayerControl.Jump && b == PlayerControl.Light);
+        // Earlier versions allowed Space to be shared by attack and jump.
+        internal static void MigrateBindings(List<ControlBindingPreference> saved)
+        {
+            if (saved == null) return;
+            saved.RemoveAll(item => item == null || item.Action == "Audio");
+            string KeyFor(PlayerControl action, int slot, string fallback) =>
+                saved.Find(item => item.Action == action.ToString() && item.Slot == slot
+                    && (item.Button == "" || IsValid(item.Button)))?.Button ?? fallback;
+            if (KeyFor(PlayerControl.Jump, 0, "Space") != "Space" && KeyFor(PlayerControl.Jump, 1, "") != "Space") return;
+            saved.RemoveAll(item => item.Action == nameof(PlayerControl.Light) && item.Button == "Space");
+            // Clearing Mouse1 used to leave the implicit Space secondary as the only attack.
+            if (KeyFor(PlayerControl.Light, 0, "Mouse1") == "" && KeyFor(PlayerControl.Light, 1, "") == ""
+                && !saved.Exists(item => item.Button == "Mouse1"))
+                saved.RemoveAll(item => item.Action == nameof(PlayerControl.Light) && item.Slot == 0);
+        }
 
         private static List<ControlBindingPreference> Preferences => LocalPlayerProfile.Current.Data.Settings.ControlBindings ??= new();
         private static bool settingsOpen;
@@ -185,7 +195,7 @@ namespace HeroesOfDragonland.Player
             for (int other = 0; other < 2; other++)
             {
                 if (definition.Action == action && other == slot) continue;
-                if (Binding(definition.Action, other) != token || (token == nameof(Key.Space) && CanShare(action, definition.Action))) continue;
+                if (Binding(definition.Action, other) != token) continue;
                 message = L.Format("Already assigned to {0}. Change that binding first.", L.Tr(definition.Title));
                 return false;
             }
@@ -229,18 +239,6 @@ namespace HeroesOfDragonland.Player
 
         internal static bool Held(PlayerControl action) => !Suppressed &&
             (Control(Binding(action, 0))?.isPressed == true || Control(Binding(action, 1))?.isPressed == true);
-
-        internal static bool TrainingAttackPressed()
-        {
-            if (Suppressed) return false;
-            for (int slot = 0; slot < 2; slot++)
-            {
-                string key = Binding(PlayerControl.Light, slot);
-                if (key != Binding(PlayerControl.Jump, 0) && key != Binding(PlayerControl.Jump, 1)
-                    && Control(key)?.wasPressedThisFrame == true) return true;
-            }
-            return false;
-        }
 
         internal static bool AnyHeld()
         {

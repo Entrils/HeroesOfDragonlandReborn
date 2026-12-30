@@ -2,7 +2,7 @@
 
 ## Controls
 
-- Light attack: existing left mouse / Space multiplayer input and existing offline Attack action.
+- Light attack and bow fire use the left mouse button by default. Space jumps in both training and multiplayer.
 - Heavy attack: R (held repeats only after recovery in multiplayer).
 - Block: hold right mouse. Release and press again after a guard break.
 - Existing dodge: unchanged. Blocking and stagger prevent starting a dodge or attack.

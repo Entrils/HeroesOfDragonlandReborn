@@ -37,7 +37,7 @@ namespace HeroesOfDragonland.UI
                 {
                     if (audio != null) audio.Set(channel, value);
                     else preferences.SetVolume(channel, value);
-                });
+                }).name = "Volume" + channel;
             }
 #if UNITY_EDITOR || DEBUG
             if (TryGetComponent<PlaytestDiagnostics>(out var diagnostics))
@@ -77,7 +77,7 @@ namespace HeroesOfDragonland.UI
             }
         }
 
-        private static void AddSlider(VisualElement page, string label, float min, float max, float initial, System.Action<float> change)
+        private static Slider AddSlider(VisualElement page, string label, float min, float max, float initial, System.Action<float> change)
         {
             var slider = new Slider(min, max) { value = initial };
             L.Watch(slider, () => slider.label = L.Tr(label));
@@ -87,6 +87,7 @@ namespace HeroesOfDragonland.UI
             slider.Add(readout);
             slider.RegisterValueChangedCallback(evt => { change(evt.newValue); readout.text = Format(evt.newValue); });
             page.Add(slider);
+            return slider;
         }
 
         private void ApplyGraphics()

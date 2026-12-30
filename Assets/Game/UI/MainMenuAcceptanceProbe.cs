@@ -111,6 +111,22 @@ namespace HeroesOfDragonland.UI
                 Submit(settings, "Controls");
                 var caps = settings.Query<Button>(className: "dl-keycap").ToList();
                 if (caps.Count != PlayerBindings.Definitions.Length * 2) throw new Exception("Missing input slots");
+                if (PlayerBindings.Definitions.Any(d => d.Id == "Audio")
+                    || PlayerBindings.Definitions[(int)PlayerControl.Jump].Primary != "Space"
+                    || PlayerBindings.Definitions[(int)PlayerControl.Light].Secondary != "")
+                    throw new Exception("Unexpected audio shortcut or default jump/attack bindings.");
+                var legacy = new System.Collections.Generic.List<ControlBindingPreference>
+                {
+                    new() { Action = "Audio", Button = "F10" },
+                    new() { Action = "Light", Slot = 1, Button = "Space" },
+                    new() { Action = "Light", Button = "Mouse4" }
+                };
+                PlayerBindings.MigrateBindings(legacy);
+                if (legacy.Count != 1 || legacy[0].Button != "Mouse4") throw new Exception("Legacy key migration failed.");
+                legacy.Add(new ControlBindingPreference { Action = "Jump", Button = "J" });
+                legacy.Add(new ControlBindingPreference { Action = "Light", Slot = 1, Button = "Space" });
+                PlayerBindings.MigrateBindings(legacy);
+                if (legacy.Count != 3) throw new Exception("Intentional custom attack binding was lost.");
                 await Capture(screenshots, "Settings");
                 if (!Application.isEditor)
                 {
@@ -152,6 +168,16 @@ namespace HeroesOfDragonland.UI
                 await Until(() => match.TeamACount + match.TeamBCount == 6);
                 match.RPC_SetReady(true);
                 await Until(() => match.CanStartLobby);
+                var lobbySkills = session.GetComponentInChildren<SessionSkillsPanel>(true);
+                var lobbyBag = session.GetComponentInChildren<InventoryEquipmentPresenter>(true);
+                var skillShortcut = lobbySkills.GetComponent<UIDocument>().rootVisualElement.Q<Button>("SkillsShortcut");
+                var bagShortcut = lobbyBag.GetComponent<UIDocument>().rootVisualElement.Q<Button>("InventoryShortcut");
+                if (skillShortcut.style.display.value != DisplayStyle.None || bagShortcut.style.display.value != DisplayStyle.None)
+                    throw new Exception("Gameplay shortcuts visible in lobby.");
+                Submit(skillShortcut);
+                Submit(bagShortcut);
+                lobbyBag.Open();
+                if (lobbySkills.IsOpen || lobbyBag.View.IsOpen) throw new Exception("Gameplay panel opened in lobby.");
                 await Capture(screenshots, "Lobby");
                 match.TryStartLobby();
                 await Until(() => match.CanPlay);
@@ -165,6 +191,8 @@ namespace HeroesOfDragonland.UI
                 var lobbyPanel = session.GetComponent<MultiplayerLobbyPanel>();
                 lobbyPanel.SetSettingsOpen(true);
                 var matchSettings = Object.FindObjectsByType<UIDocument>().Select(item => item.rootVisualElement.Q<SettingsPage>()).First(item => item != null);
+                for (int channel = 0; channel < 3; channel++)
+                    if (matchSettings.Q<Slider>("Volume" + channel) == null) throw new Exception("Missing match volume control.");
                 Submit(matchSettings, "Controls");
                 if (!PlayerBindings.Suppressed) throw new Exception("Settings did not suspend gameplay input");
                 if (!Application.isEditor && matchSettings.Query<Button>(className: "dl-keycap").ToList()

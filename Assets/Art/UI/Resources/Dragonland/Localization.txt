@@ -241,6 +241,7 @@ Gain 14 poise and spend 10% less stamina blocking.	Стойкость растё
 Gain 15 maximum health per rank.	Каждый ранг добавляет 15 ед. максимального здоровья.	+15 maximale Gesundheit pro Rang.	+15 de santé maximale par rang.	每阶生命上限增加15点。	+15 alla salute massima per grado.	등급당 최대 체력이 15 증가합니다.
 Gain 20% attack speed for 8 s.	Ускоряет атаки на 20% на 8 с.	Erhöht das Angriffstempo 8 s lang um 20%.	Augmente la vitesse d’attaque de 20% pendant 8 s.	攻击速度提高20%，持续8秒。	Aumenta la velocità di attacco del 20% per 8 s.	8초간 공격 속도가 20% 증가합니다.
 Gale	Шквал	Sturm	Bourrasque	疾风	Burrasca	돌풍
+Game starts in	Игра начнётся через	Spielbeginn in	Début de la partie dans	游戏即将开始	La partita inizia tra	게임 시작까지
 Gauntlets of White Ash	Перчатки Белого пепла	Panzerhandschuhe der Weißen Asche	Gantelets des Cendres blanches	白烬护手	Guanti d’arme della Cenere Bianca	백색 재의 건틀릿
 Gauntlets of the Last Vigil	Перчатки Последнего дозора	Panzerhandschuhe der Letzten Wache	Gantelets de la Dernière Veille	终夜守望护手	Guanti d’arme dell’Ultima Veglia	마지막 파수의 건틀릿
 Gauntlets of the Thorn King	Перчатки Тернового короля	Panzerhandschuhe des Dornenkönigs	Gantelets du Roi des épines	荆棘王护手	Guanti d’arme del Re delle Spine	가시왕의 건틀릿
@@ -315,7 +316,7 @@ Item type	Тип предмета	Gegenstandstyp	Type d’objet	物品类型	Tip
 Items acquired	Получено предметов	Erhaltene Gegenstände	Objets obtenus	获得物品	Oggetti ottenuti	획득한 아이템
 Join custom lobby	Войти в своё лобби	Eigener Lobby beitreten	Rejoindre un salon personnalisé	加入自定义大厅	Entra in una lobby personalizzata	사용자 지정 로비 참가
 Join with code	Войти по коду	Mit Code beitreten	Rejoindre avec un code	使用代码加入	Entra con codice	코드로 참가
-Jump (training)	Прыжок (тренировка)	Springen (Training)	Sauter (entraînement)	跳跃（训练）	Salta (allenamento)	점프(훈련)
+Jump	Прыжок	Springen	Sauter	跳跃	Salta	점프
 Keep at least one key for this action.	Оставьте хотя бы одну клавишу для этого действия.	Behalte mindestens eine Taste für diese Aktion.	Gardez au moins une touche pour cette action.	请为此操作保留至少一个按键。	Mantieni almeno un tasto per questa azione.	이 동작에 키를 하나 이상 남겨 두세요.
 Kill an Enemy Player	Убить вражеского игрока	Einen Gegner töten	Éliminer un joueur adverse	击杀一名敌方玩家	Elimina un giocatore nemico	적 플레이어 처치
 Kill the Enemy King	Убить вражеского короля	Den feindlichen König töten	Tuer le roi adverse	击杀敌方国王	Uccidi il re nemico	적 왕 처치
@@ -371,6 +372,7 @@ Mana potion	Зелье маны	Manatrank	Potion de mana	法力药水	Pozione di
 Mana {0:0.#}/{1:0.#}	Мана {0:0.#}/{1:0.#}	Mana {0:0.#}/{1:0.#}	Mana {0:0.#}/{1:0.#}	法力 {0:0.#}/{1:0.#}	Mana {0:0.#}/{1:0.#}	마나 {0:0.#}/{1:0.#}
 Master volume	Общая громкость	Gesamtlautstärke	Volume général	主音量	Volume generale	전체 볼륨
 Match duration	Длительность матча	Spieldauer	Durée de la partie	对局时长	Durata partita	경기 시간
+Match found	Матч найден	Partie gefunden	Partie trouvée	已找到对局	Partita trovata	매치 발견
 Match menu	Меню матча	Spielmenü	Menu de la partie	对局菜单	Menu partita	경기 메뉴
 Match results	Результаты матча	Spielergebnis	Résultats de la partie	对局结果	Risultati della partita	경기 결과
 Match statistics	Статистика матча	Spielstatistik	Statistiques du match	对局统计	Statistiche partita	경기 통계
@@ -474,7 +476,6 @@ Provisional	Калибровка	Vorläufig	Provisoire	定级中	Provvisorio	배
 Quantity	Количество	Anzahl	Quantité	数量	Quantità	수량
 Quick Strikes	Серия ударов	Flotte Hiebe	Coups vifs	快攻	Colpi rapidi	연속 공격
 Quick Study	Быстрый откат	Kurze Rast	Recharge vive	快速恢复	Ricarica	빠른 회복
-Quick audio settings	Быстрая настройка звука	Audio-Schnelleinstellungen	Réglages audio rapides	快速音频设置	Impostazioni audio rapide	빠른 오디오 설정
 Quick skill 1	Быстрый навык 1	Schnellfertigkeit 1	Compétence rapide 1	快捷技能 1	Abilità rapida 1	빠른 스킬 1
 Quick skill 2	Быстрый навык 2	Schnellfertigkeit 2	Compétence rapide 2	快捷技能 2	Abilità rapida 2	빠른 스킬 2
 Quick skill 3	Быстрый навык 3	Schnellfertigkeit 3	Compétence rapide 3	快捷技能 3	Abilità rapida 3	빠른 스킬 3
@@ -501,6 +502,7 @@ Rating {0}	Рейтинг {0}	Wertung {0}	Classement {0}	评分 {0}	Valutazione 
 Raven	Вороной	Rabenschwarz	Corbeau	鸦黑	Corvino	흑단
 Reach	Дальность	Reichweite	Portée	攻击距离	Portata	사거리
 Ready	Готов	Bereit	Prêt	就绪	Pronto	준비 완료
+Ready  {0} / 6	Готовы  {0} / 6	Bereit  {0} / 6	Prêts  {0} / 6	已就绪  {0} / 6	Pronti  {0} / 6	준비 완료  {0} / 6
 Reconnect to previous match	Вернуться в предыдущий матч	Erneut mit der letzten Partie verbinden	Se reconnecter à la partie précédente	重新连接上一局	Riconnettiti alla partita precedente	이전 경기 다시 연결
 Record playtest diagnostics	Записывать диагностику теста	Testdiagnose aufzeichnen	Enregistrer le diagnostic de test	记录测试诊断	Registra diagnostica del test	플레이 테스트 진단 기록
 Recover stamina	Восстановите выносливость	Erhole deine Ausdauer	Récupérer de l’endurance	恢复耐力	Recupera vigore	기력을 회복하세요
@@ -559,6 +561,7 @@ Scout Armor	Доспех разведчика	Späherrüstung	Armure d’éclair
 Scout Totem	Разведывательный тотем	Spähtotem	Totem de reconnaissance	侦察图腾	Totem di ricognizione	정찰 토템
 Search bag	Поиск в рюкзаке	Tasche durchsuchen	Chercher dans le sac	搜索背包	Cerca nello zaino	가방 검색
 Search shop	Поиск по лавке	Laden durchsuchen	Rechercher en boutique	搜索商品	Cerca in negozio	상점 검색
+Searching for players…	Поиск игроков…	Spielersuche…	Recherche de joueurs…	正在搜索玩家…	Ricerca giocatori…	플레이어 찾는 중…
 Second wind · Direct kills restore 12 HP. Does not stack.	Второе дыхание · Убийство прямым ударом даёт 12 ОЗ. Не суммируется.	Zweiter Atem · Direkte Todesstöße heilen 12 LP. Nicht stapelbar.	Second souffle · Tuer d’un coup direct rend 12 PV. Non cumulable.	再起 · 直接击杀恢复12点生命，不叠加。	Secondo fiato · Le uccisioni dirette curano 12 PS. Non cumulabile.	재기 · 직접 처치 시 체력 12 회복. 중첩 불가.
 Secondary weapon	Доп. оружие	Zweitwaffe	Arme secondaire	副武器	Arma secondaria	보조 무기
 Select a slot to inspect it. Hover an item for its tooltip.	Выберите ячейку. Наведите курсор на предмет для подсказки.	Wähle einen Platz aus. Fahre für Infos über einen Gegenstand.	Sélectionnez un emplacement. Survolez un objet pour afficher son infobulle.	选择栏位查看，悬停在物品上可显示提示。	Seleziona uno slot. Passa sopra un oggetto per i dettagli.	슬롯을 선택하세요. 아이템 위에 커서를 두면 도움말이 표시됩니다.

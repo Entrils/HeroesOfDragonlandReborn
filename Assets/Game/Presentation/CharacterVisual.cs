@@ -9,6 +9,7 @@ namespace HeroesOfDragonland.Presentation
     {
         public float Speed;
         public Vector2 LocalVelocity;
+        public Vector3 DodgeDirection;
         public bool Dead, Attacking, Dodging, Blocking, Staggered, LockedOn;
         public float ActionSpeed;
         public bool Airborne, HeavyAttack, HitReacting;

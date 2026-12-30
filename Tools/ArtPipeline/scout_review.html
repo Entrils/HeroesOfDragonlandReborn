@@ -94,7 +94,7 @@ buffer(gl.ELEMENT_ARRAY_BUFFER,faces);
 const uniform=n=>gl.getUniformLocation(program,n), bones=uniform('bones[0]'),view=uniform('view'),pass=uniform('floorPass');
 gl.enable(gl.DEPTH_TEST);
 gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-const labels=['Стойка','Шаг','Бег','Шаг назад','Влево','Вправо','Прыжок','Полёт','Приземление','Уклонение','Лёгкий удар','Тяжёлый удар','Блок','Получение урона','Потеря равновесия','Гибель'];
+const labels=['Стойка','Шаг','Бег','Шаг назад','Влево','Вправо','Прыжок','Полёт','Приземление','Перекат','Лёгкий удар','Тяжёлый удар','Блок','Получение урона','Потеря равновесия','Гибель'];
 let clip,frame=0,last=0,playing=true,yaw=.65,pitch=.13,zoom=.88;
 const bar=$('input'),play=$('#play');
 function pause(v){playing=!v;play.textContent=v?'Пуск':'Пауза'}
@@ -104,7 +104,7 @@ function choose(i){
  document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===j))
 }
 labels.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);$('nav').append(b)});
-choose(2);
+choose(location.hash==='#Dodge'?9:2);
 play.onclick=()=>pause(playing);
 bar.oninput=()=>{pause(true);frame=+bar.value};
 onkeydown=e=>{

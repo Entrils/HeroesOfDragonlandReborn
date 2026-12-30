@@ -28,7 +28,7 @@ namespace HeroesOfDragonland.Presentation
         private MultiplayerBootstrap bootstrap;
         private readonly HashSet<CharacterMotion> remoteMotions = new();
         private float began = -1, nextReport;
-        private bool positioned, staggered, killed, revived, remoteDead, remoteRevived, complete;
+        private bool positioned, staggered, killed, jumpRequested, remoteDead, remoteRevived, complete;
         private void Awake() => bootstrap = GetComponent<MultiplayerBootstrap>();
         private void Update()
         {
@@ -53,6 +53,11 @@ namespace HeroesOfDragonland.Presentation
                 bootstrap.TestAttack = phase == 6 || (phase == 8 && teamA) || (phase == 9 && !teamA);
                 bootstrap.TestHeavyAttack = phase == 7;
                 bootstrap.TestDodge = phase == 10;
+                if (!jumpRequested && age >= 47 && !local.GetComponent<NetworkCharacterStats>().Dead)
+                {
+                    jumpRequested = true;
+                    bootstrap.TestJump = true;
+                }
             }
             if (runner.IsServer)
             {
@@ -78,19 +83,6 @@ namespace HeroesOfDragonland.Presentation
                 {
                     killed = true;
                     foreach (var human in humans) human.GetComponent<CharacterStats>().ApplyDamage(10000);
-                }
-                // Simulate a future server vertical motor solely in this opt-in test fixture.
-                if (age >= 47 && age < 49)
-                    foreach (var human in humans)
-                    {
-                        var position = human.transform.position;
-                        position.y = 1 + Mathf.Sin((age - 47) * Mathf.PI / 2) * 2;
-                        human.transform.position = position;
-                    }
-                if (age >= 49 && !revived)
-                {
-                    revived = true;
-                    foreach (var human in humans) { var position = human.transform.position; position.y = 1; human.transform.position = position; }
                 }
             }
             foreach (var human in humans.Where(p => !p.HasInputAuthority))
@@ -120,6 +112,7 @@ namespace HeroesOfDragonland.Presentation
         {
             if (bootstrap == null) return;
             bootstrap.TestInput = bootstrap.TestFacing = null;
+            bootstrap.TestJump = false;
             bootstrap.TestAttack = bootstrap.TestHeavyAttack = bootstrap.TestDodge = bootstrap.TestBlock = bootstrap.TestLockedOn = null;
         }
 #endif

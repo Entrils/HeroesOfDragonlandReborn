@@ -99,7 +99,7 @@ namespace HeroesOfDragonland.UI
         {
             NetworkObject local = null;
             var runner = bootstrap != null ? bootstrap.Runner : null;
-            if (runner != null && runner.IsRunning && runner.LocalPlayer != PlayerRef.None
+            if (runner != null && runner.IsRunning && NetworkMatch.AllowsGameplay(runner) && runner.LocalPlayer != PlayerRef.None
                 && runner.TryGetPlayerObject(runner.LocalPlayer, out var candidate) && candidate != null
                 && candidate.IsValid && candidate.HasInputAuthority) local = candidate;
             if (!ReferenceEquals(local, actor)) Bind(local);
@@ -149,7 +149,8 @@ namespace HeroesOfDragonland.UI
         public void Toggle() { if (view.IsOpen) Close(); else Open(); }
         public void Open()
         {
-            if (actor == null || !actor.IsValid || !actor.HasInputAuthority || inventory == null || equipment == null || inputGate == null) return;
+            if (actor == null || !actor.IsValid || !actor.HasInputAuthority || inventory == null || equipment == null
+                || inputGate == null || !NetworkMatch.AllowsGameplay(actor.Runner)) return;
             view.SetOpen(true); inputGate.SetBlocked(this, true); dirty = true;
             Refresh();
         }

@@ -43,14 +43,14 @@ namespace HeroesOfDragonland.Multiplayer
             combat = GetComponent<NetworkPlayerCombat>();
         }
 
-        internal void TickIntent(NetworkPlayerInput input, Vector3 move, Vector3 facing, bool sampled = true)
+        internal void TickIntent(NetworkPlayerInput input, Vector3 move, Vector3 facing, bool sampled = true, bool airborne = false)
         {
             if (combat == null || !combat.IsAdmitted()) return;
             bool pressed = sampled && presses.TryRead(input.DodgePress, 0, out _);
             if (!NetworkMatch.AllowsGameplay(Runner)) { Busy = false; return; }
             if (!isActiveAndEnabled || stats.IsDead) { Busy = false; return; }
             if (Busy && Elapsed >= RollDuration + RollRecovery) Busy = false;
-            if (Busy || input.SuppressAttacks || (!pressed && !input.Dodge) || (combat.IsBusy && !combat.CanDodgeCancel) || combat.ActionsBlocked || definition == null) return;
+            if (airborne || Busy || input.SuppressAttacks || (!pressed && !input.Dodge) || (combat.IsBusy && !combat.CanDodgeCancel) || combat.ActionsBlocked || definition == null) return;
             var rollModifiers = GetComponent<Equipment>()?.DodgeModifiers ?? WeightDodgeModifiers.Light;
             if (!stats.TrySpendStamina(definition.StaminaCost * Mathf.Max(0.01f, rollModifiers.stamina)
                 * stats.SkillCostMultiplier(SkillEffect.DodgeEfficiency))) return;

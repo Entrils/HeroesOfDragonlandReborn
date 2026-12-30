@@ -48,6 +48,14 @@ for name,count in FRAMES.items():
             assert all((pose[b].translation-initial[b].translation).length<.0001 for b in pose)
         if name in GAIT:
             assert pose['RightFoot'].translation.x-pose['LeftFoot'].translation.x>.13
+        if name=='Dodge':
+            # The body turns over while the motor owns all root displacement.
+            assert (pose['Root'].translation-initial['Root'].translation).length<.0001
+            if i==16:
+                assert pose['Head'].translation.z<pose['Hips'].translation.z-.2
+                assert min(pose[side+'Foot'].translation.z for side in ('Left','Right'))>pose['Hips'].translation.z+.25
+            if i==count:
+                assert all((pose[b].translation-initial[b].translation).length<.0001 for b in pose)
         for b in expected:
             difference=pose[b]-expected[b]
             peak=max(peak,max(abs(x) for row in difference for x in row))

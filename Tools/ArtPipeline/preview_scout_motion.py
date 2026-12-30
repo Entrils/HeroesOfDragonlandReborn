@@ -72,6 +72,9 @@ for name,count in FRAMES.items():
         poses.append(m.transpose(0,2,1))
         heights=sum(np.einsum('ij,ij->i',coord,m[verts[:,9+i].astype(int),2,:])*verts[:,13+i] for i in range(4))
         minimum=min(heights.min(),minimum)
+        if name=='Dodge':
+            head=heights[verts[:,9]==indices['Head']].min()
+            assert head>.05 and heights.min()<.035,(name,frame,head,heights.min())
     print(name,'floor',round(minimum,4))
     assert minimum>=0,(name,minimum)
 data=dict(vertices=encode(vertices,'<f4'),faces=encode(triangles,'<u4'),poses=encode(poses,'<f4'),clips=clips)

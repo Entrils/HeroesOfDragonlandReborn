@@ -102,7 +102,7 @@ namespace HeroesOfDragonland.UI
             }
             NetworkSessionSkills found = null;
             var runner = bootstrap != null ? bootstrap.Runner : null;
-            if (runner != null && runner.IsRunning && runner.LocalPlayer != PlayerRef.None
+            if (runner != null && runner.IsRunning && NetworkMatch.AllowsGameplay(runner) && runner.LocalPlayer != PlayerRef.None
                 && runner.TryGetPlayerObject(runner.LocalPlayer, out var actor) && actor != null && actor.IsValid && actor.HasInputAuthority)
                 found = actor.GetComponent<NetworkSessionSkills>();
             if (!ReferenceEquals(found, network)) Bind(found);
@@ -154,7 +154,7 @@ namespace HeroesOfDragonland.UI
         private void SetOpen(bool value)
         {
             bool wasOpen = open;
-            open = value && skills != null && gate != null;
+            open = value && skills != null && gate != null && network != null && network.CanRequest;
             if (wasOpen != open) HudGlass.RefreshUnderlay(transform.parent);
             if (document != null) document.sortingOrder = open ? Mathf.Max(100, originalOrder) : originalOrder;
             if (backdrop != null) backdrop.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;

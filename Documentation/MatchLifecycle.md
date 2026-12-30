@@ -1,5 +1,24 @@
 # Network match lifecycle
 
+## Public 3v3 from the main menu
+
+Quick Play and Ranked use separate Photon queues. The menu holds one Fusion runner through search, acceptance, asynchronous scene loading and the match. The `-ready` lobby suffix isolates these rooms from older development fixtures. Private and custom rooms retain their manual lobby.
+
+- The host counts six distinct connections. Membership changes invalidate previous confirmations. A player can cancel before loading. The host hides a full room and refuses replacements after acceptance.
+- The sixth confirmation starts the host's 120-second real-time deadline. Each peer acknowledges the battlefield only after attaching the runner to the scene bootstrap. The loading table uses the same alternating team order as the server. No match or avatar is spawned until all six acknowledge.
+- A timeout or disconnect during loading closes the room and resumes the same queue in the menu. The camera keeps flying for three seconds after the last acknowledgement. The server then prepares the round automatically. The internal Lobby phase is hidden.
+- Starting lasts 30 seconds on the replicated phase timer. Gameplay remains gated until Playing. A disconnect during Starting aborts the round and resumes search. Once playing, normal reconnect and result rules apply. After results, public sessions return to the menu.
+
+Run `Tools/CheckMenuQueue.ps1` for the offline rules. For a fresh Windows Development build run these separately. Each starts six peers in an isolated queue. The timeout fixture withholds one scene acknowledgement.
+
+```powershell
+./Tests/Standalone/RunMenuQueue.ps1 -Executable $player -Mode quick
+./Tests/Standalone/RunMenuQueue.ps1 -Executable $player -Mode ranked
+./Tests/Standalone/RunMenuQueue.ps1 -Executable $player -Mode quick -Timeout
+```
+
+In a rendered build at 1280×720 check the search panel, cancel and ready buttons, names and red/green statuses, moving camera, grey veil and circular countdown. Check movement, attacks, inventory and skills remain unavailable before the countdown ends. The headless fixture only checks networking and phase transitions.
+
 ## Completion verification (2026-11-06)
 
 Status: complete. Resumed the saved implementation and verified it against a fresh Windows Development build. No additional runtime fixes were required.
