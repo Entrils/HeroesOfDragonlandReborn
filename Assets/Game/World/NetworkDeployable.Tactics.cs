@@ -102,7 +102,8 @@ namespace HeroesOfDragonland.Multiplayer
         {
             smoke.Remove(this);
             wards.Remove(this);
-            if (zone) Destroy(zone);
+            visual?.Dispose();
+            visual = null;
             active = resolving = false;
         }
 

@@ -72,7 +72,7 @@ namespace HeroesOfDragonland.Combat
             item = gear.GetItem(EquipmentSlot.MainHand);
             Profile = weapon.Bow;
             float attackSpeed = weapon.AttackSpeed * (1f + stats.SkillBonus(SkillEffect.AttackSpeed)
-                + (owner.GetComponent<Multiplayer.NetworkInventory>()?.FuryBonus ?? 0f));
+                + (owner.GetComponent<Multiplayer.NetworkInventory>()?.FuryBonus ?? owner.GetComponent<InventorySystem.LocalConsumables>()?.Fury ?? 0f));
             DrawDuration = Mathf.Max(.05f, Profile.DrawSeconds / attackSpeed);
             ReleaseDuration = Mathf.Max(.05f, Profile.ReleaseSeconds / attackSpeed);
             remaining = DrawDuration;

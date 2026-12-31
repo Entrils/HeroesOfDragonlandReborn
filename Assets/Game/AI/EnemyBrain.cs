@@ -112,7 +112,7 @@ namespace HeroesOfDragonland.AI
             stateTime += deltaTime;
             navigationTimer -= deltaTime;
             perceptionTimer -= deltaTime;
-            if (State != EnemyState.Return && AggroTarget != null && (!perception.CanTarget(AggroTarget)
+            if (boss != null && State != EnemyState.Return && AggroTarget != null && (!perception.CanTarget(AggroTarget)
                 || Vector3.Distance(AggroTarget.NavigationPosition, SpawnPosition) > definition.LeashDistance)) boss?.TryReplaceLostTarget();
             if (AggroTarget == null && (State == EnemyState.Alert || State == EnemyState.Chase || State == EnemyState.Attack)) boss?.TryReplaceLostTarget();
             if (State != EnemyState.Return && AggroTarget != null && (!perception.CanTarget(AggroTarget)

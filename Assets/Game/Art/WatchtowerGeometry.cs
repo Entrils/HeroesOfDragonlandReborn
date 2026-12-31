@@ -30,7 +30,7 @@ namespace HeroesOfDragonland.Multiplayer
             Faces.Add(n); Faces.Add(n + 2); Faces.Add(n + 3);
         }
 
-        private void Box(Vector3 center, Vector3 x, Vector3 y, Vector3 z, uint tint)
+        internal void Box(Vector3 center, Vector3 x, Vector3 y, Vector3 z, uint tint)
         {
             x *= .5f; y *= .5f; z *= .5f;
             for (int i = 0; i < 3; i++)

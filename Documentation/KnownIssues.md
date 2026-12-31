@@ -1,5 +1,7 @@
 # Playtest Alpha known issues
 
+See [the current Windows candidate](ClosedAlphaReadiness.md) for updated checks and remaining blockers. The earlier acceptance logs below are historical.
+
 - **AI can still stall on fortress approaches.** The Alpha baseline logged 1,098 stalls across 100 rounds. The matched-seed follow-up showed a large reduction after adding route recovery and changing the gate approach. Capture the bot's position and goal when a stall recurs. See [BattlefieldBalance.md](BattlefieldBalance.md).
 - **First breach and neutral boss need playtest coverage.** The Alpha runs favored Team B on first breach and recorded no natural six-bot boss clear. The [current profile](PvPvEEconomyBalance.md) spawns the Stone Warden at 4:00. Record team, levels, wipe count and the lowest boss health reached in a player-run attempt. Repeat the matched seeds after [M109](Milestone109.md) before comparing stalls.
 - **Flank exit traversal still needs a human pass.** Scripted straight-line movement worked from separated spawns. Automated paths from the courtyard to the flank intermittently stopped at corners even with a complete NavMesh path. One player exited and dodged in the six-peer route run `Builds/BattlefieldAcceptance-6e96831f`. The production map retains both flank exits and closed destructible main gates.

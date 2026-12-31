@@ -146,8 +146,12 @@ namespace HeroesOfDragonland.UI
             trade.name = "Trade";
             trade.style.display = DisplayStyle.None;
             favorite = ActionButton(info, () => FavoriteRequested?.Invoke());
-            equip = new Button(() => EquipRequested?.Invoke()) { text = L.Tr("Equip") }; equip.style.height = 32; info.Add(equip);
-            unequip = new Button(() => UnequipRequested?.Invoke()) { text = L.Tr("Unequip") }; unequip.style.height = 32; info.Add(unequip);
+            equip = new Button(() => EquipRequested?.Invoke());
+            L.Bind(equip, L.Source("Equip"));
+            equip.style.height = 32; info.Add(equip);
+            unequip = new Button(() => UnequipRequested?.Invoke());
+            L.Bind(unequip, L.Source("Unequip"));
+            unequip.style.height = 32; info.Add(unequip);
             consume = new Button { text = "Assign to quick slot [F6]" };
             consume.clicked += () => AssignQuickItemRequested?.Invoke();
             info.Add(consume);

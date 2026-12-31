@@ -5,6 +5,10 @@ namespace HeroesOfDragonland.AI
     [DisallowMultipleComponent]
     public sealed class EnemyPerception : MonoBehaviour
     {
+        private readonly System.Collections.Generic.List<IEnemyTargetPolicy> policies = new(2);
+        private RaycastHit[] hits = new RaycastHit[8];
+        private Collider[] nearby = new Collider[16];
+
         internal bool Blinded { get; set; }
         public bool CanTarget(EnemyThreatTarget target)
         {
@@ -13,7 +17,8 @@ namespace HeroesOfDragonland.AI
             if (HeroesOfDragonland.Teams.TeamIdentity.AreAllies(
                 HeroesOfDragonland.Teams.TeamIdentity.Find(gameObject),
                 HeroesOfDragonland.Teams.TeamIdentity.Find(target.gameObject))) return false;
-            foreach (var policy in GetComponents<IEnemyTargetPolicy>())
+            GetComponents(policies);
+            foreach (var policy in policies)
                 if (!policy.AllowsTarget(target)) return false;
             return true;
         }
@@ -27,11 +32,17 @@ namespace HeroesOfDragonland.AI
         internal bool HasSightFrom(Vector3 position, EnemyThreatTarget target)
         {
             if (Blinded || Multiplayer.NetworkDeployable.BlocksSight(transform, target.AimPosition)) return false;
+            if (target.TryGetComponent<InventorySystem.LocalConsumables>(out var local)
+                && local.Tactics.Obscured(position, target.AimPosition)) return false;
             Vector3 origin = position + Vector3.up;
             Vector3 ray = target.AimPosition - origin;
-            foreach (var hit in Physics.RaycastAll(origin, ray.normalized, ray.magnitude,
-                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            int count;
+            while ((count = Physics.RaycastNonAlloc(origin, ray.normalized, hits, ray.magnitude,
+                       Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) == hits.Length)
+                System.Array.Resize(ref hits, hits.Length * 2);
+            for (int i = 0; i < count; ++i)
             {
+                var hit = hits[i];
                 if (hit.transform == transform || hit.transform.IsChildOf(transform)
                     || hit.transform == target.transform || hit.transform.IsChildOf(target.transform)) continue;
                 return false;
@@ -44,9 +55,15 @@ namespace HeroesOfDragonland.AI
             if (!EnemyAuthority.CanSimulate(this)) return null;
             EnemyThreatTarget best = null;
             float distance = radius * radius;
-            foreach (var collider in Physics.OverlapSphere(transform.position, radius,
-                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            // A full buffer can be truncated. Retry so dense fights never hide valid targets.
+            int count;
+            while ((count = Physics.OverlapSphereNonAlloc(transform.position, radius, nearby,
+                       Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) == nearby.Length)
+                System.Array.Resize(ref nearby, nearby.Length * 2);
+            for (int i = 0; i < count; ++i)
             {
+                var collider = nearby[i];
+                nearby[i] = null;
                 var target = collider.GetComponentInParent<EnemyThreatTarget>();
                 if (target == null || target.transform == transform
                     || (target.NavigationPosition - home).sqrMagnitude > leash * leash) continue;

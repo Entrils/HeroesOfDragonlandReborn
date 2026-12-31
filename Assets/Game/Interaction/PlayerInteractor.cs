@@ -9,6 +9,7 @@ namespace HeroesOfDragonland.Interaction
     public sealed class PlayerInteractor : MonoBehaviour
     {
         [SerializeField, Min(0.1f)] private float range = 3f;
+        internal System.Func<HeroesOfDragonland.World.LootChest, bool> BrowseChest { get; set; }
         public void Tick(bool acceptInput)
         {
             if (isActiveAndEnabled && acceptInput && (PlayerBindings.Pressed(PlayerControl.Interact) || Gamepad.current?.buttonNorth.wasPressedThisFrame == true))
@@ -30,6 +31,12 @@ namespace HeroesOfDragonland.Interaction
                 if (distance >= best || !InteractionReach.CanReach(transform, component.transform, candidate.InteractionPoint, range)) continue;
                 best = distance;
                 nearest = candidate;
+            }
+            if (nearest is HeroesOfDragonland.World.LootChest chest && BrowseChest != null)
+            {
+                bool opened = BrowseChest(chest);
+                message = opened ? "Chest opened." : "Chest is unavailable.";
+                return opened;
             }
             if (nearest != null) return nearest.TryInteract(GetComponent<Inventory>(), out message);
             message = "No reachable interactable nearby.";

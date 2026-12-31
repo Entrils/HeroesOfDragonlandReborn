@@ -13,7 +13,7 @@ Unity 6, URP, Photon Fusion, C#. The user directs design and playtests. Respond 
 
 **M129** — [Session skills and specializations](Documentation/Milestone129.md). Keep the original 17 node indices and five hotkeys. Slots 17–20 share one exclusive group. Branch points include active skills and exclude the specialization. Check `Tools/CheckM129.py` and the [interactive preview](Documentation/M129.html). Use matching builds for skill RPCs and jump input (queue revision 6). M127 weather and M128 outworks are documented in the [track](Documentation/DevelopmentTrack125-150.md).
 
-**M126** — [Character editor improvements](Documentation/Milestone126.md), originally M131. Keep all [26 plan positions](Documentation/DevelopmentTrack125-150.md) in order. Closed alpha preparation at plan position M126 remains open.
+**M126** — [Character editor improvements](Documentation/Milestone126.md), originally M131. Keep all [26 plan positions](Documentation/DevelopmentTrack125-150.md) in order. [Closed alpha preparation](Documentation/ClosedAlphaReadiness.md) at plan position M126 is in progress. Run `RunAlphaPerformance.ps1` and `RunAlphaReconnect.py` sequentially against the fresh Development player. Package with `python Tools/PackageClosedAlpha.py Builds/Demo-<version>/Development`. The Release player omits F8 feedback. See [battlefield geometry](Documentation/BattlefieldGeometry.md) for the separate `-GeometryAudit` run. Keep the gate opening clear at every LOD and preserve material sections on skinned armour.
 
 **M125** — [Procedural locomotion and foot IK](Documentation/Milestone125.md). Keep [M125–M150 plan positions](Documentation/DevelopmentTrack125-150.md) separate from implementation numbers. The requested animation work at plan position M132 shipped under M125. Solo mode remains open at its original plan position.
 
@@ -113,6 +113,7 @@ For a timeout, check the first exception and the last successful probe in both p
 
 | Feature | Checks under `Tests/Standalone/` |
 | --- | --- |
+| Offline training | See [FirstTimeOnboarding](Documentation/FirstTimeOnboarding.md). Use the battlefield's `GameplayHudView`, `InventoryEquipmentPresenter` and `SessionSkillsPanel` with offline bindings. Run `python Tools/CheckTraining.py`, then `RunTraining.ps1 -Executable <player> -Skip` and `-Capture` separately. Use Refresh Training Course to update the existing scene's references. |
 | Camps, chest, inventory and shop | `RunMultiplayerCamps.ps1`, `RunMultiplayerLoot.ps1`, `RunInventoryUi.ps1` |
 | HUD, scoreboard, gold and reset | `RunGameplayHud.ps1`, `RunGameplayHudRespawn.ps1`, `RunMatchLifecycle.ps1`, `RunPlaytestFeature.ps1 -Feature Pacing` and `-Feature Boss` |
 | Character editor | Start at `MenuProfilePage`, `CharacterCustomizationMenu`, `CharacterAppearanceVisual` and `CharacterAppearanceSetup`. Preserve the two-bit option indices. In MainMenu Play Mode run `Dragonland/UI/Review M126 character editor`. Use `RunMainMenu.ps1` and `RunSessionSkills.ps1 -VerifyAppearance` on a fresh build. |

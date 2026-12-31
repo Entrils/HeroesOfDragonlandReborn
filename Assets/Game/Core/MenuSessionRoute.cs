@@ -37,11 +37,10 @@ namespace HeroesOfDragonland.Multiplayer
         internal static AsyncOperation EnterQueue(Func<MultiplayerBootstrap, Task> attach)
         {
             if (!AtMenu || Loading) return null;
-            var operation = SceneManager.LoadSceneAsync(TutorialProgress.BattlefieldPath, LoadSceneMode.Single);
+            var operation = Load(TutorialProgress.BattlefieldPath);
             if (operation == null) return null;
             pending = attach;
-            OwnsBattlefield = Loading = true;
-            SceneManager.sceneLoaded += OnLoaded;
+            OwnsBattlefield = true;
             return operation;
         }
 
@@ -55,9 +54,9 @@ namespace HeroesOfDragonland.Multiplayer
         internal static void Enter(Func<MultiplayerBootstrap, Task> request)
         {
             if (!AtMenu || Loading) return;
+            if (Load(TutorialProgress.BattlefieldPath) == null) return;
             pending = request;
             OwnsBattlefield = true;
-            Load(TutorialProgress.BattlefieldPath);
         }
 
         internal static bool StartPending(MultiplayerBootstrap bootstrap)
@@ -79,8 +78,7 @@ namespace HeroesOfDragonland.Multiplayer
                 && Array.IndexOf(args, "-hodrSoak") < 0
 #endif
             ) return false;
-            Load(TutorialProgress.BattlefieldPath);
-            return true;
+            return Load(TutorialProgress.BattlefieldPath) != null;
         }
 
 #if UNITY_EDITOR || DEBUG
@@ -105,16 +103,18 @@ namespace HeroesOfDragonland.Multiplayer
         internal static void ReturnHome(string notice = "")
         {
             if (Loading || AtMenu) return;
+            if (Load(MenuPath) == null) return;
             Notice = notice;
             OwnsBattlefield = false;
-            Load(MenuPath);
         }
 
-        private static void Load(string path)
+        private static AsyncOperation Load(string path)
         {
+            var operation = SceneManager.LoadSceneAsync(path, LoadSceneMode.Single);
+            if (operation == null) return null;
             Loading = true;
             SceneManager.sceneLoaded += OnLoaded;
-            SceneManager.LoadScene(path, LoadSceneMode.Single);
+            return operation;
         }
 
         private static void OnLoaded(Scene scene, LoadSceneMode mode)

@@ -60,10 +60,12 @@ namespace HeroesOfDragonland.Art.Editor
             using var data = MeshUtility.AcquireReadOnlyMeshData(mesh);
             using var positions = new Unity.Collections.NativeArray<Vector3>(mesh.vertexCount, Unity.Collections.Allocator.Temp);
             data[0].GetVertices(positions);
+            Check(mesh.lodCount >= 2, "Reimport SM_EclipseGatehouse.fbx to generate the cleared arch at every distance.");
+            for (int lod = 0; lod < mesh.lodCount; lod++)
             for (int sub = 0; sub < mesh.subMeshCount; sub++)
             {
-                using var indices = new Unity.Collections.NativeArray<int>((int)mesh.GetIndexCount(sub), Unity.Collections.Allocator.Temp);
-                data[0].GetIndices(indices, sub);
+                using var indices = new Unity.Collections.NativeArray<int>((int)mesh.GetLod(sub, lod).indexCount, Unity.Collections.Allocator.Temp);
+                data[0].GetIndices(indices, sub, lod, true);
                 foreach (int i in indices)
                 {
                     var p = gate.transform.TransformPoint(positions[i]);

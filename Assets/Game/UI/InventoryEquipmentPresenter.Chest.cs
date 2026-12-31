@@ -18,6 +18,58 @@ namespace HeroesOfDragonland.UI
         private bool chestWaiting;
         private float chestSentAt, checkReachAt;
 
+        private readonly System.Collections.Generic.Dictionary<LootChest, PersonalLoot> localRolls = new();
+        private PersonalLoot localLoot;
+
+        private bool InReach(LootChest chest) => chest && chest.isActiveAndEnabled && chest.HasAuthority &&
+            !chest.IsOpen && offline.CanInteract && !stats.IsDead &&
+            InteractionReach.CanReach(inventory.transform, chest.transform, chest.InteractionPoint, chest.InteractionRange);
+
+        internal bool BrowseOffline(LootChest chest)
+        {
+            if (offline == null || view.IsOpen || inputGate.IsBlocked || !InReach(chest)) return false;
+            if (!localRolls.TryGetValue(chest, out var loot))
+            {
+                if (!chest.TryPersonalRoll(inventory, out var roll)) return false;
+                loot = new PersonalLoot(roll);
+                localRolls.Add(chest, loot);
+            }
+            if (loot.Slots.Length == 0) { chest.PersonalTransfer(true); return true; }
+            ClearSelection();
+            feedback = "";
+            view.ResetBrowser();
+            chestBody = chest;
+            localLoot = loot;
+            chestSlots = loot.Slots;
+            chestRevision = loot.Revision;
+            Open();
+            return view.IsOpen;
+        }
+
+        private void TakeOffline(int index)
+        {
+            if (!InReach(chestBody)) { Close(); return; }
+            InventorySlot[] offered = null;
+            bool granted = localLoot.TryTake(index, chestRevision, (items, commit) =>
+            {
+                offered = items;
+                return inventory.TryDeposit(items, _ =>
+                {
+                    commit();
+                    chestBody.PersonalTransfer(localLoot.Slots.Length == 0);
+                }, requireAll: true);
+            });
+            dirty = true;
+            if (!granted) { feedback = L.Tr("Bag full."); return; }
+            chestBody.Announce(inventory, offered, Array.Empty<InventorySlot>());
+            chestSlots = localLoot.Slots;
+            chestRevision = localLoot.Revision;
+            ClearSelection();
+            view.HideTooltip();
+            feedback = "";
+            if (chestSlots.Length == 0) Close();
+        }
+
         private void Browse(NetworkLootChest source)
         {
             if (view.IsOpen || RequestPending || inputGate == null || inputGate.IsBlocked
@@ -35,7 +87,8 @@ namespace HeroesOfDragonland.UI
 
         private void EndBrowse()
         {
-            if (ReferenceEquals(openChest, null)) return;
+            if (ReferenceEquals(openChest, null) && localLoot == null) return;
+            localLoot = null;
             if (openChest != null) openChest.PersonalResolved -= ReceiveChest;
             openChest = null;
             chestBody = null;
@@ -51,6 +104,11 @@ namespace HeroesOfDragonland.UI
 
         private void CheckChest()
         {
+            if (localLoot != null)
+            {
+                if (!InReach(chestBody)) Close();
+                return;
+            }
             if (ReferenceEquals(openChest, null)) return;
             if (openChest == null || openChest.Object == null || !openChest.Object.IsValid
                 || actor == null || !actor.IsValid || !actor.HasInputAuthority || !NetworkMatch.AllowsGameplay(actor.Runner)
@@ -77,9 +135,9 @@ namespace HeroesOfDragonland.UI
                 Close();
         }
 
-        private void SelectChest(int index)
+        internal void SelectChest(int index)
         {
-            if (openChest == null || chestWaiting || index < 0 || index >= chestSlots.Length) return;
+            if (!Browsing || chestWaiting || index < 0 || index >= chestSlots.Length) return;
             ClearSelection();
             selectedChest = index;
             selectedId = chestSlots[index].ItemId;
@@ -87,18 +145,19 @@ namespace HeroesOfDragonland.UI
             Refresh();
         }
 
-        private void TakeSelected()
+        internal void TakeSelected()
         {
             if (selectedChest >= 0 && SelectedItem(out _) != null) RequestChest(selectedChest);
         }
 
-        private void TakeAll() => RequestChest(PersonalLoot.All);
+        internal void TakeAll() => RequestChest(PersonalLoot.All);
 
         private void RequestChest(int index)
         {
-            if (!view.IsOpen || openChest == null || RequestPending) return;
+            if (!view.IsOpen || !Browsing || RequestPending) return;
             if (index != PersonalLoot.Browse && (chestSlots.Length == 0 || BlockReason().Length > 0)) return;
             confirmDiscardUntil = 0;
+            if (localLoot != null) { TakeOffline(index); return; }
             chestWaiting = dirty = true;
             chestSentAt = Time.unscaledTime;
             nextRequestAt = chestSentAt + .2f;
@@ -130,7 +189,7 @@ namespace HeroesOfDragonland.UI
 
         private void RefreshChest(bool enabled)
         {
-            view.SetChest(openChest != null, chestSlots.Length, selectedChest >= 0, enabled, chestSeconds);
+            view.SetChest(Browsing, chestSlots.Length, selectedChest >= 0, enabled, chestSeconds);
             for (int i = 0; i < chestSlots.Length; i++)
             {
                 var slot = chestSlots[i];

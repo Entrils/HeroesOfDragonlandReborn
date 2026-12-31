@@ -1,4 +1,5 @@
 using HeroesOfDragonland.AI;
+using HeroesOfDragonland.Audio;
 using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.EquipmentSystem;
 using HeroesOfDragonland.InventorySystem;
@@ -13,16 +14,20 @@ using HeroesOfDragonland.Stats;
 using HeroesOfDragonland.Teams;
 using HeroesOfDragonland.World.Camps;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using HeroesOfDragonland.Multiplayer;
+using HeroesOfDragonland.UI;
+using HeroesOfDragonland.Abilities;
 
 namespace HeroesOfDragonland.World
 {
     [RequireComponent(typeof(TutorialView))]
-    public sealed class TutorialFlow : MonoBehaviour
+    [DefaultExecutionOrder(-20)]
+    public sealed partial class TutorialFlow : MonoBehaviour
     {
-        internal enum Lesson { Move, Look, Lock, Light, Heavy, Dodge, Block, Parry, Stamina,
-            Mana, Interact, Chest, Inventory, Equip, Camp, CampLoot, Level, Gate, King, Finished }
-        internal enum Panel { None, Pause, Bag, Skills }
+        internal enum Lesson { Move, Look, Jump, Lock, Switch, Light, Heavy, Dodge, Block, Parry, Stamina,
+            Mana, Cast, Interact, Chest, Inventory, Equip, Art, Shop, Assign, Travel,
+            Camp, CampLoot, Level, Specialize, Gate, King, Finished }
+        internal enum Panel { None, Pause }
 
         [SerializeField] private PlayerController player;
         [SerializeField] private Camera playerCamera;
@@ -47,10 +52,11 @@ namespace HeroesOfDragonland.World
         internal Camera ViewCamera => playerCamera;
         internal string Feedback { get; private set; } = "";
         internal ItemDefinition TrainingWeapon => trainingWeapon;
-        internal SkillDefinition PracticeSkill => skills.GetDefinition(3);
-        internal bool PracticeSkillLearned => skills.IsLearned(3);
+        internal SkillDefinition PracticeSkill => skills.GetDefinition(Fire);
+        internal bool PracticeSkillLearned => skills.IsLearned(Fire);
 
         private SessionSkills skills;
+        private GameAudioService sound;
         private TargetLock targeting;
         private MeleeAttack melee;
         private PlayerDodge dodge;
@@ -79,6 +85,10 @@ namespace HeroesOfDragonland.World
             defense = player.GetComponent<CombatDefense>();
             parry = player.GetComponent<ParryDefense>();
             threat = player.GetComponent<EnemyThreatTarget>();
+            StartCourse();
+            sound = GetComponent<GameAudioService>();
+            sound.SetBed(AudioCue.ForestAmbience, false);
+            melee.AttackStarted += AttackSound;
             targeting.SetViewCamera(playerCamera);
             practiceGuard.Configure(guardDefinition);
             threat.Receiver.ImpactResolved += ObserveImpact;
@@ -101,7 +111,11 @@ namespace HeroesOfDragonland.World
 
         private void OnDestroy()
         {
-            if (OpenPanel == Panel.Pause) Time.timeScale = pauseScale;
+            if (OpenPanel != Panel.None) Time.timeScale = pauseScale;
+            if (Bag && hud) Bag.LootReceived -= hud.ShowLoot;
+            Supplies?.Dispose();
+            if (caster) caster.Presentation -= SpellCue;
+            if (melee) melee.AttackStarted -= AttackSound;
             if (Stats == null) return;
             threat.Receiver.ImpactResolved -= ObserveImpact;
             trainingTarget.HealthChanged -= TargetHealthChanged;
@@ -119,12 +133,15 @@ namespace HeroesOfDragonland.World
             if (Time.unscaledTime > feedbackUntil) Feedback = "";
             ReadPanelInput();
             if (OpenPanel != Panel.None) return;
-            if (resumeInputFrame != 0 && Time.frameCount >= resumeInputFrame)
+            if (resumeInputFrame != 0 && Time.frameCount >= resumeInputFrame && !inputGate.IsBlocked)
             {
                 resumeInputFrame = 0;
                 player.enabled = true;
             }
             if (Stats.CurrentHealth <= 28) Stats.Heal(Stats.MaxHealth);
+            CheckTrainingGoals();
+            if (Application.isFocused && player.enabled && !inputGate.IsBlocked && Cursor.lockState == CursorLockMode.Locked)
+                ReadItems();
             switch (Step)
             {
                 case Lesson.Move:
@@ -132,6 +149,22 @@ namespace HeroesOfDragonland.World
                     break;
                 case Lesson.Look:
                     if (Quaternion.Angle(lookStart, playerCamera.transform.rotation) > 23) Advance();
+                    break;
+                case Lesson.Jump:
+                    if (!airborne && !motor.isGrounded && player.transform.position.y > .55f)
+                    {
+                        airborne = true;
+                        Play(AudioCue.Jump);
+                    }
+                    if (airborne && motor.isGrounded) Advance();
+                    break;
+                case Lesson.Switch:
+                    if (secondTarget.IsDead) secondTarget.ResetToFull();
+                    if (targeting.CurrentTarget && targeting.CurrentTarget.transform.IsChildOf(secondTarget.transform))
+                        Advance();
+                    break;
+                case Lesson.Art:
+                    if (arts.Busy) { Play(AudioCue.Attack); Advance(); }
                     break;
                 case Lesson.Lock:
                     if (trainingTarget.IsDead) trainingTarget.ResetToFull();
@@ -145,6 +178,8 @@ namespace HeroesOfDragonland.World
                 case Lesson.Block:
                 case Lesson.Parry:
                     if (defended) { Advance(); break; }
+                    var guard = practiceGuard.GetComponent<CharacterStats>();
+                    if (guard.IsDead) guard.ResetToFull();
                     practiceGuard.Tick(Time.deltaTime);
                     if (Time.time >= nextStrike && practiceGuard.TryStart(threat)) nextStrike = Time.time + 2.8f;
                     break;
@@ -172,61 +207,33 @@ namespace HeroesOfDragonland.World
         internal void SetPanel(Panel panel)
         {
             if (Step == Lesson.Finished || OpenPanel == panel) return;
-            if (OpenPanel == Panel.Pause) Time.timeScale = pauseScale;
-            if (panel == Panel.Pause) { pauseScale = Time.timeScale; Time.timeScale = 0; }
+            SetWindowsVisible(panel == Panel.None);
+            if (panel == Panel.None) Time.timeScale = pauseScale;
+            else if (OpenPanel == Panel.None) { pauseScale = Time.timeScale; Time.timeScale = 0; }
+            inputGate.SetBlocked(this, panel != Panel.None);
             ConfirmingExit = false;
             OpenPanel = panel;
             if (panel == Panel.None) resumeInputFrame = Time.frameCount + 1;
             else { resumeInputFrame = 0; player.enabled = false; }
             if (panel != Panel.None) defense.SetBlockIntent(false, false);
-            if (panel == Panel.Bag && Step == Lesson.Inventory) Advance();
         }
 
         private void ReadPanelInput()
         {
 #if UNITY_EDITOR || DEBUG
-            if (HeroesOfDragonland.UI.ClosedAlphaFeedbackMenu.CapturesInput) return;
+            if (ClosedAlphaFeedbackMenu.CapturesInput) return;
 #endif
-            if (!Application.isFocused) return;
-            if (PlayerBindings.Pressed(PlayerControl.Menu)) SetPanel(OpenPanel == Panel.None ? Panel.Pause : Panel.None);
-            else if (PlayerBindings.Pressed(PlayerControl.Inventory) && (Step == Lesson.Inventory || Step == Lesson.Equip) && OpenPanel != Panel.Pause)
-                SetPanel(OpenPanel == Panel.Bag ? Panel.None : Panel.Bag);
-            else if (PlayerBindings.Pressed(PlayerControl.Skills) && (Step == Lesson.Mana || Step == Lesson.Level) && OpenPanel != Panel.Pause)
-                SetPanel(OpenPanel == Panel.Skills ? Panel.None : Panel.Skills);
+            if (Application.isFocused && !WindowOpen && PlayerBindings.Pressed(PlayerControl.Menu))
+                SetPanel(OpenPanel == Panel.None ? Panel.Pause : Panel.None);
         }
 
-        internal void EquipTrainingWeapon(int slot)
-        {
-            if (Step != Lesson.Equip || OpenPanel != Panel.Bag || Bag.GetSlot(slot).ItemId != trainingWeapon.Id) return;
-            if (Gear.TryEquip(slot, EquipmentSlot.MainHand, out var reason))
-            {
-                SetPanel(Panel.None);
-                Advance();
-            }
-            else Show(reason);
-        }
-
-        internal void LearnPracticeSkill()
-        {
-            if (OpenPanel != Panel.Skills || Step != Lesson.Mana) return;
-            if (!skills.TryLearn(3, skills.SessionId, out var reason)) Show(reason);
-        }
-
+#if UNITY_EDITOR || DEBUG
         internal void CastPracticeSkill()
         {
-            if (OpenPanel != Panel.Skills || Step != Lesson.Mana) return;
-            if (!skills.TryActivate(3, skills.SessionId, out var reason)) { Show(reason); return; }
-            SetPanel(Panel.None);
-            Advance("Mana spent · It regenerates over time.");
+            if (WindowOpen || !CanInteract || !PracticeSkillLearned) return;
+            if (!skills.TryActivate(Fire, skills.SessionId, out var reason)) Show(reason);
         }
-
-        internal void AllocatePoint()
-        {
-            if (OpenPanel != Panel.Skills || Step != Lesson.Level) return;
-            if (!Progression.TryIncreaseAttribute(ItemStat.Vitality, Progression.SessionId, out var reason)) { Show(reason); return; }
-            SetPanel(Panel.None);
-            Advance();
-        }
+#endif
 
         internal void RequestExit()
         {
@@ -240,9 +247,11 @@ namespace HeroesOfDragonland.World
             TutorialProgress.ReturnToMenu();
         }
 
-        private void Advance(string message = "Objective complete")
+        private void Advance(string message = null)
         {
-            Show(message);
+            Show(message ?? L.Tr("Objective complete"));
+            if (Step is Lesson.Chest or Lesson.CampLoot) Play(AudioCue.Chest);
+            if (Step is Lesson.Equip or Lesson.Assign or Lesson.Shop or Lesson.Level or Lesson.Specialize) Play(AudioCue.UiClick);
             Step++;
             switch (Step)
             {
@@ -253,7 +262,13 @@ namespace HeroesOfDragonland.World
                 case Lesson.Lock:
                     trainingTarget.gameObject.SetActive(true);
                     break;
+                case Lesson.Switch:
+                    secondTarget.gameObject.SetActive(true);
+                    break;
                 case Lesson.Light:
+                    secondTarget.gameObject.SetActive(false);
+                    targeting.Unlock();
+                    goto case Lesson.Heavy;
                 case Lesson.Heavy:
                     trainingTarget.ResetToFull();
                     targetHealth = trainingTarget.CurrentHealth;
@@ -274,9 +289,23 @@ namespace HeroesOfDragonland.World
                     practiceGuard.gameObject.SetActive(false);
                     sawStaminaSpend = Stats.CurrentStamina < Stats.MaxStamina * .9f;
                     break;
-                case Lesson.Interact: lever.gameObject.SetActive(true); break;
+                case Lesson.Interact: trainingTarget.gameObject.SetActive(false); lever.gameObject.SetActive(true); break;
                 case Lesson.Chest: lever.gameObject.SetActive(false); chest.gameObject.SetActive(true); break;
-                case Lesson.Camp: camp.gameObject.SetActive(true); break;
+                case Lesson.Cast:
+                case Lesson.Art:
+                    trainingTarget.ResetToFull();
+                    trainingTarget.gameObject.SetActive(true);
+                    break;
+                case Lesson.Shop:
+                    trainingTarget.gameObject.SetActive(false);
+                    break;
+                case Lesson.Camp:
+                    spentBeforeCamp = Spent;
+                    camp.gameObject.SetActive(true);
+                    break;
+                case Lesson.Specialize:
+                    for (int level = Progression.Level; level < 4; level++) PracticeLevel();
+                    break;
                 case Lesson.Gate:
                     gate.GetComponent<DamageReceiver>().enabled = true;
                     gate.GetComponent<HeroesOfDragonland.Targeting.Targetable>().enabled = true;
@@ -288,9 +317,10 @@ namespace HeroesOfDragonland.World
             }
         }
 
-        private void Show(string message) { Feedback = message; feedbackUntil = Time.unscaledTime + 2.6f; }
+        private void Show(string message) { Feedback = L.Tr(message); feedbackUntil = Time.unscaledTime + 1.65f; }
         private void ObserveImpact(DamageImpactCue cue, GameObject source)
         {
+            Play(cue == DamageImpactCue.Blocked ? AudioCue.Block : cue == DamageImpactCue.Parried ? AudioCue.Parry : AudioCue.Hit);
             if (Step == Lesson.Block && cue == DamageImpactCue.Blocked && source == practiceGuard.gameObject) defended = true;
         }
         private void TargetHealthChanged(float health, float maximum)
@@ -300,29 +330,41 @@ namespace HeroesOfDragonland.World
             targetHealth = health;
         }
         private void StaminaChanged(float current, float maximum) { if (Step == Lesson.Stamina && current < maximum * .9f) sawStaminaSpend = true; }
-        private void DodgeStarted() { if (Step == Lesson.Dodge) Advance(); }
+        private void Play(AudioCue cue) => sound.Play(cue, player.transform.position, player.gameObject);
+        private void AttackSound() => Play(AudioCue.Attack);
+        private void DodgeStarted() { Play(AudioCue.Dodge); if (Step == Lesson.Dodge) Advance(); }
         private void Parried() { if (Step == Lesson.Parry) defended = true; }
-        private void GuardAttacking() => guardStarted = Time.time;
-        private void CampExperience(CampExperienceReward reward) =>
+        private void GuardAttacking()
+        {
+            guardStarted = Time.time;
+            sound.Play(AudioCue.EnemyAttack, practiceGuard.transform.position, practiceGuard.gameObject);
+        }
+        private void CampExperience(CampExperienceReward reward)
+        {
+            Supplies.ClearCamp();
+            Play(AudioCue.CampComplete);
             Progression.TryAddExperience(reward.Amount, Progression.SessionId, "training-camp", out _);
+        }
         private void MatchEnded(TeamId winner)
         {
             if (Step != Lesson.King || winner != TeamId.TeamA) return;
             Step = Lesson.Finished;
+            SetWindowsVisible(false);
+            Play(AudioCue.Victory);
             player.enabled = false;
             if (canSave) TutorialProgress.Complete();
         }
 
+        internal bool ParryNow => Step == Lesson.Parry && practiceGuard.IsBusy &&
+            practiceGuard.Windup - (Time.time - guardStarted) < parry.Definition.Startup + parry.Definition.Window;
         internal string DefenseCue
         {
             get
             {
                 if (Step != Lesson.Block && Step != Lesson.Parry) return "";
                 if (!practiceGuard.IsBusy) return PlanarDistance(player.transform.position, practiceGuard.transform.position) > guardDefinition.AttackRange
-                    ? "Step closer and face the guard." : "Get ready.";
-                float remaining = practiceGuard.Windup - (Time.time - guardStarted);
-                if (Step == Lesson.Parry && remaining < .22f) return "PARRY NOW  [C]";
-                return "Incoming strike";
+                    ? L.Tr("Step closer and face the guard.") : L.Tr("Get ready.");
+                return ParryNow ? L.Format("Parry now · {0}", PlayerBindings.Hint(PlayerControl.Parry)) : L.Tr("Incoming strike");
             }
         }
         internal float DefenseProgress => practiceGuard.IsBusy
@@ -331,11 +373,14 @@ namespace HeroesOfDragonland.World
         internal Transform Marker => Step switch
         {
             Lesson.Move => movementMark,
-            Lesson.Lock or Lesson.Light or Lesson.Heavy => trainingTarget.transform,
+            Lesson.Lock or Lesson.Light or Lesson.Heavy or Lesson.Cast or Lesson.Art => trainingTarget.transform,
+            Lesson.Switch => secondTarget.transform,
+            Lesson.Shop => Supplies.AtBase ? null : home.transform,
+            Lesson.Travel => arena.Tower,
             Lesson.Block or Lesson.Parry => practiceGuard.transform,
             Lesson.Interact => lever.transform,
             Lesson.Chest => chest.transform,
-            Lesson.Camp => camp.transform,
+            Lesson.Camp => camp.Enemies.Count > 0 && camp.Enemies[0] ? camp.Enemies[0].transform : camp.transform,
             Lesson.CampLoot => camp.SpawnedChest != null ? camp.SpawnedChest.transform : null,
             Lesson.Gate => gate.transform,
             Lesson.King => enemyKing.transform,

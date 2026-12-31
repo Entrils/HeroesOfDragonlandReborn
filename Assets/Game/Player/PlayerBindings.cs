@@ -177,9 +177,19 @@ namespace HeroesOfDragonland.Player
             return slot == 0 ? definition.Primary : definition.Secondary;
         }
 
+        // Keep only canonical tokens. Resolve the device at use time so hot-plugging still works.
+        private static readonly Dictionary<string, Key> Keys = BuildKeyMap();
+
+        private static Dictionary<string, Key> BuildKeyMap()
+        {
+            var keys = new Dictionary<string, Key>(StringComparer.Ordinal);
+            foreach (Key key in Enum.GetValues(typeof(Key)))
+                if (key != Key.None) keys[key.ToString()] = key;
+            return keys;
+        }
+
         private static bool IsValid(string token) => token is "Mouse1" or "Mouse2" or "Mouse3" or "Mouse4" or "Mouse5"
-            || (Enum.TryParse<Key>(token, out var key) && key != Key.None && Enum.IsDefined(typeof(Key), key)
-                && key.ToString() == token);
+            || (token != null && Keys.ContainsKey(token));
 
         internal static bool Assign(PlayerControl action, int slot, string token, out string message)
         {
@@ -213,13 +223,14 @@ namespace HeroesOfDragonland.Player
 
         internal static ButtonControl Control(string token)
         {
+            if (string.IsNullOrEmpty(token)) return null;
             var mouse = Mouse.current;
             return token switch
             {
                 "Mouse1" => mouse?.leftButton, "Mouse2" => mouse?.rightButton,
                 "Mouse3" => mouse?.middleButton, "Mouse4" => mouse?.backButton,
                 "Mouse5" => mouse?.forwardButton,
-                _ => Enum.TryParse<Key>(token, out var key) && key != Key.None ? Keyboard.current?[key] : null
+                _ => Keys.TryGetValue(token, out var key) ? Keyboard.current?[key] : null
             };
         }
 

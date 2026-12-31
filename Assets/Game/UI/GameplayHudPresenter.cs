@@ -49,7 +49,14 @@ namespace HeroesOfDragonland.UI
             view.SetQuickItem(selection.SlotCount, selection.Index, selection.Item?.DisplayName, selection.Quantity, selection.Item);
             QuickItemChanged?.Invoke(selection);
         }
-        private void Awake() => view = GetComponent<GameplayHudView>();
+        private bool battlefield;
+        private (NetworkMatch match, int round, int language)? playingPanel;
+
+        private void Awake()
+        {
+            view = GetComponent<GameplayHudView>();
+            battlefield = gameObject.scene.path == TutorialProgress.BattlefieldPath;
+        }
         private void OnEnable()
         {
             if (bootstrap != null) bootstrap.StatusChanged += OnConnectionChanged;
@@ -205,13 +212,21 @@ namespace HeroesOfDragonland.UI
         {
             bool valid = match != null && match.Object != null && match.Object.IsValid;
             view.SetClock(valid && match.State == MatchPhase.Playing ? Mathf.FloorToInt(match.PlayingSeconds) : -1);
-            if (gameObject.scene.path == TutorialProgress.BattlefieldPath)
+            if (battlefield)
             {
                 var weather = BattlefieldWeather.ForMatch(match);
                 string sky = weather.Rain > .08f ? L.Tr("Rain") : weather.Mist > .25f ? L.Tr("Mist")
                     : weather.Cloud > .55f ? L.Tr("Overcast") : L.Tr("Clear skies");
                 view.SetWeather(weather.Active ? Mathf.FloorToInt(weather.Hour * 60) : -1, sky, weather.Daylight);
             }
+            // The clock and weather run independently of the stable Playing objective.
+            if (valid && match.State == MatchPhase.Playing && match.PreparationError.Length == 0)
+            {
+                var current = (match, match.RoundNumber, L.Current);
+                if (playingPanel == current) return;
+                playingPanel = current;
+            }
+            else playingPanel = null;
             view.SetMatchPanelVisible(valid && match.State != MatchPhase.Lobby);
             view.SetObjectives(valid && (match.State == MatchPhase.Playing || match.State == MatchPhase.Starting));
             if (!valid)
@@ -224,7 +239,7 @@ namespace HeroesOfDragonland.UI
             if (match.State == MatchPhase.Finished) goal = bootstrap.MenuMatch ? L.Tr("Match results") :
                 "Returning to lobby in " + Mathf.CeilToInt(match.SecondsRemaining) + "s";
             if (match.State == MatchPhase.ReturningToLobby) goal = "Resetting round…";
-            if (match.PreparationError.ToString().Length > 0) goal = match.PreparationError.ToString();
+            if (match.PreparationError.Length > 0) goal = match.PreparationError.ToString();
             string outcome = "";
             if (match.MatchEnded)
             {
@@ -232,7 +247,7 @@ namespace HeroesOfDragonland.UI
                 outcome = localTeam != TeamId.Unassigned ? (localTeam == match.Winner ? L.Tr("Victory") : L.Tr("Defeat")).ToUpperInvariant() + " · " + TeamName(match.Winner) : TeamName(match.Winner) + " wins";
             }
             view.SetMatch(state, goal, outcome, match.State == MatchPhase.Finished
-                || match.State == MatchPhase.ReturningToLobby || match.PreparationError.ToString().Length > 0);
+                || match.State == MatchPhase.ReturningToLobby || match.PreparationError.Length > 0);
         }
     }
 }

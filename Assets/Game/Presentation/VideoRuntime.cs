@@ -20,7 +20,7 @@ namespace HeroesOfDragonland.Presentation
         private MotionBlur blur;
         private ColorAdjustments color;
         private int oldSync, oldRate, oldMip;
-        private float oldLod;
+        private float oldLod, oldMeshThreshold;
         private AnisotropicFiltering oldFilter;
         private VideoOptions live, rollback;
         private VideoConfirmation confirmation;
@@ -50,6 +50,7 @@ namespace HeroesOfDragonland.Presentation
             oldSync = QualitySettings.vSyncCount;
             oldRate = Application.targetFrameRate;
             oldLod = QualitySettings.lodBias;
+            oldMeshThreshold = QualitySettings.meshLodThreshold;
             oldFilter = QualitySettings.anisotropicFiltering;
             oldMip = QualitySettings.globalTextureMipmapLimit;
             if ((previous ? previous : GraphicsSettings.defaultRenderPipeline) is UniversalRenderPipelineAsset source)
@@ -99,13 +100,23 @@ namespace HeroesOfDragonland.Presentation
                 live.Exposure != 0 || live.Contrast != 0 || live.Saturation != 0;
         }
 
+        internal static void ApplyGeometry(VideoDetail q, UniversalRenderPipelineAsset target)
+        {
+            // Authored LODGroups use projected size. Imported mesh LODs use a separate pixel error.
+            QualitySettings.lodBias = q.Geometry switch { 0 => .45f, 1 => .60f, 2 => .80f, _ => 1.5f };
+            QualitySettings.meshLodThreshold = q.Geometry switch { 0 => 12f, 1 => 8f, 2 => 5f, _ => 1f };
+            if (!target) return;
+            target.shadowDistance = q.Shadows == 0 ? 0 : q.ShadowRange;
+            target.shadowCascadeCount = q.Shadows <= 1 ? 1 : q.Shadows <= 3 ? 2 : 4;
+        }
+
         private void Apply(VideoOptions value)
         {
             live = value;
             var q = value.Detail;
             QualitySettings.vSyncCount = value.Sync ? 1 : 0;
             Application.targetFrameRate = value.TargetRate;
-            QualitySettings.lodBias = q.Geometry switch { 0 => .65f, 1 => 1.15f, 2 => 2, _ => 3 };
+            ApplyGeometry(q, pipeline);
             QualitySettings.anisotropicFiltering = q.Filtering == 0 ? AnisotropicFiltering.Disable :
                 q.Filtering == 1 ? AnisotropicFiltering.Enable : AnisotropicFiltering.ForceEnable;
             if (QualitySettings.globalTextureMipmapLimit != 2 - q.Textures)
@@ -116,8 +127,6 @@ namespace HeroesOfDragonland.Presentation
                 pipeline.upscalingFilter = value.UseFsr ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Linear;
                 pipeline.fsrOverrideSharpness = value.UseFsr;
                 pipeline.fsrSharpness = value.Sharpness / 100f;
-                pipeline.shadowDistance = q.Shadows == 0 ? 0 : q.ShadowRange;
-                pipeline.shadowCascadeCount = q.Shadows <= 1 ? 1 : q.Shadows == 2 ? 2 : 4;
                 int resolution = Mathf.Min(SystemInfo.maxTextureSize, 256 << Mathf.Max(1, q.Shadows));
                 pipeline.mainLightShadowmapResolution = resolution;
                 pipeline.additionalLightsShadowmapResolution = Mathf.Min(2048, resolution);
@@ -214,6 +223,7 @@ namespace HeroesOfDragonland.Presentation
             QualitySettings.vSyncCount = oldSync;
             Application.targetFrameRate = oldRate;
             QualitySettings.lodBias = oldLod;
+            QualitySettings.meshLodThreshold = oldMeshThreshold;
             QualitySettings.anisotropicFiltering = oldFilter;
             if (QualitySettings.globalTextureMipmapLimit != oldMip) QualitySettings.globalTextureMipmapLimit = oldMip;
         }

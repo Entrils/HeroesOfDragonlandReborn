@@ -88,13 +88,13 @@ namespace HeroesOfDragonland.Combat
         public void ApplyPoiseDamage(float power)
         {
             if (!isActiveAndEnabled || !stats.CanMutate || stats.IsDead || immunity > 0) return;
-            power *= GetComponent<Multiplayer.NetworkInventory>()?.PoiseMultiplier ?? 1f;
+            power *= GetComponent<Multiplayer.NetworkInventory>()?.PoiseMultiplier ?? GetComponent<InventorySystem.LocalConsumables>()?.Poise ?? 1f;
             if (poise != null && poise.ApplyDamage(power)) Interrupt(StaggerDuration, DefenseInterrupt.PoiseBreak);
         }
         internal void Stun(float duration)
         {
             if (isActiveAndEnabled && stats.CanMutate && !stats.IsDead)
-                Interrupt(duration * (GetComponent<Multiplayer.NetworkInventory>()?.PoiseMultiplier ?? 1f), DefenseInterrupt.Stunned);
+                Interrupt(duration * (GetComponent<Multiplayer.NetworkInventory>()?.PoiseMultiplier ?? GetComponent<InventorySystem.LocalConsumables>()?.Poise ?? 1f), DefenseInterrupt.Stunned);
         }
 
         internal bool Freeze(float duration)

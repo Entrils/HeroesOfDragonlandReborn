@@ -845,6 +845,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a7eb2ac92a5571746b8825e79b8dde6a, type: 3}
   m_PrefabInstance: {fileID: 174301530}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &221778286
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 221778288}
+  - component: {fileID: 221778287}
+  m_Layer: 0
+  m_Name: Training base
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &221778287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221778286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d951fc1692934dd4ab65acf5e1c29e21, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Multiplayer.TeamSpawnArea
+  team: 1
+  size: {x: 24, y: 17}
+  points: []
+  rules: {fileID: 0}
+--- !u!4 &221778288
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221778286}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 3.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1571738038}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &345779016
 GameObject:
   m_ObjectHideFlags: 0
@@ -1271,6 +1319,74 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f4ddac1785a408c4caf2ae50d43198a5, type: 3}
   m_PrefabInstance: {fileID: 449815384}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &549087456
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 549087457}
+  - component: {fileID: 549087459}
+  - component: {fileID: 549087458}
+  m_Layer: 0
+  m_Name: Gameplay HUD
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &549087457
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 549087456}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1571738038}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &549087458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 549087456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f22b4c4f698b17a44baf784dd108eda8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.UI.GameplayHudView
+--- !u!114 &549087459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 549087456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: a002857ac24d59f4cbac50be96ff0647, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
 --- !u!1001 &647010811
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1687,6 +1803,75 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 78c3737a48c1d3946a3d00c599154277, type: 3}
   m_PrefabInstance: {fileID: 815178897}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &834334823
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 834334824}
+  - component: {fileID: 834334826}
+  - component: {fileID: 834334825}
+  m_Layer: 0
+  m_Name: Session Skills UI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &834334824
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 834334823}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1571738038}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &834334825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 834334823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 373f2cca796f1a0479e683cf4af1fee2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.UI.SessionSkillsPanel
+  bootstrap: {fileID: 0}
+--- !u!114 &834334826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 834334823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: a002857ac24d59f4cbac50be96ff0647, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 11
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
 --- !u!1 &892277646
 GameObject:
   m_ObjectHideFlags: 0
@@ -2908,6 +3093,88 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1388684206}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1428575531
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1428575532}
+  - component: {fileID: 1428575535}
+  - component: {fileID: 1428575534}
+  - component: {fileID: 1428575533}
+  m_Layer: 0
+  m_Name: Inventory and Equipment UI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1428575532
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428575531}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1571738038}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1428575533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428575531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2080a9229903460408c3026237d58843, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.UI.InventoryEquipmentPresenter
+  bootstrap: {fileID: 0}
+--- !u!114 &1428575534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428575531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3901830ce1b1f504984e4119a314a577, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.UI.InventoryEquipmentView
+--- !u!114 &1428575535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428575531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: a002857ac24d59f4cbac50be96ff0647, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 10
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
 --- !u!1 &1434213927
 GameObject:
   m_ObjectHideFlags: 0
@@ -3177,7 +3444,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 15876007c813b5a4e8dfc7d83d18a434, type: 2}
   - {fileID: 0}
   - {fileID: 0}
-  tree: {fileID: 0}
+  tree: {fileID: 11400000, guid: 27e9fcfd0d46ac240acd31c083bd63f5, type: 2}
 --- !u!114 &1434213943
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3472,6 +3739,9 @@ GameObject:
   - component: {fileID: 1571738038}
   - component: {fileID: 1571738037}
   - component: {fileID: 1571738036}
+  - component: {fileID: 1571738039}
+  - component: {fileID: 1571738041}
+  - component: {fileID: 1571738040}
   m_Layer: 0
   m_Name: Tutorial
   m_TagString: Untagged
@@ -3491,6 +3761,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2cf0e3189f1fda24bac7e1ba1d774701, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.World.TutorialFlow
+  balance: {fileID: 11400000, guid: f9f982516786ba44db8f60ac48d9dd26, type: 2}
+  scroll: {fileID: 11400000, guid: 7c8075bcca504380af5864785a9a94f0, type: 2}
+  home: {fileID: 221778287}
   player: {fileID: 1434213928}
   playerCamera: {fileID: 1052267733}
   movementMark: {fileID: 349299310}
@@ -3528,9 +3801,67 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 221778288}
+  - {fileID: 549087457}
+  - {fileID: 1428575532}
+  - {fileID: 834334824}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1571738039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1571738035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3007cd0d0ac4ee38d3d0b7bfab661d9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.World.TutorialArena
+  tree: {fileID: 3599394262034148215, guid: 26a7f2cfa97b7e140bcca553b18b6913, type: 3}
+  grass: {fileID: 5090280986996659164, guid: 1e2d77c05e961c443be6c4384c8bbd27, type: 3}
+  rocks: {fileID: 161955880922953732, guid: 684ee264f10ab8b4faf40c21ac385fb6, type: 3}
+  stone: {fileID: 2100000, guid: 417bf90cafd40c64c8cf216fb9bc650f, type: 2}
+  terrain: {fileID: 2100000, guid: 58d444438b1cec54e8dfc415def25966, type: 2}
+  courtyard: {fileID: 1468844546}
+  boundary: {fileID: 1942295947}
+  sun: {fileID: 2124809076}
+  wallGuides:
+  - {fileID: 3268989}
+  - {fileID: 345779018}
+  - {fileID: 2132207078}
+  - {fileID: 1624531180}
+  - {fileID: 782717912}
+  - {fileID: 1388684208}
+--- !u!114 &1571738040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1571738035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7951d6d41eda31c4daa76f531a65dbb3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Audio.AudioPreferences
+--- !u!114 &1571738041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1571738035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc750bb153207e840949bac7e5da896a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HeroesOfDragonland.Audio.GameAudioService
+  catalog: {fileID: 11400000, guid: f4f6343a908ca5e41837be1e4a003ab2, type: 2}
+  voiceCount: 24
+  listener: {fileID: 1052267736}
 --- !u!1 &1624531178
 GameObject:
   m_ObjectHideFlags: 0

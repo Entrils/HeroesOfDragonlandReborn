@@ -373,22 +373,23 @@ namespace HeroesOfDragonland.UI
             parent.Add(label);
             return label;
         }
+        internal bool Offline { get; set; }
         private void Update()
         {
             loot?.Tick();
             string Key(PlayerControl action) => PlayerBindings.Hint(action);
-            if (helpKey != null) helpKey.text = Key(PlayerControl.Hud) + " · HUD    " + Key(PlayerControl.Scoreboard) + " · " + L.Tr("Scoreboard");
+            if (helpKey != null) helpKey.text = Key(PlayerControl.Hud) + " · HUD" + (Offline ? "" : "    " + Key(PlayerControl.Scoreboard) + " · " + L.Tr("Scoreboard"));
             bool show = HasLocalPlayer && Application.isFocused && PlayerBindings.Held(PlayerControl.Hud)
                 && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
             if (show)
-                controlHints.text = $"{Key(PlayerControl.Forward)} / {Key(PlayerControl.Left)} / {Key(PlayerControl.Back)} / {Key(PlayerControl.Right)} Move · {Key(PlayerControl.Dodge)} Dodge · {Key(PlayerControl.Lock)} Lock\n"
+                controlHints.text = Offline ? $"[{Key(PlayerControl.Inventory)}] {L.Tr("Inventory")}    [{Key(PlayerControl.Shop)}] {L.Tr("Base shop")}    [{Key(PlayerControl.Skills)}] {L.Tr("Skills")}" : $"{Key(PlayerControl.Forward)} / {Key(PlayerControl.Left)} / {Key(PlayerControl.Back)} / {Key(PlayerControl.Right)} Move · {Key(PlayerControl.Dodge)} Dodge · {Key(PlayerControl.Lock)} Lock\n"
                     + $"{Key(PlayerControl.Ping)} / {Key(PlayerControl.Danger)} / {Key(PlayerControl.Retreat)} Ping · {Key(PlayerControl.UseSlot)} Use · {Key(PlayerControl.Inventory)} Inventory · {Key(PlayerControl.Skills)} Skills · {Key(PlayerControl.Menu)} Menu";
             if (expanded != show)
             {
                 expanded = show;
                 details.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             }
-            if (show) vitalsReadout.text = $"{health.Readout}\n{stamina.Readout}\n{mana.Readout}\n{xp.Readout}\n{kingA.Readout} · {kingB.Readout}";
+            if (show) vitalsReadout.text = $"{health.Readout}\n{stamina.Readout}\n{mana.Readout}\n{xp.Readout}" + (Offline ? "" : $"\n{kingA.Readout} · {kingB.Readout}");
         }
         private static void IgnorePicking(VisualElement element)
         {

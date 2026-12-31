@@ -29,4 +29,4 @@ $menuOptions = @('-hodrMenuCheck')
 if ($Capture) { $menuOptions += @('-hodrMenuScreenshots', ('"' + $folder.FullName + '"')) }
 Test-Flow 'menu-match' $menuOptions '[MenuCheck] PASS settings, lobby request, match isolation and return home.'
 Test-Flow 'training-exit' @('-hodrTutorialCheck','-hodrTutorialSkip') '[TutorialCheck] PASS pause, skip and return'
-Test-Flow 'training-victory' @('-hodrTutorialCheck') '[TutorialCheck] PASS all 19 lessons'
+Test-Flow 'training-victory' @('-hodrTutorialCheck') '[TutorialCheck] PASS all 27 lessons'

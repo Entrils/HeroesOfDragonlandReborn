@@ -9,7 +9,8 @@ namespace HeroesOfDragonland.Multiplayer
         private static readonly float[] DetourAngles = { 55, -55, 90, -90, 125, -125, 165, -165 };
         private readonly NavMeshPath path = new NavMeshPath();
         private RaycastHit[] hits = new RaycastHit[12];
-        private Vector3[] corners = System.Array.Empty<Vector3>();
+        private Vector3[] corners = new Vector3[12];
+        private int cornerCount;
         private float refresh;
         private int corner;
         private Vector3 lastGoal;
@@ -56,11 +57,14 @@ namespace HeroesOfDragonland.Multiplayer
                     && NavMesh.SamplePosition(goal, out var end, 3, areaMask)
                     && NavMesh.CalculatePath(start.position, end.position, areaMask, path)
                     && path.status == NavMeshPathStatus.PathComplete;
-                corners = hasPath ? path.corners : System.Array.Empty<Vector3>();
+                cornerCount = 0;
+                if (hasPath)
+                    while ((cornerCount = path.GetCornersNonAlloc(corners)) == corners.Length)
+                        System.Array.Resize(ref corners, corners.Length * 2);
             }
-            while (corner < corners.Length - 1 && Planar(corners[corner] - position).sqrMagnitude < .36f
+            while (corner < cornerCount - 1 && Planar(corners[corner] - position).sqrMagnitude < .36f
                 && CanStep(player, position, Planar(corners[corner + 1] - position))) corner++;
-            var desired = Planar((corners.Length > 1 ? corners[corner] : goal) - position);
+            var desired = Planar((cornerCount > 1 ? corners[corner] : goal) - position);
             if (stalledFor >= 1.5f)
             {
                 stalledFor = 0;
@@ -83,9 +87,13 @@ namespace HeroesOfDragonland.Multiplayer
         {
             if (heading.sqrMagnitude < .001f) return false;
             // Paired lanes use identical timing. Alternate handedness on repeated attempts.
+            // If both flanks lead back to the same corner, start the next pair
+            // farther around the obstacle instead of alternating those two routes forever.
+            int first = recoveryAttempt / 2 % (DetourAngles.Length / 2) * 2;
             float sign = (player.SpawnLane + recoveryAttempt++) % 2 == 0 ? 1 : -1;
-            foreach (float angle in DetourAngles)
+            for (int i = 0; i < DetourAngles.Length; i++)
             {
+                float angle = DetourAngles[(first + i) % DetourAngles.Length];
                 var direction = Quaternion.Euler(0, angle * sign, 0) * heading.normalized;
                 if (!CanStep(player, position, direction)
                     || !NavMesh.SamplePosition(position + direction * 1.8f, out var anchor, .5f, areaMask)
@@ -98,8 +106,9 @@ namespace HeroesOfDragonland.Multiplayer
             }
             // Near a crowd or a wall the full detour can be blocked on both sides.
             // Take a short step into free space before recalculating the route.
-            foreach (float angle in DetourAngles)
+            for (int i = 0; i < DetourAngles.Length; i++)
             {
+                float angle = DetourAngles[(first + i) % DetourAngles.Length];
                 var direction = Quaternion.Euler(0, angle * sign, 0) * heading.normalized;
                 if (!CanStep(player, position, direction) || !Clear(player, direction, .55f)
                     || !NavMesh.SamplePosition(position + direction * .7f, out var step, .25f, areaMask)

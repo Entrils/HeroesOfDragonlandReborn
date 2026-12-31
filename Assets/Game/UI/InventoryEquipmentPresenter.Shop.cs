@@ -17,6 +17,10 @@ namespace HeroesOfDragonland.UI
         private int shopBalance, tradeRequest;
         private float confirmSaleUntil, tradeSentAt;
 
+        private bool AtShop => offline != null ? offline.CanInteract && offline.AtBase : shopper != null && shopper.AtBaseShop;
+        private int Balance => offline?.Gold ?? shopper.MatchGold;
+        private bool HasWatchtower => offline?.HasWatchtower ?? shopper.HasWatchtower;
+
         private void BindShop(NetworkObject value)
         {
             if (shopper != null) shopper.TradeResolved -= OnTrade;
@@ -34,12 +38,12 @@ namespace HeroesOfDragonland.UI
                 dirty = true;
             }
             if (!view.IsOpen) return;
-            bool available = openChest == null && shopper != null && shopper.AtBaseShop;
+            bool available = !Browsing && AtShop;
             if (available != shopAvailable) { shopAvailable = available; dirty = true; }
             if (!shopping) return;
             if (!available) { Close(); return; }
-            if (shopBalance != shopper.MatchGold) dirty = true;
-            if (towerAvailable != shopper.HasWatchtower)
+            if (shopBalance != Balance) dirty = true;
+            if (towerAvailable != HasWatchtower)
             {
                 if (offer?.Consumable?.Effect == ConsumableEffect.TowerScroll)
                 {
@@ -54,14 +58,16 @@ namespace HeroesOfDragonland.UI
 
         internal void ToggleShop()
         {
-            if (openChest != null || inputGate == null || (!view.IsOpen && inputGate.IsBlocked)) return;
+            if (Browsing || inputGate == null) return;
+            if (!view.IsOpen && inputGate.IsBlocked &&
+                (!skillsPanel || !skillsPanel.IsOpen || inputGate.HasBlockOtherThan<SessionSkillsPanel>())) return;
             if (shopping)
             {
                 EndShop();
                 Refresh();
                 return;
             }
-            if (shopper == null || !shopper.AtBaseShop || RequestPending) return;
+            if (!AtShop || RequestPending) return;
             ClearSelection();
             feedback = "";
             shopping = shopAvailable = stockDirty = true;
@@ -97,14 +103,14 @@ namespace HeroesOfDragonland.UI
 
         private void RefreshShop(ItemDefinition item, bool saved, bool room, string block, ref string message)
         {
-            bool available = openChest == null && shopper != null && shopper.AtBaseShop;
+            bool available = !Browsing && AtShop;
             view.SetShop(available, shopping);
             if (!shopping || !available) return;
-            shopBalance = shopper.MatchGold;
+            shopBalance = Balance;
             if (stockDirty)
             {
                 stockDirty = false;
-                towerAvailable = shopper.HasWatchtower;
+                towerAvailable = HasWatchtower;
                 stock.Clear();
                 int group = view.ShopGroup;
                 string query = view.StockQuery;
@@ -141,11 +147,11 @@ namespace HeroesOfDragonland.UI
 
         internal void RequestTrade()
         {
-            if (!shopping || !view.IsOpen || shopper == null || !shopper.AtBaseShop || BlockReason().Length > 0) return;
+            if (!shopping || !view.IsOpen || !AtShop || BlockReason().Length > 0) return;
             var item = SelectedItem(out _);
             if (item == null) return;
             bool buy = offer != null;
-            if (buy && (shopper.MatchGold < BaseShop.Price(item) || !inventory.CanAdd(item.Id))) return;
+            if (buy && (Balance < BaseShop.Price(item) || !inventory.CanAdd(item.Id))) return;
             if (!buy)
             {
                 if (selectedIndex < 0 || favorites.Contains(item.Id)) return;
@@ -162,6 +168,11 @@ namespace HeroesOfDragonland.UI
             feedback = "";
             tradeSentAt = Time.unscaledTime;
             nextRequestAt = tradeSentAt + .2f;
+            if (offline != null)
+            {
+                OnTrade(++tradeRequest, offline.Trade(buy ? BaseShop.Buy : selectedIndex, item.Id));
+                return;
+            }
             long revision = networkInventory.HasStateAuthority ? networkInventory.SnapshotRevision : inventory.Revision;
             shopper.RequestTrade(++tradeRequest, buy ? BaseShop.Buy : selectedIndex, item.Id, revision);
         }

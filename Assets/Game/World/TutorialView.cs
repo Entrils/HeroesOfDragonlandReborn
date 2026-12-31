@@ -1,231 +1,133 @@
 using HeroesOfDragonland.Player;
-using HeroesOfDragonland.Combat;
 using HeroesOfDragonland.UI;
 using UnityEngine;
+using Lesson = HeroesOfDragonland.World.TutorialFlow.Lesson;
+using Panel = HeroesOfDragonland.World.TutorialFlow.Panel;
 
 namespace HeroesOfDragonland.World
 {
-    public sealed class TutorialView : MonoBehaviour
+    public sealed partial class TutorialView : MonoBehaviour
     {
-        private static readonly (string Title, string Prompt)[] Prompts =
-        {
-            (L.Source("Move to the marker"), ""),
-            (L.Source("Look around"), L.Source("Move the mouse to rotate the camera.")),
-            (L.Source("Lock onto the dummy"), ""),
-            (L.Source("Land a light attack"), ""),
-            (L.Source("Land a heavy attack"), ""),
-            (L.Source("Dodge"), ""),
-            (L.Source("Block a strike"), ""),
-            (L.Source("Parry a strike"), ""),
-            (L.Source("Recover stamina"), L.Source("Dodge if the bar is full, then pause to recover stamina.")),
-            (L.Source("Spend mana"), ""),
-            (L.Source("Interact with the lever"), ""),
-            (L.Source("Open a chest"), ""),
-            (L.Source("Inspect your inventory"), ""),
-            (L.Source("Equip your sword"), L.Source("Choose Equip sword in the bag.")),
-            (L.Source("Clear the neutral camp"), L.Source("Defeat the camp guard. Camps award XP and leave loot.")),
-            (L.Source("Loot the camp chest"), ""),
-            (L.Source("Spend a level-up point"), ""),
-            (L.Source("Breach the fortress"), L.Source("Attack the enemy gate to open a path to its King.")),
-            (L.Source("Defeat the enemy King"), L.Source("Get through the breach and defeat the King to win."))
-        };
-
         private TutorialFlow flow;
-        private GUIStyle title, text, centered;
-        private void Awake() => flow = GetComponent<TutorialFlow>();
+        private GUIStyle title, text, small, center, caption;
+        private float width, height, scale;
+        private static readonly Color Gold = new Color32(255, 207, 123, 255);
+        private static readonly Color Sky = new Color32(140, 223, 245, 255);
+        private static readonly Color Ink = new Color32(5, 16, 29, 237);
+        private static readonly Color Rim = new Color32(94, 139, 154, 225);
+
+        private void Awake()
+        {
+            flow = GetComponent<TutorialFlow>();
+        }
 
         private void OnGUI()
         {
 #if UNITY_EDITOR || DEBUG
             if (ClosedAlphaFeedbackMenu.CapturesInput) return;
 #endif
-            if (Application.isBatchMode || flow.Stats == null) return;
+            if (Application.isBatchMode || !flow.Stats || flow.Supplies == null) return;
             using var theme = DragonlandMenuSkin.Use();
-            title ??= new GUIStyle(GUI.skin.label) { fontSize = 21, fontStyle = FontStyle.Bold, wordWrap = true };
-            text ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
-            title.font = text.font = L.GUIFont();
-            centered ??= new GUIStyle(text) { alignment = TextAnchor.MiddleCenter };
-            float width = Mathf.Min(510, Screen.width - 28);
-            if (flow.Step == TutorialFlow.Lesson.Finished)
+            title ??= new GUIStyle(DragonlandMenuSkin.Heading) { fontSize = 21, wordWrap = true };
+            text ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleLeft };
+            small ??= new GUIStyle(text) { fontSize = 13, fontStyle = FontStyle.Bold };
+            center ??= new GUIStyle(text) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            caption ??= new GUIStyle(small) { alignment = TextAnchor.MiddleCenter };
+            scale = Mathf.Clamp(Mathf.Min(Screen.width / 1024f, Screen.height / 600f), .45f, 1.65f);
+            width = Screen.width / scale;
+            height = Screen.height / scale;
+            var matrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
+            try
             {
-                GUILayout.BeginArea(new Rect((Screen.width - width) * .5f, Screen.height * .3f, width, 155), GUI.skin.box);
-                GUILayout.Label(L.Tr("Training complete"), title);
-                GUILayout.Label(L.Tr("The enemy King fell. Your team wins."), text);
-                if (GUILayout.Button(L.Tr("Return to main menu"), GUILayout.Height(36))) TutorialProgress.ReturnToMenu();
-                GUILayout.EndArea();
-                return;
-            }
-
-            GUILayout.BeginArea(new Rect(14, 14, width, 134), GUI.skin.box);
-            var lesson = Prompts[(int)flow.Step];
-            GUILayout.Label(L.Tr(lesson.Title), title);
-            GUILayout.Label(CurrentPrompt(flow.Step, lesson.Prompt), text);
-            GUILayout.Label(PlayerBindings.Hint(PlayerControl.Menu) + " · Pause training");
-            GUILayout.EndArea();
-
-            DrawResources();
-            if (flow.OpenPanel == TutorialFlow.Panel.None)
-            {
+                if (flow.Step == Lesson.Finished || flow.OpenPanel != Panel.None) { DrawPanel(); return; }
+                if (flow.WindowOpen) return;
+                GUI.BeginGroup(new Rect(width - 456, 0, 456, 165));
+                DrawObjective();
+                GUI.EndGroup();
                 DrawMarker();
-                DrawWeaponArts();
-                var cue = flow.DefenseCue;
-                if (cue.Length > 0)
-                {
-                    var box = new Rect((Screen.width - width) * .5f, Screen.width < 830 ? 273 : 155, width, 35);
-                    GUI.Box(box, "");
-                    var tint = GUI.color;
-                    GUI.color = new Color(1, .65f, .18f);
-                    GUI.DrawTexture(new Rect(box.x + 4, box.yMax - 6, (box.width - 8) * flow.DefenseProgress, 3), Texture2D.whiteTexture);
-                    GUI.color = tint;
-                    GUI.Label(box, cue, centered);
-                }
+                if (flow.DefenseCue.Length > 0) DrawDefense();
+                else if (flow.Feedback.Length > 0)
+                    Ribbon(flow.Feedback, height - 148, Sky);
+                if (!flow.HasControl && Application.isFocused)
+                    Ribbon(PlayerBindings.Hint(PlayerControl.Resume) + "   " + L.Tr("Resume"), height * .38f, Gold);
             }
-            else DrawPanel(width);
-
-            if (flow.Feedback.Length > 0)
-                GUI.Box(new Rect((Screen.width - width) * .5f, Screen.height - 78, width, 36), flow.Feedback, centered);
+            finally { GUI.matrix = matrix; }
         }
 
-        private void DrawWeaponArts()
+        private static void Fill(float x, float y, float w, float h, Color color)
         {
-            if (!flow.Stats.TryGetComponent<WeaponArts>(out var arts)) return;
-            var main = arts.Equipped(false);
-            var shield = arts.Equipped(true);
-            float x = Screen.width * .5f - (main.Art != WeaponArt.None && shield.Art != WeaponArt.None ? 68 : 33);
-            float y = Screen.height - (flow.Feedback.Length > 0 ? 172 : 100);
-            void Draw(WeaponArtRules rule, bool offhand)
-            {
-                if (rule.Art == WeaponArt.None || !ForgeIcons.ArtSheet) return;
-                GUI.Box(new Rect(x, y, 66, 86), "");
-                var cell = new Rect(x + 6, y + 6, 54, 54);
-                var color = GUI.color;
-                float remaining = arts.Remaining(offhand);
-                if (!arts.Affordable(rule) || remaining > 0) GUI.color = new Color(.42f, .42f, .42f);
-                GUI.DrawTextureWithTexCoords(cell, ForgeIcons.ArtSheet, ForgeIcons.ArtRect(rule.Art));
-                GUI.color = color;
-                if (remaining > 0) GUI.Label(cell, Mathf.CeilToInt(remaining).ToString(), centered);
-                var key = offhand ? PlayerControl.ShieldArt : PlayerControl.WeaponArt;
-                GUI.Label(new Rect(x, y + 60, 66, 21), PlayerBindings.Hint(key), centered);
-                x += 70;
-            }
-            Draw(main, false);
-            Draw(shield, true);
+            var previous = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
+            GUI.color = previous;
         }
 
-        private static string CurrentPrompt(TutorialFlow.Lesson step, string fallback)
+        private static void Plate(float x, float y, float w, float h)
         {
-            string Key(PlayerControl action) => PlayerBindings.Hint(action);
-            return step switch
-            {
-                TutorialFlow.Lesson.Move => L.Format("{0} / {1} / {2} / {3} · Follow the gold marker.", Key(PlayerControl.Forward), Key(PlayerControl.Left), Key(PlayerControl.Back), Key(PlayerControl.Right)),
-                TutorialFlow.Lesson.Lock => L.Format("Aim at the dummy and press {0}.", Key(PlayerControl.Lock)),
-                TutorialFlow.Lesson.Light => L.Format("Move into reach and press {0}.", Key(PlayerControl.Light)),
-                TutorialFlow.Lesson.Heavy => L.Format("Press {0}. Heavy attacks hit harder and use more stamina.", Key(PlayerControl.Heavy)),
-                TutorialFlow.Lesson.Dodge => L.Format("Press {0}. Hold a movement key to choose a direction.", Key(PlayerControl.Dodge)),
-                TutorialFlow.Lesson.Block => L.Format("Face the guard and hold {0}.", Key(PlayerControl.Block)),
-                TutorialFlow.Lesson.Parry => L.Format("Face the guard and press {0} just before impact.", Key(PlayerControl.Parry)),
-                TutorialFlow.Lesson.Mana => L.Format("Press {0}, learn Fire Projectile, then cast it.", Key(PlayerControl.Skills)),
-                TutorialFlow.Lesson.Interact => L.Format("Approach the lever and press {0}.", Key(PlayerControl.Interact)),
-                TutorialFlow.Lesson.Chest or TutorialFlow.Lesson.CampLoot => L.Format("Approach the chest and press {0} to claim its loot.", Key(PlayerControl.Interact)),
-                TutorialFlow.Lesson.Inventory => L.Format("Press {0} to open the bag and inspect the sword.", Key(PlayerControl.Inventory)),
-                TutorialFlow.Lesson.Level => L.Format("Press {0} and spend one point on Vitality.", Key(PlayerControl.Skills)),
-                _ => L.Tr(fallback)
-            };
+            Fill(x, y, w, h, Rim);
+            Fill(x + 1, y + 1, w - 2, h - 2, Ink);
+            Fill(x + 1, y, 34, 2, Gold);
+            Fill(x + w - 35, y + h - 2, 34, 2, Gold);
         }
 
-        private void DrawResources()
+        private static void Label(float x, float y, float w, float h, string message, GUIStyle style, Color color)
         {
-            float width = Mathf.Min(280, Screen.width - 28);
-            float y = Screen.width < 830 ? 154 : 14;
-            var stats = flow.Stats;
-            GUILayout.BeginArea(new Rect(Screen.width - width - 14, y, width, 114), GUI.skin.box);
-            DrawBar("Health", stats.CurrentHealth, stats.MaxHealth, new Color(.75f, .26f, .27f));
-            DrawBar("Stamina", stats.CurrentStamina, stats.MaxStamina, new Color(.24f, .68f, .41f));
-            DrawBar("Mana", stats.CurrentMana, stats.MaxMana, new Color(.28f, .54f, .92f));
-            GUILayout.Label("Level " + flow.Progression.Level + "  ·  XP " + flow.Progression.CurrentXP + " / " + flow.Progression.XPRequiredForNextLevel);
-            GUILayout.EndArea();
+            style.normal.textColor = color;
+            GUI.Label(new Rect(x, y, w, h), message, style);
         }
 
-        private void DrawBar(string name, float value, float max, Color fill)
+        private void Ribbon(string message, float y, Color color)
         {
-            Rect bar = GUILayoutUtility.GetRect(20, 21, GUILayout.ExpandWidth(true));
-            var tint = GUI.color;
-            GUI.color = new Color(.14f, .17f, .19f);
-            GUI.DrawTexture(bar, Texture2D.whiteTexture);
-            GUI.color = fill;
-            GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(value / Mathf.Max(1, max)), bar.height), Texture2D.whiteTexture);
-            GUI.color = tint;
-            GUI.Label(bar, name + "  " + Mathf.CeilToInt(value) + " / " + Mathf.CeilToInt(max), centered);
+            Plate(width * .5f - 184, y, 368, 40);
+            Label(width * .5f - 180, y, 360, 40, message, center, color);
+        }
+
+        private void DrawObjective()
+        {
+            const float wide = 420;
+            int index = (int)flow.Step;
+            var step = Prompts[index];
+            Plate(18, 18, wide, 142);
+            Label(34, 26, 260, 22, L.Tr("Training grounds") + "    " + (index + 1).ToString("00") + " / " + Prompts.Length, small, Gold);
+            Label(306, 26, 120, 22, PlayerBindings.Hint(PlayerControl.Menu) + "   " + L.Tr("Pause"), caption, Sky);
+            Label(34, 51, 392, 34, L.Tr(step.Title), title, Color.white);
+            Label(34, 83, 390, 54, CurrentPrompt(flow.Step, step.Prompt), text, Color.white);
+            float dx = (wide - 32) / Prompts.Length;
+            for (int i = 0; i < Prompts.Length; i++)
+                Fill(34 + dx * i, 144, dx - 2, 4, i < index ? Sky : i == index ? Gold : Rim);
+        }
+
+        private void DrawDefense()
+        {
+            float y = height - 191;
+            Ribbon(flow.DefenseCue, y, flow.ParryNow ? Gold : Color.white);
+            float left = width * .5f - 176;
+            Fill(left, y + 33, 352 * flow.DefenseProgress, 4, flow.ParryNow ? Sky : Gold);
         }
 
         private void DrawMarker()
         {
-            var marker = flow.Marker;
-            if (marker == null || flow.ViewCamera == null) return;
-            var screen = flow.ViewCamera.WorldToScreenPoint(marker.position + Vector3.up * .55f);
-            float center = Screen.width * .5f;
-            if (screen.z <= 0) screen.x = screen.x > center ? 20 : Screen.width - 20;
-            float x = Mathf.Clamp(screen.x, 20, Screen.width - 20);
-            float y = Mathf.Clamp(Screen.height - screen.y, 156, Screen.height - 104);
-            var tint = GUI.color;
-            GUI.color = new Color(1, .79f, .32f);
-            GUI.Label(new Rect(x - 20, y - 20, 40, 40), "◆", centered);
-            GUI.color = tint;
-        }
-
-        private void DrawPanel(float width)
-        {
-            GUILayout.BeginArea(new Rect((Screen.width - width) * .5f, Screen.height * .32f, width, 225), GUI.skin.box);
-            switch (flow.OpenPanel)
+            if (!flow.Marker || !flow.ViewCamera) return;
+            var camera = flow.ViewCamera;
+            float lift = flow.Step switch
             {
-                case TutorialFlow.Panel.Pause:
-                    GUILayout.Label(L.Tr("Training paused"), title);
-                    if (GUILayout.Button(L.Tr("Resume"))) flow.SetPanel(TutorialFlow.Panel.None);
-#if UNITY_EDITOR || DEBUG
-                    if (GUILayout.Button(L.Tr("Feedback"))) ClosedAlphaFeedbackMenu.Open();
-#endif
-                    if (flow.ConfirmingExit)
-                    {
-                        GUILayout.Label(L.Tr("Leave this training session? You can restart it from the main menu."));
-                        if (GUILayout.Button(L.Tr("Continue training"))) flow.SetPanel(TutorialFlow.Panel.None);
-                        if (GUILayout.Button(L.Tr("Leave training"))) flow.Skip();
-                    }
-                    else if (GUILayout.Button(L.Tr("Return to main menu"))) flow.RequestExit();
-                    break;
-                case TutorialFlow.Panel.Bag:
-                    GUILayout.Label(L.Tr("Inventory"), title);
-                    for (int i = 0; i < flow.Bag.SlotCount; i++)
-                    {
-                        var slot = flow.Bag.GetSlot(i);
-                        if (!flow.Bag.TryResolveItem(slot.ItemId, out var item)) continue;
-                        GUILayout.Label(item.DisplayName + " × " + slot.Amount, text);
-                        if (item == flow.TrainingWeapon && flow.Step == TutorialFlow.Lesson.Equip
-                            && GUILayout.Button(L.Tr("Equip sword · Main hand"))) flow.EquipTrainingWeapon(i);
-                    }
-                    GUILayout.Label("Main hand · " + (flow.Gear.EquippedWeapon != null ? flow.TrainingWeapon.DisplayName : "Empty"));
-                    if (GUILayout.Button("Close [" + PlayerBindings.Hint(PlayerControl.Inventory) + "]")) flow.SetPanel(TutorialFlow.Panel.None);
-                    break;
-                case TutorialFlow.Panel.Skills:
-                    GUILayout.Label(L.Tr("Skills & progression"), title);
-                    if (flow.Step == TutorialFlow.Lesson.Mana)
-                    {
-                        string name = flow.PracticeSkill.DisplayName;
-                        GUILayout.Label(name + " · " + flow.PracticeSkill.Ability.ManaCost + " mana", text);
-                        if (!flow.PracticeSkillLearned)
-                        {
-                            if (GUILayout.Button("Learn " + name)) flow.LearnPracticeSkill();
-                        }
-                        else if (GUILayout.Button("Cast " + name)) flow.CastPracticeSkill();
-                    }
-                    else
-                    {
-                        GUILayout.Label("Level " + flow.Progression.Level + " · " + flow.Progression.ProgressionPoints + " attribute points", text);
-                        if (GUILayout.Button(L.Tr("+1 Vitality"))) flow.AllocatePoint();
-                    }
-                    if (GUILayout.Button("Close [" + PlayerBindings.Hint(PlayerControl.Skills) + "]")) flow.SetPanel(TutorialFlow.Panel.None);
-                    break;
-            }
-            GUILayout.EndArea();
+                Lesson.Move => .5f, Lesson.Gate => 3.25f, Lesson.Travel => 6, Lesson.Camp => 1.4f,
+                Lesson.Chest or Lesson.CampLoot or Lesson.Interact => 1.2f, _ => 2.45f
+            };
+            var point = camera.WorldToScreenPoint(flow.Marker.position + Vector3.up * lift);
+            float x = point.x / scale, y = height - point.y / scale;
+            bool behind = point.z < 0;
+            if (behind) x = x > width * .5f ? 0 : width;
+            string arrow = x < 42 ? "◀" : x > width - 42 ? "▶" : "◆";
+            x = Mathf.Clamp(x, 44, width - 44);
+            y = Mathf.Clamp(behind ? height * .5f : y, x > width - 474 || x < width * .33f ? 201 : 64, height - 161);
+            var target = flow.TargetStats;
+            Fill(x - 35, y - 34, 70, 24, Ink);
+            Label(x - 35, y - 34, 70, 24, Mathf.CeilToInt(flow.Distance) + " " + L.Tr("m"), caption, Gold);
+            if (target && !target.IsDead)
+                Fill(x - 35, y - 11, 70 * Mathf.Clamp01(target.CurrentHealth / target.MaxHealth), 3, new Color(1, .34f, .22f));
+            Label(x - 18, y - 10 + 3 * Mathf.Sin(Time.time * 4), 36, 24, arrow, center, Gold);
         }
     }
 }

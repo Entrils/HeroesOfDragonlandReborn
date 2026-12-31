@@ -57,9 +57,6 @@ namespace HeroesOfDragonland.Multiplayer
             if (blessed && !aura) aura = gameObject.AddComponent<WardenAura>();
             if (aura) aura.enabled = blessed;
             ApplyBrush();
-            if (label != null && label.TryGetComponent<Renderer>(out var labelRenderer))
-                labelRenderer.enabled = !(player.HasInputAuthority && Camera.main != null
-                    && Camera.main.GetComponent<HeroesOfDragonland.World.BattlefieldCamera>() != null);
             if (!initialized || shownTeam != player.Team)
             {
                 initialized = true;
@@ -68,9 +65,13 @@ namespace HeroesOfDragonland.Multiplayer
                 properties.SetColor("_BaseColor", color);
                 properties.SetColor("_Color", color);
                 if (body != null) body.SetPropertyBlock(properties);
-                if (label != null) label.text = "P" + player.ParticipantNumber + " / " + shownTeam
+                if (label != null && !HeroesOfDragonland.UI.BattlefieldLabelVisibility.HideDebugLabel(label)) label.text = "P" + player.ParticipantNumber + " / " + shownTeam
                     + (player.HasInputAuthority ? " (you)" : "");
             }
+            if (HeroesOfDragonland.UI.BattlefieldLabelVisibility.HideDebugLabel(label)) return;
+            if (label != null && label.TryGetComponent<Renderer>(out var labelRenderer))
+                labelRenderer.enabled = !(player.HasInputAuthority && Camera.main != null
+                    && Camera.main.GetComponent<HeroesOfDragonland.World.BattlefieldCamera>() != null);
             if (label != null && Camera.main != null) label.transform.rotation = Camera.main.transform.rotation;
             var state = GetComponent<NetworkCharacterStats>();
             if (state != null && label != null)

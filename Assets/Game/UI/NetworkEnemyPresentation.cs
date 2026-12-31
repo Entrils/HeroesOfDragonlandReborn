@@ -65,6 +65,7 @@ namespace HeroesOfDragonland.Multiplayer
             warning?.Hide();
             if (enemy.Object == null || !enemy.Object.IsValid)
             {
+                HeroesOfDragonland.UI.BattlefieldLabelVisibility.HideDebugLabel(label);
                 if (projectile != null && projectile.activeSelf) projectile.SetActive(false);
                 if (missile != null) missile.enabled = false;
                 return;
@@ -110,7 +111,7 @@ namespace HeroesOfDragonland.Multiplayer
                 body.localRotation = restRotation * (stats.Dead ? Quaternion.Euler(0, 0, 90)
                     : AttackVisible ? Quaternion.Euler(-20f * age / enemy.AttackWindup, 0, 0) : Quaternion.identity);
             }
-            if (label != null)
+            if (label != null && !HeroesOfDragonland.UI.BattlefieldLabelVisibility.PresentAttack(label, enemy, AttackVisible))
             {
                 label.text = enemy.Definition.name + " / " + Mathf.CeilToInt(stats.Health) + "\n"
                     + (AttackVisible ? enemy.PresentedAttackSet != null && enemy.PresentedAttackSet.Count > 0

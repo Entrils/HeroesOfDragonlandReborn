@@ -101,4 +101,21 @@ if ($rows.Count -ne 25 -or $names.Count -ne 25) { throw 'Expected 25 unique vide
 foreach ($scene in 'DragonlandBattlefield','TrainingGrounds') {
     if ((Read-VideoSource "Assets/Scenes/$scene.unity") -notmatch 'HeroesOfDragonland.Player.ThirdPersonCamera') { throw "Missing $scene camera" }
 }
+$renderer = Read-VideoSource 'Assets/Settings/PC_Renderer.asset'
+$rendererId = [regex]::Match((Read-VideoSource 'Assets/Settings/PC_Renderer.asset.meta'), 'guid: ([0-9a-f]{32})').Groups[1].Value
+if (!$rendererId -or !$urp.Contains($rendererId) -or
+    $renderer -notmatch '(?s)m_Name: ScreenSpaceAmbientOcclusion.*?m_Active: 1.*?AfterOpaque: 1\s+Source: 0\s+NormalSamples: 2') {
+    throw 'Expected PC ambient occlusion using opaque depth'
+}
+$models = 'SK_BrownBear_Dusk','SK_BrownBear_DuskLarge','SK_TimberWolf_Dusk','SK_TimberWolf_DuskLarge',
+    'SK_CastleGuard_Dusk','SK_FortressKing_TeamA_Dusk','SK_FortressKing_TeamB_Dusk',
+    'SK_NeutralArcher_Dusk','SK_NeutralKnight_Dusk','SK_NeutralMage_Dusk','SK_StoneWarden_Dusk',
+    'SK_Scout_Ashwing','SK_Scout_March','SM_Watchtower'
+foreach ($name in $models) {
+    $meta = Read-VideoSource "Assets/Art/Borderwood/$name.fbx.meta"
+    if ($meta -notmatch 'generateMeshLods: 1\b' -or $meta -notmatch 'maximumMeshLod: 5\b') {
+        throw "Missing distance mesh settings on $name"
+    }
+}
+Write-Output 'PASS PC opaque depth and 14 Borderwood mesh import settings.'
 Write-Output 'PASS graphics migration, 4 presets, custom edits, frame caps, FSR, display changes, profile ranges, 25 controls and PC render assets.'

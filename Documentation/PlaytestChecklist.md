@@ -1,6 +1,6 @@
 # Playtest Alpha checklist
 
-Windows x64 Development Build. Extract `Builds/HeroesOfDragonland-PlaytestAlpha-Windows.zip` and launch `Dragonland.exe`, or launch it directly in `Builds/PlaytestAlpha`. Keep the executable, `Dragonland_Data`, `MonoBleedingEdge` and its sibling DLLs together. Use the same build for every participant.
+Use the Windows x64 Development Build from [Closed alpha readiness](ClosedAlphaReadiness.md). Extract the entire `Dragonland-ClosedAlpha-Win64-*.zip` and launch `Dragonland.exe`. Compare the first line of `BUILD.txt` on all peers. See [the Russian tester guide](ClosedAlphaTesters.md) for setup and local F8 feedback.
 
 ## Session setup
 
@@ -41,6 +41,7 @@ Windows x64 Development Build. Extract `Builds/HeroesOfDragonland-PlaytestAlpha-
 
 ## Flank watchtowers
 
+- [ ] In Edit Mode open DragonlandBattlefield. Use **Heroes of Dragonland → Map → Frame Blue Watchtower** and **Frame Red Watchtower**. Both previews should appear in Scene view without changing the saved scene. Enter Play Mode and verify the preview meshes disappear before the match spawns its two towers.
 - [ ] In a fresh solo match in Unity, wait for Playing and stay at your base with no scrolls. Run **Heroes of Dragonland → Map → Test watchtowers in local Play Mode**. It checks 24 landing points, spends 40 match gold and uses the scroll. Look for `[Watchtower] PASS` in the Console.
 - [ ] Check the blue tower at (0, 0, 40.5) and the red tower at (0, 0, -40.5). Verify map markers, door pads, visible arrow slits, paths around the base, and the absence of overlapping scenery and camp spawns.
 - [ ] Buy two scrolls for 80 gold on your own base. Select the stack, assign with F6, close the bag and use G. Check the new pose, team, one remaining item, 12-second cooldown and agreement between peers. Repeat with remapped keys. Try a simultaneous allied arrival, occupied landing spots, death, a stale request and a repeated request. Unsuccessful attempts must retain the scroll.

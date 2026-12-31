@@ -29,6 +29,9 @@ namespace HeroesOfDragonland.Art.Editor
                 }
                 if (count != ids.Length) mesh.SetTriangles(ids, 0, count, sub, false);
             }
+            // Build all distances from the cleared arch so the centre post cannot reappear.
+            UnityEditor.MeshLodUtility.GenerateMeshLods(mesh, 5);
+            BorderwoodMeshDetail.PreserveSections(mesh);
         }
 
         internal static void Gatehouse(BorderwoodGeometry g, int side)

@@ -1,4 +1,6 @@
-﻿# Demo performance budget
+# Demo performance budget
+
+See the [geometry and shadow measurements](BattlefieldGeometry.md) for the latest 1080p run and [closed alpha readiness](ClosedAlphaReadiness.md) for earlier data. Use `Tests/Standalone/RunAlphaPerformance.ps1 -Executable <Development player>` to record phase changes and ten-second frame windows. The script excludes the first Playing window from steady-state means and marks unavailable counters as null. The GPU and triangles fields are snapshots. The triangles_p95 field summarizes all valid frames in the window. Run a separate session with `-GeometryAudit` for isolated geometry settings and screenshots. The timing percentiles use Unity frame intervals.
 
 These are candidate targets. Validate on Windows x64 with an RTX 4060 Laptop-class GPU or equivalent, 16 GB RAM, DX11, 1920x1080 at 100% render scale. Sample a rendered host and client in a six-human match. Include lobby, mid-map camp combat, a crowded fortress push, King victory and return to the lobby. Record hardware, quality settings, player count and region with each capture.
 

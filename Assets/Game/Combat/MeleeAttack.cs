@@ -168,7 +168,7 @@ namespace HeroesOfDragonland.Combat
             committedTiming = move != null ? 1f / move.AttackSpeed
                 : (heavy ? profile.HeavyTimingMultiplier : 1f) / (weapon != null ? weapon.AttackSpeed : 1f);
             committedTiming /= 1f + stats.SkillBonus(SkillEffect.AttackSpeed)
-                + (GetComponent<Multiplayer.NetworkInventory>()?.FuryBonus ?? 0f);
+                + (GetComponent<Multiplayer.NetworkInventory>()?.FuryBonus ?? GetComponent<InventorySystem.LocalConsumables>()?.Fury ?? 0f);
             committedHitCenter = profile.HitCenter;
             committedHitHalfExtents = profile.HitHalfExtents;
             if (weapon != null)

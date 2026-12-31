@@ -73,10 +73,20 @@ namespace HeroesOfDragonland.Player
             SetCursorCaptured(true);
         }
 
+        internal InventorySystem.LocalConsumables Potions { get; set; }
+        internal LocalGameplayInputGate InputGate { get; set; }
+        private bool heldByWindow;
+
         private void Update()
         {
+            bool blocked = InputGate && InputGate.IsBlocked;
+            if (blocked != heldByWindow)
+            {
+                heldByWindow = blocked;
+                SetCursorCaptured(!blocked && Application.isFocused);
+            }
             bool wasCaptured = Application.isFocused && Cursor.lockState == CursorLockMode.Locked;
-            if (PlayerBindings.Pressed(PlayerControl.Menu))
+            if (blocked || PlayerBindings.Pressed(PlayerControl.Menu))
                 SetCursorCaptured(false);
             else if (Application.isFocused && (PlayerBindings.Pressed(PlayerControl.Resume) || (!PlayerBindings.Suppressed && Mouse.current?.leftButton.wasPressedThisFrame == true)))
                 SetCursorCaptured(true);
@@ -158,7 +168,7 @@ namespace HeroesOfDragonland.Player
             if (GetComponent<ParryDefense>() is { IsBusy: true } parry) facing = parry.Facing;
             bool attacking = meleeAttack != null && meleeAttack.IsBusy;
             if (interactor != null) interactor.Tick(captured && wasCaptured && !attacking && !(defense != null && defense.ActionsBlocked));
-            movement.Tick(direction * (LocalBow.Drawing ? .55f : attacking ? meleeAttack.MovementMultiplier : 1f)
+            movement.Tick(direction * (Potions?.Run ?? 1f) * (LocalBow.Drawing ? .55f : attacking ? meleeAttack.MovementMultiplier : 1f)
                 * (defense != null ? defense.MovementMultiplier : 1f),
                 captured && !attacking && !LocalBow.Drawing && !(defense != null && defense.ActionsBlocked) && (jumpAction.WasPressedThisFrame() || PlayerBindings.Pressed(PlayerControl.Jump)), Time.deltaTime,
                 LocalBow.Drawing ? LocalBow.Facing : attacking ? meleeAttack.FacingDirection : facing);

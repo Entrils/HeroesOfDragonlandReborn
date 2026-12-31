@@ -10,13 +10,37 @@ using UnityEngine.InputSystem;
 
 namespace HeroesOfDragonland.UI
 {
+    internal interface IOfflineInventorySession
+    {
+        Inventory Bag { get; }
+        QuickItemSlots Slots { get; }
+        bool AtBase { get; }
+        bool HasWatchtower { get; }
+        int Gold { get; }
+        bool CanInteract { get; }
+        bool Busy { get; }
+        TradeResult Trade(int slot, string id);
+    }
+
     [DefaultExecutionOrder(100), DisallowMultipleComponent, RequireComponent(typeof(InventoryEquipmentView))]
     public sealed partial class InventoryEquipmentPresenter : MonoBehaviour
     {
         [SerializeField] private MultiplayerBootstrap bootstrap;
         private InventoryEquipmentView view;
         private LocalGameplayInputGate inputGate;
+        private SessionSkillsPanel skillsPanel;
         private NetworkObject actor;
+        private IOfflineInventorySession offline;
+        private QuickItemSlots Slots => offline?.Slots ?? networkInventory?.QuickSlots;
+        internal bool Shopping => shopping;
+        internal bool Browsing => chestBody != null;
+        internal void BindOffline(IOfflineInventorySession session, LocalGameplayInputGate gate)
+        {
+            if (bootstrap || session.Bag.GetComponent<NetworkObject>() || !session.Bag.HasAuthority)
+                throw new System.InvalidOperationException("Offline inventory requires a local avatar.");
+            inputGate = gate;
+            Bind(null, session);
+        }
         private Inventory inventory;
         private Equipment equipment;
         private NetworkInventory networkInventory;
@@ -33,7 +57,13 @@ namespace HeroesOfDragonland.UI
         public NetworkObject LocalActor => actor;
         public bool RequestPending => pending || chestWaiting || tradeWaiting;
         public int SelectedInventoryIndex => selectedIndex;
-        private void Awake() { view = GetComponent<InventoryEquipmentView>(); inputGate = bootstrap != null ? bootstrap.GetComponent<LocalGameplayInputGate>() : null; }
+        private void Awake()
+        {
+            view = GetComponent<InventoryEquipmentView>();
+            inputGate = bootstrap != null ? bootstrap.GetComponent<LocalGameplayInputGate>() : null;
+            var scope = bootstrap != null ? bootstrap.transform : transform.parent;
+            if (scope) skillsPanel = scope.GetComponentInChildren<SessionSkillsPanel>(true);
+        }
         private void OnEnable()
         {
             view.ToggleRequested += Toggle;
@@ -79,7 +109,7 @@ namespace HeroesOfDragonland.UI
 #if UNITY_EDITOR || DEBUG
             if (ClosedAlphaFeedbackMenu.CapturesInput) return;
 #endif
-            if (!Application.isFocused) return;
+            if (!Application.isFocused || offline is { CanInteract: false }) return;
             if (view.IsOpen && view.Typing)
             {
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
@@ -88,7 +118,7 @@ namespace HeroesOfDragonland.UI
             if (PlayerBindings.Pressed(PlayerControl.Shop)) { if (shopping) Close(); else ToggleShop(); }
             else if (PlayerBindings.Pressed(PlayerControl.Inventory)) Toggle();
             else if (view.IsOpen && PlayerBindings.Pressed(PlayerControl.Menu)) Close();
-            else if (view.IsOpen && networkInventory != null && networkInventory.QuickSlots is { } slots)
+            else if (view.IsOpen && Slots is { } slots)
             {
                 if (PlayerBindings.Pressed(PlayerControl.PreviousSlot)) { slots.SelectPrevious(); dirty = true; }
                 else if (PlayerBindings.Pressed(PlayerControl.NextSlot)) { slots.SelectNext(); dirty = true; }
@@ -113,7 +143,7 @@ namespace HeroesOfDragonland.UI
             if (confirmDiscardUntil > 0 && Time.unscaledTime >= confirmDiscardUntil) { confirmDiscardUntil = 0; dirty = true; }
             if (dirty) Refresh();
         }
-        private void Bind(NetworkObject value)
+        private void Bind(NetworkObject value, IOfflineInventorySession localSession = null)
         {
             Close();
             BindShop(value);
@@ -127,30 +157,35 @@ namespace HeroesOfDragonland.UI
             if (attributes != null) attributes.Changed -= Invalidate;
             if (networkEquipment != null) networkEquipment.RequestResolved -= OnResolved;
             if (networkInventory != null) networkInventory.RemoveResolved -= OnDiscardResolved;
+            localRolls.Clear();
+            offline = localSession;
             actor = value; inventory = null; equipment = null; attributes = null; networkInventory = null; networkEquipment = null; stats = null;
             ClearSelection(); pending = false; feedback = ""; nextRequestAt = 0;
-            if (actor != null)
+            var avatar = actor != null ? actor.gameObject : offline?.Bag.gameObject;
+            if (avatar != null)
             {
-                inventory = actor.GetComponent<Inventory>(); equipment = actor.GetComponent<Equipment>();
-                attributes = actor.GetComponent<CharacterAttributes>(); stats = actor.GetComponent<CharacterStats>();
-                networkInventory = actor.GetComponent<NetworkInventory>(); networkEquipment = actor.GetComponent<NetworkEquipment>();
+                inventory = avatar.GetComponent<Inventory>(); equipment = avatar.GetComponent<Equipment>();
+                attributes = avatar.GetComponent<CharacterAttributes>(); stats = avatar.GetComponent<CharacterStats>();
+                networkInventory = avatar.GetComponent<NetworkInventory>(); networkEquipment = avatar.GetComponent<NetworkEquipment>();
                 if (inventory != null) inventory.Changed += OnInventory;
                 if (inventory != null) inventory.LootReceived += OnLoot;
-                interactor = actor.GetComponent<NetworkChestInteractor>();
+                interactor = avatar.GetComponent<NetworkChestInteractor>();
                 if (interactor != null) interactor.BrowseRequested += Browse;
                 if (equipment != null) equipment.Changed += OnEquipment;
                 if (attributes != null) attributes.Changed += Invalidate;
                 if (networkEquipment != null) networkEquipment.RequestResolved += OnResolved;
                 if (networkInventory != null) networkInventory.RemoveResolved += OnDiscardResolved;
             }
-            view.SetAvailable(inventory != null && equipment != null && networkEquipment != null);
+            view.SetAvailable(inventory != null && equipment != null && (offline != null || networkEquipment != null));
             dirty = true;
         }
         public void Toggle() { if (view.IsOpen) Close(); else Open(); }
         public void Open()
         {
-            if (actor == null || !actor.IsValid || !actor.HasInputAuthority || inventory == null || equipment == null
-                || inputGate == null || !NetworkMatch.AllowsGameplay(actor.Runner)) return;
+            if (inventory == null || equipment == null || inputGate == null) return;
+            if (offline != null ? !offline.CanInteract : actor == null || !actor.IsValid ||
+                !actor.HasInputAuthority || !NetworkMatch.AllowsGameplay(actor.Runner)) return;
+            if (skillsPanel && skillsPanel.IsOpen) skillsPanel.SetOpen(false);
             view.SetOpen(true); inputGate.SetBlocked(this, true); dirty = true;
             Refresh();
         }
@@ -191,7 +226,7 @@ namespace HeroesOfDragonland.UI
         public bool AssignSelectedToQuickSlot()
         {
             if (!view.IsOpen || selectedIndex < 0 || SelectedItem(out _) == null
-                || networkInventory == null || networkInventory.QuickSlots is not { } slots
+                || Slots is not { } slots
                 || !slots.Assign(slots.Selected.Index, selectedIndex)) return false;
             feedback = L.Format("Assigned to slot {0}", slots.Selected.Index + 1);
             dirty = true;
@@ -217,6 +252,12 @@ namespace HeroesOfDragonland.UI
         }
         private string BlockReason()
         {
+            if (offline != null)
+            {
+                if (!offline.CanInteract || stats == null || stats.IsDead) return "Cannot change equipment while dead.";
+                if (offline.Busy) return "Finish your current action before changing equipment.";
+                return Time.unscaledTime < nextRequestAt ? L.Tr("Please wait...") : "";
+            }
             if (actor == null || !actor.IsValid || !actor.HasInputAuthority || networkInventory == null || networkEquipment == null) return "No local player.";
             if (!networkInventory.CanRequest || !networkEquipment.isActiveAndEnabled) return "Equipment requests are unavailable.";
             if (networkInventory.SnapshotRevision == 0 || networkEquipment.SnapshotRevision == 0) return "Synchronizing inventory...";
@@ -268,7 +309,7 @@ namespace HeroesOfDragonland.UI
                 selectedIndex >= 0 || selectedChest >= 0 || offer != null ? RelicText.Compare(equipment, selected) : null);
             bool saved = selected != null && favorites.Contains(selected.Id);
             view.SetItemActions(selectedIndex >= 0 && selected != null, selectedEquipment != EquipmentSlot.None && selected != null,
-                selected != null && selected.EquipmentSlot != EquipmentSlot.None, saved, (networkInventory?.QuickSlots?.Selected.Index ?? 0) + 1);
+                selected != null && selected.EquipmentSlot != EquipmentSlot.None, saved, (Slots?.Selected.Index ?? 0) + 1);
             bool confirming = selected != null && block.Length == 0 && confirmDiscardUntil > Time.unscaledTime;
             view.SetDiscard(!shopping && selectedIndex >= 0 && selected != null && !saved, block.Length == 0 && quantity > 0, confirming);
             string message = block.Length > 0 ? block : conflict.Length > 0 ? conflict : feedback;
@@ -284,7 +325,8 @@ namespace HeroesOfDragonland.UI
             var item = SelectedItem(out _);
             if (!view.IsOpen || !view.EquipEnabled || item == null) return;
             BeginRequest();
-            if (!networkEquipment.RequestEquip(selectedIndex, equipment.PreferredSlot(item))) OnResolved(false, "Equipment request could not be sent.");
+            if (offline != null) OnResolved(equipment.TryEquip(selectedIndex, equipment.PreferredSlot(item), out var reason), reason);
+            else if (!networkEquipment.RequestEquip(selectedIndex, equipment.PreferredSlot(item))) OnResolved(false, "Equipment request could not be sent.");
             dirty = true;
         }
         public void RequestUnequip()
@@ -292,7 +334,8 @@ namespace HeroesOfDragonland.UI
             Refresh();
             if (!view.IsOpen || !view.UnequipEnabled) return;
             BeginRequest();
-            if (!networkEquipment.RequestUnequip(selectedEquipment)) OnResolved(false, "Unequip request could not be sent.");
+            if (offline != null) OnResolved(equipment.TryUnequip(selectedEquipment, out var reason), reason);
+            else if (!networkEquipment.RequestUnequip(selectedEquipment)) OnResolved(false, "Unequip request could not be sent.");
             dirty = true;
         }
         internal void RequestDiscard()
@@ -301,7 +344,8 @@ namespace HeroesOfDragonland.UI
             if (shopping || !view.IsOpen || selectedIndex < 0 || item == null || favorites.Contains(item.Id) || quantity <= 0 || BlockReason().Length > 0) return;
             if (confirmDiscardUntil <= Time.unscaledTime) { confirmDiscardUntil = Time.unscaledTime + 5f; Refresh(); return; }
             BeginRequest();
-            if (!networkInventory.RequestRemove(selectedIndex, quantity)) OnDiscardResolved(false, "Discard request could not be sent.");
+            if (offline != null) OnDiscardResolved(inventory.TryRemoveAt(selectedIndex, quantity), "Discard request could not be sent.");
+            else if (!networkInventory.RequestRemove(selectedIndex, quantity)) OnDiscardResolved(false, "Discard request could not be sent.");
             dirty = true;
         }
         private void BeginRequest() { confirmDiscardUntil = 0; pending = true; requestAt = Time.unscaledTime; nextRequestAt = requestAt + .2f; feedback = ""; }

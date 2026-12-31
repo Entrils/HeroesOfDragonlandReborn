@@ -140,8 +140,12 @@ namespace HeroesOfDragonland.Combat
             bool blocked = defense != null && defense.IsBlocking;
             if (!secondary && source != null && source.TryGetComponent<NetworkInventory>(out var attackerInventory))
                 amount *= attackerInventory.OutgoingPotionMultiplier;
+            else if (!secondary && source && source.TryGetComponent<InventorySystem.LocalConsumables>(out var localAttacker))
+                amount *= localAttacker.Outgoing;
             if (TryGetComponent<NetworkInventory>(out var defenderInventory))
                 amount *= defenderInventory.IncomingPotionMultiplier;
+            else if (TryGetComponent<InventorySystem.LocalConsumables>(out var localDefender))
+                amount *= localDefender.Incoming;
             if (!float.IsFinite(amount) || amount < 0f) return 0f;
             int previousGuardBreak = defense != null ? defense.GuardBreakSequence : 0;
             if (blocked) amount = defense.BlockDamage(amount);

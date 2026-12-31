@@ -271,6 +271,7 @@ namespace HeroesOfDragonland.UI
             if (visual != null && visual.Animator != null) visual.Animator.speed = 0f;
             foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
             {
+                renderer.forceMeshLod = 0; // Keep face and cloth details visible in the portrait at every preset.
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
             }

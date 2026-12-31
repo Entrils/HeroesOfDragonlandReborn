@@ -97,8 +97,7 @@ namespace HeroesOfDragonland.World.Editor
             avatar.AddComponent<Equipment>();
             avatar.AddComponent<CharacterAttributes>();
             Ref(avatar.AddComponent<SessionProgression>(), "definition", Asset<LevelProgressionDefinition>("Progression/DefaultLevelProgression.asset"));
-            var skills = avatar.AddComponent<SessionSkills>();
-            Edit(skills, data => data.FindProperty("definitions").GetArrayElementAtIndex(3).objectReferenceValue = Asset<SkillDefinition>("Abilities/FireProjectileSkill.asset"));
+            avatar.AddComponent<SessionSkills>();
             avatar.AddComponent<AbilityCaster>();
             avatar.AddComponent<AbilityPresentation>();
             avatar.AddComponent<EnemyThreatTarget>();
@@ -184,6 +183,7 @@ namespace HeroesOfDragonland.World.Editor
             Ref(director, "practiceGuard", guardAttack); Ref(director, "guardDefinition", guardDefinition);
             Ref(director, "lever", lever); Ref(director, "chest", chest); Ref(director, "trainingWeapon", sword);
             Ref(director, "camp", camp); Ref(director, "gate", gate); Ref(director, "enemyKing", enemy); Ref(director, "match", match);
+            TutorialCourseSetup.Install(scene);
             EditorSceneManager.MarkSceneDirty(scene);
         }
 

@@ -23,6 +23,21 @@ namespace HeroesOfDragonland.UI
         private SkillDetailCard detail;
         private int selectedNode;
         private NetworkSessionSkills network;
+        private System.Func<bool> offlineAvailable;
+        private System.Action<string> skillBlocked;
+        private bool CanRequest => offlineAvailable?.Invoke() ?? (network != null && network.CanRequest);
+
+        internal void BindOffline(SessionSkills local, LocalGameplayInputGate input, InventoryEquipmentView bag,
+            System.Func<bool> available, System.Action<string> blocked)
+        {
+            if (bootstrap || local.GetComponent<NetworkObject>() || !local.HasAuthority)
+                throw new System.InvalidOperationException("Offline skills require a local avatar.");
+            gate = input;
+            inventory = bag;
+            offlineAvailable = available;
+            skillBlocked = blocked;
+            Bind(null, local);
+        }
         private SessionSkills skills;
         private SessionProgression progression;
         private CharacterStats stats;
@@ -89,7 +104,7 @@ namespace HeroesOfDragonland.UI
 #if UNITY_EDITOR || DEBUG
             if (ClosedAlphaFeedbackMenu.CapturesInput) return;
 #endif
-            if (!Application.isFocused || (!open && inventory != null && inventory.IsOpen && inventory.Typing)) return;
+            if ((offlineAvailable != null && !CanRequest) || !Application.isFocused || (!open && inventory != null && inventory.IsOpen && inventory.Typing)) return;
             if (PlayerBindings.Pressed(PlayerControl.Skills)) SetOpen(!open);
             else if (open && PlayerBindings.Pressed(PlayerControl.Menu)) SetOpen(false);
         }
@@ -119,20 +134,21 @@ namespace HeroesOfDragonland.UI
 #endif
             if (UnityEngine.Cursor.lockState != CursorLockMode.Locked || PlayerBindings.Suppressed) return;
             int index = SkillHotbar.PressedNode(skills);
-            if (index < 0 || network == null || !network.CanRequest) return;
+            if (index < 0 || !CanRequest) return;
             if (!skills.CanActivate(index, out var reason))
             {
                 if (hud != null) hud.SkillBlocked(reason);
+                else skillBlocked?.Invoke(reason);
                 return;
             }
             Request(index, false, quick: true);
         }
 
-        private void Bind(NetworkSessionSkills value)
+        private void Bind(NetworkSessionSkills value, SessionSkills local = null)
         {
             SetOpen(false);
             if (network != null) network.RequestResolved -= OnResolved;
-            network = value; skills = value != null ? value.GetComponent<SessionSkills>() : null;
+            network = value; skills = value != null ? value.GetComponent<SessionSkills>() : local;
             if (network != null) network.RequestResolved += OnResolved;
             pending = quickRequest = false; feedback = "";
             tree?.RemoveFromHierarchy();
@@ -151,10 +167,11 @@ namespace HeroesOfDragonland.UI
 #if UNITY_EDITOR || DEBUG
         internal void CloseForFeedback() => SetOpen(false);
 #endif
-        private void SetOpen(bool value)
+        internal void SetOpen(bool value)
         {
             bool wasOpen = open;
-            open = value && skills != null && gate != null && network != null && network.CanRequest;
+            open = value && skills != null && gate != null && CanRequest;
+            if (open && inventory && inventory.IsOpen) inventory.GetComponent<InventoryEquipmentPresenter>()?.Close();
             if (wasOpen != open) HudGlass.RefreshUnderlay(transform.parent);
             if (document != null) document.sortingOrder = open ? Mathf.Max(100, originalOrder) : originalOrder;
             if (backdrop != null) backdrop.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
@@ -164,7 +181,7 @@ namespace HeroesOfDragonland.UI
             if (open) Refresh(true);
         }
 
-        private void Select(int index)
+        internal void Select(int index)
         {
             selectedNode = index;
             feedback = "";
@@ -177,9 +194,9 @@ namespace HeroesOfDragonland.UI
             Refresh(true);
         }
 
-        private void Learn()
+        internal void Learn()
         {
-            if (pending || !open || !network.CanRequest || !skills.CanLearn(selectedNode, out _)) return;
+            if (pending || !open || !CanRequest || !skills.CanLearn(selectedNode, out _)) return;
             if (skills.GetDefinition(selectedNode).IsSpecialization && !confirming)
             {
                 confirming = true;
@@ -193,7 +210,7 @@ namespace HeroesOfDragonland.UI
         private void Refresh(bool force = false)
         {
             if (skills == null || tree == null || skills.GetDefinition(selectedNode) == null) return;
-            bool available = network.CanRequest;
+            bool available = CanRequest;
             var state = (progression.Revision, skills.SkillPoints, skills.LearnedMask, L.Current, available, stats.IsDead);
             if (force || state != lastState)
             {
@@ -214,7 +231,18 @@ namespace HeroesOfDragonland.UI
 
         private void Request(int index, bool learning, bool quick = false)
         {
-            if ((!open && !quick) || pending || network == null) return;
+            if ((!open && !quick) || pending || !CanRequest) return;
+            if (offlineAvailable != null)
+            {
+                string reason;
+                bool accepted = learning ? skills.TryLearn(index, skills.SessionId, out reason)
+                    : skills.TryActivate(index, skills.SessionId, out reason);
+                if (quick && !accepted) skillBlocked?.Invoke(reason);
+                feedback = accepted || quick ? "" : L.Tr(reason);
+                feedbackUntil = Time.unscaledTime + 2.5f;
+                if (open) Refresh(true);
+                return;
+            }
             quickRequest = quick;
             pending = true; requestAt = Time.unscaledTime;
             if (!(learning ? network.RequestLearn(index) : network.RequestActivate(index)))

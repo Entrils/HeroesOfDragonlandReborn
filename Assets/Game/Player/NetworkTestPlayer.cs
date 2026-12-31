@@ -197,11 +197,21 @@ namespace HeroesOfDragonland.Multiplayer
             jump.Land();
         }
 
+        private RaycastHit[] groundHits = new RaycastHit[8];
+        private RaycastHit[] movementHits = new RaycastHit[12];
+
         internal bool HasGround(Vector3 position)
         {
-            foreach (var hit in Physics.RaycastAll(position - Vector3.up * .85f, Vector3.down, .4f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                if (hit.transform != transform && !hit.transform.IsChildOf(transform) && hit.normal.y > .5f) return true;
+            var origin = position - Vector3.up * .85f;
+            int count;
+            while ((count = Physics.RaycastNonAlloc(origin, Vector3.down, groundHits, .4f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) == groundHits.Length)
+                System.Array.Resize(ref groundHits, groundHits.Length * 2);
+            for (int i = 0; i < count; ++i)
+            {
+                var hit = groundHits[i];
+                if (hit.normal.y > .5f && hit.transform != transform && !hit.transform.IsChildOf(transform)) return true;
+            }
             return false;
         }
 
@@ -272,10 +282,13 @@ namespace HeroesOfDragonland.Multiplayer
             // Keep the landing footprint clear on the flat battlefield, including low cover and gates.
             Vector3 lower = origin - Vector3.up * .5f;
             if (jump.Airborne && offset.y == 0) lower.y = jump.GroundY - .5f;
-            foreach (var hit in Physics.CapsuleCastAll(origin + Vector3.up * 0.5f,
-                lower, 0.48f, offset / distance,
-                distance + 0.02f, ~0, QueryTriggerInteraction.Ignore))
+            int count;
+            while ((count = Physics.CapsuleCastNonAlloc(origin + Vector3.up * .5f, lower, .48f,
+                offset / distance, movementHits, distance + .02f, ~0, QueryTriggerInteraction.Ignore)) == movementHits.Length)
+                System.Array.Resize(ref movementHits, movementHits.Length * 2);
+            for (int i = 0; i < count; ++i)
             {
+                var hit = movementHits[i];
                 if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
                 if (OverlapsSpawnedChest(hit, origin)) continue;
                 if (hit.collider.TryGetComponent<FortressPassage>(out var passage) && passage.Admits(Team)) continue;

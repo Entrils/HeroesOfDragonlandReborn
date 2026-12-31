@@ -10,7 +10,7 @@ namespace HeroesOfDragonland.Multiplayer
         private void Awake() => camp = GetComponent<NetworkCamp>();
         private void LateUpdate()
         {
-            if (label == null || camp.Object == null || !camp.Object.IsValid) return;
+            if (HeroesOfDragonland.UI.BattlefieldLabelVisibility.HideDebugLabel(label) || label == null || camp.Object == null || !camp.Object.IsValid) return;
             float remaining = camp.NextSpawnTimer.RemainingTime(camp.Runner) ?? 0;
             string tier = camp.Definition == null ? "NEUTRAL CAMP" : camp.Definition.Difficulty == HeroesOfDragonland.World.Camps.CampDifficulty.Contested
                 ? "CONTESTED" : "TIER " + ((int)camp.Definition.Difficulty + 1);

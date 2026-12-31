@@ -39,7 +39,7 @@ function Start-FeaturePeer([string]$role, [string]$label = $role) {
         '-hodrPlaytestReady', "$readyCount", $flag, '-logFile', ('"' + $log + '"'))
     if ($Latency) { $arguments += @('-hodrLatency', $Latency) }
     if ($Feature -eq 'Pacing' -and $role -eq 'host') { $arguments += @('-hodrBots', '4') }
-    if ($Feature -eq 'Ranged') { $arguments += @('-hodrProfileTest', [Guid]::NewGuid().ToString()) }
+    $arguments += @('-hodrProfileTest', [Guid]::NewGuid().ToString())
     $processes.Add((Start-Process -FilePath $player -WindowStyle Hidden -PassThru -ArgumentList $arguments))
 }
 

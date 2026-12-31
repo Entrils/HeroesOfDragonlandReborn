@@ -11,13 +11,17 @@ using UnityEngine.Rendering;
 namespace HeroesOfDragonland.UI
 {
     [DisallowMultipleComponent]
-    public sealed class PlaytestDiagnostics : MonoBehaviour
+    public sealed partial class PlaytestDiagnostics : MonoBehaviour
     {
 #if UNITY_EDITOR || DEBUG
         private const string Prefix = "[Playtest]";
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
         private MultiplayerBootstrap bootstrap;
-        private ProfilerRecorder mainThread, allocations, bots, enemies;
+        private ProfilerRecorder mainThread, allocations, bots, enemies, draws, triangles;
+        private NetworkFortressSpawner spawner;
+        private MatchPhase? previousPhase;
+        private readonly long[] geometry = new long[8192];
+        private readonly float[] frameTimes = new float[8192];
         private readonly FrameTiming[] timing = new FrameTiming[1];
         private float elapsed, maxFrame;
         private int frames, gcSamples, mainSamples, botSamples, enemySamples, networkSamples;
@@ -28,7 +32,10 @@ namespace HeroesOfDragonland.UI
         private void Start()
         {
             bootstrap = GetComponent<MultiplayerBootstrap>();
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-hodrPlaytestLog") >= 0) SetRecording(true);
+            var args = Environment.GetCommandLineArgs();
+            if (Array.IndexOf(args, "-hodrPlaytestLog") >= 0) SetRecording(true);
+            if (Recording && !Application.isBatchMode && Array.IndexOf(args, "-hodrGeometryAudit") >= 0)
+                StartCoroutine(AuditGeometry());
         }
 
         public void SetRecording(bool value)
@@ -36,6 +43,14 @@ namespace HeroesOfDragonland.UI
             if (Recording == value) return;
             if (value)
             {
+                spawner = GetComponent<NetworkFortressSpawner>();
+                previousPhase = null;
+                if (!Application.isBatchMode)
+                {
+                    draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+                    triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+                    Debug.Log($"{Prefix} display={Screen.width}x{Screen.height} device={SystemInfo.graphicsDeviceName} quality={QualitySettings.names[QualitySettings.GetQualityLevel()]}");
+                }
                 mainThread = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread");
                 allocations = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
                 bots = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "Dragonland.BotTick");
@@ -48,6 +63,8 @@ namespace HeroesOfDragonland.UI
                 allocations.Dispose();
                 bots.Dispose();
                 enemies.Dispose();
+                if (draws.Valid) draws.Dispose();
+                if (triangles.Valid) triangles.Dispose();
             }
             Recording = value;
             Debug.Log(Prefix + (value ? " recording started" : " recording stopped"));
@@ -58,6 +75,20 @@ namespace HeroesOfDragonland.UI
             if (!Recording) return;
             if (!Application.isBatchMode) FrameTimingManager.CaptureFrameTimings();
             float delta = Time.unscaledDeltaTime;
+            var match = spawner != null ? spawner.Match : null;
+            MatchPhase? phase = match != null && match.Object != null && match.Object.IsValid ? match.State : null;
+            if (phase != previousPhase)
+            {
+                Debug.Log(FormattableString.Invariant($"{Prefix} entered={phase?.ToString() ?? "offline"} startup_ms={Time.realtimeSinceStartupAsDouble * 1000:F0} previous_max_ms={Mathf.Max(maxFrame, delta) * 1000:F2}"));
+                previousPhase = phase;
+                ResetSampleWindow();
+                return;
+            }
+            if (frames < frameTimes.Length)
+            {
+                frameTimes[frames] = delta * 1000;
+                geometry[frames] = triangles.Valid && triangles.Count > 0 ? triangles.LastValue : 0;
+            }
             elapsed += delta;
             maxFrame = Mathf.Max(maxFrame, delta);
             frames++;
@@ -85,14 +116,25 @@ namespace HeroesOfDragonland.UI
                 string rtt = rttMs > 0 ? rttMs.ToString("F1", Invariant) : "n/a";
                 traffic = FormattableString.Invariant($"in_Bps={receivedBytes / elapsed:F0} out_Bps={sentBytes / elapsed:F0} rtt_ms={rtt}");
             }
-            var match = bootstrap != null ? bootstrap.GetComponent<NetworkFortressSpawner>()?.Match : null;
-            string phase = match != null && match.Object != null && match.Object.IsValid ? match.State.ToString() : "offline";
+            long geometry95 = 0;
+            if (frames <= frameTimes.Length)
+            {
+                Array.Sort(frameTimes, 0, frames);
+                Array.Sort(geometry, 0, frames);
+                geometry95 = geometry[Mathf.CeilToInt(.95f * frames) - 1];
+            }
             Debug.Log(FormattableString.Invariant(
-                $"{Prefix} phase={phase} fps={frames / elapsed:F1} max_frame_ms={maxFrame * 1000:F2} main_ms={Ms(mainNanos, mainSamples)} gpu_ms={gpuMs} gc_B_frame={gc} bot_ms={Ms(botNanos, botSamples)} enemy_ms={Ms(enemyNanos, enemySamples)} {traffic}"));
+                $"{Prefix} phase={phase?.ToString() ?? "offline"} fps={frames / elapsed:F1} max_frame_ms={maxFrame * 1000:F2} main_ms={Ms(mainNanos, mainSamples)} gpu_ms={gpuMs} gc_B_frame={gc} bot_ms={Ms(botNanos, botSamples)} enemy_ms={Ms(enemyNanos, enemySamples)} {traffic} p95_ms={Percentile(.95f)} p99_ms={Percentile(.99f)} draws={Last(draws)} triangles={Last(triangles)} triangles_p95={(geometry95 > 0 ? geometry95.ToString(Invariant) : "n/a")}"));
             ResetSampleWindow();
             if (!bots.Valid) bots = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "Dragonland.BotTick");
             if (!enemies.Valid) enemies = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "Dragonland.EnemyTick");
         }
+
+        private string Percentile(float fraction) => frames > frameTimes.Length ? "n/a"
+            : frameTimes[Mathf.CeilToInt(frames * fraction) - 1].ToString("F2", Invariant);
+
+        private static string Last(ProfilerRecorder recorder) => recorder.Valid && recorder.Count > 0 && recorder.LastValue > 0
+            ? recorder.LastValue.ToString(Invariant) : "n/a";
 
         private void ResetSampleWindow()
         {

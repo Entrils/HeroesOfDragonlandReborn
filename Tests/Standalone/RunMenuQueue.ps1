@@ -29,7 +29,7 @@ try {
     foreach ($index in 0..5) {
         $log = Join-Path $logs.FullName "$index.log"
         $arguments = @('-batchmode','-nographics','-job-worker-count','1','-hodrMenuQueue',$Mode,
-            '-hodrQuickQueue',$id,'-logFile',('"' + $log + '"'))
+            '-hodrProfileTest',[Guid]::NewGuid().ToString(),'-hodrQuickQueue',$id,'-logFile',('"' + $log + '"'))
         if ($Timeout) { $arguments += '-hodrQueueTimeout' }
         if ($Timeout -and $index -eq 5) { $arguments += '-hodrQueueStall' }
         if ($Ready -ne 'Accept') {

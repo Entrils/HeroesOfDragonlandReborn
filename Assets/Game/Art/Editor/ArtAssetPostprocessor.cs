@@ -16,9 +16,19 @@ namespace HeroesOfDragonland.Art.Editor
             {
                 // The study includes a fixed pitch-black centre post. The live gate is destructible.
                 context.DependsOnSourceAsset("Assets/Game/Art/Editor/BorderwoodDressing.cs");
+                context.DependsOnSourceAsset("Assets/Game/Art/Editor/BorderwoodMeshDetail.cs");
                 foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
                     BorderwoodDressing.ClearGateInsert(filter.sharedMesh);
                 return;
+            }
+            if (assetPath.StartsWith("Assets/Art/Borderwood/", StringComparison.Ordinal)
+                && ((ModelImporter)assetImporter).generateMeshLods)
+            {
+                context.DependsOnSourceAsset("Assets/Game/Art/Editor/BorderwoodMeshDetail.cs");
+                foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    BorderwoodMeshDetail.PreserveSections(skin.sharedMesh);
+                foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
+                    BorderwoodMeshDetail.PreserveSections(filter.sharedMesh);
             }
             string beast = assetPath switch
             {

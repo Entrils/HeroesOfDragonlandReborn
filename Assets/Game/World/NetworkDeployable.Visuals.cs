@@ -8,6 +8,16 @@ namespace HeroesOfDragonland.Multiplayer
     // All variants share the registered mine's meshes. Only the server resolves effects.
     public sealed partial class NetworkDeployable
     {
+        private DeployableVisual visual;
+        private void PrepareVisuals() => visual = new DeployableVisual(transform, Definition, Team, teamMarker);
+        public override void Render() => visual?.Draw(Origin, WorldPosition, ArmTimer.RemainingTime(Runner) ?? 0);
+    }
+
+    internal sealed class DeployableVisual
+    {
+        private readonly Transform transform;
+        private readonly DeployableDefinition Definition;
+        private TacticalKind Kind => Definition.Kind;
         private Renderer core, field;
         private Material zone;
         private Mesh cube;
@@ -15,8 +25,12 @@ namespace HeroesOfDragonland.Multiplayer
         private Color tint;
         private static readonly int BaseTint = Shader.PropertyToID("_BaseColor");
 
-        private void PrepareVisuals()
+        internal void Dispose() { if (zone) Object.Destroy(zone); }
+
+        internal DeployableVisual(Transform root, DeployableDefinition definition, TeamId Team, Renderer teamMarker)
         {
+            transform = root;
+            Definition = definition;
             core = transform.Find("Core").GetComponent<Renderer>();
             field = transform.Find("Casing").GetComponent<Renderer>();
             cube = core.GetComponent<MeshFilter>().sharedMesh;
@@ -62,12 +76,12 @@ namespace HeroesOfDragonland.Multiplayer
             }
         }
 
-        public override void Render()
+        internal void Draw(Vector3 Origin, Vector3 WorldPosition, float remaining)
         {
             if (!core || Kind == TacticalKind.Trap) return;
             if (TacticalRules.Thrown(Kind))
             {
-                float t = Mathf.Clamp01(1 - (ArmTimer.RemainingTime(Runner) ?? 0) / Definition.ArmingSeconds);
+                float t = Mathf.Clamp01(1 - remaining / Mathf.Max(.001f, Definition.ArmingSeconds));
                 field.enabled = t >= 1;
                 core.enabled = t < 1;
                 if (core.enabled)
@@ -107,7 +121,7 @@ namespace HeroesOfDragonland.Multiplayer
         private void Beam(Vector3 center, Vector3 size, Color color)
         {
             trim.SetColor(BaseTint, color);
-            var draw = new RenderParams(core.sharedMaterial) { matProps = trim, layer = gameObject.layer };
+            var draw = new RenderParams(core.sharedMaterial) { matProps = trim, layer = transform.gameObject.layer };
             Graphics.RenderMesh(draw, cube, 0, Matrix4x4.TRS(transform.TransformPoint(center), transform.rotation, size));
         }
     }
